@@ -137,7 +137,7 @@ impl Tools {
 /// The level a tool needs.
 fn level_of(tool: &str) -> Level {
     match tool {
-        "change_threads" | "change_messages" => Level::Triage,
+        "change_threads" | "change_messages" | "label_threads" => Level::Triage,
         "create_draft" | "update_draft" | "delete_draft" => Level::Drafts,
         "send_draft" => Level::Send,
         _ => Level::Read,
@@ -224,6 +224,10 @@ pub struct AccountIn {
 pub struct MailboxesOut {
     pub account: String,
     pub mailboxes: Vec<MailboxOut>,
+    /// Each message is in one folder: label_threads moves threads, so every folder it adds
+    /// needs one it removes.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub folders_only: bool,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -473,7 +477,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "An account's mailboxes: the standard ones and its own labels or folders, with the ids list_threads takes.",
+        description = "An account's mailboxes: the standard ones and its own labels or folders, with the ids list_threads and label_threads take.",
         annotations(read_only_hint = true, open_world_hint = false)
     )]
     async fn list_mailboxes(
@@ -484,7 +488,8 @@ impl Tools {
             let linked = self.account(&input.account, Level::Read).await?;
             within_limit(&linked.email, "list", 60)?;
             let client = linked.client.clone();
-            let labels = blocking(move || client.labels()).await?;
+            let (labels, folders_only) =
+                blocking(move || Ok((client.labels()?, client.folders_only()))).await?;
             let mut mailboxes: Vec<MailboxOut> = STANDARD
                 .iter()
                 .map(|(id, name)| MailboxOut {
@@ -499,6 +504,7 @@ impl Tools {
             Ok(Json(MailboxesOut {
                 account: linked.email,
                 mailboxes,
+                folders_only,
             }))
         }
         .await;

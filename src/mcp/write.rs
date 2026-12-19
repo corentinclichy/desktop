@@ -82,6 +82,20 @@ pub struct MessagesChangeIn {
     pub change: String,
 }
 
+#[derive(Deserialize, JsonSchema)]
+pub struct LabelIn {
+    /// The account's email address.
+    pub account: String,
+    /// The threads to change (at most 50).
+    pub thread_ids: Vec<String>,
+    /// Folders or labels to put the threads in: their ids from list_mailboxes, or inbox.
+    #[serde(default)]
+    pub add: Vec<String>,
+    /// Folders or labels to take the threads out of, as in add. Out of inbox is archived.
+    #[serde(default)]
+    pub remove: Vec<String>,
+}
+
 #[derive(Serialize, JsonSchema)]
 pub struct ChangeOut {
     pub changed: Vec<String>,
@@ -263,6 +277,84 @@ fn change_of(name: &str) -> Result<Change, String> {
             ));
         }
     })
+}
+
+/// The most folders and labels one `label_threads` call names, added and removed together.
+const MOST_RELABELLED: usize = 10;
+
+/// The label ids `label_threads` adds and removes, from what the assistant named: inbox, or
+/// the account's own folders and labels (`labels`). Never a bin, Spam, Sent or the flags,
+/// which `change_threads` changes with the care each needs. Where each message is in one
+/// folder (`folders_only`), a thread goes into one folder at a time and out of another in
+/// the same change: adding alone would move it all the same, and taking the folder off
+/// again would leave it in Archive rather than where it was, so swapping `add` and
+/// `remove` would not undo it.
+fn relabel_of(
+    add: &[String],
+    remove: &[String],
+    labels: &[mail::Label],
+    folders_only: bool,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let id_of = |named: &String| -> Result<String, String> {
+        let named = named.trim();
+        if named.eq_ignore_ascii_case("inbox") {
+            return Ok("INBOX".into());
+        }
+        if let Some(label) = labels.iter().find(|l| l.id == named) {
+            return Ok(label.id.clone());
+        }
+        Err(match named.to_ascii_lowercase().as_str() {
+            "trash" | "spam" | "starred" | "unread" => {
+                format!("{named} is changed with change_threads")
+            }
+            _ => format!(
+                "no folder or label {named}: inbox, or an id of the account's own from list_mailboxes"
+            ),
+        })
+    };
+    let add = add.iter().map(id_of).collect::<Result<Vec<_>, _>>()?;
+    let remove = remove.iter().map(id_of).collect::<Result<Vec<_>, _>>()?;
+    if add.is_empty() && remove.is_empty() {
+        return Err("give a folder or label to add or remove".into());
+    }
+    if add.len() + remove.len() > MOST_RELABELLED {
+        return Err(format!(
+            "give at most {MOST_RELABELLED} folders and labels in all"
+        ));
+    }
+    if let Some(both) = add.iter().find(|id| remove.contains(id)) {
+        return Err(format!("{both} is in both add and remove"));
+    }
+    if folders_only {
+        let folder = |id: &&String| {
+            labels
+                .iter()
+                .find(|l| &l.id == *id)
+                .is_none_or(|l| l.proton != Some(mail::Proton::Labels))
+        };
+        let into: Vec<&String> = add.iter().filter(folder).collect();
+        if into.len() > 1 {
+            return Err(
+                "this account keeps each message in one folder: add one folder at a time".into(),
+            );
+        }
+        if !into.is_empty() && !remove.iter().any(|id| folder(&id)) {
+            return Err("this account keeps each message in one folder: remove the folder the threads leave (such as inbox) in the same call".into());
+        }
+    }
+    Ok((add, remove))
+}
+
+/// Label ids by the names the user gave them, for the activity log: an id says nothing to
+/// them (IMAP's are its folder's name, encoded).
+fn names_of(ids: &[String], labels: &[mail::Label]) -> String {
+    ids.iter()
+        .map(|id| match labels.iter().find(|l| &l.id == id) {
+            Some(label) => text::clean(&label.name),
+            None => "Inbox".into(),
+        })
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn is_text(mime: &str) -> bool {
@@ -619,6 +711,59 @@ impl Tools {
     }
 
     #[tool(
+        description = "Puts threads in folders or labels and takes them out of others, in one change (ids from list_mailboxes, or inbox). To file threads into a folder, add it and remove inbox; to undo, call again with add and remove swapped. Where list_mailboxes says folders_only, each message is in one folder: every folder added needs one removed. Never creates, renames or deletes a folder or label. Needs the account's triage level.",
+        annotations(
+            read_only_hint = false,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn label_threads(
+        &self,
+        Parameters(input): Parameters<LabelIn>,
+    ) -> Result<Json<ChangeOut>, String> {
+        let threads = input.thread_ids.join(" ");
+        let mut detail = format!(
+            "+{} -{} {threads}",
+            input.add.join(","),
+            input.remove.join(",")
+        );
+        let result = async {
+            let linked = self.account(&input.account, Level::Triage).await?;
+            if input.thread_ids.is_empty() || input.thread_ids.len() > MOST_CHANGED {
+                return Err(format!("give 1 to {MOST_CHANGED} thread_ids"));
+            }
+            within_limit(&linked.email, "change", 30)?;
+            let client = linked.client.clone();
+            let (ids, add, remove) = (
+                input.thread_ids.clone(),
+                input.add.clone(),
+                input.remove.clone(),
+            );
+            let (out, named) = blocking(move || {
+                let labels = client.labels()?;
+                let (add, remove) = relabel_of(&add, &remove, &labels, client.folders_only())
+                    .map_err(anyhow::Error::msg)?;
+                let named = format!(
+                    "+{} -{}",
+                    names_of(&add, &labels),
+                    names_of(&remove, &labels)
+                );
+                let add: Vec<&str> = add.iter().map(String::as_str).collect();
+                let remove: Vec<&str> = remove.iter().map(String::as_str).collect();
+                let out = change_each(&ids, |ids| client.relabel_many(ids, &add, &remove));
+                Ok((out, named))
+            })
+            .await?;
+            detail = format!("{named} {threads}");
+            Ok(Json(out))
+        }
+        .await;
+        self.logged("label_threads", &input.account, detail, result)
+    }
+
+    #[tool(
         description = "Writes a draft (new, reply, reply_all or forward) and saves it in the account's Drafts, with any files asked for: ones from this account's mail, small text files you write, or files on this computer where the user allows them. Nothing is sent. Returns the draft as it will go out.",
         annotations(
             read_only_hint = false,
@@ -901,6 +1046,52 @@ mod tests {
         assert_eq!(change_of("Archive").unwrap(), Change::Archive);
         assert_eq!(change_of("mark_unread").unwrap(), Change::MarkUnread);
         assert!(change_of("delete_forever").is_err());
+    }
+
+    #[test]
+    fn a_relabel_names_inbox_or_the_accounts_own_folders() {
+        let labels = [
+            mail::Label::new("Receipts", "Receipts"),
+            mail::Label::new("Tech/Sentry", "Tech/Sentry"),
+        ];
+        let named = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            relabel_of(&named(&["Receipts"]), &named(&[" Inbox "]), &labels, false),
+            Ok((named(&["Receipts"]), named(&["INBOX"])))
+        );
+        // A label added beside the inbox, on a server that keeps copies.
+        assert!(relabel_of(&named(&["Receipts"]), &[], &labels, false).is_ok());
+        for refused in ["trash", "spam", "STARRED", "Projects", ""] {
+            assert!(
+                relabel_of(&named(&[refused]), &[], &labels, false).is_err(),
+                "{refused:?}"
+            );
+        }
+        assert!(relabel_of(&[], &[], &labels, false).is_err());
+        assert!(relabel_of(&named(&["Receipts"]), &named(&["Receipts"]), &labels, false).is_err());
+    }
+
+    #[test]
+    fn where_each_message_is_in_one_folder_a_folder_added_needs_one_removed() {
+        let labels = [
+            mail::Label::new("Receipts", "Receipts"),
+            mail::Label::new("Tech", "Tech"),
+        ];
+        let named = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect::<Vec<_>>();
+        assert!(relabel_of(&named(&["Receipts"]), &[], &labels, true).is_err());
+        assert!(
+            relabel_of(
+                &named(&["Receipts", "Tech"]),
+                &named(&["inbox"]),
+                &labels,
+                true
+            )
+            .is_err()
+        );
+        // A move, and its undo with add and remove swapped.
+        assert!(relabel_of(&named(&["Receipts"]), &named(&["inbox"]), &labels, true).is_ok());
+        assert!(relabel_of(&named(&["inbox"]), &named(&["Receipts"]), &labels, true).is_ok());
+        assert!(relabel_of(&named(&["Tech"]), &named(&["Receipts"]), &labels, true).is_ok());
     }
 
     #[test]

@@ -104,6 +104,7 @@ async fn assistants_reach_only_what_each_account_allows() {
         );
     }
     assert!(!tools.iter().any(|t| t.contains("draft")));
+    assert!(!tools.contains(&"label_threads".to_string()), "{tools:?}");
 
     // Only the account that allows something is named.
     let accounts = structured(&call(&client, "list_accounts", json!({})).await);
@@ -274,6 +275,7 @@ async fn drafts_and_triage_follow_the_level_and_their_writer() {
     assert!(tools.contains(&"create_draft".to_string()));
     assert!(tools.contains(&"change_threads".to_string()));
     assert!(tools.contains(&"change_messages".to_string()));
+    assert!(tools.contains(&"label_threads".to_string()));
     assert!(!tools.contains(&"send_draft".to_string()), "{tools:?}");
 
     // A typo never becomes a recipient.
@@ -342,6 +344,51 @@ async fn drafts_and_triage_follow_the_level_and_their_writer() {
     );
     assert_eq!(archived["changed"], json!(["t1"]));
     assert!(!mail.labels_of("t1").contains(&"INBOX".to_string()));
+
+    // Filed into a folder in one change, and back with add and remove swapped.
+    mail.labels
+        .lock()
+        .unwrap()
+        .push(mail::Label::new("Label_7", "Receipts"));
+    mail.add(Fake::thread("t2", &["INBOX"], 2_000));
+    let filed = structured(
+        &call(
+            &writer,
+            "label_threads",
+            json!({"account": "me@example.com", "thread_ids": ["t2"], "add": ["Label_7"], "remove": ["inbox"]}),
+        )
+        .await,
+    );
+    assert_eq!(filed["changed"], json!(["t2"]));
+    assert_eq!(mail.labels_of("t2"), ["Label_7"]);
+    // Recent activity names the folders as the user does, not by their ids.
+    let log = access::TEST_LOG.lock().unwrap().clone();
+    assert!(
+        log.iter()
+            .any(|e| e.tool == "label_threads" && e.detail == "+Receipts -Inbox t2"),
+        "{:?}",
+        log.iter().map(|e| &e.detail).collect::<Vec<_>>()
+    );
+    structured(
+        &call(
+            &writer,
+            "label_threads",
+            json!({"account": "me@example.com", "thread_ids": ["t2"], "add": ["inbox"], "remove": ["Label_7"]}),
+        )
+        .await,
+    );
+    assert_eq!(mail.labels_of("t2"), ["INBOX"]);
+    // Only folders and labels that exist; never a bin, which change_threads changes.
+    for add in ["Projects", "trash"] {
+        let refused = call(
+            &writer,
+            "label_threads",
+            json!({"account": "me@example.com", "thread_ids": ["t2"], "add": [add]}),
+        )
+        .await;
+        assert_eq!(refused.is_error, Some(true), "{add}");
+    }
+    assert_eq!(mail.labels_of("t2"), ["INBOX"]);
 
     // One message alone, by its row id; archiving is the thread's.
     mail.add_message("t9", "m1", &["INBOX"], 1);

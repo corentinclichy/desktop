@@ -29,12 +29,13 @@ Each level includes the ones before it.
 | ------ | ----------------------------------------------------------------------------- |
 | Off    | Nothing. It doesn't see the account at all.                                   |
 | Read   | List mailboxes and threads, search, read threads and their attachments.       |
-| Triage | Also archive, trash, star and mark threads or single messages read or unread. |
+| Triage | Also archive, trash, star and mark threads or single messages read or unread, and file threads into folders and labels. |
 | Drafts | Also write drafts, and change or delete the drafts it wrote.                  |
 | Send   | Also ask you to send a draft it wrote (see [Sending](#sending)).              |
 
 A tool that no account's level allows isn't offered to assistants at all. Assistants can
-never delete mail for good, change filters, labels or settings, or see your sign-ins.
+never delete mail for good, create, rename or delete folders and labels, change filters or
+settings, or see your sign-ins.
 
 ## Connecting an assistant
 
@@ -83,10 +84,22 @@ Accounts are named by their email address.
 | `get_attachment`   | Read   | Small text and pictures inline; larger files saved (up to 50 MB). |
 | `change_threads`   | Triage | Archive, unarchive, trash, untrash, star, unstar, read, unread. |
 | `change_messages`  | Triage | Trash, untrash, star, unstar, read or unread single messages of a thread. |
+| `label_threads`    | Triage | Puts threads in the account's folders or labels and takes them out ([Folders and labels](#folders-and-labels)). |
 | `create_draft`     | Drafts | A new message, reply, reply-all or forward, as the composer makes it, with files ([Files](#files)). |
 | `update_draft`     | Drafts | Changes a draft it wrote, and adds or takes off its files.      |
 | `delete_draft`     | Drafts | Deletes a draft it wrote.                                       |
 | `send_draft`       | Send   | Asks you to send a draft it wrote.                              |
+
+## Folders and labels
+
+`label_threads` adds and removes folders and labels in one change: the inbox, or the
+account's own ones by the ids `list_mailboxes` gives. Filing a thread is adding its folder
+and removing the inbox; calling again with the two swapped undoes it. On Gmail a label
+can be added and the thread stays in the inbox. On a server that keeps each message in one
+folder (such as Zoho: `list_mailboxes` says `folders_only`), every folder added needs the
+one it leaves, so the swap always puts it back. Bins, Spam and the flags stay with
+`change_threads`. Assistants use the folders and labels you made: they never create,
+rename or delete one.
 
 ## Links to an email
 
