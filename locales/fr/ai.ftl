@@ -153,6 +153,7 @@ ai-error-cli-signed-out = Il n’est pas connecté. Ouvrez-le dans un terminal e
 ai-error-tool-refused = Il a tenté d’utiliser un outil, alors Nimbra l’a arrêté.
 ai-error-cli-outdated = Cette version est trop ancienne pour Nimbra. Mettez-la à jour, puis réessayez.
 ai-error-cli-extras = Il a des hooks ou des serveurs MCP configurés, qui pourraient s’exécuter avant que Nimbra puisse les arrêter. Supprimez-les ou choisissez un autre fournisseur.
+ai-error-mail-unreachable = Claude Code n’a pas pu atteindre vos e-mails dans Nimbra. Vérifiez Réglages › Assistants MCP, puis reposez la question.
 ai-error-timed-out = Pas de réponse à temps.
 ai-error-cancelled = Arrêté.
 
@@ -161,3 +162,36 @@ ai-error-cancelled = Arrêté.
 # { $limit }: the limit in tokens, its thousands grouped ("10,000"); always a round number of thousands.
 ai-limit-reached = La réponse a atteint la limite de { $limit } tokens et s’est arrêtée avant d’être finie.
 ai-limit-change = Modifier la limite
+
+## The panel beside the mail (ask_panel.rs)
+
+ask-title = Demander
+ask-placeholder = Une question sur vos e-mails…
+ask-hint = Posez une question sur vos e-mails. Il cherche, lit et répond avec des liens vers les e-mails utilisés.
+ask-new = Nouvelle conversation
+ask-send = Envoyer
+ask-stopped = Arrêté.
+ask-open-drafts = Ouvrir les brouillons
+ask-suggest-todo = Que dois-je faire dans cet e-mail ?
+ask-suggest-reply = Prépare une réponse à cet e-mail
+ask-suggest-waiting = Qui attend une réponse de ma part ?
+ask-suggest-week = Quoi d’important cette semaine ?
+ask-needs-claude-code = Ce panneau fonctionne avec Claude Code pour l’instant. Choisissez-le dans Réglages › IA.
+ask-needs-accounts = Choisissez les comptes qu’il peut lire, et ce qu’il peut y faire, dans Réglages › Assistants MCP.
+ask-notice = Vos questions, et les e-mails lus pour y répondre, vont chez Anthropic par votre Claude Code. Il n’atteint que les comptes autorisés dans Réglages › Assistants MCP, et rien n’est envoyé sans votre accord.
+ask-steps = { $count ->
+    [one] { $count } étape
+   *[other] { $count } étapes
+}
+ask-step-searched = Recherche « { $query } »
+ask-step-listed = Parcours d’une boîte
+ask-step-accounts = Vérification de vos comptes
+ask-step-open = Lecture de l’e-mail ouvert
+ask-step-read = Lecture de « { $subject } »
+ask-step-read-one = Lecture d’une conversation
+ask-step-attachment = Lecture d’une pièce jointe
+ask-step-changed = Modification de « { $subject } »
+ask-step-changed-some = Modification de conversations
+ask-step-draft = Brouillon écrit
+ask-step-draft-deleted = Brouillon supprimé
+ask-step-send = Demande d’envoi d’un brouillon

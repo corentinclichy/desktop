@@ -24,7 +24,7 @@ use crate::app::keyboard_menus::{
     ToggleUnreadOnly,
 };
 use crate::app::{
-    AddLabel, AiCompose, AiSummarize, AiTranslateMessage, AiTranslateTo, AttachFiles, Back,
+    AddLabel, AiAsk, AiCompose, AiSummarize, AiTranslateMessage, AiTranslateTo, AttachFiles, Back,
     Compose, Confirm, FindFromSender, FindSameSubject, FindWithSender, First, FocusSearch,
     FocusSidebar, Forward, ForwardMessage, GoAllMail, GoDrafts, GoInbox, GoScheduled, GoSent,
     GoSnoozed, GoStarred, HideApp, HideWindow, Last, MarkDone, MarkUnread, Minimize, MoveTo, Next,
@@ -167,6 +167,13 @@ pub static TABLE: &[Shortcut] = {
         ),
         s("ai-translate", Reading, &[], M, boxed::<AiTranslateMessage>),
         s("ai-translate-to", Reading, &[], M, boxed::<AiTranslateTo>),
+        s(
+            "ai-ask",
+            Reading,
+            &["alt-cmd-j", "ctrl-alt-j"],
+            None,
+            boxed::<AiAsk>,
+        ),
         s("back", Reading, &["cmd-["], None, boxed::<Back>),
         s("forward", Reading, &["cmd-]"], None, boxed::<Forward>),
         s("first", Reading, &["home", "cmd-up"], M, boxed::<First>),
@@ -1469,6 +1476,9 @@ mod tests {
         ("alt-left", M, "SidebarUnnest"),
         ("cmd-shift-backspace", Some("Composer"), "DiscardDraft"),
         ("ctrl-shift-backspace", Some("Composer"), "DiscardDraft"),
+        // And the Ask panel.
+        ("alt-cmd-j", None, "AiAsk"),
+        ("ctrl-alt-j", None, "AiAsk"),
     ];
 
     #[test]

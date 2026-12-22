@@ -148,27 +148,30 @@ fn event(line: &str) -> Result<Event, AiError> {
         }
         Some("result") => {
             if value["is_error"] == true || value["subtype"] != "success" {
-                let text = value["result"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_ascii_lowercase();
-                let e =
-                    if text.contains("log in") || text.contains("login") || text.contains("auth") {
-                        AiError::CliSignedOut
-                    } else if text.contains("limit") {
-                        AiError::RateLimited
-                    } else if text.contains("model") {
-                        AiError::NoSuchModel
-                    } else {
-                        AiError::Provider
-                    };
-                return Ok(Event::Failed(e));
+                return Ok(Event::Failed(failure(&value)));
             }
             Ok(Event::Done {
                 text: value["result"].as_str().unwrap_or_default().to_string(),
             })
         }
         _ => Ok(Event::Nothing),
+    }
+}
+
+/// Why a run failed, from its `result` line.
+pub fn failure(result: &Value) -> AiError {
+    let text = result["result"]
+        .as_str()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    if text.contains("log in") || text.contains("login") || text.contains("auth") {
+        AiError::CliSignedOut
+    } else if text.contains("limit") {
+        AiError::RateLimited
+    } else if text.contains("model") {
+        AiError::NoSuchModel
+    } else {
+        AiError::Provider
     }
 }
 

@@ -77,6 +77,8 @@ pub enum AiError {
     CliOutdated,
     /// The CLI has hooks or MCP servers set up, which could run before Nimbra can stop them.
     CliExtras,
+    /// The CLI started without Nimbra's mail tools (`chat`).
+    MailUnreachable,
     /// No answer in time.
     TimedOut,
     /// The user stopped it.
@@ -101,6 +103,7 @@ impl AiError {
             Self::ToolRefused => "ai-error-tool-refused",
             Self::CliOutdated => "ai-error-cli-outdated",
             Self::CliExtras => "ai-error-cli-extras",
+            Self::MailUnreachable => "ai-error-mail-unreachable",
             Self::TimedOut => "ai-error-timed-out",
             Self::Cancelled => "ai-error-cancelled",
         }

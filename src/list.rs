@@ -776,9 +776,17 @@ impl Nimbra {
         // room from the panes.
         let docked = if self.sidebar_open { self.side_w() } else { 0. };
         narrow = Narrow::at(width, docked);
+        // The panel beside the mail takes its room from the split.
+        let for_ask = self.ask_room() > 0.
+            && !narrow.no_split
+            && width - docked - self.ask_room() < LIST_MIN + READER_MIN;
+        narrow.no_split |= for_ask;
+        let reading = !self.reader_waits();
         self.narrow = narrow;
         if narrow.no_split != was.no_split && !self.look.no_split {
             self.reset_list();
+            // The conversation stays in view: it is what the panel is asked about.
+            self.list_open = !(for_ask && reading);
         }
     }
 
@@ -820,7 +828,7 @@ impl Nimbra {
         let window = self.frame.map_or(f32::MAX, |f| from_screen(f.size.width));
         let side = if self.sidebar_open { self.side_w() } else { 0. };
         self.list_width
-            .min(window - side - READER_MIN)
+            .min(window - side - self.ask_room() - READER_MIN)
             .max(LIST_MIN)
     }
 
@@ -830,6 +838,7 @@ impl Nimbra {
             self.frame
                 .map_or(self.list_width, |f| from_screen(f.size.width))
                 - self.sidebar_width(0.)
+                - self.ask_room()
         } else {
             self.list_shown()
         }

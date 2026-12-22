@@ -219,6 +219,8 @@ mod desk;
 mod ai_compose;
 #[path = "ai_ui.rs"]
 mod ai_ui;
+#[path = "ask_panel.rs"]
+mod ask_panel;
 #[path = "reading.rs"]
 pub(crate) mod reading;
 pub(crate) use reading::file_size;
@@ -299,6 +301,8 @@ actions!(
         AiTranslateMessage,
         /// The newest message in a language picked from a list (`ai_ui`).
         AiTranslateTo,
+        /// The panel beside the mail where the user asks about it (`ask_panel`).
+        AiAsk,
         /// Writing help's menu in the composer (`ai_compose`).
         AiCompose,
         /// Turns images in the reader off, or on again (`Settings::reader_images`).
@@ -1558,6 +1562,8 @@ pub struct Nimbra {
     /// Writing help's cards for the open conversation (`ai_ui`): one for the whole of it and
     /// one for each message asked about from its own ⋯, each until it is closed.
     ai_cards: Vec<ai_ui::AiCard>,
+    /// The panel beside the mail where the user asks about it.
+    ask: ask_panel::Ask,
     /// What the items of writing help's open menu do, as it showed them (`ai_compose`).
     ai_choices: Vec<ai_compose::AiChoice>,
     /// The window writing help's menu last opened in, for its next page.
@@ -2427,6 +2433,7 @@ impl Nimbra {
             raw_source: None,
             raw_source_seq: 0,
             ai_cards: Vec::new(),
+            ask: ask_panel::Ask::default(),
             ai_choices: Vec::new(),
             ai_menu_window: None,
             ai_menu_from_button: false,
@@ -6020,6 +6027,7 @@ impl Nimbra {
                     this.ai_translate_menu(window, cx)
                 }),
             )
+            .on_action(cx.listener(|this, _: &AiAsk, _, cx| this.toggle_ask(cx)))
             .on_action(cx.listener(|this, _: &TogglePalette, _, cx| {
                 if this.palette {
                     this.close_palette(cx);
@@ -6311,6 +6319,7 @@ impl Nimbra {
                 Status::Loading => d.child(self.skeleton(&t)),
                 _ => d.child(self.status_screen(&t, cx)),
             })
+            .children(self.ask_slot())
             .when(self.offline && !list_shown && place.is_none(), |d| {
                 // No list and no reload button to carry it.
                 d.child(

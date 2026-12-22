@@ -92,7 +92,7 @@ mod unix {
             let pid = credentials.pid().filter(|pid| *pid > 0);
             let trusted = same_user && super::signed_as_helper(&stream);
             let client = pid
-                .and_then(super::starter)
+                .and_then(|pid| super::panel(pid).or_else(|| super::starter(pid)))
                 .unwrap_or_else(|| super::UNKNOWN.into());
             Ok(Connection {
                 stream,
@@ -192,6 +192,17 @@ fn signed_as_helper(_stream: &tokio::net::UnixStream) -> bool {
 #[cfg(all(test, target_os = "macos"))]
 pub(super) fn name_of(pid: i32) -> Option<String> {
     path_of(pid).map(|path| app_name(&path))
+}
+
+/// The panel beside the mail, when the program it started (`ai::chat`) started the helper.
+#[cfg(target_os = "macos")]
+fn panel(pid: i32) -> Option<String> {
+    crate::ai::chat::started(parent_of(pid)?).then(|| crate::ai::chat::CLIENT.to_string())
+}
+
+#[cfg(target_os = "linux")]
+fn panel(_pid: i32) -> Option<String> {
+    None
 }
 
 /// The app that started process `pid` (the helper): its parent, named by the app it is in

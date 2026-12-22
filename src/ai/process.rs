@@ -14,7 +14,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
 use super::locate;
@@ -53,7 +53,7 @@ pub fn run(
             let _ = stdin.write_all(prompt.as_bytes());
         });
     }
-    let lines_rx = read_lines(&mut child)?;
+    let lines_rx = read_lines(&mut child, MAX_OUTPUT)?;
 
     let deadline = Instant::now() + run.timeout;
     let outcome = loop {
@@ -139,7 +139,7 @@ pub fn talk(
     let mut say = |message: String| {
         let _ = say_tx.send(message);
     };
-    let lines_rx = read_lines(&mut child)?;
+    let lines_rx = read_lines(&mut child, MAX_OUTPUT)?;
     let deadline = Instant::now() + run.timeout;
     let outcome = conversation.start(&folder.0, &mut say).and_then(|()| {
         loop {
@@ -168,6 +168,127 @@ pub fn talk(
     let _ = child.wait();
     outcome?;
     conversation.after(&folder.0)
+}
+
+/// An agent the user keeps talking with (`open`). Dropped, its whole group is ended.
+pub struct Open {
+    say: mpsc::Sender<String>,
+    life: Arc<Mutex<Life>>,
+}
+
+enum Life {
+    Starting,
+    Running(u32),
+    Over,
+}
+
+impl Open {
+    /// Gives the agent one more message.
+    pub fn say(&self, message: String) {
+        let _ = self.say.send(message);
+    }
+}
+
+impl Drop for Open {
+    fn drop(&mut self) {
+        end_life(&self.life);
+    }
+}
+
+fn end_life(life: &Mutex<Life>) {
+    let mut life = life.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Life::Running(pid) = std::mem::replace(&mut *life, Life::Over) {
+        end_group(pid);
+    }
+}
+
+/// How an agent the user keeps talking with starts.
+pub struct Start {
+    pub program: PathBuf,
+    pub args: Vec<String>,
+    /// Extra variables for the child.
+    pub env: Vec<(&'static str, &'static str)>,
+    /// The first message.
+    pub first: String,
+    /// The longest it may stay silent while it answers.
+    pub silence: Duration,
+}
+
+/// Starts an agent the user keeps talking with, on a thread of its own. `on_line` gets each
+/// line it writes and says whether it is still answering (`Next::More`) or waits for the
+/// user (`Next::Done`). `on_start` is told its process id, and `on_end` the same and why it
+/// ended, once.
+pub fn open(
+    start: Start,
+    on_start: impl FnOnce(u32) + Send + 'static,
+    mut on_line: impl FnMut(&str) -> Result<Next, AiError> + Send + 'static,
+    on_end: impl FnOnce(Option<u32>, AiError) + Send + 'static,
+) -> Open {
+    let (say, said) = mpsc::channel::<String>();
+    let _ = say.send(start.first);
+    let life = Arc::new(Mutex::new(Life::Starting));
+    let open = Open {
+        say,
+        life: life.clone(),
+    };
+    std::thread::spawn(move || {
+        let mut pid = None;
+        let ended = (|| {
+            let folder = TempFolder::new().map_err(|_| AiError::Provider)?;
+            let (mut child, mut guard) = spawn(&start.program, &start.args, &start.env, &folder.0)?;
+            {
+                let mut life = life.lock().unwrap_or_else(PoisonError::into_inner);
+                if matches!(*life, Life::Over) {
+                    return Err(AiError::Cancelled);
+                }
+                on_start(child.id());
+                pid = Some(child.id());
+                *life = Life::Running(child.id());
+                guard.0 = None;
+            }
+            if let Some(mut stdin) = child.stdin.take() {
+                std::thread::spawn(move || {
+                    for message in said {
+                        let written = stdin
+                            .write_all(message.as_bytes())
+                            .and_then(|()| stdin.write_all(b"\n"))
+                            .and_then(|()| stdin.flush());
+                        if written.is_err() {
+                            return;
+                        }
+                    }
+                });
+            }
+            let lines = read_lines(&mut child, usize::MAX)?;
+            let mut answering = true;
+            let why = loop {
+                let line = if answering {
+                    match lines.recv_timeout(start.silence) {
+                        Ok(line) => line,
+                        Err(mpsc::RecvTimeoutError::Timeout) => break AiError::TimedOut,
+                        Err(mpsc::RecvTimeoutError::Disconnected) => break AiError::BadAnswer,
+                    }
+                } else {
+                    match lines.recv() {
+                        Ok(line) => line,
+                        Err(_) => break AiError::BadAnswer,
+                    }
+                };
+                match line.and_then(|line| on_line(&line)) {
+                    Ok(next) => answering = next == Next::More,
+                    Err(e) => break e,
+                }
+            };
+            end_life(&life);
+            let _ = child.wait();
+            Err::<(), _>(why)
+        })();
+        end_life(&life);
+        if let Err(why) = ended {
+            on_end(pid, why);
+        }
+    });
+    open
 }
 
 /// Starts `program` in `folder`, with its own process group and the environment cleaned.
@@ -206,8 +327,11 @@ fn spawn(
     Ok((child, guard))
 }
 
-/// The child's stdout a line at a time, capped; its stderr read and thrown away.
-fn read_lines(child: &mut Child) -> Result<mpsc::Receiver<Result<String, AiError>>, AiError> {
+/// The child's stdout a line at a time, `most` bytes in all; its stderr read and thrown away.
+fn read_lines(
+    child: &mut Child,
+    most: usize,
+) -> Result<mpsc::Receiver<Result<String, AiError>>, AiError> {
     if let Some(mut stderr) = child.stderr.take() {
         std::thread::spawn(move || {
             let mut sink = [0u8; 8192];
@@ -231,7 +355,7 @@ fn read_lines(child: &mut Child) -> Result<mpsc::Receiver<Result<String, AiError
                 Err(_) => return,
             };
             total += read;
-            let line = if read > MAX_LINE || total > MAX_OUTPUT {
+            let line = if read > MAX_LINE || total > most {
                 Err(AiError::BadAnswer)
             } else {
                 Ok(String::from_utf8_lossy(&buf)

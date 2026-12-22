@@ -20,6 +20,28 @@ impl Nimbra {
     /// first (disk only), then by asking each account's server (`Provider::find_message`,
     /// network). Not a link this version reads, or not found: a notice.
     pub(super) fn open_message_link(&mut self, link: &str, cx: &mut Context<Self>) {
+        self.with_linked(link, cx, |this, row, cx| {
+            this.open_mail_window(Mail::from(row), cx)
+        });
+    }
+
+    /// Opens the email `link` names in the main window's reader, as a notification does, or
+    /// in a window of its own while a message is being written there.
+    pub(super) fn open_message_link_here(&mut self, link: &str, cx: &mut Context<Self>) {
+        self.with_linked(link, cx, |this, row, cx| match (&row.account, &row.id) {
+            (Some(account), Some(thread)) if this.compose.is_none() => {
+                this.open_thread(format!("acct:{account}:{thread}"), cx)
+            }
+            _ => this.open_mail_window(Mail::from(row), cx),
+        });
+    }
+
+    fn with_linked(
+        &mut self,
+        link: &str,
+        cx: &mut Context<Self>,
+        open: impl FnOnce(&mut Self, Row, &mut Context<Self>) + 'static,
+    ) {
         let Some(Link::Message(message_id)) = links::parse(link) else {
             self.tell_failure(t!("system-link-not-understood"));
             cx.notify();
@@ -44,7 +66,7 @@ impl Nimbra {
                 .await;
             this.update(cx, |this, cx| {
                 match found {
-                    Some(row) => this.open_mail_window(Mail::from(row), cx),
+                    Some(row) => open(this, row, cx),
                     None => this.tell_failure(t!("system-link-not-found")),
                 }
                 cx.notify();

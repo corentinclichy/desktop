@@ -153,6 +153,7 @@ ai-error-cli-signed-out = It isn't signed in. Open it in a terminal and sign in 
 ai-error-tool-refused = It tried to use a tool, so Nimbra stopped it.
 ai-error-cli-outdated = This version is too old for Nimbra. Update it, then try again.
 ai-error-cli-extras = It has hooks or MCP servers set up, which could run before Nimbra can stop them. Remove them, or choose another provider.
+ai-error-mail-unreachable = Claude Code couldn't reach your mail in Nimbra. Check Settings › Assistants MCP, then ask again.
 ai-error-timed-out = No answer in time.
 ai-error-cancelled = Stopped.
 
@@ -161,3 +162,38 @@ ai-error-cancelled = Stopped.
 # { $limit }: the limit in tokens, its thousands grouped ("10,000"); always a round number of thousands.
 ai-limit-reached = The answer reached the limit of { $limit } tokens and stopped before it was finished.
 ai-limit-change = Change limit
+
+## The panel beside the mail (ask_panel.rs)
+
+ask-title = Ask
+ask-placeholder = Ask about your mail…
+ask-hint = Ask anything about your mail. It searches, reads and answers with links to the emails it used.
+ask-new = New conversation
+ask-send = Send
+ask-stopped = Stopped.
+ask-open-drafts = Open Drafts
+# Sent as they are, as the user's question, when clicked.
+ask-suggest-todo = What do I need to do in this email?
+ask-suggest-reply = Draft a reply to this email
+ask-suggest-waiting = Who is waiting for an answer from me?
+ask-suggest-week = What came in this week that matters?
+ask-needs-claude-code = This panel works with Claude Code for now. Choose it in Settings › AI.
+ask-needs-accounts = Choose the accounts it may read, and what it may do in each, in Settings › Assistants MCP.
+ask-notice = Your questions, and the emails it reads to answer them, go to Anthropic through your Claude Code. It reaches only the accounts you allowed in Settings › Assistants MCP, and nothing is sent without your yes.
+# What it did to answer, folded to one line.
+ask-steps = { $count ->
+    [one] { $count } step
+   *[other] { $count } steps
+}
+ask-step-searched = Searched “{ $query }”
+ask-step-listed = Looked through a mailbox
+ask-step-accounts = Checked your accounts
+ask-step-open = Looked at the email you have open
+ask-step-read = Read “{ $subject }”
+ask-step-read-one = Read a conversation
+ask-step-attachment = Looked at an attachment
+ask-step-changed = Changed “{ $subject }”
+ask-step-changed-some = Changed conversations
+ask-step-draft = Wrote a draft
+ask-step-draft-deleted = Deleted its draft
+ask-step-send = Asked you to send a draft
