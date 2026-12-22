@@ -301,6 +301,9 @@ pub struct ThreadSummary {
     /// The latest message's date (RFC 3339).
     pub date: String,
     pub snippet: String,
+    /// The latest message, the one date and snippet are of, is a draft: written but never
+    /// sent, so nobody received it.
+    pub latest_is_draft: bool,
     pub messages: i64,
     pub unread: bool,
     pub starred: bool,
@@ -470,6 +473,7 @@ fn summary_out(account: &str, s: mail::Summary) -> ThreadSummary {
         from,
         date: date(s.timestamp_ms),
         snippet: text::cut(&text::clean(&s.snippet), 300).0,
+        latest_is_draft: crate::tally::latest_is_draft(&s.message_labels, None),
         messages: s.message_count as i64,
         unread: s.unread,
         starred: s.starred,

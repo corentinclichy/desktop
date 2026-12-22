@@ -1698,6 +1698,17 @@ impl Nimbra {
         self.refill_on_its_way(&account, &thread, cx);
     }
 
+    /// Whether a reply is on its way to the conversation row `m` is of.
+    pub(super) fn has_on_its_way(&self, m: &Mail) -> bool {
+        let account = self.account_of(m);
+        m.id.as_deref().is_some_and(|id| {
+            let thread = mail::thread_of_row(id);
+            self.on_its_way
+                .iter()
+                .any(|w| w.account == account && w.thread == thread)
+        })
+    }
+
     /// Takes the reply `serial` sent back out of its conversation: undone, or not sent.
     pub(super) fn drop_on_its_way(&mut self, serial: u64, cx: &mut Context<Self>) {
         let Some(at) = self.on_its_way.iter().position(|w| w.serial == serial) else {

@@ -2841,6 +2841,27 @@ fn a_reply_s_own_draft_does_not_show_in_its_conversation_while_it_waits_to_go() 
 }
 
 #[test]
+fn a_reply_on_its_way_does_not_make_its_row_say_draft() {
+    let fake = Fake::new("me@example.com");
+    fake.add_message("t1", "m1", &["INBOX"], 1_000);
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    reply_waiting_to_go(&fake, &nimbra, cx);
+    let row_says = |nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext| {
+        nimbra.update(cx, |n, _| {
+            let row = n.row_of("t1", &n.account_id).expect("t1 is listed");
+            // As the server lists it while the saved draft is there.
+            n.mails[row].row.message_labels = vec![vec!["INBOX".into()], vec!["DRAFT".into()]];
+            n.latest_is_draft(&n.mails[row])
+        })
+    };
+    assert!(!row_says(&nimbra, cx), "on its way");
+    nimbra.update(cx, |nimbra, cx| nimbra.undo(cx));
+    cx.run_until_parked();
+    assert!(row_says(&nimbra, cx), "taken back: a draft again");
+}
+
+#[test]
 fn a_reply_shows_in_its_conversation_from_send_and_goes_again_on_undo() {
     let fake = Fake::new("me@example.com");
     fake.add_message("t1", "m1", &["INBOX"], 1_000);

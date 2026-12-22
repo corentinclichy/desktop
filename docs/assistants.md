@@ -76,7 +76,7 @@ Accounts are named by their email address.
 | ------------------ | ------ | --------------------------------------------------------------- |
 | `list_accounts`    | Read   | The accounts assistants may use, and their levels.              |
 | `list_mailboxes`   | Read   | Standard mailboxes and the account's labels, folders or tags.   |
-| `list_threads`     | Read   | A page of a mailbox, newest first, with a cursor.               |
+| `list_threads`     | Read   | A page of a mailbox, newest first, with a cursor. A thread whose latest message was never sent has `latest_is_draft` true, here and in `search_threads`. |
 | `search_threads`   | Read   | Gmail-style search in one account or every readable one.        |
 | `read_thread`      | Read   | A thread's messages as plain text, quoted history left out. One that was written but never sent has `draft` true. |
 | `get_open`         | Read   | The conversation you have open in Nimbra, and the ones picked in the list ([The email you have open](#the-email-you-have-open)). |

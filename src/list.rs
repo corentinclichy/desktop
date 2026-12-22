@@ -1055,6 +1055,11 @@ impl Nimbra {
             Some(_) if width - 120. < 60. * 7.4 => (None, past + 1),
             second => (second, past),
         };
+        // The latest message, whose date and start it shows, was never sent. Drafts among a
+        // search's mailboxes says it already.
+        let draft = (self.latest_is_draft(m)
+            && place.as_ref().is_none_or(|(icon, _)| *icon != "draft"))
+        .then(|| t!("list-row-draft"));
         let second = second.map(|(index, label)| {
             (
                 short(self.label_shown(self.account_of(m), &label.name), 18),
@@ -1091,6 +1096,9 @@ impl Nimbra {
         // characters of the row's text.
         let extras =
             13 + tag_chars + if m.thread.is_some() { 3 } else { 0 } + if m.starred { 3 } else { 0 };
+        // On one line it is in the sender's column, whose names give way to it.
+        let draft_chars = draft.as_ref().map_or(0, |word| word.chars().count() + 6);
+        let extras = extras + if text.one_line { 0 } else { draft_chars };
         let extras = (extras as f32 * 7.4 / text.char_w()).ceil() as usize;
         // On one line, and across the window (no split), the paperclip (and an invitation's
         // calendar) is before the time, where it is seen at a glance and always has its room.
@@ -1221,6 +1229,7 @@ impl Nimbra {
                     snoozed: snoozed.as_ref().map(|(name, when)| (*name, when.clone())),
                     scheduled_at,
                     saving,
+                    draft: draft.is_some(),
                     attached,
                 },
                 &shown,
@@ -1402,6 +1411,7 @@ impl Nimbra {
                                 // How many messages, in a pill so it is never read as
                                 // more people ("+2").
                                 let count = m.thread.clone().map(|n| count_pill(t, n));
+                                let draft = draft.map(|word| place_chip(t, "draft", &word));
                                 if text.one_line {
                                     d.child(
                                         div()
@@ -1411,10 +1421,11 @@ impl Nimbra {
                                             .gap(dp(8.))
                                             .w(dp(sender_w))
                                             .child(name)
-                                            .children(count),
+                                            .children(count)
+                                            .children(draft),
                                     )
                                 } else {
-                                    d.child(name).children(count)
+                                    d.child(name).children(count).children(draft)
                                 }
                             })
                             // Filled, like the reader's star. Centred as is: its middle sits
@@ -3946,6 +3957,8 @@ struct RowState {
     scheduled_at: Option<i64>,
     /// Its draft being saved.
     saving: bool,
+    /// Its latest message was never sent (`latest_is_draft`).
+    draft: bool,
     attached: Attached,
 }
 
@@ -3974,6 +3987,15 @@ impl Nimbra {
         self.pane == Pane::List && self.panes_claim_a11y_focus()
     }
 
+    /// Whether row `m` says its latest message is a draft (`tally::latest_is_draft`), whoever
+    /// saved it: here, an assistant or another mail app. Not in Drafts and Scheduled, where
+    /// each row is one, nor for a reply on its way, whose draft the server still lists.
+    pub(super) fn latest_is_draft(&self, m: &Mail) -> bool {
+        !matches!(self.mailbox.base(), View::Drafts | View::Scheduled)
+            && crate::tally::latest_is_draft(&m.message_labels, m.listed_in)
+            && !self.has_on_its_way(m)
+    }
+
     /// Row `m` in words, as a screen reader says it: how it stands (unread, starred,
     /// snoozed…), who, what, when, how many messages, what is attached, the labels it
     /// `shows`, and how it starts. Mail content goes in as placeables, never as a key.
@@ -3981,6 +4003,9 @@ impl Nimbra {
         let mut parts: Vec<String> = Vec::new();
         if state.saving {
             parts.push(t!("list-saving-to-drafts").to_string());
+        }
+        if state.draft {
+            parts.push(t!("list-row-draft").to_string());
         }
         if m.unread {
             parts.push(t!("list-row-unread-a11y").to_string());
