@@ -2065,13 +2065,7 @@ impl Nimbra {
                     // In the lists first, so the notification opens a thread that is there.
                     this.arrived(&account, rows, cx);
                     if let Some((news, faces)) = alerts {
-                        deliver_new_mail(
-                            &this.settings,
-                            &account,
-                            &news,
-                            &faces,
-                            crate::notify::show_from,
-                        );
+                        this.tell_new_mail(&account, &news, &faces, cx);
                     }
                 })
                 .ok();
@@ -2318,13 +2312,7 @@ impl Nimbra {
                         // In All inboxes first, so the notification opens a thread that is there.
                         this.arrived(&id, rows, cx);
                         if let Some((news, faces)) = alerts {
-                            deliver_new_mail(
-                                &this.settings,
-                                &id,
-                                &news,
-                                &faces,
-                                crate::notify::show_from,
-                            );
+                            this.tell_new_mail(&id, &news, &faces, cx);
                         }
                         if this.settings.notifications {
                             // Back from a snooze, as when the account is the one shown.
@@ -4860,6 +4848,29 @@ fn first_messages_page(
         counts,
         next_page,
     })
+}
+
+impl Nimbra {
+    /// Tells about an account's new mail: at the Mac's notch when that is on and there is
+    /// one (`notch`), with the notifications kept in Notification Center without a banner,
+    /// and with the system's banners otherwise.
+    pub(super) fn tell_new_mail(
+        &self,
+        account: &str,
+        news: &nimbra_core::notifying::NewMail,
+        faces: &[Option<Vec<u8>>],
+        cx: &mut Context<Self>,
+    ) {
+        let show = if super::notch::tell(&self.settings, account, news, faces, cx) {
+            if self.settings.notify_sound {
+                crate::notify::preview_sound();
+            }
+            crate::notify::show_quietly
+        } else {
+            crate::notify::show_from
+        };
+        deliver_new_mail(&self.settings, account, news, faces, show);
+    }
 }
 
 /// Each feed produces a batch for just one account, including its overflow count.

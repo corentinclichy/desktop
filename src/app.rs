@@ -139,6 +139,9 @@ use labels::*;
 // The newsletter question (`crate::news`).
 #[path = "news_sheet.rs"]
 mod news_sheet;
+// New mail at the Mac's notch, in place of the system's banner.
+#[path = "notch.rs"]
+mod notch;
 use news_sheet::NewsSheet;
 
 #[path = "threads.rs"]
@@ -2795,6 +2798,11 @@ impl Nimbra {
         }
         if screen == "offline" {
             this.offline = true;
+        }
+        // NIMBRA_SCREEN=notch: new mail at the Mac's notch, a moment after the window is up;
+        // notch-code, a sign-in code; notch-many, three at once.
+        if screen.starts_with("notch") {
+            this.sample_at_the_notch(screen.clone(), cx);
         }
         // NIMBRA_SCREEN=queue: the action queue as the design has it, Actions open;
         // queue-offline, offline with what waits; queue-detail, on the move's threads

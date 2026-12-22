@@ -574,6 +574,9 @@ settings-notify-all-folders-detail = Your own folders and labels too. Never Spam
 settings-sound = Play a sound
 settings-sound-hear = Hear it
 settings-notification-pictures = Show sender pictures
+# macOS, on a Mac whose screen has a notch: new mail grows out of it, in place of a banner.
+settings-notch = Show new mail at the notch
+settings-notch-detail = In place of a banner. It still goes to Notification Center.
 # The group of switches for the buttons on a new mail's notification.
 settings-notification-buttons = Notification buttons
 settings-badge = Badge app icon

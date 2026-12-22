@@ -296,8 +296,81 @@ impl Nimbra {
                 .background_executor()
                 .spawn(async move { mailbox::faces_of(&named, pictures.as_ref()) })
                 .await;
-            this.update(cx, |this, _| this.tell_sample_mail(&account, &news, &faces))
-                .ok();
+            this.update(cx, |this, cx| {
+                this.tell_sample_mail(&account, &news, &faces, cx)
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// NIMBRA_SCREEN=notch, notch-code and notch-many: made-up new mail at the Mac's notch.
+    pub(super) fn sample_at_the_notch(&self, screen: String, cx: &mut Context<Self>) {
+        let made =
+            |id: &str, sender: &str, address: &str, subject: &str, snippet: &str| mail::Summary {
+                id: id.into(),
+                sender: sender.into(),
+                sender_address: address.into(),
+                brand_domain: None,
+                authenticity: Default::default(),
+                subject: subject.into(),
+                snippet: snippet.into(),
+                timestamp_ms: 0,
+                message_count: 1,
+                unread: true,
+                starred: false,
+                labels: vec!["INBOX".into(), "UNREAD".into()],
+                message_labels: Vec::new(),
+                senders: vec![address.into()],
+                message_ids: Vec::new(),
+                has_attachments: Some(false),
+                has_invite: Some(false),
+                people: Vec::new(),
+            };
+        let mira = made(
+            "notch-1",
+            "Mira Halloran",
+            "mira@example.com",
+            "Lunch on Thursday?",
+            "I found a small place by the river that does proper soup. Does 12:30 work for you?",
+        );
+        let code = made(
+            "notch-2",
+            "Harbor Bank",
+            "no-reply@example.org",
+            "Your sign-in code",
+            "Your sign-in code is 482913. It expires in ten minutes.",
+        );
+        let theo = made(
+            "notch-3",
+            "Theo Park",
+            "theo@example.net",
+            "Photos from Sunday",
+            "Forty of them, and at least three are in focus.",
+        );
+        let named = match screen.as_str() {
+            "notch-code" => vec![code],
+            "notch-many" => vec![mira, code, theo],
+            _ => vec![mira],
+        };
+        let news = nimbra_core::notifying::NewMail {
+            fresh: named.iter().map(|mail| mail.id.clone()).collect(),
+            named,
+            more: 0,
+        };
+        let account = self.account_id.clone();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(2500))
+                .await;
+            let faces = vec![None; news.named.len()];
+            this.update(cx, |this, cx| {
+                // With Spaces, the sample's own arrival, which can be opened and archived.
+                if !this.deliver_sample_mail(cx) {
+                    this.tell_new_mail(&account, &news, &faces, cx);
+                }
+            })
+            .ok();
         })
         .detach();
     }
@@ -308,15 +381,12 @@ impl Nimbra {
         account: &str,
         news: &nimbra_core::notifying::NewMail,
         faces: &[Option<Vec<u8>>],
+        cx: &mut Context<Self>,
     ) {
+        #[cfg(test)]
+        let _ = cx;
         #[cfg(not(test))]
-        mailbox::deliver_new_mail(
-            &self.settings,
-            account,
-            news,
-            faces,
-            crate::notify::show_from,
-        );
+        self.tell_new_mail(account, news, faces, cx);
         #[cfg(test)]
         mailbox::deliver_new_mail(&self.settings, account, news, faces, |id, _, _, _, _| {
             TOLD.with(|told| told.borrow_mut().push(id.to_string()))

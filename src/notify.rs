@@ -330,20 +330,31 @@ pub fn show_while_active() {
 
     // Banner, list (Notification Center) and sound.
     const PRESENT: usize = (1 << 4) | (1 << 3) | (1 << 1);
+    // One kept quiet (`show_quietly`) only goes to the list.
+    const LIST: usize = 1 << 3;
 
     extern "C" fn will_present(
         _: &AnyObject,
         _: Sel,
         _center: *mut AnyObject,
-        _notification: *mut AnyObject,
+        notification: *mut AnyObject,
         handler: *mut AnyObject,
     ) {
         if handler.is_null() {
             return;
         }
         let handler = handler as *mut block2::Block<dyn Fn(usize)>;
-        // SAFETY: the framework passes a live completion block taking the options.
-        unsafe { (*handler).call((PRESENT,)) };
+        // SAFETY: the framework passes a live UNNotification and a completion block taking
+        // the options.
+        unsafe {
+            let request: *mut AnyObject = msg_send![notification, request];
+            let content: *mut AnyObject = msg_send![request, content];
+            let quiet = !content.is_null() && {
+                let level: usize = msg_send![content, interruptionLevel];
+                level == PASSIVE
+            };
+            (*handler).call((if quiet { LIST } else { PRESENT },));
+        }
     }
 
     // May be called on any thread: it only reads the response and posts an event.
@@ -676,6 +687,7 @@ pub async fn send_test(sound: bool) -> TestStatus {
         &t!("settings-guide-sample"),
         sound,
         None,
+        Loudness::Banner,
         Some(done),
     );
     answer.await.unwrap_or(TestStatus::Failed)
@@ -698,16 +710,39 @@ pub struct Sender<'a> {
 /// Messages; without it, the picture shows beside the text.
 #[cfg(target_os = "macos")]
 pub fn show_from(id: &str, title: &str, body: &str, sound: bool, sender: Option<Sender<'_>>) {
-    submit(id, title, body, sound, sender, None);
+    submit(id, title, body, sound, sender, Loudness::Banner, None);
+}
+
+/// As `show_from`, but only in Notification Center, with no banner and no sound: the mail
+/// is shown some other way (`notch`).
+#[cfg(target_os = "macos")]
+pub fn show_quietly(id: &str, title: &str, body: &str, _sound: bool, sender: Option<Sender<'_>>) {
+    submit(id, title, body, false, sender, Loudness::ListOnly, None);
+}
+
+#[cfg(not(target_os = "macos"))]
+pub use show_from as show_quietly;
+
+/// UNNotificationInterruptionLevelPassive.
+#[cfg(target_os = "macos")]
+const PASSIVE: usize = 0;
+
+#[cfg(target_os = "macos")]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Loudness {
+    Banner,
+    ListOnly,
 }
 
 #[cfg(target_os = "macos")]
+#[allow(clippy::too_many_arguments)]
 fn submit(
     id: &str,
     title: &str,
     body: &str,
     sound: bool,
     sender: Option<Sender<'_>>,
+    loudness: Loudness,
     done: Option<futures::channel::oneshot::Sender<TestStatus>>,
 ) {
     use objc2::runtime::AnyObject;
@@ -725,6 +760,9 @@ fn submit(
         }
         let _: () = msg_send![content, setTitle: ns_string(title)];
         let _: () = msg_send![content, setBody: ns_string(body)];
+        if loudness == Loudness::ListOnly {
+            let _: () = msg_send![content, setInterruptionLevel: PASSIVE];
+        }
         if sound {
             // Nimbra's own chime (from assets/sounds, installed by `mail_sound`), or the
             // system's when the app has none.

@@ -10180,7 +10180,31 @@ impl SettingsWindow {
                 })
             })
             .collect();
-        rows.extend([about_row, sound_row, pictures_row, badge_row]);
+        rows.extend([about_row, sound_row, pictures_row]);
+        #[cfg(target_os = "macos")]
+        if super::notch::supported() {
+            let at_notch = super::notch::enabled();
+            rows.push(self.setting_row(
+                t,
+                setting!(
+                    Notifications,
+                    "notch",
+                    "settings-notch",
+                    "settings-notch-detail",
+                    keywords = ["dynamic island", "banner"]
+                ),
+                |id| {
+                    if on {
+                        self.toggle_control(t, id, at_notch, cx, move |_| {
+                            super::notch::set_enabled(!at_notch)
+                        })
+                    } else {
+                        self.disabled_toggle(t, id, at_notch, cx)
+                    }
+                },
+            ));
+        }
+        rows.push(badge_row);
         #[cfg(target_os = "macos")]
         rows.push(menu_bar_row);
         rows.push(counts_row);
