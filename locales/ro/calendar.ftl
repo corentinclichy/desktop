@@ -1,0 +1,311 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = E-mailuri
+calendar-side-calendar = Calendar
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Calendar, { $n } invitație fără răspuns
+        [few] Calendar, { $n } invitații fără răspuns
+       *[other] Calendar, { $n } de invitații fără răspuns
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Toate spațiile
+calendar-month-before = Luna anterioară
+calendar-month-after = Luna următoare
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Calendarele ascunse apar ca „Ocupat”.
+# Opens Settings › Calendar.
+calendar-add = Adaugă un calendar
+
+## The page
+
+calendar-new-event = Eveniment nou
+calendar-today = Azi
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Zilele afișate
+calendar-day = Zi
+calendar-week = Săptămână
+calendar-month = Lună
+calendar-day-before = Ziua anterioară
+calendar-day-after = Ziua următoare
+calendar-week-before = Săptămâna anterioară
+calendar-week-after = Săptămâna următoare
+calendar-week-number = Săptămâna { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Niciun eveniment
+        [one] { $n } eveniment
+        [few] { $n } evenimente
+       *[other] { $n } de evenimente
+    }
+# Events or guests there is no room for.
+calendar-more = încă { $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Ocupat
+calendar-untitled = Fără titlu
+calendar-not-answered = Fără răspuns
+
+## Connecting an account
+
+calendar-connect-title = Calendarul dvs., lângă e-mailuri
+calendar-connect-detail = Conectați calendarele pe care le aveți deja. Nimbra comunică direct cu ele, iar evenimentele rămân pe acest computer și în contul dvs.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Conectează { $service }
+calendar-connecting = Finalizați conectarea la { $service } în browser.
+calendar-connect-failed = Conectarea la { $service } nu a reușit. Încercați din nou.
+calendar-connect-sample = Acesta este calendarul demonstrativ. Deschideți Nimbra cu propriile e-mailuri pentru a vă conecta calendarul.
+calendar-cancel = Anulează
+calendar-try-again = Încearcă din nou
+calendar-trouble-signed-out = Acest calendar este deconectat. Conectați-vă din nou pentru a vedea noutățile.
+calendar-trouble-offline = Offline. Calendarul este afișat așa cum era.
+calendar-trouble-busy = Furnizorul i-a cerut aplicației Nimbra să încetinească. Calendarul va fi recitit peste câteva minute.
+calendar-trouble-no-client = Această versiune de Nimbra nu se poate conecta încă la acel calendar.
+calendar-trouble-other = Acest calendar nu a putut fi citit. Este afișat așa cum era.
+
+## An event
+
+calendar-close = Închide
+calendar-edit = Editează
+calendar-delete = Șterge
+calendar-going = Participați?
+calendar-yes = Da
+calendar-maybe = Poate
+calendar-no = Nu
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = De fiecare dată
+calendar-this-time = Doar de data aceasta
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Răspunde pe { $service }
+# A guest who has not answered.
+calendar-waiting = În așteptare
+calendar-organizer = Organizează
+calendar-people =
+    { $n ->
+        [one] { $n } invitat
+        [few] { $n } invitați
+       *[other] { $n } de invitați
+    }
+calendar-count-yes = { $n } da
+calendar-count-waiting = { $n } în așteptare
+calendar-starts-in =
+    { $n ->
+        [0] Începe acum
+       *[other] Începe în { $n } min
+    }
+calendar-under-way = În desfășurare
+calendar-join = Alătură-te
+calendar-reminder-start = Memento la început
+calendar-reminder-minutes =
+    { $n ->
+        [one] Memento cu { $n } minut înainte
+        [few] Memento cu { $n } minute înainte
+       *[other] Memento cu { $n } de minute înainte
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Memento cu { $n } oră înainte
+        [few] Memento cu { $n } ore înainte
+       *[other] Memento cu { $n } de ore înainte
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Memento cu { $n } zi înainte
+        [few] Memento cu { $n } zile înainte
+       *[other] Memento cu { $n } de zile înainte
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Mutare cerută: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Nu aveți nimic la ora aceea
+calendar-busy-then = Aveți deja ceva la ora aceea
+calendar-overlaps = Se suprapune cu { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Care dintre ele?
+calendar-delete-this = Doar acesta
+calendar-delete-all = Toate
+
+## An invitation in an email
+
+calendar-on-your-calendar = În calendarul dvs.
+calendar-show-the-day = Afișează ziua
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = În calendarul adresei { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Acest e-mail nu spune la ce dată se referă. Răspundeți din calendar.
+
+## The form
+
+calendar-edit-event = Editează evenimentul
+calendar-title = Titlu
+calendar-start = Începe
+calendar-end = Se termină
+calendar-calendar = Calendar
+calendar-invite-people = Invită persoane
+calendar-remove-guest = Elimină { $name }
+calendar-nobody-by-that-name = Scrieți o adresă completă pentru a invita altă persoană.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Alegeți la cine vă referiți înainte de a invita.
+calendar-place = Loc sau link
+calendar-add-video = Adaugă un link video
+calendar-notes = Note
+calendar-repeat = Repetare
+calendar-repeat-never = Nu se repetă
+calendar-repeat-daily = În fiecare zi
+calendar-repeat-weekdays = În fiecare zi lucrătoare
+calendar-repeat-weekly = În fiecare săptămână
+calendar-repeat-monthly = În fiecare lună
+calendar-repeat-yearly = În fiecare an
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } h
+calendar-hours-minutes = { $hours } h { $minutes }
+calendar-guests-get-email = Invitații primesc un e-mail la care pot răspunde.
+calendar-gets-cancellation = { $name } va primi anunțul de anulare.
+calendar-get-cancellations =
+    { $n ->
+        [one] { $n } invitat va primi anunțul de anulare.
+        [few] { $n } invitați vor primi anunțul de anulare.
+       *[other] { $n } de invitați vor primi anunțul de anulare.
+    }
+calendar-all-get-cancellation = Invitații vor primi anunțul de anulare.
+calendar-save = Salvează
+calendar-send-update = Trimite actualizarea
+calendar-invite-one = Invită pe { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Invită { $n } persoană
+        [few] Invită { $n } persoane
+       *[other] Invită { $n } de persoane
+    }
+calendar-none-writable = Niciunul dintre calendarele dvs. nu acceptă evenimente noi.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Acceptă și mută { $title }
+calendar-say-yes-and-ask = Acceptă și cere mutarea: { $title }
+calendar-suggest-another-time = Stabilește altă oră cu { $name }
+calendar-ask-title = Cerere către { $name }: altă oră pentru { $title }
+calendar-move-title = Mută { $title }
+calendar-next-free-times = Următoarele ore libere, în toate calendarele
+calendar-still-overlaps = Încă se suprapune cu { $title }
+calendar-show-on-week = Afișează în săptămână
+calendar-pick-room-for-both = Alegeți o oră care lasă loc pentru amândouă.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } va primi un e-mail care propune { $time }.
+calendar-nobody-told = Nu sunt alți invitați, așa că nu este anunțat nimeni.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } invitat va primi noua oră.
+        [few] { $n } invitați vor primi noua oră.
+       *[other] { $n } de invitați vor primi noua oră.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } va primi răspunsul „da”.
+calendar-yes-by-hand = { $name } încă vă așteaptă răspunsul: trimiteți-l după ce pleacă acest mesaj.
+calendar-send = Trimite
+calendar-move = Mută
+calendar-yes-and-move = Acceptă și mută
+calendar-ask-to = Către { $address }
+calendar-ask-from = De la { $address }
+calendar-improve = Îmbunătățește
+calendar-improving = Se îmbunătățește…
+calendar-help-cut = Răspunsul a fost întrerupt. Mesajul dvs. a rămas așa cum era.
+calendar-ask-failed = E-mailul nu a putut fi scris. Nu s-a trimis nimic.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Mesajul nu menționează ora { $time }.
+calendar-no-free-time = Nu există ore libere în jurul acelei date.
+calendar-not-all-read = Nu toate calendarele dvs. au putut fi citite pentru ziua aceea.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Am putea muta { $title }?
+calendar-ask-hello = Bună, { $name },
+calendar-ask-invited = Mulțumesc pentru invitația la „{ $title }”, { $day }, la { $time }. Am deja altceva la ora aceea.
+calendar-ask-accepted = Mi-a apărut altceva { $day }, la { $time }, exact în același timp cu „{ $title }”.
+calendar-ask-offer = Am putea muta întâlnirea pe { $day }, la { $time }?
+calendar-ask-offer-same-day = Am putea muta întâlnirea în aceeași zi, la { $time }?
+calendar-ask-thanks = Mulțumesc,
+
+## The Undo pill, and what went wrong
+
+calendar-added = S-a adăugat { $title }
+calendar-saved = S-a salvat { $title }
+calendar-moved = S-a mutat { $title }
+calendar-deleted = S-a șters { $title }
+calendar-invited-one = Invitație trimisă către { $name }
+calendar-invited-many =
+    { $n ->
+        [one] Invitație trimisă către { $n } persoană
+        [few] Invitație trimisă către { $n } persoane
+       *[other] Invitație trimisă către { $n } de persoane
+    }
+calendar-answered = Răspuns trimis
+calendar-said-yes = { $name } va primi răspunsul „da”
+calendar-said-maybe = { $name } va primi răspunsul „poate”
+calendar-said-no = { $name } va primi răspunsul „nu”
+calendar-asked = Cerere de mutare către { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Nici răspunsul „da” nu a fost trimis.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Răspunsul „da” nu a fost trimis: răspundeți la invitație după ce pleacă acel mesaj.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra s-a închis înainte ca ultima modificare la { $title } să ajungă în calendar. Verificați evenimentul.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra s-a închis înainte ca ultimele modificări la { $title } și la încă { $n } eveniment să ajungă în calendar. Verificați-le.
+        [few] Nimbra s-a închis înainte ca ultimele modificări la { $title } și la încă { $n } evenimente să ajungă în calendar. Verificați-le.
+       *[other] Nimbra s-a închis înainte ca ultimele modificări la { $title } și la încă { $n } de evenimente să ajungă în calendar. Verificați-le.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = Nu ați salvat încă { $title }.
+calendar-open-again = Redeschide
+calendar-change-gone = Evenimentul nu mai este în calendar.
+calendar-change-outdated = Evenimentul s-a schimbat între timp. Uitați-vă din nou la el, apoi faceți modificarea.
+calendar-change-refused = Acel calendar nu vă permite această modificare.
+calendar-change-offline = Offline: calendarul nu a fost modificat.
+calendar-change-failed = Calendarul nu a acceptat modificarea. Încercați din nou.
+# The answer never came back.
+calendar-change-unsure = Calendarul nu a confirmat dacă a acceptat modificarea. Este recitit acum.
+calendar-change-signed-out = Deconectat: calendarul nu a fost modificat. Conectați-vă mai întâi din nou.
+calendar-change-busy = Deocamdată calendarul nu mai acceptă modificări. Încercați din nou peste câteva minute.
+calendar-disconnect-failed = Contul nu mai este în Nimbra, dar nu s-a putut șterge tot ce era păstrat din el.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Calendare conectate
+settings-calendar-count =
+    { $n ->
+        [one] { $n } calendar
+        [few] { $n } calendare
+       *[other] { $n } de calendare
+    }
+settings-calendar-remove = Elimină
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra uită acest cont. Evenimentele rămân în contul { $service }.
+settings-calendar-connect = Conectează un calendar
+settings-calendar-connect-button = Conectează
+settings-calendar-google = Google Calendar
+settings-calendar-google-detail = Un cont Gmail sau Google Workspace
+settings-calendar-microsoft = Microsoft 365 și Outlook
+settings-calendar-microsoft-detail = Un cont Microsoft de serviciu, școlar sau personal
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Un cont Zoho Mail sau Zoho Workplace
+settings-calendar-space = Spațiul fiecărui cont
+settings-calendar-space-detail = Evenimentele lui apar acolo. În celelalte spații apar doar ca „Ocupat”.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = rezervat pentru pagina calendarului
+
+## The sample calendar's calendars
+
+calendar-sample-team = Echipă
+calendar-sample-launches = Lansări
+calendar-sample-studio = Studio
+calendar-sample-personal = Personal
+calendar-sample-holidays = Sărbători

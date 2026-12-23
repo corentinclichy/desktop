@@ -1,0 +1,284 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = 메일
+calendar-side-calendar = 캘린더
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+       *[other] 캘린더, 응답하지 않은 초대 { $n }개
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = 모든 스페이스
+calendar-month-before = 이전 달
+calendar-month-after = 다음 달
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = 숨긴 캘린더는 ‘바쁨’으로 표시됩니다.
+# Opens Settings › Calendar.
+calendar-add = 캘린더 추가
+
+## The page
+
+calendar-new-event = 새로운 일정
+calendar-today = 오늘
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = 표시 기간
+calendar-day = 일
+calendar-week = 주
+calendar-month = 월
+calendar-day-before = 이전 날짜
+calendar-day-after = 다음 날짜
+calendar-week-before = 이전 주
+calendar-week-after = 다음 주
+calendar-week-number = { $n }주차
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] 일정 없음
+       *[other] 일정 { $n }개
+    }
+# Events or guests there is no room for.
+calendar-more = +{ $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = 바쁨
+calendar-untitled = 제목 없음
+calendar-not-answered = 미응답
+
+## Connecting an account
+
+calendar-connect-title = 메일 옆에서 바로 보는 내 캘린더
+calendar-connect-detail = 이미 사용 중인 캘린더를 연결하십시오. Nimbra가 캘린더와 직접 통신하며, 일정은 이 컴퓨터와 사용자의 계정에만 보관됩니다.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = { $service } 연결
+calendar-connecting = 브라우저에서 { $service } 로그인을 완료하십시오.
+calendar-connect-failed = { $service }에 로그인하지 못했습니다. 다시 시도하십시오.
+calendar-connect-sample = 샘플 캘린더입니다. 내 캘린더를 연결하려면 내 메일 계정으로 Nimbra를 여십시오.
+calendar-cancel = 취소
+calendar-try-again = 다시 시도
+calendar-trouble-signed-out = 이 캘린더에서 로그아웃되었습니다. 새로운 내용을 보려면 다시 로그인하십시오.
+calendar-trouble-offline = 오프라인 상태입니다. 마지막으로 불러온 캘린더를 표시합니다.
+calendar-trouble-busy = 제공업체에서 Nimbra에 속도를 늦추도록 요청했습니다. 몇 분 후에 다시 불러옵니다.
+calendar-trouble-no-client = 이 버전의 Nimbra는 아직 이 캘린더에 로그인할 수 없습니다.
+calendar-trouble-other = 이 캘린더를 불러오지 못했습니다. 마지막으로 불러온 내용을 표시합니다.
+
+## An event
+
+calendar-close = 닫기
+calendar-edit = 편집
+calendar-delete = 삭제
+calendar-going = 참석하시겠습니까?
+calendar-yes = 참석
+calendar-maybe = 미정
+calendar-no = 불참
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = 모든 회차
+calendar-this-time = 이번 회차만
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = { $service }에서 응답
+# A guest who has not answered.
+calendar-waiting = 응답 대기
+calendar-organizer = 주최자
+calendar-people =
+    { $n ->
+       *[other] 참석자 { $n }명
+    }
+calendar-count-yes = 참석 { $n }명
+calendar-count-waiting = 응답 대기 { $n }명
+calendar-starts-in =
+    { $n ->
+        [0] 지금 시작
+       *[other] { $n }분 후 시작
+    }
+calendar-under-way = 진행 중
+calendar-join = 참여
+calendar-reminder-start = 시작할 때 알림
+calendar-reminder-minutes =
+    { $n ->
+       *[other] { $n }분 전 알림
+    }
+calendar-reminder-hours =
+    { $n ->
+       *[other] { $n }시간 전 알림
+    }
+calendar-reminder-days =
+    { $n ->
+       *[other] { $n }일 전 알림
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = 시간 변경 요청함: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = 이 시간은 비어 있습니다
+calendar-busy-then = 이 시간에는 다른 일정이 있습니다
+calendar-overlaps = “{ $title }” 일정과 겹칩니다
+# Which times of a repeating event to delete.
+calendar-delete-which = 어떤 회차를 삭제하겠습니까?
+calendar-delete-this = 이 회차만
+calendar-delete-all = 모든 회차
+
+## An invitation in an email
+
+calendar-on-your-calendar = 내 캘린더에 있음
+calendar-show-the-day = 해당 날짜 보기
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = { $address }의 캘린더에 있음
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = 이 이메일만으로는 어느 회차인지 알 수 없습니다. 캘린더에서 응답하십시오.
+
+## The form
+
+calendar-edit-event = 일정 편집
+calendar-title = 제목
+calendar-start = 시작
+calendar-end = 종료
+calendar-calendar = 캘린더
+calendar-invite-people = 참석자 초대
+calendar-remove-guest = { $name }님 제외
+calendar-nobody-by-that-name = 새로운 사람을 초대하려면 이메일 주소 전체를 입력하십시오.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = 초대할 사람을 먼저 선택하십시오.
+calendar-place = 장소 또는 링크
+calendar-add-video = 화상 회의 링크 추가
+calendar-notes = 메모
+calendar-repeat = 반복
+calendar-repeat-never = 반복 안 함
+calendar-repeat-daily = 매일
+calendar-repeat-weekdays = 평일마다
+calendar-repeat-weekly = 매주
+calendar-repeat-monthly = 매월
+calendar-repeat-yearly = 매년
+# How long an event is, beside its end.
+calendar-minutes = { $n }분
+calendar-hours = { $n }시간
+calendar-hours-minutes = { $hours }시간 { $minutes }분
+calendar-guests-get-email = 참석자는 바로 응답할 수 있는 이메일을 받습니다.
+calendar-gets-cancellation = { $name }님에게 일정 취소를 알립니다.
+calendar-get-cancellations = 참석자 { $n }명에게 일정 취소를 알립니다.
+calendar-all-get-cancellation = 모든 참석자에게 일정 취소를 알립니다.
+calendar-save = 저장
+calendar-send-update = 업데이트 보내기
+calendar-invite-one = { $name }님 초대
+calendar-invite-many =
+    { $n ->
+       *[other] { $n }명 초대
+    }
+calendar-none-writable = 새로운 일정을 추가할 수 있는 캘린더가 없습니다.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = 참석으로 응답하고 “{ $title }” 시간 변경
+calendar-say-yes-and-ask = 참석으로 응답하고 “{ $title }” 시간 변경 요청
+calendar-suggest-another-time = { $name }님에게 다른 시간 요청
+calendar-ask-title = { $name }님에게 “{ $title }” 시간 변경 요청
+calendar-move-title = “{ $title }” 시간 변경
+calendar-next-free-times = 다음 빈 시간(모든 캘린더 확인됨)
+calendar-still-overlaps = 아직 “{ $title }” 일정과 겹칩니다
+calendar-show-on-week = 주간 보기로 표시
+calendar-pick-room-for-both = 두 일정이 겹치지 않는 시간을 선택하십시오.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name }님에게 { $time }에 가능한지 묻는 이메일을 보냅니다.
+calendar-nobody-told = 다른 참석자가 없으므로 아무에게도 알리지 않습니다.
+calendar-guests-told =
+    { $n ->
+       *[other] 참석자 { $n }명에게 새로운 시간을 알립니다.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name }님에게 참석한다고 알립니다.
+calendar-yes-by-hand = { $name }님이 아직 응답을 기다리고 있습니다. 이 메시지가 전송된 다음 응답하십시오.
+calendar-send = 보내기
+calendar-move = 시간 변경
+calendar-yes-and-move = 참석으로 응답하고 변경
+calendar-ask-to = 받는 사람: { $address }
+calendar-ask-from = 보낸 사람: { $address }
+calendar-improve = 다듬기
+calendar-improving = 다듬는 중…
+calendar-help-cut = 답변이 중간에 끊겼습니다. 메시지는 그대로입니다.
+calendar-ask-failed = 이메일을 작성하지 못했습니다. 아무것도 보내지 않았습니다.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = 메시지에 제안한 시간({ $time })이 없습니다.
+calendar-no-free-time = 그 무렵에는 빈 시간이 없습니다.
+calendar-not-all-read = 해당 날짜의 일정을 불러오지 못한 캘린더가 있습니다.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = “{ $title }” 시간을 변경할 수 있을까요?
+calendar-ask-hello = { $name }님, 안녕하세요.
+calendar-ask-invited = { $day } { $time } “{ $title }”에 초대해 주셔서 감사합니다. 그런데 그 시간에는 이미 다른 일정이 있습니다.
+calendar-ask-accepted = { $day } { $time }에 다른 일정이 생겨 “{ $title }” 일정과 겹치게 되었습니다.
+calendar-ask-offer = 대신 { $day } { $time }에 가능하실까요?
+calendar-ask-offer-same-day = 대신 같은 날 { $time }에 가능하실까요?
+calendar-ask-thanks = 감사합니다.
+
+## The Undo pill, and what went wrong
+
+calendar-added = “{ $title }” 일정을 추가했습니다
+calendar-saved = “{ $title }” 일정을 저장했습니다
+calendar-moved = “{ $title }” 일정 시간을 변경했습니다
+calendar-deleted = “{ $title }” 일정을 삭제했습니다
+calendar-invited-one = { $name }님을 초대했습니다
+calendar-invited-many =
+    { $n ->
+       *[other] { $n }명을 초대했습니다
+    }
+calendar-answered = 응답했습니다
+calendar-said-yes = { $name }님에게 참석으로 응답했습니다
+calendar-said-maybe = { $name }님에게 미정으로 응답했습니다
+calendar-said-no = { $name }님에게 불참으로 응답했습니다
+calendar-asked = { $name }님에게 시간 변경 요청 중
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = 참석 응답도 전달되지 않았습니다.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = 참석 응답은 아직 전달되지 않았습니다. 메시지가 전송되면 초대에 응답하십시오.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = “{ $title }” 일정의 마지막 변경 사항이 캘린더에 반영되기 전에 Nimbra가 종료되었습니다. 다시 확인하십시오.
+calendar-left-many =
+    { $n ->
+       *[other] “{ $title }” 및 다른 일정 { $n }개의 마지막 변경 사항이 캘린더에 반영되기 전에 Nimbra가 종료되었습니다. 다시 확인하십시오.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = “{ $title }” 일정이 아직 저장되지 않았습니다.
+calendar-open-again = 다시 열기
+calendar-change-gone = 해당 일정은 더 이상 캘린더에 없습니다.
+calendar-change-outdated = 그사이 일정이 변경되었습니다. 다시 확인한 다음 변경하십시오.
+calendar-change-refused = 이 캘린더에서는 이렇게 변경할 수 없습니다.
+calendar-change-offline = 오프라인 상태이므로 캘린더를 변경하지 않았습니다.
+calendar-change-failed = 변경 사항이 캘린더에 반영되지 않았습니다. 다시 시도하십시오.
+# The answer never came back.
+calendar-change-unsure = 변경 사항이 반영되었는지 캘린더에서 응답이 없었습니다. 다시 불러오는 중입니다.
+calendar-change-signed-out = 로그아웃되어 캘린더를 변경하지 않았습니다. 먼저 다시 로그인하십시오.
+calendar-change-busy = 지금은 캘린더에서 더 이상 변경을 받지 않습니다. 몇 분 후 다시 시도하십시오.
+calendar-disconnect-failed = 계정은 Nimbra에서 제거되었지만, 보관된 데이터 일부를 삭제하지 못했습니다.
+
+## Settings › Calendar
+
+settings-calendar-accounts = 연결된 캘린더
+settings-calendar-count =
+    { $n ->
+       *[other] 캘린더 { $n }개
+    }
+settings-calendar-remove = 제거
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra에서 이 계정을 제거합니다. 일정은 { $service }에 그대로 남습니다.
+settings-calendar-connect = 캘린더 연결
+settings-calendar-connect-button = 연결
+settings-calendar-google = Google 캘린더
+settings-calendar-google-detail = Gmail 또는 Google Workspace 계정
+settings-calendar-microsoft = Microsoft 365 및 Outlook
+settings-calendar-microsoft-detail = 직장, 학교 또는 개인 Microsoft 계정
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Zoho Mail 또는 Zoho Workplace 계정
+settings-calendar-space = 각 계정의 스페이스
+settings-calendar-space-detail = 일정은 해당 스페이스에 표시됩니다. 다른 스페이스에서는 ‘바쁨’으로만 표시됩니다.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = 캘린더 페이지
+
+## The sample calendar's calendars
+
+calendar-sample-team = 팀
+calendar-sample-launches = 출시
+calendar-sample-studio = 스튜디오
+calendar-sample-personal = 개인
+calendar-sample-holidays = 공휴일

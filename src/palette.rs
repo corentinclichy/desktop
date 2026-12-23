@@ -96,6 +96,9 @@ const COMMANDS: &[(&str, &str, bool)] = &[
     // The menu a right-click on the open conversation's row opens, at the row.
     ("context-menu", "list", true),
     ("compose", "draft", false),
+    ("calendar", "calendar", false),
+    ("new-event", "plus", false),
+    ("day-panel", "day-panel", false),
     ("undo", "back", false),
     ("unread-only", "mail-dot", false),
     ("focus-search", "search", false),
@@ -313,7 +316,8 @@ impl Nimbra {
 
     /// The commands, mailboxes and labels `query` finds, and a search of mail for it.
     fn command_rows(&self, query: &str) -> Vec<PaletteRow> {
-        let open = !self.targets().is_empty() && !self.in_scheduled();
+        let on_calendar = self.on_calendar();
+        let open = !on_calendar && !self.targets().is_empty() && !self.in_scheduled();
         let folders = self.targets_in_folders();
         let ai_on = crate::ai::settings::load().ready();
         let row = |icon: &'static str, label: String, key: SharedString, run| PaletteRow {
@@ -329,6 +333,9 @@ impl Nimbra {
         let (mut this, app): (Vec<_>, Vec<_>) = COMMANDS
             .iter()
             .filter(|(_, _, conversation)| open || !conversation)
+            // The mail's list is not on screen beside the calendar.
+            .filter(|(id, _, _)| !on_calendar || !matches!(*id, "unread-only" | "toggle-list"))
+            .filter(|(id, _, _)| !on_calendar || !matches!(*id, "calendar" | "day-panel"))
             // Where the mail is in folders, a label would only move it, as Move to does.
             .filter(|(id, _, _)| !(folders && *id == "label"))
             // Only with someone or a subject to go by.
@@ -402,7 +409,7 @@ impl Nimbra {
         // New Space, among the app's commands.
         let mut app = app;
         // The open label's Edit and Delete, as its menu in the sidebar has them.
-        if let Some(menu) = self.open_label_menu() {
+        if let Some(menu) = self.open_label_menu().filter(|_| !on_calendar) {
             use super::keyboard_menus::SideAction;
             let t = self.theme();
             let hint = self.title(self.mailbox).to_string();
@@ -472,7 +479,12 @@ impl Nimbra {
             }
         }
         let (own, every) = (self.label_holders(false), self.label_holders(true));
-        for sidebar_row in self.sidebar_now().rows() {
+        // Every mailbox, from the calendar too, which has a command of its own.
+        let bar = crate::keyboard::Sidebar {
+            calendar: None,
+            ..self.sidebar_now()
+        };
+        for sidebar_row in bar.rows() {
             let (icon, label, hint) = match &sidebar_row {
                 SidebarRow::AllInboxes => (
                     "inbox",
@@ -510,6 +522,10 @@ impl Nimbra {
                     (icon, title.to_string(), hint)
                 }
                 SidebarRow::Search
+                | SidebarRow::Mail
+                | SidebarRow::Calendar
+                | SidebarRow::OneCalendar { .. }
+                | SidebarRow::AddCalendar
                 | SidebarRow::Spaces
                 | SidebarRow::Settings
                 | SidebarRow::Section(_) => continue,

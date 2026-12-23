@@ -9,6 +9,7 @@ Nimbra speaks English, German, French, Spanish, Italian, Portuguese (Brazil and 
 - [Desktop widgets](#desktop-widgets)
 - [Reading](#reading)
 - [Spaces](#spaces)
+- [Calendar](#calendar)
 - [Organising](#organising)
 - [Snooze and reminders](#snooze-and-reminders)
 - [Blocking senders](#blocking-senders)
@@ -23,6 +24,7 @@ Nimbra speaks English, German, French, Spanish, Italian, Portuguese (Brazil and 
 - **Block senders.** Their mail goes straight to a Blocked label and never notifies. It uses the same label as Spark, so a list kept there carries on.
 - **Every account in one place.** Several Gmail, Microsoft, IMAP and JMAP accounts, All inboxes merged newest first, one search across every account (or just the ones you pick), and replies that go out from the right address. Nimbra opens again on the account and mailbox you left.
 - **Spaces.** Group your accounts into Spaces, such as Work and Personal, each with its own sidebar, All inboxes, search and From menu, and switch between them with a click, a two-finger swipe or ⌃1 to ⌃9. A muted Space stays quiet; see [Spaces](#spaces).
+- **Your calendar, beside your mail.** Google, Microsoft and Zoho calendars, work and personal together: see your day next to an email, invite people, answer an invitation where you read it, and move a meeting that overlaps another. See [Calendar](#calendar).
 - **Conversations that read well.** Every message folds to one line, the latest included, and can show newest first. Emails you have read, and the ones next to the open conversation, open at once. People show their profile picture instead of initials, from Apple Contacts, brand logos (BIMI) and, once you turn them on, Gravatar, company sites or Google's copy of their icons, in the order you choose.
 - **Find people fast.** As you type a name in search, People offers the people you write with (and your Apple Contacts, when on); picking one, or typing `with:` and an address, finds all mail with them.
 - **Apple Contacts, if you want it** (on the Mac). Off by default; turned on in Settings › Privacy & Security, it suggests your contacts as you write and shows their photos. Read on this Mac and never sent anywhere.
@@ -94,6 +96,24 @@ Switch with a click on the switcher, a two-finger swipe across the sidebar, ⌃1
 Every account still gets its mail and notifies, whichever Space is shown. A dot on the switcher shows which other Spaces have unread mail. **Mute notifications** in a Space's right-click menu silences its accounts and leaves them out of the Dock badge; its dot turns grey.
 
 Right-click a Space to rename it, pick its icon and color, mute it or delete it; deleting a Space moves its accounts to the first Space and deletes no mail. **Settings › Spaces** lists them all: drag accounts between Spaces there, and the Spaces into order. An account's page in **Settings › Accounts** also picks its Space. A new, empty Space offers to add an account straight into it, or to move one in from another Space. To hide the switcher before you have Spaces, use Home's right-click menu or **Settings › Spaces**. A backup from **Settings › General** keeps your Spaces, and importing one brings them back.
+
+## Calendar
+
+Connect the calendars you already have from **Calendar** in the sidebar or **Settings › Calendar**: Google, Microsoft and Zoho, as many accounts as you like, whether or not their mail is in Nimbra. Your browser opens on the provider's own page, and Nimbra keeps the sign-in in the keychain and a copy of the events, encrypted, on your computer. [Connecting your calendar](accounts.md#calendars) has what each sign-in allows.
+
+`2` opens the calendar in place of the mail, and `1` or `esc` goes back to where you were. It shows a day, a week or a month (`D`, `W`, `M`), `T` comes back to today, and `←` `→` go to the days before and after. Click an event for its details, or `J` and `K` go from one to the next; drag one to move it, and drag over free hours to add one.
+
+**Work and personal together.** The calendar opens on every Space at once. The Space switcher under the sidebar filters it without leaving it: one Space shows its own calendars, and the others' events only as **Busy**, with nothing said of what they are. The same goes for a calendar unticked in the sidebar. **Settings › Calendar** picks the Space of each account; until you do, it is that of the mail account with the same address.
+
+**The day beside your mail.** `D`, or the button at the end of the message's toolbar, opens the day on the right of the conversation, with your next meeting and its **Join** button. `B` there starts an event about the email you are reading: its subject, and whoever wrote it as a guest. In a narrow window it takes the sidebar's place, and showing the sidebar again takes it back; in one too narrow for both, `D` opens the calendar on that day instead.
+
+**Inviting people.** `B`, or **New event**, takes a title, a time (the next free hour, to begin with), guests, a place, notes, a video link where the provider makes them, and whether it repeats. Guests get their provider's own invitation email, and nobody is invited until you press **Invite** (`⌘↵`).
+
+**Invitations.** An invitation in an email says whether you are free then, and has **Yes**, **Maybe** and **No** to answer it. `Y`, `M` and `N` do the same on the calendar; in an email `Y` and `M` do, and `N` adds a private note there as everywhere in the mail. One that is on the calendar of another address than the email's says so, and is answered on the calendar. The answer goes to the organizer after the Undo delay of **Settings › Composing**; `Z` takes it back before that. An invitation to a meeting that repeats is answered for every time of it, unless the email is about one of them; the card says which. Zoho has no way to answer from another app, so an invitation in a Zoho calendar has a button that opens its page there. The number beside **Calendar** counts the invitations waiting for an answer.
+
+**Two meetings at the same time.** An invitation that overlaps something offers to say yes and move the other meeting. Nimbra looks for the next times free on all your calendars, hidden ones too, and prepares what goes with it: your own meeting moves there, and for someone else's, an email asks its organizer for that time. Pick a time with `1`, `2` or `3`, have writing help say it better with **Improve** (once it is set up), and send it with `⌘↵`. Nothing goes out before that, and `Z` takes it back. The yes goes once the email has: if it could not be sent, or waits for the connection, nobody gets a yes and Nimbra says so. **Edit** opens the email in the composer to write it your own way. From there it is a message like any other, so nothing is answered with it: give your yes once it has gone.
+
+Editing changes this one time of an event that repeats; deleting asks whether to delete one or all of them, and says first when guests are told it is cancelled.
 
 ## Organising
 

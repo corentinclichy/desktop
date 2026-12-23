@@ -1,0 +1,299 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Posta
+calendar-side-calendar = Calendario
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Calendario, { $n } invito a cui rispondere
+       *[other] Calendario, { $n } inviti a cui rispondere
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Tutti gli spazi
+calendar-month-before = Mese precedente
+calendar-month-after = Mese successivo
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = I calendari nascosti appaiono come «Occupato».
+# Opens Settings › Calendar.
+calendar-add = Aggiungi un calendario
+
+## The page
+
+calendar-new-event = Nuovo evento
+calendar-today = Oggi
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Giorni mostrati
+calendar-day = Giorno
+calendar-week = Settimana
+calendar-month = Mese
+calendar-day-before = Giorno precedente
+calendar-day-after = Giorno successivo
+calendar-week-before = Settimana precedente
+calendar-week-after = Settimana successiva
+calendar-week-number = Settimana { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Nessun evento
+        [one] { $n } evento
+       *[other] { $n } eventi
+    }
+# Events or guests there is no room for.
+calendar-more =
+    { $n ->
+        [one] { $n } altro
+       *[other] { $n } altri
+    }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Occupato
+calendar-untitled = Senza titolo
+calendar-not-answered = Senza risposta
+
+## Connecting an account
+
+calendar-connect-title = Il tuo calendario, accanto alla posta
+calendar-connect-detail = Collega i calendari che hai già. Nimbra comunica direttamente con loro, e i tuoi eventi restano su questo computer e nel tuo account.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Collega { $service }
+calendar-connecting = Completa l’accesso a { $service } nel browser.
+calendar-connect-failed = L’accesso a { $service } non è riuscito. Riprova.
+calendar-connect-sample = Questo è il calendario di esempio. Apri Nimbra con la tua posta per collegare il tuo.
+calendar-cancel = Annulla
+calendar-try-again = Riprova
+calendar-trouble-signed-out = Questo calendario è disconnesso. Accedi di nuovo per vedere le novità.
+calendar-trouble-offline = Offline. Il calendario è mostrato com’era.
+calendar-trouble-busy = Il fornitore ha chiesto a Nimbra di rallentare. Il calendario verrà riletto tra qualche minuto.
+calendar-trouble-no-client = Questa versione di Nimbra non può ancora accedere a quel calendario.
+calendar-trouble-other = Impossibile leggere questo calendario. È mostrato com’era.
+
+## An event
+
+calendar-close = Chiudi
+calendar-edit = Modifica
+calendar-delete = Elimina
+calendar-going = Parteciperai?
+calendar-yes = Sì
+calendar-maybe = Forse
+calendar-no = No
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Ogni volta
+calendar-this-time = Solo questa volta
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Rispondi su { $service }
+# A guest who has not answered.
+calendar-waiting = In attesa
+calendar-organizer = Organizza
+calendar-people =
+    { $n ->
+        [one] { $n } invitato
+       *[other] { $n } invitati
+    }
+calendar-count-yes = { $n } sì
+calendar-count-waiting = { $n } in attesa
+calendar-starts-in =
+    { $n ->
+        [0] Inizia ora
+       *[other] Inizia tra { $n } min
+    }
+calendar-under-way = In corso
+calendar-join = Partecipa
+calendar-reminder-start = Promemoria all’inizio
+calendar-reminder-minutes =
+    { $n ->
+        [one] Promemoria { $n } minuto prima
+       *[other] Promemoria { $n } minuti prima
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Promemoria { $n } ora prima
+       *[other] Promemoria { $n } ore prima
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Promemoria { $n } giorno prima
+       *[other] Promemoria { $n } giorni prima
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Spostamento richiesto: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Non hai impegni a quell’ora
+calendar-busy-then = Hai già un impegno a quell’ora
+calendar-overlaps = Si sovrappone a { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Quali?
+calendar-delete-this = Solo questo
+calendar-delete-all = Tutti
+
+## An invitation in an email
+
+calendar-on-your-calendar = Nel tuo calendario
+calendar-show-the-day = Mostra il giorno
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = Nel calendario di { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Questa email non dice di quale data si tratta. Rispondi dal tuo calendario.
+
+## The form
+
+calendar-edit-event = Modifica evento
+calendar-title = Titolo
+calendar-start = Inizio
+calendar-end = Fine
+calendar-calendar = Calendario
+calendar-invite-people = Invita persone
+calendar-remove-guest = Rimuovi { $name }
+calendar-nobody-by-that-name = Scrivi un indirizzo completo per invitare un’altra persona.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Scegli chi intendi prima di invitare.
+calendar-place = Luogo o link
+calendar-add-video = Aggiungi un link video
+calendar-notes = Note
+calendar-repeat = Ripeti
+calendar-repeat-never = Non si ripete
+calendar-repeat-daily = Ogni giorno
+calendar-repeat-weekdays = Dal lunedì al venerdì
+calendar-repeat-weekly = Ogni settimana
+calendar-repeat-monthly = Ogni mese
+calendar-repeat-yearly = Ogni anno
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } h
+calendar-hours-minutes = { $hours } h { $minutes }
+calendar-guests-get-email = Gli invitati riceveranno un’email a cui rispondere.
+calendar-gets-cancellation = { $name } riceverà l’avviso di annullamento.
+calendar-get-cancellations = { $n } invitati riceveranno l’avviso di annullamento.
+calendar-all-get-cancellation = I suoi invitati riceveranno l’avviso di annullamento.
+calendar-save = Salva
+calendar-send-update = Invia aggiornamento
+calendar-invite-one = Invita { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Invita { $n } persona
+       *[other] Invita { $n } persone
+    }
+calendar-none-writable = Nessuno dei tuoi calendari accetta nuovi eventi.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Accetta e sposta { $title }
+calendar-say-yes-and-ask = Accetta e chiedi di spostare { $title }
+calendar-suggest-another-time = Chiedi un altro orario a { $name }
+calendar-ask-title = Chiedi a { $name } di spostare { $title }
+calendar-move-title = Sposta { $title }
+calendar-next-free-times = I tuoi prossimi momenti liberi, in tutti i calendari
+calendar-still-overlaps = Si sovrappone ancora a { $title }
+calendar-show-on-week = Mostra nella settimana
+calendar-pick-room-for-both = Scegli un orario che lasci spazio a entrambi.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } riceverà un’email che propone { $time }.
+calendar-nobody-told = Non ci sono altri invitati, quindi nessuno viene avvisato.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } invitato riceverà il nuovo orario.
+       *[other] { $n } invitati riceveranno il nuovo orario.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } riceverà il tuo «sì».
+calendar-yes-by-hand = { $name } aspetta ancora la tua risposta: inviala quando questo messaggio sarà partito.
+calendar-send = Invia
+calendar-move = Sposta
+calendar-yes-and-move = Accetta e sposta
+calendar-ask-to = A { $address }
+calendar-ask-from = Da { $address }
+calendar-improve = Migliora
+calendar-improving = Miglioramento…
+calendar-help-cut = La risposta è stata interrotta. Il tuo messaggio è rimasto com’era.
+calendar-ask-failed = Impossibile scrivere l’email. Non è stato inviato nulla.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Il messaggio non parla delle { $time }.
+calendar-no-free-time = Nessun momento libero in quei giorni.
+calendar-not-all-read = Non è stato possibile leggere tutti i tuoi calendari per quel giorno.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Possiamo spostare { $title }?
+calendar-ask-hello = Ciao { $name },
+calendar-ask-invited = Grazie per l’invito a «{ $title }», { $day } alle { $time }. A quell’ora ho già un impegno.
+calendar-ask-accepted = Mi è capitato un altro impegno { $day } alle { $time }, proprio all’ora di «{ $title }».
+calendar-ask-offer = Ti andrebbe bene invece { $day } alle { $time }?
+calendar-ask-offer-same-day = Ti andrebbe bene lo stesso giorno alle { $time }?
+calendar-ask-thanks = Grazie mille,
+
+## The Undo pill, and what went wrong
+
+calendar-added = Aggiunto: { $title }
+calendar-saved = Salvato: { $title }
+calendar-moved = Spostato: { $title }
+calendar-deleted = Eliminato: { $title }
+calendar-invited-one = Invito inviato a { $name }
+calendar-invited-many =
+    { $n ->
+        [one] Invito inviato a { $n } persona
+       *[other] Invito inviato a { $n } persone
+    }
+calendar-answered = Risposta inviata
+calendar-said-yes = { $name } riceverà il tuo «sì»
+calendar-said-maybe = { $name } riceverà il tuo «forse»
+calendar-said-no = { $name } riceverà il tuo «no»
+calendar-asked = Richiesta di spostamento a { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Nemmeno il tuo «sì» è stato inviato.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Il tuo «sì» non è stato inviato: rispondi all’invito quando quel messaggio sarà partito.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra si è chiuso prima che il calendario ricevesse la tua ultima modifica a { $title }. Controlla l’evento.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra si è chiuso prima che il calendario ricevesse le tue ultime modifiche a { $title } e a { $n } altro evento. Controllali.
+       *[other] Nimbra si è chiuso prima che il calendario ricevesse le tue ultime modifiche a { $title } e a { $n } altri eventi. Controllali.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = Non hai ancora salvato { $title }.
+calendar-open-again = Riapri
+calendar-change-gone = Quell’evento non è più nel calendario.
+calendar-change-outdated = Nel frattempo quell’evento è cambiato. Guardalo di nuovo, poi fai la tua modifica.
+calendar-change-refused = Quel calendario non ti permette questa modifica.
+calendar-change-offline = Offline: il calendario non è stato modificato.
+calendar-change-failed = Il calendario non ha accettato la modifica. Riprova.
+# The answer never came back.
+calendar-change-unsure = Il calendario non ha confermato se ha accettato la modifica. È in corso una nuova lettura.
+calendar-change-signed-out = Disconnesso: il calendario non è stato modificato. Prima accedi di nuovo.
+calendar-change-busy = Per ora il calendario non accetta altre modifiche. Riprova tra qualche minuto.
+calendar-disconnect-failed = L’account non è più in Nimbra, ma non è stato possibile eliminare tutto ciò che ne era salvato.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Calendari collegati
+settings-calendar-count =
+    { $n ->
+        [one] { $n } calendario
+       *[other] { $n } calendari
+    }
+settings-calendar-remove = Rimuovi
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra dimentica questo account. I tuoi eventi restano su { $service }.
+settings-calendar-connect = Collega un calendario
+settings-calendar-connect-button = Collega
+settings-calendar-google = Google Calendar
+settings-calendar-google-detail = Un account Gmail o Google Workspace
+settings-calendar-microsoft = Microsoft 365 e Outlook
+settings-calendar-microsoft-detail = Un account Microsoft di lavoro, scolastico o personale
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Un account Zoho Mail o Zoho Workplace
+settings-calendar-space = Spazio di ogni account
+settings-calendar-space-detail = I suoi eventi appaiono lì. Negli altri spazi risultano solo come «Occupato».
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = un tasto della pagina del calendario
+
+## The sample calendar's calendars
+
+calendar-sample-team = Team
+calendar-sample-launches = Lanci
+calendar-sample-studio = Studio
+calendar-sample-personal = Personale
+calendar-sample-holidays = Festività

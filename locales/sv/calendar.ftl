@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = E-post
+calendar-side-calendar = Kalender
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Kalender, { $n } obesvarad inbjudan
+       *[other] Kalender, { $n } obesvarade inbjudningar
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Alla områden
+calendar-month-before = Föregående månad
+calendar-month-after = Nästa månad
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Dolda kalendrar visas som ”Upptagen”.
+# Opens Settings › Calendar.
+calendar-add = Lägg till en kalender
+
+## The page
+
+calendar-new-event = Ny händelse
+calendar-today = I dag
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Dagar som visas
+calendar-day = Dag
+calendar-week = Vecka
+calendar-month = Månad
+calendar-day-before = Föregående dag
+calendar-day-after = Nästa dag
+calendar-week-before = Föregående vecka
+calendar-week-after = Nästa vecka
+calendar-week-number = Vecka { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Inga händelser
+        [one] { $n } händelse
+       *[other] { $n } händelser
+    }
+# Events or guests there is no room for.
+calendar-more = { $n } till
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Upptagen
+calendar-untitled = Utan titel
+calendar-not-answered = Obesvarad
+
+## Connecting an account
+
+calendar-connect-title = Din kalender, bredvid din e-post
+calendar-connect-detail = Anslut kalendrarna du redan har. Nimbra pratar direkt med dem, och dina händelser stannar på den här datorn och i ditt konto.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Anslut { $service }
+calendar-connecting = Slutför inloggningen med { $service } i webbläsaren.
+calendar-connect-failed = Det gick inte att logga in med { $service }. Försök igen.
+calendar-connect-sample = Det här är exempelkalendern. Öppna Nimbra med din egen e-post för att ansluta din egen.
+calendar-cancel = Avbryt
+calendar-try-again = Försök igen
+calendar-trouble-signed-out = Den här kalendern är utloggad. Logga in igen för att se vad som är nytt.
+calendar-trouble-offline = Offline. Kalendern visas som den var.
+calendar-trouble-busy = Leverantören bad Nimbra att sakta ner. Kalendern läses in igen om några minuter.
+calendar-trouble-no-client = Den här versionen av Nimbra kan inte logga in på den kalendern än.
+calendar-trouble-other = Kalendern kunde inte läsas in. Den visas som den var.
+
+## An event
+
+calendar-close = Stäng
+calendar-edit = Redigera
+calendar-delete = Radera
+calendar-going = Kommer du?
+calendar-yes = Ja
+calendar-maybe = Kanske
+calendar-no = Nej
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Alla tillfällen
+calendar-this-time = Bara det här tillfället
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Svara hos { $service }
+# A guest who has not answered.
+calendar-waiting = Väntar
+calendar-organizer = Arrangör
+calendar-people =
+    { $n ->
+        [one] { $n } gäst
+       *[other] { $n } gäster
+    }
+calendar-count-yes = { $n } ja
+calendar-count-waiting = { $n } väntar
+calendar-starts-in =
+    { $n ->
+        [0] Börjar nu
+       *[other] Börjar om { $n } min
+    }
+calendar-under-way = Pågår
+calendar-join = Gå med
+calendar-reminder-start = Påminnelse när den börjar
+calendar-reminder-minutes =
+    { $n ->
+        [one] Påminnelse { $n } minut före
+       *[other] Påminnelse { $n } minuter före
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Påminnelse { $n } timme före
+       *[other] Påminnelse { $n } timmar före
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Påminnelse { $n } dag före
+       *[other] Påminnelse { $n } dagar före
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Ny tid föreslagen: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Då är du ledig
+calendar-busy-then = Då är du upptagen
+calendar-overlaps = Krockar med { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Vilka?
+calendar-delete-this = Bara den här
+calendar-delete-all = Alla
+
+## An invitation in an email
+
+calendar-on-your-calendar = I din kalender
+calendar-show-the-day = Visa dagen
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = I kalendern för { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Mejlet säger inte vilket tillfälle det gäller. Svara i kalendern.
+
+## The form
+
+calendar-edit-event = Redigera händelse
+calendar-title = Titel
+calendar-start = Börjar
+calendar-end = Slutar
+calendar-calendar = Kalender
+calendar-invite-people = Bjud in personer
+calendar-remove-guest = Ta bort { $name }
+calendar-nobody-by-that-name = Skriv hela adressen för att bjuda in någon ny.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Välj först vem du vill bjuda in.
+calendar-place = Plats eller länk
+calendar-add-video = Lägg till en videolänk
+calendar-notes = Anteckningar
+calendar-repeat = Upprepa
+calendar-repeat-never = Upprepas inte
+calendar-repeat-daily = Varje dag
+calendar-repeat-weekdays = Varje vardag
+calendar-repeat-weekly = Varje vecka
+calendar-repeat-monthly = Varje månad
+calendar-repeat-yearly = Varje år
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } tim
+calendar-hours-minutes = { $hours } tim { $minutes } min
+calendar-guests-get-email = Gästerna får ett mejl som de kan svara på.
+calendar-gets-cancellation = { $name } får veta att det är inställt.
+calendar-get-cancellations = { $n } gäster får veta att det är inställt.
+calendar-all-get-cancellation = Gästerna får veta att det är inställt.
+calendar-save = Spara
+calendar-send-update = Skicka uppdatering
+calendar-invite-one = Bjud in { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Bjud in { $n } person
+       *[other] Bjud in { $n } personer
+    }
+calendar-none-writable = Ingen av dina kalendrar kan ta emot en ny händelse.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Tacka ja och flytta { $title }
+calendar-say-yes-and-ask = Tacka ja och be om att få flytta { $title }
+calendar-suggest-another-time = Be { $name } om en annan tid
+calendar-ask-title = Be { $name } att flytta { $title }
+calendar-move-title = Flytta { $title }
+calendar-next-free-times = Dina närmaste lediga tider, alla kalendrar inräknade
+calendar-still-overlaps = Krockar fortfarande med { $title }
+calendar-show-on-week = Visa i veckan
+calendar-pick-room-for-both = Välj en tid som ger plats för båda.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } får ett mejl med ditt förslag: { $time }.
+calendar-nobody-told = Bara du är med, så ingen får besked.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } gäst får besked om den nya tiden.
+       *[other] { $n } gäster får besked om den nya tiden.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } får ditt ja.
+calendar-yes-by-hand = { $name } väntar fortfarande på ditt svar: ge det när det här meddelandet har skickats.
+calendar-send = Skicka
+calendar-move = Flytta
+calendar-yes-and-move = Tacka ja och flytta
+calendar-ask-to = Till { $address }
+calendar-ask-from = Från { $address }
+calendar-improve = Förbättra
+calendar-improving = Förbättrar…
+calendar-help-cut = Svaret klipptes av. Ditt meddelande är oförändrat.
+calendar-ask-failed = Mejlet kunde inte skrivas. Inget skickades.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Meddelandet nämner inte { $time }.
+calendar-no-free-time = Det finns ingen ledig tid däromkring.
+calendar-not-all-read = Det gick inte att läsa in alla dina kalendrar för den dagen.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Kan vi flytta ”{ $title }”?
+calendar-ask-hello = Hej { $name },
+calendar-ask-invited = Tack för inbjudan till ”{ $title }” { $day } kl. { $time }. Då har jag tyvärr redan något inbokat.
+calendar-ask-accepted = Något annat har dykt upp { $day } kl. { $time }, precis samtidigt som ”{ $title }”.
+calendar-ask-offer = Skulle { $day } kl. { $time } passa i stället?
+calendar-ask-offer-same-day = Skulle kl. { $time } samma dag passa i stället?
+calendar-ask-thanks = Tack på förhand
+
+## The Undo pill, and what went wrong
+
+calendar-added = Lade till { $title }
+calendar-saved = Sparade { $title }
+calendar-moved = Flyttade { $title }
+calendar-deleted = Raderade { $title }
+calendar-invited-one = Bjöd in { $name }
+calendar-invited-many =
+    { $n ->
+        [one] Bjöd in { $n } person
+       *[other] Bjöd in { $n } personer
+    }
+calendar-answered = Besvarad
+calendar-said-yes = { $name } får ditt ja
+calendar-said-maybe = { $name } får ditt kanske
+calendar-said-no = { $name } får ditt nej
+calendar-asked = Ber { $name } om en ny tid
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Ditt ja lämnades inte heller.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Ditt ja lämnades inte: svara på inbjudan när det meddelandet har skickats.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra avslutades innan kalendern hade fått din senaste ändring av ”{ $title }”. Titta på den igen.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra avslutades innan kalendern hade fått dina senaste ändringar av ”{ $title }” och { $n } annan händelse. Titta på dem igen.
+       *[other] Nimbra avslutades innan kalendern hade fått dina senaste ändringar av ”{ $title }” och { $n } andra händelser. Titta på dem igen.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = { $title } har inte sparats än.
+calendar-open-again = Öppna igen
+calendar-change-gone = Händelsen finns inte längre i kalendern.
+calendar-change-outdated = Händelsen har ändrats under tiden. Titta på den igen och gör sedan din ändring.
+calendar-change-refused = Den kalendern låter dig inte ändra det här.
+calendar-change-offline = Offline: kalendern ändrades inte.
+calendar-change-failed = Kalendern tog inte emot ändringen. Försök igen.
+# The answer never came back.
+calendar-change-unsure = Kalendern sa inte om den tog emot ändringen. Den läses in igen.
+calendar-change-signed-out = Utloggad: kalendern ändrades inte. Logga in igen först.
+calendar-change-busy = Kalendern tar inte emot fler ändringar just nu. Försök igen om några minuter.
+calendar-disconnect-failed = Kontot är borta från Nimbra, men en del av det som sparats från det kunde inte raderas.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Anslutna kalendrar
+settings-calendar-count =
+    { $n ->
+        [one] { $n } kalender
+       *[other] { $n } kalendrar
+    }
+settings-calendar-remove = Ta bort
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra glömmer det här kontot. Dina händelser finns kvar hos { $service }.
+settings-calendar-connect = Anslut en kalender
+settings-calendar-connect-button = Anslut
+settings-calendar-google = Google Kalender
+settings-calendar-google-detail = Ett konto från Gmail eller Google Workspace
+settings-calendar-microsoft = Microsoft 365 och Outlook
+settings-calendar-microsoft-detail = Ett Microsoft-konto för jobb, skola eller privat bruk
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Ett konto från Zoho Mail eller Zoho Workplace
+settings-calendar-space = Område för varje konto
+settings-calendar-space-detail = Kontots händelser visas där. I de andra områdena visas de bara som ”Upptagen”.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = en tangent på kalendersidan
+
+## The sample calendar's calendars
+
+calendar-sample-team = Team
+calendar-sample-launches = Lanseringar
+calendar-sample-studio = Studio
+calendar-sample-personal = Privat
+calendar-sample-holidays = Helgdagar

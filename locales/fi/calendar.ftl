@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Posti
+calendar-side-calendar = Kalenteri
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Kalenteri, { $n } kutsu odottaa vastausta
+       *[other] Kalenteri, { $n } kutsua odottaa vastausta
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Kaikki tilat
+calendar-month-before = Edellinen kuukausi
+calendar-month-after = Seuraava kuukausi
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Piilotetuista kalentereista näkyy vain ”Varattu”.
+# Opens Settings › Calendar.
+calendar-add = Lisää kalenteri
+
+## The page
+
+calendar-new-event = Uusi tapahtuma
+calendar-today = Tänään
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Näytettävät päivät
+calendar-day = Päivä
+calendar-week = Viikko
+calendar-month = Kuukausi
+calendar-day-before = Edellinen päivä
+calendar-day-after = Seuraava päivä
+calendar-week-before = Edellinen viikko
+calendar-week-after = Seuraava viikko
+calendar-week-number = Viikko { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Ei tapahtumia
+        [one] { $n } tapahtuma
+       *[other] { $n } tapahtumaa
+    }
+# Events or guests there is no room for.
+calendar-more = { $n } lisää
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Varattu
+calendar-untitled = Nimetön
+calendar-not-answered = Vastaamatta
+
+## Connecting an account
+
+calendar-connect-title = Kalenterisi sähköpostin rinnalla
+calendar-connect-detail = Yhdistä kalenterit, jotka sinulla jo on. Nimbra on niihin suoraan yhteydessä, ja tapahtumasi pysyvät tällä tietokoneella ja omalla tililläsi.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Yhdistä { $service }
+calendar-connecting = Viimeistele { $service }-kirjautuminen selaimessa.
+calendar-connect-failed = { $service }-kirjautuminen ei onnistunut. Yritä uudelleen.
+calendar-connect-sample = Tämä on esimerkkikalenteri. Avaa Nimbra omalla sähköpostillasi, niin voit yhdistää omasi.
+calendar-cancel = Peruuta
+calendar-try-again = Yritä uudelleen
+calendar-trouble-signed-out = Tämä kalenteri on kirjattu ulos. Kirjaudu uudelleen, niin näet uusimmat tapahtumat.
+calendar-trouble-offline = Offline. Kalenteri näytetään sellaisena kuin se oli.
+calendar-trouble-busy = Palveluntarjoaja pyysi Nimbraa hidastamaan. Kalenteri luetaan uudelleen muutaman minuutin päästä.
+calendar-trouble-no-client = Tämä Nimbran versio ei voi vielä kirjautua tähän kalenteriin.
+calendar-trouble-other = Tätä kalenteria ei voitu lukea. Se näytetään sellaisena kuin se oli.
+
+## An event
+
+calendar-close = Sulje
+calendar-edit = Muokkaa
+calendar-delete = Poista
+calendar-going = Osallistutko?
+calendar-yes = Kyllä
+calendar-maybe = Ehkä
+calendar-no = Ei
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Joka kerta
+calendar-this-time = Vain tämä kerta
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Vastaa palvelussa { $service }
+# A guest who has not answered.
+calendar-waiting = Ei vielä vastannut
+calendar-organizer = Järjestäjä
+calendar-people =
+    { $n ->
+        [one] { $n } kutsuttu
+       *[other] { $n } kutsuttua
+    }
+calendar-count-yes = { $n } kyllä
+calendar-count-waiting = { $n } vastaamatta
+calendar-starts-in =
+    { $n ->
+        [0] Alkaa nyt
+       *[other] Alkaa { $n } min päästä
+    }
+calendar-under-way = Käynnissä
+calendar-join = Liity
+calendar-reminder-start = Muistutus tapahtuman alkaessa
+calendar-reminder-minutes =
+    { $n ->
+        [one] Muistutus { $n } minuutti ennen
+       *[other] Muistutus { $n } minuuttia ennen
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Muistutus { $n } tunti ennen
+       *[other] Muistutus { $n } tuntia ennen
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Muistutus { $n } päivä ennen
+       *[other] Muistutus { $n } päivää ennen
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Siirtoa pyydetty: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Olet silloin vapaa
+calendar-busy-then = Olet silloin varattu
+calendar-overlaps = Samaan aikaan: { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Mitkä niistä?
+calendar-delete-this = Vain tämä
+calendar-delete-all = Kaikki
+
+## An invitation in an email
+
+calendar-on-your-calendar = Kalenterissasi
+calendar-show-the-day = Näytä päivä
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = Kalenterissa { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Viestistä ei selviä, mitä kertaa se koskee. Vastaa kalenterissasi.
+
+## The form
+
+calendar-edit-event = Muokkaa tapahtumaa
+calendar-title = Otsikko
+calendar-start = Alkaa
+calendar-end = Päättyy
+calendar-calendar = Kalenteri
+calendar-invite-people = Kutsu ihmisiä
+calendar-remove-guest = Poista { $name }
+calendar-nobody-by-that-name = Kutsu uusi henkilö kirjoittamalla koko osoite.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Valitse ensin, ketä tarkoitat.
+calendar-place = Paikka tai linkki
+calendar-add-video = Lisää videolinkki
+calendar-notes = Muistiinpanot
+calendar-repeat = Toisto
+calendar-repeat-never = Ei toistu
+calendar-repeat-daily = Joka päivä
+calendar-repeat-weekdays = Joka arkipäivä
+calendar-repeat-weekly = Joka viikko
+calendar-repeat-monthly = Joka kuukausi
+calendar-repeat-yearly = Joka vuosi
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } t
+calendar-hours-minutes = { $hours } t { $minutes } min
+calendar-guests-get-email = Kutsutut saavat sähköpostin, johon he voivat vastata.
+calendar-gets-cancellation = { $name } saa tiedon perumisesta.
+calendar-get-cancellations = { $n } kutsuttua saa tiedon perumisesta.
+calendar-all-get-cancellation = Kutsutut saavat tiedon perumisesta.
+calendar-save = Tallenna
+calendar-send-update = Lähetä päivitys
+calendar-invite-one = Kutsu { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Kutsu { $n } henkilö
+       *[other] Kutsu { $n } henkilöä
+    }
+calendar-none-writable = Mihinkään kalentereistasi ei voi lisätä tapahtumia.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Vastaa kyllä ja siirrä { $title }
+calendar-say-yes-and-ask = Vastaa kyllä ja pyydä siirtämään { $title }
+calendar-suggest-another-time = Pyydä toista aikaa: { $name }
+calendar-ask-title = Siirtopyyntö: { $title } ({ $name })
+calendar-move-title = Siirrä { $title }
+calendar-next-free-times = Seuraavat vapaat aikasi, kaikki kalenterit tarkistettu
+calendar-still-overlaps = Yhä samaan aikaan: { $title }
+calendar-show-on-week = Näytä viikkonäkymässä
+calendar-pick-room-for-both = Valitse aika, jolloin molemmat mahtuvat.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } saa sähköpostin, jossa ehdotetaan aikaa { $time }.
+calendar-nobody-told = Olet ainoa osallistuja, joten kenellekään ei ilmoiteta.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } kutsuttu saa tiedon uudesta ajasta.
+       *[other] { $n } kutsuttua saa tiedon uudesta ajasta.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } saa vastauksesi: kyllä.
+calendar-yes-by-hand = { $name } odottaa yhä vastaustasi: anna se, kun tämä viesti on lähtenyt.
+calendar-send = Lähetä
+calendar-move = Siirrä
+calendar-yes-and-move = Vastaa kyllä ja siirrä
+calendar-ask-to = Vastaanottaja: { $address }
+calendar-ask-from = Lähettäjä: { $address }
+calendar-improve = Paranna
+calendar-improving = Parannetaan…
+calendar-help-cut = Vastaus katkesi kesken. Viestisi on ennallaan.
+calendar-ask-failed = Viestiä ei voitu kirjoittaa. Mitään ei lähetetty.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Viestissä ei mainita kellonaikaa { $time }.
+calendar-no-free-time = Niihin aikoihin ei ole yhtään vapaata aikaa.
+calendar-not-all-read = Kaikkia kalentereitasi ei voitu lukea tältä päivältä.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Voitaisiinko { $title } siirtää?
+calendar-ask-hello = Hei { $name },
+calendar-ask-invited = Kiitos kutsusta: ”{ $title }” ({ $day } klo { $time }). Minulla on silloin jo muuta.
+calendar-ask-accepted = Minulle tuli muuta juuri samaan aikaan kuin ”{ $title }” ({ $day } klo { $time }).
+calendar-ask-offer = Sopisiko sinulle sen sijaan { $day } klo { $time }?
+calendar-ask-offer-same-day = Sopisiko sinulle sen sijaan samana päivänä klo { $time }?
+calendar-ask-thanks = Kiitos,
+
+## The Undo pill, and what went wrong
+
+calendar-added = { $title } lisätty
+calendar-saved = { $title } tallennettu
+calendar-moved = { $title } siirretty
+calendar-deleted = { $title } poistettu
+calendar-invited-one = { $name } kutsuttu
+calendar-invited-many =
+    { $n ->
+        [one] { $n } henkilö kutsuttu
+       *[other] { $n } henkilöä kutsuttu
+    }
+calendar-answered = Vastaus lähetetty
+calendar-said-yes = { $name } saa vastauksesi: kyllä
+calendar-said-maybe = { $name } saa vastauksesi: ehkä
+calendar-said-no = { $name } saa vastauksesi: ei
+calendar-asked = Pyydetään siirtoa: { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Kyllä-vastaustasi ei myöskään annettu.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Kyllä-vastaustasi ei annettu: vastaa kutsuun, kun viesti on lähtenyt.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra lopetettiin ennen kuin kalenterisi sai viimeisimmän muutoksesi: { $title }. Tarkista se.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra lopetettiin ennen kuin kalenterisi sai viimeisimmät muutoksesi: { $title } ja { $n } muu tapahtuma. Tarkista ne.
+       *[other] Nimbra lopetettiin ennen kuin kalenterisi sai viimeisimmät muutoksesi: { $title } ja { $n } muuta tapahtumaa. Tarkista ne.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = { $title } on vielä tallentamatta.
+calendar-open-again = Avaa uudelleen
+calendar-change-gone = Tapahtuma ei ole enää kalenterissa.
+calendar-change-outdated = Tapahtuma muuttui sillä välin. Katso se uudelleen ja tee sitten muutoksesi.
+calendar-change-refused = Tämä kalenteri ei salli tätä muutosta.
+calendar-change-offline = Offline: kalenteria ei muutettu.
+calendar-change-failed = Kalenteri ei hyväksynyt muutosta. Yritä uudelleen.
+# The answer never came back.
+calendar-change-unsure = Kalenteri ei kertonut, hyväksyikö se muutoksen. Sitä luetaan uudelleen.
+calendar-change-signed-out = Kirjauduttu ulos: kalenteria ei muutettu. Kirjaudu ensin uudelleen.
+calendar-change-busy = Kalenteri ei ota juuri nyt vastaan enempää muutoksia. Yritä uudelleen muutaman minuutin päästä.
+calendar-disconnect-failed = Tili poistettiin Nimbrasta, mutta kaikkia siitä säilytettyjä tietoja ei voitu poistaa.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Yhdistetyt kalenterit
+settings-calendar-count =
+    { $n ->
+        [one] { $n } kalenteri
+       *[other] { $n } kalenteria
+    }
+settings-calendar-remove = Poista
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra unohtaa tämän tilin. Tapahtumasi säilyvät palvelussa { $service }.
+settings-calendar-connect = Yhdistä kalenteri
+settings-calendar-connect-button = Yhdistä
+settings-calendar-google = Google Kalenteri
+settings-calendar-google-detail = Gmail- tai Google Workspace -tili
+settings-calendar-microsoft = Microsoft 365 ja Outlook
+settings-calendar-microsoft-detail = Työpaikan, koulun tai henkilökohtainen Microsoft-tili
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Zoho Mail- tai Zoho Workplace -tili
+settings-calendar-space = Kunkin tilin tila
+settings-calendar-space-detail = Tilin tapahtumat näkyvät siinä. Muissa tiloissa niistä näkyy vain ”Varattu”.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = kalenterisivun näppäin
+
+## The sample calendar's calendars
+
+calendar-sample-team = Tiimi
+calendar-sample-launches = Julkaisut
+calendar-sample-studio = Studio
+calendar-sample-personal = Henkilökohtainen
+calendar-sample-holidays = Pyhäpäivät

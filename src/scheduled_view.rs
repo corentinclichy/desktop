@@ -708,6 +708,7 @@ impl Nimbra {
                 if self.waiting_count() > 0 {
                     let every = self.every_mode();
                     self.leave_sidebar(cx);
+                    self.close_calendar(cx);
                     self.select_mailbox(
                         if every {
                             View::every(View::Scheduled)
@@ -721,6 +722,7 @@ impl Nimbra {
             NoticeAction::SignInToSend(account) => self.sign_in_again_to_send(account, cx),
             NoticeAction::ChooseSent(account) => self.open_sent_setting(account, cx),
             NoticeAction::RestoreNote(key, note) => self.restore_note(key, note),
+            NoticeAction::WriteEvent => self.write_unsaved_event(cx),
         }
         cx.notify();
     }

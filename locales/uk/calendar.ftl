@@ -1,0 +1,323 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Пошта
+calendar-side-calendar = Календар
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Календар, { $n } запрошення без відповіді
+        [few] Календар, { $n } запрошення без відповіді
+        [many] Календар, { $n } запрошень без відповіді
+       *[other] Календар, { $n } запрошення без відповіді
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Усі простори
+calendar-month-before = Попередній місяць
+calendar-month-after = Наступний місяць
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Приховані календарі показуються як «Зайнято».
+# Opens Settings › Calendar.
+calendar-add = Додати календар
+
+## The page
+
+calendar-new-event = Нова подія
+calendar-today = Сьогодні
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Показані дні
+calendar-day = День
+calendar-week = Тиждень
+calendar-month = Місяць
+calendar-day-before = Попередній день
+calendar-day-after = Наступний день
+calendar-week-before = Попередній тиждень
+calendar-week-after = Наступний тиждень
+calendar-week-number = Тиждень { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Немає подій
+        [one] { $n } подія
+        [few] { $n } події
+        [many] { $n } подій
+       *[other] { $n } події
+    }
+# Events or guests there is no room for.
+calendar-more = Ще { $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Зайнято
+calendar-untitled = Без назви
+calendar-not-answered = Без відповіді
+
+## Connecting an account
+
+calendar-connect-title = Ваш календар поруч із поштою
+calendar-connect-detail = Підключіть календарі, які у вас уже є. Nimbra звертається до них напряму, а події залишаються на цьому комп’ютері й у вашому обліковому записі.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Підключити { $service }
+calendar-connecting = Завершіть вхід у { $service } у браузері.
+calendar-connect-failed = Не вдалося увійти в { $service }. Спробуйте ще раз.
+calendar-connect-sample = Це приклад календаря. Відкрийте Nimbra зі своєю поштою, щоб підключити власний.
+calendar-cancel = Скасувати
+calendar-try-again = Спробувати ще раз
+calendar-trouble-signed-out = Вхід у цей календар не виконано. Увійдіть знову, щоб побачити нове.
+calendar-trouble-offline = Ви офлайн. Показано останню завантажену версію календаря.
+calendar-trouble-busy = Сервіс попросив Nimbra сповільнитися. Календар оновиться за кілька хвилин.
+calendar-trouble-no-client = Ця версія Nimbra ще не може увійти в цей календар.
+calendar-trouble-other = Не вдалося прочитати цей календар. Показано його останню завантажену версію.
+
+## An event
+
+calendar-close = Закрити
+calendar-edit = Редагувати
+calendar-delete = Видалити
+calendar-going = Ви будете?
+calendar-yes = Так
+calendar-maybe = Можливо
+calendar-no = Ні
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Щоразу
+calendar-this-time = Лише цього разу
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Відповісти в { $service }
+# A guest who has not answered.
+calendar-waiting = Без відповіді
+calendar-organizer = Організатор
+calendar-people =
+    { $n ->
+        [one] { $n } учасник
+        [few] { $n } учасники
+        [many] { $n } учасників
+       *[other] { $n } учасника
+    }
+calendar-count-yes = так: { $n }
+calendar-count-waiting = без відповіді: { $n }
+calendar-starts-in =
+    { $n ->
+        [0] Починається зараз
+       *[other] Почнеться за { $n } хв
+    }
+calendar-under-way = Триває
+calendar-join = Приєднатися
+calendar-reminder-start = Нагадування на початку
+calendar-reminder-minutes =
+    { $n ->
+        [one] Нагадування за { $n } хвилину
+        [few] Нагадування за { $n } хвилини
+        [many] Нагадування за { $n } хвилин
+       *[other] Нагадування за { $n } хвилини
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Нагадування за { $n } годину
+        [few] Нагадування за { $n } години
+        [many] Нагадування за { $n } годин
+       *[other] Нагадування за { $n } години
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Нагадування за { $n } день
+        [few] Нагадування за { $n } дні
+        [many] Нагадування за { $n } днів
+       *[other] Нагадування за { $n } дня
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Прохання перенести на { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = У цей час ви вільні
+calendar-busy-then = У цей час ви зайняті
+calendar-overlaps = Накладається на «{ $title }»
+# Which times of a repeating event to delete.
+calendar-delete-which = Які видалити?
+calendar-delete-this = Лише цю
+calendar-delete-all = Усі
+
+## An invitation in an email
+
+calendar-on-your-calendar = У вашому календарі
+calendar-show-the-day = Показати день
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = У календарі облікового запису { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Із цього листа незрозуміло, про яку дату йдеться. Дайте відповідь у своєму календарі.
+
+## The form
+
+calendar-edit-event = Редагувати подію
+calendar-title = Назва
+calendar-start = Початок
+calendar-end = Кінець
+calendar-calendar = Календар
+calendar-invite-people = Запросити людей
+calendar-remove-guest = Вилучити: { $name }
+calendar-nobody-by-that-name = Щоб запросити когось нового, введіть адресу повністю.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Спершу виберіть, кого ви маєте на увазі.
+calendar-place = Місце або посилання
+calendar-add-video = Додати посилання на відеодзвінок
+calendar-notes = Нотатки
+calendar-repeat = Повторення
+calendar-repeat-never = Не повторюється
+calendar-repeat-daily = Щодня
+calendar-repeat-weekdays = У будні
+calendar-repeat-weekly = Щотижня
+calendar-repeat-monthly = Щомісяця
+calendar-repeat-yearly = Щороку
+# How long an event is, beside its end.
+calendar-minutes = { $n } хв
+calendar-hours = { $n } год
+calendar-hours-minutes = { $hours } год { $minutes } хв
+calendar-guests-get-email = Учасники отримають лист, на який можна відповісти.
+calendar-gets-cancellation = { $name } отримає лист про скасування.
+calendar-get-cancellations =
+    { $n ->
+        [one] { $n } учасник отримає лист про скасування.
+        [few] { $n } учасники отримають лист про скасування.
+        [many] { $n } учасників отримають лист про скасування.
+       *[other] { $n } учасника отримають лист про скасування.
+    }
+calendar-all-get-cancellation = Учасники отримають лист про скасування.
+calendar-save = Зберегти
+calendar-send-update = Надіслати оновлення
+calendar-invite-one = Запросити: { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Запросити { $n } людину
+        [few] Запросити { $n } людей
+        [many] Запросити { $n } людей
+       *[other] Запросити { $n } людини
+    }
+calendar-none-writable = До жодного з ваших календарів не можна додати подію.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Прийняти й перенести «{ $title }»
+calendar-say-yes-and-ask = Прийняти й попросити перенести «{ $title }»
+calendar-suggest-another-time = Запропонувати інший час ({ $name })
+calendar-ask-title = Попросити перенести «{ $title }» ({ $name })
+calendar-move-title = Перенести «{ $title }»
+calendar-next-free-times = Найближчий вільний час з урахуванням усіх календарів
+calendar-still-overlaps = Досі накладається на «{ $title }»
+calendar-show-on-week = Показати тиждень
+calendar-pick-room-for-both = Виберіть час, щоб устигнути на обидві зустрічі.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } отримає лист із проханням перенести на { $time }.
+calendar-nobody-told = Інших учасників немає, тож ніхто не отримає сповіщення.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } учасник дізнається про новий час.
+        [few] { $n } учасники дізнаються про новий час.
+        [many] { $n } учасників дізнаються про новий час.
+       *[other] { $n } учасника дізнаються про новий час.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } отримає ваше «так».
+calendar-yes-by-hand = { $name } досі чекає на вашу відповідь: дайте її, коли цей лист буде надіслано.
+calendar-send = Надіслати
+calendar-move = Перенести
+calendar-yes-and-move = Прийняти й перенести
+calendar-ask-to = Кому: { $address }
+calendar-ask-from = Від: { $address }
+calendar-improve = Покращити
+calendar-improving = Покращення…
+calendar-help-cut = Відповідь обірвалася, не закінчившись. Ваш лист залишився без змін.
+calendar-ask-failed = Не вдалося скласти лист. Нічого не надіслано.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = У листі не вказано час { $time }.
+calendar-no-free-time = Поруч із цією датою немає вільного часу.
+calendar-not-all-read = Не вдалося прочитати всі ваші календарі за цей день.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Чи можна перенести «{ $title }»?
+calendar-ask-hello = Вітаю, { $name }!
+calendar-ask-invited = Дякую за запрошення на «{ $title }» ({ $day }, { $time }). На цей час у мене вже є плани.
+calendar-ask-accepted = У мене з’явилася інша справа, і вона збігається в часі з «{ $title }» ({ $day }, { $time }).
+calendar-ask-offer = Чи підійде вам інший час: { $day }, { $time }?
+calendar-ask-offer-same-day = Чи підійде вам інший час того самого дня: { $time }?
+calendar-ask-thanks = Заздалегідь дякую,
+
+## The Undo pill, and what went wrong
+
+calendar-added = Додано: { $title }
+calendar-saved = Збережено: { $title }
+calendar-moved = Перенесено: { $title }
+calendar-deleted = Видалено: { $title }
+calendar-invited-one = Запрошено: { $name }
+calendar-invited-many =
+    { $n ->
+        [one] Запрошено { $n } людину
+        [few] Запрошено { $n } людей
+        [many] Запрошено { $n } людей
+       *[other] Запрошено { $n } людини
+    }
+calendar-answered = Відповідь надіслано
+calendar-said-yes = { $name } отримає ваше «так»
+calendar-said-maybe = { $name } отримає ваше «можливо»
+calendar-said-no = { $name } отримає ваше «ні»
+calendar-asked = Прохання перенести: { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Ваше «так» теж не надіслано.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Ваше «так» не надіслано: дайте відповідь на запрошення, коли той лист буде надіслано.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra закрилася раніше, ніж календар отримав вашу останню зміну в «{ $title }». Перевірте цю подію.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra закрилася раніше, ніж календар отримав ваші останні зміни в «{ $title }» і ще { $n } події. Перевірте їх.
+        [few] Nimbra закрилася раніше, ніж календар отримав ваші останні зміни в «{ $title }» і ще { $n } подіях. Перевірте їх.
+        [many] Nimbra закрилася раніше, ніж календар отримав ваші останні зміни в «{ $title }» і ще { $n } подіях. Перевірте їх.
+       *[other] Nimbra закрилася раніше, ніж календар отримав ваші останні зміни в «{ $title }» і ще { $n } події. Перевірте їх.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = Подію «{ $title }» ще не збережено.
+calendar-open-again = Відкрити знову
+calendar-change-gone = Цієї події більше немає в календарі.
+calendar-change-outdated = Тим часом ця подія змінилася. Перегляньте її ще раз, а потім внесіть свою зміну.
+calendar-change-refused = Цей календар не дозволяє вам це змінити.
+calendar-change-offline = Ви офлайн: календар не змінено.
+calendar-change-failed = Календар не прийняв зміну. Спробуйте ще раз.
+# The answer never came back.
+calendar-change-unsure = Календар не підтвердив, що прийняв зміну. Він завантажується знову.
+calendar-change-signed-out = Вхід не виконано: календар не змінено. Спершу увійдіть знову.
+calendar-change-busy = Календар поки не приймає нових змін. Спробуйте ще раз за кілька хвилин.
+calendar-disconnect-failed = Облікового запису більше немає в Nimbra, але видалити всі його збережені дані не вдалося.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Підключені календарі
+settings-calendar-count =
+    { $n ->
+        [one] { $n } календар
+        [few] { $n } календарі
+        [many] { $n } календарів
+       *[other] { $n } календаря
+    }
+settings-calendar-remove = Вилучити
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra забуде цей обліковий запис. Ваші події залишаться в { $service }.
+settings-calendar-connect = Підключити календар
+settings-calendar-connect-button = Підключити
+settings-calendar-google = Календар Google
+settings-calendar-google-detail = Обліковий запис Gmail або Google Workspace
+settings-calendar-microsoft = Microsoft 365 та Outlook
+settings-calendar-microsoft-detail = Робочий, навчальний або особистий обліковий запис Microsoft
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Обліковий запис Zoho Mail або Zoho Workplace
+settings-calendar-space = Простір кожного облікового запису
+settings-calendar-space-detail = Його події видно в цьому просторі. В інших вони показуються лише як «Зайнято».
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = клавіша сторінки календаря
+
+## The sample calendar's calendars
+
+calendar-sample-team = Команда
+calendar-sample-launches = Запуски
+calendar-sample-studio = Студія
+calendar-sample-personal = Особисте
+calendar-sample-holidays = Свята

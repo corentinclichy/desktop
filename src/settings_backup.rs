@@ -30,6 +30,7 @@ const SAVING: &str = "saving";
 const AI: &str = "ai";
 const NOTES: &str = "notes";
 const DISPLAY: &str = "display";
+const CALENDAR: &str = "calendar";
 
 impl Nimbra {
     /// This Mac's backup file, as bytes.
@@ -51,6 +52,8 @@ impl Nimbra {
                 prefs: crate::display_prefs::current(),
                 interface_size: Some(crate::ui::interface_size(self.settings.interface_zoom)),
             }),
+            // The sample's accounts are nobody's.
+            calendar: (!self.is_demo()).then(|| self.calendar_prefs().clone()),
         })?;
         backup::export(&self.settings, app)
     }
@@ -142,6 +145,9 @@ impl Nimbra {
                 self.set_interface_zoom(size, cx);
             }
             self.set_display_prefs(display.prefs, cx);
+        }
+        if let Some(prefs) = part.calendar {
+            self.import_calendar_prefs(prefs, cx);
         }
         // The Dock's and the menu bar's counts, with what they count, as the file has them.
         self.badge_changed(cx);
@@ -473,6 +479,8 @@ struct AppPart {
     /// Settings › Appearance: the system's text size followed, the contrast, and the
     /// interface size as picked (`display_prefs.rs`).
     display: Option<DisplayPart>,
+    /// The calendars' accounts, signed out, with their Spaces and which of them show.
+    calendar: Option<crate::app::calendar::prefs::CalendarPrefs>,
 }
 
 /// The app's part of Appearance that follows the system's display settings.
@@ -505,6 +513,7 @@ fn app_values(
         (AI, json(&part.ai)?),
         (NOTES, json(&part.notes)?),
         (DISPLAY, json(&part.display)?),
+        (CALENDAR, json(&part.calendar)?),
     ];
     Ok(parts
         .into_iter()
@@ -536,6 +545,7 @@ fn app_part(app: &std::collections::BTreeMap<String, serde_json::Value>) -> AppP
         ai: read(app, AI),
         notes: read(app, NOTES),
         display: read(app, DISPLAY),
+        calendar: read(app, CALENDAR),
     }
 }
 
@@ -858,6 +868,11 @@ mod tests {
                     contrast: crate::display_prefs::Contrast::Increased,
                 },
                 interface_size: Some(200),
+            }),
+            calendar: Some(crate::app::calendar::prefs::CalendarPrefs {
+                spaces: [("google/me".to_string(), "home".to_string())].into(),
+                span: crate::app::calendar::prefs::Span::Month,
+                ..Default::default()
             }),
         }
     }

@@ -814,6 +814,15 @@ thread_local! {
 
 /// An attachment card's widest.
 const CARD_MAX: f32 = 360.;
+/// The calendar invitations of a conversation, the newest message's first.
+fn invitation_files(m: &Mail) -> impl Iterator<Item = &mail::Attachment> {
+    // `earlier` is newest first, after the latest.
+    std::iter::once(&m.header.attachments)
+        .chain(m.earlier.iter().map(|e| &e.header.attachments))
+        .flatten()
+        .filter(|a| is_calendar(&a.name, &a.mime) && a.size <= MOST_INVITE)
+}
+
 /// The largest calendar invitation read for its card (`event_cards`): one is a few KB.
 const MOST_INVITE: u64 = 1024 * 1024;
 /// The room between an attachment's two buttons (Quick Look or Show in Folder, and Save).
@@ -3064,7 +3073,12 @@ impl Nimbra {
         let m = &self.mails[self.selected];
         // The subject is broken into lines by hand (see `balance_title`), for the width the
         // reader gives it.
-        let pane_w = self.frame.map_or(0., |f| from_screen(f.size.width)) - self.pane_left();
+        let pane_w = self.frame.map_or(0., |f| from_screen(f.size.width))
+            - self.pane_left()
+            - self.day_panel_room();
+        // Edit draft leaves no room for the day's button in the narrowest pane; its key still
+        // opens it.
+        let day_fits = self.mailbox.base() != View::Drafts || pane_w >= list::READER_MIN + 32.;
         // Done, Delete and Snooze have their words (a narrow pane keeps every action but
         // drops them); replying is each message's own (its header's buttons, R, A and F). A narrow
         // pane also drops the previous and next arrows (the list, J and K do that too). Show
@@ -3332,6 +3346,7 @@ impl Nimbra {
                                 )
                         })
                     })
+                    .children(self.day_panel_button(t, cx).filter(|_| day_fits))
                     // The conversation's actions, for a screen reader.
                     .id("reader-toolbar")
                     .role(gpui::Role::Toolbar)
@@ -5813,39 +5828,37 @@ impl Nimbra {
         )
     }
 
-    /// One card for each event in the conversation's calendar invitations (`invite.rs`),
-    /// under its subject: what, when, where, a number to call and a link to join, with
-    /// Add to Calendar. An update keeps its event's UID, so the newest message's copy
-    /// stands for it, wherever in the conversation the invitation is (folded or hidden).
-    /// An invitation not read yet is fetched, once.
-    pub(super) fn event_cards(&self, t: &Theme, m: &Mail, cx: &mut Context<Self>) -> Option<Div> {
+    /// The events in a conversation's calendar invitations (`invite.rs`), of those read. An
+    /// update keeps its event's UID, so the newest message's copy stands for it, wherever in
+    /// the conversation the invitation is (folded or hidden).
+    pub(super) fn invitations_in<'mail>(
+        &self,
+        m: &'mail Mail,
+    ) -> Vec<(&crate::invite::Event, &'mail mail::Attachment)> {
         let mut events: Vec<(&crate::invite::Event, &mail::Attachment)> = Vec::new();
-        // `earlier` is newest first, after the latest.
-        let files = std::iter::once(&m.header.attachments)
-            .chain(m.earlier.iter().map(|e| &e.header.attachments))
-            .flatten()
-            .filter(|a| is_calendar(&a.name, &a.mime) && a.size <= MOST_INVITE);
-        for att in files {
-            match self
-                .invites
-                .get(&(att.message_id.clone(), att.attachment_id.clone()))
-            {
-                Some(Some(found)) => {
-                    for event in found {
-                        if event.uid.is_empty() || !events.iter().any(|(e, _)| e.uid == event.uid) {
-                            events.push((event, att));
-                        }
-                    }
-                }
-                Some(None) => {}
-                None => {
-                    let (att, account, this) = (att.clone(), m.account.clone(), cx.entity());
-                    cx.defer(move |cx| {
-                        this.update(cx, |this, cx| this.read_invite(att, account, cx))
-                    });
+        for att in invitation_files(m) {
+            let key = (att.message_id.clone(), att.attachment_id.clone());
+            for event in self.invites.get(&key).into_iter().flatten().flatten() {
+                if event.uid.is_empty() || !events.iter().any(|(e, _)| e.uid == event.uid) {
+                    events.push((event, att));
                 }
             }
         }
+        events
+    }
+
+    /// One card for each event in the conversation's calendar invitations
+    /// (`invitations_in`), under its subject: what, when, where, a number to call and a link
+    /// to join, with Add to Calendar. An invitation not read yet is fetched, once.
+    pub(super) fn event_cards(&self, t: &Theme, m: &Mail, cx: &mut Context<Self>) -> Option<Div> {
+        for att in invitation_files(m) {
+            let key = (att.message_id.clone(), att.attachment_id.clone());
+            if !self.invites.contains_key(&key) {
+                let (att, account, this) = (att.clone(), m.account.clone(), cx.entity());
+                cx.defer(move |cx| this.update(cx, |this, cx| this.read_invite(att, account, cx)));
+            }
+        }
+        let events = self.invitations_in(m);
         if events.is_empty() {
             return None;
         }
@@ -5871,6 +5884,8 @@ impl Nimbra {
         use crate::invite::When;
         use crate::when::{self, Pattern};
         use chrono::Datelike as _;
+        // As the calendar has it, moved since the email or not.
+        let event = &self.as_in_calendar(event);
         let day = event.start.date();
         let today = chrono::Local::now().date_naive();
         let date = |d: chrono::NaiveDate| {
@@ -5935,11 +5950,11 @@ impl Nimbra {
                 .flatten(),
             )
         });
-        card(t)
-            .id(("event", i))
-            .role(gpui::Role::Group)
-            .aria_label(title.clone())
-            .when_some(about, |d, about| d.aria_description(about))
+        let calendar_rows = self.invitation_rows(t, event, cx);
+        let ask = self.invitation_ask(t, event, cx);
+        let addable = !self.has_invitation(event);
+        let joinable = event.link.is_some();
+        let page = div()
             .flex()
             .items_start()
             .gap(dp(14.))
@@ -5996,7 +6011,7 @@ impl Nimbra {
                                     .min_w(dp(0.))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .when(event.cancelled, |d| d.line_through().text_color(t.text3))
-                                    .child(title),
+                                    .child(title.clone()),
                             )
                             .when(event.cancelled, |d| {
                                 d.child(
@@ -6041,7 +6056,8 @@ impl Nimbra {
                                 this.copy_text(key.clone(), number.clone(), cx)
                             }))
                     }))
-                    .when(!event.cancelled, |d| {
+                    .children(calendar_rows)
+                    .when(!event.cancelled && (addable || joinable), |d| {
                         d.child(
                             div()
                                 .flex()
@@ -6064,7 +6080,7 @@ impl Nimbra {
                                     .tooltip(tip(t.dark, link.clone(), ""))
                                     .on_click(move |_, _, cx| cx.open_url(&link))
                                 }))
-                                .child(
+                                .children(addable.then(|| {
                                     button(
                                         t,
                                         ButtonKind::Secondary,
@@ -6085,11 +6101,20 @@ impl Nimbra {
                                                 cx,
                                             )
                                         },
-                                    )),
-                                ),
+                                    ))
+                                })),
                         )
                     }),
-            )
+            );
+        card(t)
+            .id(("event", i))
+            .role(gpui::Role::Group)
+            .aria_label(title)
+            .when_some(about, |d, about| d.aria_description(about))
+            .flex()
+            .flex_col()
+            .child(page)
+            .children(ask)
     }
 
     /// Reads a calendar invitation's events (`event_cards`), through the account of the
@@ -8016,8 +8041,8 @@ fn worded_toolbar(draft: bool, cx: &App) -> f32 {
         + word(&t!("reading-snooze"))
         + 5. * 30.
         + rule(7., 7.)
-        + 2. * 30.
-        + 13. * 2.;
+        + 3. * 30.
+        + 14. * 2.;
     if draft {
         // Edit draft between its two spaces (`reading`), in its semibold 13pt.
         let button = button_width(&t!("reading-edit-draft"), cx);

@@ -1,0 +1,296 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Αλληλογραφία
+calendar-side-calendar = Ημερολόγιο
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Ημερολόγιο, { $n } αναπάντητη πρόσκληση
+       *[other] Ημερολόγιο, { $n } αναπάντητες προσκλήσεις
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Όλοι οι χώροι
+calendar-month-before = Προηγούμενος μήνας
+calendar-month-after = Επόμενος μήνας
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Τα κρυφά ημερολόγια εμφανίζονται ως «Δεσμευμένο».
+# Opens Settings › Calendar.
+calendar-add = Προσθήκη ημερολογίου
+
+## The page
+
+calendar-new-event = Νέο συμβάν
+calendar-today = Σήμερα
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Ημέρες που εμφανίζονται
+calendar-day = Ημέρα
+calendar-week = Εβδομάδα
+calendar-month = Μήνας
+calendar-day-before = Προηγούμενη ημέρα
+calendar-day-after = Επόμενη ημέρα
+calendar-week-before = Προηγούμενη εβδομάδα
+calendar-week-after = Επόμενη εβδομάδα
+calendar-week-number = Εβδομάδα { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Κανένα συμβάν
+        [one] { $n } συμβάν
+       *[other] { $n } συμβάντα
+    }
+# Events or guests there is no room for.
+calendar-more = { $n } ακόμη
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Δεσμευμένο
+calendar-untitled = Χωρίς τίτλο
+calendar-not-answered = Χωρίς απάντηση
+
+## Connecting an account
+
+calendar-connect-title = Το ημερολόγιό σας, δίπλα στην αλληλογραφία σας
+calendar-connect-detail = Συνδέστε τα ημερολόγια που έχετε ήδη. Το Nimbra επικοινωνεί απευθείας μαζί τους και τα συμβάντα σας μένουν σε αυτόν τον υπολογιστή και στον λογαριασμό σας.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Σύνδεση { $service }
+calendar-connecting = Ολοκληρώστε τη σύνδεση με { $service } στο πρόγραμμα περιήγησης.
+calendar-connect-failed = Η σύνδεση με { $service } δεν πέτυχε. Δοκιμάστε ξανά.
+calendar-connect-sample = Αυτό είναι το ημερολόγιο δείγματος. Ανοίξτε το Nimbra με τη δική σας αλληλογραφία για να συνδέσετε το δικό σας.
+calendar-cancel = Ακύρωση
+calendar-try-again = Δοκιμάστε ξανά
+calendar-trouble-signed-out = Αυτό το ημερολόγιο έχει αποσυνδεθεί. Συνδεθείτε ξανά για να δείτε τι νέο υπάρχει.
+calendar-trouble-offline = Εκτός σύνδεσης. Το ημερολόγιο εμφανίζεται όπως ήταν.
+calendar-trouble-busy = Ο πάροχος ζήτησε από το Nimbra να επιβραδύνει. Το ημερολόγιο θα διαβαστεί ξανά σε λίγα λεπτά.
+calendar-trouble-no-client = Αυτή η έκδοση του Nimbra δεν μπορεί ακόμη να συνδεθεί σε αυτό το ημερολόγιο.
+calendar-trouble-other = Δεν ήταν δυνατή η ανάγνωση αυτού του ημερολογίου. Εμφανίζεται όπως ήταν.
+
+## An event
+
+calendar-close = Κλείσιμο
+calendar-edit = Επεξεργασία
+calendar-delete = Διαγραφή
+calendar-going = Θα συμμετάσχετε;
+calendar-yes = Ναι
+calendar-maybe = Ίσως
+calendar-no = Όχι
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Κάθε φορά
+calendar-this-time = Μόνο αυτή τη φορά
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Απάντηση μέσω { $service }
+# A guest who has not answered.
+calendar-waiting = Σε αναμονή
+calendar-organizer = Διοργανώνει
+calendar-people =
+    { $n ->
+        [one] { $n } προσκεκλημένος
+       *[other] { $n } προσκεκλημένοι
+    }
+calendar-count-yes = { $n } ναι
+calendar-count-waiting = { $n } σε αναμονή
+calendar-starts-in =
+    { $n ->
+        [0] Ξεκινά τώρα
+        [one] Ξεκινά σε { $n } λεπτό
+       *[other] Ξεκινά σε { $n } λεπτά
+    }
+calendar-under-way = Σε εξέλιξη
+calendar-join = Συμμετοχή
+calendar-reminder-start = Υπενθύμιση κατά την έναρξη
+calendar-reminder-minutes =
+    { $n ->
+        [one] Υπενθύμιση { $n } λεπτό πριν
+       *[other] Υπενθύμιση { $n } λεπτά πριν
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Υπενθύμιση { $n } ώρα πριν
+       *[other] Υπενθύμιση { $n } ώρες πριν
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Υπενθύμιση { $n } ημέρα πριν
+       *[other] Υπενθύμιση { $n } ημέρες πριν
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Ζητήθηκε μεταφορά: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Είστε διαθέσιμοι τότε
+calendar-busy-then = Δεν είστε διαθέσιμοι τότε
+calendar-overlaps = Συμπίπτει με «{ $title }»
+# Which times of a repeating event to delete.
+calendar-delete-which = Ποια;
+calendar-delete-this = Μόνο αυτό
+calendar-delete-all = Όλα
+
+## An invitation in an email
+
+calendar-on-your-calendar = Στο ημερολόγιό σας
+calendar-show-the-day = Εμφάνιση ημέρας
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = Στο ημερολόγιο του { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Αυτό το email δεν αναφέρει για ποια φορά πρόκειται. Απαντήστε από το ημερολόγιό σας.
+
+## The form
+
+calendar-edit-event = Επεξεργασία συμβάντος
+calendar-title = Τίτλος
+calendar-start = Έναρξη
+calendar-end = Λήξη
+calendar-calendar = Ημερολόγιο
+calendar-invite-people = Πρόσκληση ατόμων
+calendar-remove-guest = Αφαίρεση: { $name }
+calendar-nobody-by-that-name = Πληκτρολογήστε μια ολόκληρη διεύθυνση για να προσκαλέσετε ένα νέο άτομο.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Επιλέξτε πρώτα ποιο άτομο εννοείτε.
+calendar-place = Τοποθεσία ή σύνδεσμος
+calendar-add-video = Προσθήκη συνδέσμου βίντεο
+calendar-notes = Σημειώσεις
+calendar-repeat = Επανάληψη
+calendar-repeat-never = Δεν επαναλαμβάνεται
+calendar-repeat-daily = Κάθε ημέρα
+calendar-repeat-weekdays = Κάθε εργάσιμη ημέρα
+calendar-repeat-weekly = Κάθε εβδομάδα
+calendar-repeat-monthly = Κάθε μήνα
+calendar-repeat-yearly = Κάθε χρόνο
+# How long an event is, beside its end.
+calendar-minutes = { $n } λ.
+calendar-hours = { $n } ώ.
+calendar-hours-minutes = { $hours } ώ. { $minutes } λ.
+calendar-guests-get-email = Οι προσκεκλημένοι λαμβάνουν ένα email στο οποίο μπορούν να απαντήσουν.
+calendar-gets-cancellation = { $name } θα ενημερωθεί για την ακύρωση.
+calendar-get-cancellations = { $n } προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
+calendar-all-get-cancellation = Οι προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
+calendar-save = Αποθήκευση
+calendar-send-update = Αποστολή ενημέρωσης
+calendar-invite-one = Πρόσκληση: { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Πρόσκληση { $n } ατόμου
+       *[other] Πρόσκληση { $n } ατόμων
+    }
+calendar-none-writable = Κανένα από τα ημερολόγιά σας δεν δέχεται νέα συμβάντα.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Αποδοχή και μεταφορά του «{ $title }»
+calendar-say-yes-and-ask = Αποδοχή και αίτημα μεταφοράς του «{ $title }»
+calendar-suggest-another-time = Αίτημα για άλλη ώρα: { $name }
+calendar-ask-title = Αίτημα μεταφοράς: «{ $title }» ({ $name })
+calendar-move-title = Μεταφορά του «{ $title }»
+calendar-next-free-times = Οι επόμενες ελεύθερες ώρες σας, σε όλα τα ημερολόγια
+calendar-still-overlaps = Συμπίπτει ακόμη με «{ $title }»
+calendar-show-on-week = Εμφάνιση στην εβδομάδα
+calendar-pick-room-for-both = Επιλέξτε μια ώρα που να χωράει και τα δύο.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } θα λάβει ένα email με την ώρα που προτείνετε: { $time }.
+calendar-nobody-told = Συμμετέχετε μόνο εσείς, οπότε δεν ειδοποιείται κανείς.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } προσκεκλημένος θα ενημερωθεί για τη νέα ώρα.
+       *[other] { $n } προσκεκλημένοι θα ενημερωθούν για τη νέα ώρα.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } θα λάβει το «ναι» σας.
+calendar-yes-by-hand = { $name } περιμένει ακόμη την απάντησή σας: δώστε την μόλις φύγει αυτό το μήνυμα.
+calendar-send = Αποστολή
+calendar-move = Μεταφορά
+calendar-yes-and-move = Αποδοχή και μεταφορά
+calendar-ask-to = Προς { $address }
+calendar-ask-from = Από { $address }
+calendar-improve = Βελτίωση
+calendar-improving = Γίνεται βελτίωση…
+calendar-help-cut = Η απάντηση διακόπηκε. Το μήνυμά σας έμεινε όπως ήταν.
+calendar-ask-failed = Δεν ήταν δυνατή η σύνταξη του email. Δεν στάλθηκε τίποτα.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Το μήνυμα δεν αναφέρει την ώρα { $time }.
+calendar-no-free-time = Δεν υπάρχει ελεύθερη ώρα εκείνο το διάστημα.
+calendar-not-all-read = Δεν ήταν δυνατή η ανάγνωση όλων των ημερολογίων σας για εκείνη την ημέρα.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Μπορούμε να μεταφέρουμε τη συνάντηση «{ $title }»;
+calendar-ask-hello = Γεια σας { $name },
+calendar-ask-invited = Ευχαριστώ για την πρόσκληση στη συνάντηση «{ $title }» ({ $day }, { $time }). Έχω ήδη κάτι άλλο εκείνη την ώρα.
+calendar-ask-accepted = Μου προέκυψε κάτι άλλο ακριβώς την ώρα της συνάντησης «{ $title }» ({ $day }, { $time }).
+calendar-ask-offer = Θα σας βόλευε να τη μεταφέρουμε για { $day }, στις { $time };
+calendar-ask-offer-same-day = Θα σας βόλευε να γίνει την ίδια ημέρα, στις { $time };
+calendar-ask-thanks = Σας ευχαριστώ,
+
+## The Undo pill, and what went wrong
+
+calendar-added = Προστέθηκε: { $title }
+calendar-saved = Αποθηκεύτηκε: { $title }
+calendar-moved = Μεταφέρθηκε: { $title }
+calendar-deleted = Διαγράφηκε: { $title }
+calendar-invited-one = Προσκλήθηκε: { $name }
+calendar-invited-many =
+    { $n ->
+        [one] Προσκλήθηκε { $n } άτομο
+       *[other] Προσκλήθηκαν { $n } άτομα
+    }
+calendar-answered = Η απάντηση στάλθηκε
+calendar-said-yes = { $name } θα λάβει το «ναι» σας
+calendar-said-maybe = { $name } θα λάβει το «ίσως» σας
+calendar-said-no = { $name } θα λάβει το «όχι» σας
+calendar-asked = Αίτημα μεταφοράς προς: { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Ούτε το «ναι» σας δόθηκε.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Το «ναι» σας δεν δόθηκε: απαντήστε στην πρόσκληση μόλις φύγει εκείνο το μήνυμα.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Το Nimbra έκλεισε πριν λάβει το ημερολόγιό σας την τελευταία αλλαγή σας στο «{ $title }». Δείτε το ξανά.
+calendar-left-many =
+    { $n ->
+        [one] Το Nimbra έκλεισε πριν λάβει το ημερολόγιό σας τις τελευταίες αλλαγές σας στο «{ $title }» και σε { $n } ακόμη συμβάν. Δείτε τα ξανά.
+       *[other] Το Nimbra έκλεισε πριν λάβει το ημερολόγιό σας τις τελευταίες αλλαγές σας στο «{ $title }» και σε { $n } ακόμη συμβάντα. Δείτε τα ξανά.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = Το «{ $title }» δεν έχει αποθηκευτεί ακόμη.
+calendar-open-again = Άνοιγμα ξανά
+calendar-change-gone = Αυτό το συμβάν δεν υπάρχει πια στο ημερολόγιο.
+calendar-change-outdated = Αυτό το συμβάν άλλαξε στο μεταξύ. Δείτε το ξανά και μετά κάντε την αλλαγή σας.
+calendar-change-refused = Αυτό το ημερολόγιο δεν σας επιτρέπει αυτή την αλλαγή.
+calendar-change-offline = Εκτός σύνδεσης: το ημερολόγιο δεν άλλαξε.
+calendar-change-failed = Το ημερολόγιο δεν δέχτηκε την αλλαγή. Δοκιμάστε ξανά.
+# The answer never came back.
+calendar-change-unsure = Το ημερολόγιο δεν επιβεβαίωσε αν δέχτηκε την αλλαγή. Διαβάζεται ξανά.
+calendar-change-signed-out = Έγινε αποσύνδεση: το ημερολόγιο δεν άλλαξε. Συνδεθείτε πρώτα ξανά.
+calendar-change-busy = Το ημερολόγιο δεν δέχεται άλλες αλλαγές προς το παρόν. Δοκιμάστε ξανά σε λίγα λεπτά.
+calendar-disconnect-failed = Ο λογαριασμός αφαιρέθηκε από το Nimbra, αλλά δεν ήταν δυνατό να διαγραφούν όλα όσα φυλάσσονταν από αυτόν.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Συνδεδεμένα ημερολόγια
+settings-calendar-count =
+    { $n ->
+        [one] { $n } ημερολόγιο
+       *[other] { $n } ημερολόγια
+    }
+settings-calendar-remove = Αφαίρεση
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Το Nimbra ξεχνά αυτόν τον λογαριασμό. Τα συμβάντα σας μένουν στον λογαριασμό σας { $service }.
+settings-calendar-connect = Σύνδεση ημερολογίου
+settings-calendar-connect-button = Σύνδεση
+settings-calendar-google = Ημερολόγιο Google
+settings-calendar-google-detail = Λογαριασμός Gmail ή Google Workspace
+settings-calendar-microsoft = Microsoft 365 και Outlook
+settings-calendar-microsoft-detail = Εταιρικός, σχολικός ή προσωπικός λογαριασμός Microsoft
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Λογαριασμός Zoho Mail ή Zoho Workplace
+settings-calendar-space = Χώρος κάθε λογαριασμού
+settings-calendar-space-detail = Τα συμβάντα του εμφανίζονται εκεί. Στους άλλους χώρους εμφανίζονται μόνο ως «Δεσμευμένο».
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = πλήκτρο της σελίδας του ημερολογίου
+
+## The sample calendar's calendars
+
+calendar-sample-team = Ομάδα
+calendar-sample-launches = Κυκλοφορίες
+calendar-sample-studio = Στούντιο
+calendar-sample-personal = Προσωπικά
+calendar-sample-holidays = Αργίες

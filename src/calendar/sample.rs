@@ -1,0 +1,471 @@
+//! The sample calendar (`NIMBRA_DEMO=1`), for trying it and for screenshots: three accounts,
+//! one at each provider, whose events are around today. It is a `Provider` like the others,
+//! kept in memory, so everything done to it goes the way it does with a real one. Nothing is
+//! sent to anyone.
+
+use std::sync::{Mutex, PoisonError};
+
+use anyhow::Result;
+use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::{
+    Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Service, Times,
+    When, midnight,
+};
+
+pub const WORK: &str = "sample-work";
+pub const HELLO: &str = "sample-hello";
+pub const HOME: &str = "sample-home";
+
+/// The sample accounts, at the addresses the sample mail has (`data::sample_accounts`).
+pub fn accounts() -> Vec<Account> {
+    [
+        (WORK, Service::Google, "mira@northwind.studio"),
+        (HELLO, Service::Microsoft, "hello@northwind.studio"),
+        (HOME, Service::Zoho, "mira.kovac@gmail.com"),
+    ]
+    .map(|(id, service, email)| Account {
+        id: id.into(),
+        service,
+        email: email.into(),
+        identity: None,
+        region: None,
+    })
+    .to_vec()
+}
+
+/// `NIMBRA_CALENDAR_NOW="2026-12-22 10:24"` holds the sample's clock, for screenshots. The
+/// tests hold it at that same time.
+pub fn held_clock() -> Option<DateTime<Local>> {
+    let asked = std::env::var("NIMBRA_CALENDAR_NOW").ok();
+    let text = asked.or_else(|| cfg!(test).then(|| "2026-12-22 10:24".into()))?;
+    let time = chrono::NaiveDateTime::parse_from_str(&text, "%Y-%m-%d %H:%M").ok()?;
+    Local.from_local_datetime(&time).earliest()
+}
+
+/// One sample account's calendars, in memory.
+pub struct Sample {
+    account: String,
+    events: Mutex<Vec<Event>>,
+}
+
+impl Sample {
+    pub fn new(account: &str, now: DateTime<Local>) -> Self {
+        Sample {
+            account: account.to_string(),
+            events: Mutex::new(
+                events(now)
+                    .into_iter()
+                    .filter(|event| event.account == account)
+                    .collect(),
+            ),
+        }
+    }
+
+    fn change<T>(&self, change: impl FnOnce(&mut Vec<Event>) -> Result<T>) -> Result<T> {
+        change(&mut self.events.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+fn written(event: Event, draft: &Draft) -> Event {
+    Event {
+        title: draft.title.clone(),
+        start: draft.start,
+        end: draft.end,
+        place: draft.place.clone(),
+        notes: draft.notes.clone(),
+        guests: draft.guests.clone(),
+        reminder: draft.reminder,
+        ..event
+    }
+}
+
+impl Provider for Sample {
+    fn calendars(&self) -> Result<Vec<Calendar>> {
+        Ok(calendars()
+            .into_iter()
+            .filter(|calendar| calendar.account == self.account)
+            .collect())
+    }
+
+    fn events(&self, calendar: &str, from: DateTime<Utc>, to: DateTime<Utc>) -> Result<Vec<Event>> {
+        self.change(|events| {
+            Ok(events
+                .iter()
+                .filter(|event| event.calendar == calendar)
+                .filter(|event| event.within(from.with_timezone(&Local), to.with_timezone(&Local)))
+                .cloned()
+                .collect())
+        })
+    }
+
+    fn create(&self, calendar: &str, draft: &Draft) -> Result<Event> {
+        self.change(|events| {
+            let id = format!("made-{}", events.len());
+            let mut event = written(blank(&self.account, calendar, &id), draft);
+            event.join = draft
+                .video
+                .then(|| "https://meet.google.com/new-smpl-evt".into());
+            events.push(event.clone());
+            Ok(event)
+        })
+    }
+
+    fn update(&self, event: &Event, draft: &Draft) -> Result<Event> {
+        self.change(|events| {
+            let kept = events.iter_mut().find(|e| e.id == event.id).ok_or(Gone)?;
+            anyhow::ensure!(kept.can_change, NotAllowed);
+            *kept = written(kept.clone(), draft);
+            Ok(kept.clone())
+        })
+    }
+
+    fn delete(&self, event: &Event, times: Times) -> Result<()> {
+        self.change(|events| {
+            events.retain(|e| match times {
+                Times::This => e.id != event.id,
+                Times::All => e.id != event.id && (e.series.is_none() || e.series != event.series),
+            });
+            Ok(())
+        })
+    }
+
+    fn answer(&self, event: &Event, answer: Answer, times: Times) -> Result<()> {
+        self.change(|events| {
+            anyhow::ensure!(events.iter().any(|e| e.id == event.id), Gone);
+            for kept in events {
+                let another = times == Times::All && event.series.is_some();
+                if kept.id == event.id || (another && kept.series == event.series) {
+                    kept.answer = Some(answer);
+                }
+            }
+            Ok(())
+        })
+    }
+}
+
+fn calendars() -> Vec<Calendar> {
+    let calendar = |account: &str, id: &str, name: String, color, primary| Calendar {
+        id: id.into(),
+        account: account.into(),
+        name,
+        color: Some(color),
+        writable: true,
+        primary,
+        shown: true,
+        // As Zoho has it: no video link, and invitations answered on its own page.
+        video: account != HOME,
+        own: true,
+        answers: account != HOME,
+    };
+    let holidays = Calendar {
+        writable: false,
+        own: false,
+        ..calendar(
+            HOME,
+            "si#holiday@sample",
+            t!("calendar-sample-holidays").to_string(),
+            0x85818f,
+            false,
+        )
+    };
+    vec![
+        calendar(WORK, "mira", "Mira Kovač".into(), 0x6e5cf6, true),
+        calendar(
+            WORK,
+            "team",
+            t!("calendar-sample-team").to_string(),
+            0x2f8fd8,
+            false,
+        ),
+        calendar(
+            WORK,
+            "launches",
+            t!("calendar-sample-launches").to_string(),
+            0xe0508c,
+            false,
+        ),
+        calendar(
+            HELLO,
+            "studio",
+            t!("calendar-sample-studio").to_string(),
+            0x1fa97a,
+            true,
+        ),
+        calendar(
+            HOME,
+            "personal",
+            t!("calendar-sample-personal").to_string(),
+            0xe0852b,
+            true,
+        ),
+        holidays,
+    ]
+}
+
+fn blank(account: &str, calendar: &str, id: &str) -> Event {
+    Event {
+        id: id.into(),
+        account: account.into(),
+        calendar: calendar.into(),
+        uid: format!("{id}@sample.nimbra.me"),
+        series: None,
+        original: None,
+        title: String::new(),
+        start: When::At(Utc::now()),
+        end: When::At(Utc::now()),
+        place: String::new(),
+        notes: String::new(),
+        join: None,
+        page: None,
+        organizer: None,
+        guests: Vec::new(),
+        mine: true,
+        can_change: true,
+        answer: None,
+        free: false,
+        private: false,
+        reminder: None,
+    }
+}
+
+/// Who the sample's mailbox is, as they sign.
+pub const ME: &str = "Mira";
+const JONAH: (&str, &str) = ("Jonah Reyes", "jonah@northwind.studio");
+const ANA: (&str, &str) = ("Ana Petrović", "ana@northwind.studio");
+const ELENA: (&str, &str) = ("Elena Brooks", "elena@northwind.studio");
+const DANIEL: (&str, &str) = ("Daniel Osei", "daniel@osei.legal");
+const SOFIA: (&str, &str) = ("Sofia Marin", "sofia@northwind.studio");
+const TOM: (&str, &str) = ("Tom Weller", "tom@northwind.studio");
+
+/// People the sample invites, for the form's suggestions.
+pub fn people() -> Vec<Guest> {
+    [JONAH, ANA, ELENA, DANIEL, SOFIA, TOM]
+        .map(|person| guest(person, Answer::Waiting))
+        .to_vec()
+}
+
+fn guest((name, email): (&str, &str), answer: Answer) -> Guest {
+    Guest {
+        email: email.into(),
+        name: name.into(),
+        answer,
+        optional: false,
+    }
+}
+
+/// An event on its way to the sample: `day` days from today, between two hours (`11.5` is
+/// half past eleven).
+struct Sketch {
+    event: Event,
+    today: NaiveDate,
+}
+
+impl Sketch {
+    fn at(mut self, day: i64, from: f64, to: f64) -> Self {
+        let start = midnight(self.today + Duration::days(day));
+        let hour =
+            |hours: f64| When::At((start + Duration::minutes((hours * 60.) as i64)).to_utc());
+        (self.event.start, self.event.end) = (hour(from), hour(to));
+        self
+    }
+
+    fn days(mut self, first: NaiveDate, days: i64) -> Self {
+        self.event.start = When::Day(first);
+        self.event.end = When::Day(first + Duration::days(days));
+        self.event.free = true;
+        self
+    }
+
+    fn place(mut self, place: &str) -> Self {
+        self.event.place = place.into();
+        self
+    }
+
+    fn video(mut self, code: &str) -> Self {
+        self.event.join = Some(format!("https://meet.google.com/{code}"));
+        self
+    }
+
+    fn guests(mut self, guests: &[((&str, &str), Answer)]) -> Self {
+        self.event.guests = guests
+            .iter()
+            .map(|(who, said)| guest(*who, *said))
+            .collect();
+        self
+    }
+
+    fn invited_by(mut self, organizer: (&str, &str), answer: Answer) -> Self {
+        self.event.organizer = Some(guest(organizer, Answer::Yes));
+        self.event.mine = false;
+        self.event.can_change = false;
+        self.event.answer = Some(answer);
+        self
+    }
+
+    fn uid(mut self, uid: &str) -> Self {
+        self.event.uid = uid.into();
+        self
+    }
+}
+
+fn events(now: DateTime<Local>) -> Vec<Event> {
+    let today = now.date_naive();
+    let sketch = |account: &str, calendar: &str, id: &str, title: &str| Sketch {
+        event: Event {
+            title: title.into(),
+            ..blank(account, calendar, id)
+        },
+        today,
+    };
+    use Answer::{Maybe, Waiting, Yes};
+    let mut sketches = vec![
+        sketch(WORK, "team", "freeze", "Code freeze").days(today - Duration::days(1), 3),
+        sketch(WORK, "mira", "jonah", "1:1 with Jonah")
+            .at(-1, 11., 12.)
+            .place("Google Meet")
+            .guests(&[(JONAH, Yes)]),
+        sketch(WORK, "mira", "pricing", "Pricing tiers, slide 14").at(-1, 14., 15.5),
+        sketch(WORK, "mira", "launch", "Q4 launch review")
+            .at(0, 11., 12.)
+            .video("kpr-xwqt-maz")
+            .invited_by(JONAH, Yes)
+            .guests(&[(ANA, Yes), (ELENA, Waiting)]),
+        sketch(HELLO, "studio", "lunch", "Lunch with Ana")
+            .at(0, 13., 14.)
+            .place("Kavarna Rog")
+            .guests(&[(ANA, Yes)]),
+        sketch(WORK, "launches", "embargo", "Press embargo call")
+            .at(0, 16., 16.75)
+            .video("prs-emb-rgo")
+            .invited_by(ELENA, Yes)
+            .guests(&[(JONAH, Yes)]),
+        sketch(HOME, "personal", "luka", "Pick up Luka").at(0, 17.5, 18.),
+        sketch(
+            WORK,
+            "launches",
+            "onboarding",
+            "Onboarding flow, last tweaks",
+        )
+        .at(1, 10., 11.5)
+        .invited_by(ELENA, Yes)
+        .guests(&[(TOM, Yes)]),
+        sketch(HOME, "personal", "dentist", "Dentist")
+            .at(1, 12., 13.)
+            .place("Dr. Zupan"),
+        sketch(WORK, "mira", "budget", "Budget sync")
+            .at(1, 12.5, 13.)
+            .place("Phone")
+            .invited_by(DANIEL, Waiting),
+        sketch(WORK, "mira", "contract", "Contract v3 sign-off")
+            .at(1, 15., 16.)
+            .guests(&[(DANIEL, Yes)]),
+        // The invitation the sample mail has (`data::SAMPLE_INVITE`).
+        sketch(HELLO, "studio", "crit", "Design crit")
+            .at(2, 14., 15.)
+            .place("Studio B")
+            .invited_by(ELENA, Waiting)
+            .guests(&[(ANA, Yes), (JONAH, Waiting), (SOFIA, Yes), (TOM, Waiting)])
+            .uid("design-crit-sample@nimbra.me"),
+        sketch(WORK, "mira", "pricing-review", "Pricing review")
+            .at(2, 14.5, 15.)
+            .video("prc-rvw-nws")
+            .invited_by(JONAH, Yes),
+        sketch(WORK, "team", "drinks", "Team drinks")
+            .at(2, 17., 19.)
+            .place("Kavarna Rog")
+            .invited_by(ELENA, Maybe)
+            .guests(&[(JONAH, Yes), (ANA, Yes)]),
+        sketch(HOME, "personal", "family", "Family lunch")
+            .at(3, 12., 15.)
+            .place("Mum’s"),
+        sketch(HOME, "personal", "skating", "Skating with Luka").at(4, 10., 12.),
+        sketch(WORK, "mira", "plan", "Plan 2027")
+            .at(6, 11., 12.)
+            .guests(&[(JONAH, Yes)]),
+    ];
+    for day in (-8..=15).filter(|day| {
+        !matches!(
+            (today + Duration::days(*day)).weekday(),
+            chrono::Weekday::Sat | chrono::Weekday::Sun
+        )
+    }) {
+        let mut standup = sketch(WORK, "team", &format!("standup-{day}"), "Standup")
+            .at(day, 9.5, 10.)
+            .video("std-nrth-wnd")
+            .invited_by(JONAH, Yes)
+            .guests(&[(ANA, Yes), (ELENA, Yes)])
+            .uid("standup@sample.nimbra.me");
+        standup.event.series = Some("standup".into());
+        standup.event.original = Some(standup.event.start);
+        sketches.push(standup);
+    }
+    let year = today.year();
+    for (id, month, day, name) in [
+        ("christmas", 12, 25, "Christmas Day"),
+        ("unity", 12, 26, "Independence and Unity Day"),
+        ("new-year", 1, 1, "New Year’s Day"),
+    ] {
+        for year in [year, year + 1] {
+            if let Some(date) = NaiveDate::from_ymd_opt(year, month, day) {
+                let id = format!("{id}-{year}");
+                sketches.push(sketch(HOME, "si#holiday@sample", &id, name).days(date, 1));
+            }
+        }
+    }
+    sketches.into_iter().map(|sketch| sketch.event).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_done_to_the_sample_stays_in_it() {
+        let now = Local.with_ymd_and_hms(2026, 12, 22, 10, 24, 0).unwrap();
+        let sample = Sample::new(HELLO, now);
+        assert_eq!(sample.calendars().unwrap().len(), 1);
+        let (from, to) = (now.to_utc(), now.to_utc() + Duration::days(30));
+        let events = sample.events("studio", from, to).unwrap();
+        let crit = events.iter().find(|event| event.id == "crit").unwrap();
+        // The sample mail's invitation.
+        assert_eq!(crit.uid, "design-crit-sample@nimbra.me");
+        assert_eq!(crit.answer, Some(Answer::Waiting));
+        sample.answer(crit, Answer::Yes, Times::This).unwrap();
+        let events = sample.events("studio", from, to).unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|e| e.id == crit.id && e.answer == Some(Answer::Yes))
+        );
+        // Someone else's meeting is not the user's to move.
+        assert!(sample.update(crit, &Draft::of(crit)).is_err());
+        let made = sample.create("studio", &Draft::of(crit)).unwrap();
+        assert!(made.mine && made.id != crit.id);
+        sample.delete(&made, Times::This).unwrap();
+        assert_eq!(
+            sample.events("studio", from, to).unwrap().len(),
+            events.len()
+        );
+    }
+
+    #[test]
+    fn a_repeating_meeting_is_answered_once_or_every_time() {
+        let now = Local.with_ymd_and_hms(2026, 12, 22, 10, 24, 0).unwrap();
+        let sample = Sample::new(WORK, now);
+        let (from, to) = (now.to_utc(), now.to_utc() + Duration::days(7));
+        let answers = || {
+            let mut events = sample.events("team", from, to).unwrap();
+            events.retain(|event| event.series.is_some());
+            let said: Vec<_> = events.iter().map(|event| event.answer).collect();
+            (events[0].clone(), said)
+        };
+        let (first, said) = answers();
+        assert!(said.iter().all(|answer| *answer == Some(Answer::Yes)));
+        sample.answer(&first, Answer::No, Times::This).unwrap();
+        let no = |said: Vec<_>| said.iter().filter(|a| **a == Some(Answer::No)).count();
+        assert_eq!(no(answers().1), 1);
+        sample.answer(&first, Answer::No, Times::All).unwrap();
+        let said = answers().1;
+        assert_eq!(no(said.clone()), said.len());
+    }
+}

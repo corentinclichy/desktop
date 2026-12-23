@@ -50,7 +50,7 @@ sidebar-hide-folders-inside = Сховати вкладені папки
 ## The sample mailbox's Split Inbox and labels
 
 sidebar-demo-team = Команда
-sidebar-demo-calendar = Календар
+sidebar-demo-calendar = Запрошення
 sidebar-demo-newsletters = Розсилки
 sidebar-demo-other = Інше
 sidebar-demo-product = Продукт

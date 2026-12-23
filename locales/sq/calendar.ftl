@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Posta
+calendar-side-calendar = Kalendari
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Kalendari, { $n } ftesë pa përgjigje
+       *[other] Kalendari, { $n } ftesa pa përgjigje
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Të gjitha hapësirat
+calendar-month-before = Muaji i mëparshëm
+calendar-month-after = Muaji tjetër
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Kalendarët e fshehur shfaqen si “I zënë”.
+# Opens Settings › Calendar.
+calendar-add = Shto një kalendar
+
+## The page
+
+calendar-new-event = Ngjarje e re
+calendar-today = Sot
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Ditët e shfaqura
+calendar-day = Dita
+calendar-week = Java
+calendar-month = Muaji
+calendar-day-before = Dita e mëparshme
+calendar-day-after = Dita tjetër
+calendar-week-before = Java e mëparshme
+calendar-week-after = Java tjetër
+calendar-week-number = Java { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Asnjë ngjarje
+        [one] { $n } ngjarje
+       *[other] { $n } ngjarje
+    }
+# Events or guests there is no room for.
+calendar-more = Edhe { $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = I zënë
+calendar-untitled = Pa titull
+calendar-not-answered = Pa përgjigje
+
+## Connecting an account
+
+calendar-connect-title = Kalendari juaj, krahas postës
+calendar-connect-detail = Lidhni kalendarët që keni tashmë. Nimbra komunikon drejtpërdrejt me ta, dhe ngjarjet tuaja mbeten në këtë kompjuter dhe në llogarinë tuaj.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Lidh { $service }
+calendar-connecting = Përfundoni hyrjen me { $service } në shfletues.
+calendar-connect-failed = Hyrja me { $service } nuk pati sukses. Provoni përsëri.
+calendar-connect-sample = Ky është kalendari shembull. Hapeni Nimbra-n me postën tuaj për të lidhur kalendarin tuaj.
+calendar-cancel = Anulo
+calendar-try-again = Provo përsëri
+calendar-trouble-signed-out = Keni dalë nga ky kalendar. Hyni përsëri për të parë ç’ka të re.
+calendar-trouble-offline = Jashtë linje. Kalendari shfaqet siç ishte.
+calendar-trouble-busy = Ofruesi i kërkoi Nimbra-s të ngadalësojë. Kalendari lexohet përsëri pas disa minutash.
+calendar-trouble-no-client = Ky version i Nimbra-s nuk mund të hyjë ende në atë kalendar.
+calendar-trouble-other = Ky kalendar nuk u lexua dot. Shfaqet siç ishte.
+
+## An event
+
+calendar-close = Mbyll
+calendar-edit = Redakto
+calendar-delete = Fshi
+calendar-going = Do të merrni pjesë?
+calendar-yes = Po
+calendar-maybe = Ndoshta
+calendar-no = Jo
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Çdo herë
+calendar-this-time = Vetëm këtë herë
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Përgjigju te { $service }
+# A guest who has not answered.
+calendar-waiting = Në pritje
+calendar-organizer = Organizon
+calendar-people =
+    { $n ->
+        [one] { $n } i ftuar
+       *[other] { $n } të ftuar
+    }
+calendar-count-yes = { $n } po
+calendar-count-waiting = { $n } në pritje
+calendar-starts-in =
+    { $n ->
+        [0] Fillon tani
+       *[other] Fillon pas { $n } min
+    }
+calendar-under-way = Në zhvillim
+calendar-join = Bashkohu
+calendar-reminder-start = Kujtesë kur fillon
+calendar-reminder-minutes =
+    { $n ->
+        [one] Kujtesë { $n } minutë para
+       *[other] Kujtesë { $n } minuta para
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Kujtesë { $n } orë para
+       *[other] Kujtesë { $n } orë para
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Kujtesë { $n } ditë para
+       *[other] Kujtesë { $n } ditë para
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = U kërkua zhvendosja: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Në atë orë s’keni gjë tjetër
+calendar-busy-then = Në atë orë keni diçka tjetër
+calendar-overlaps = Mbivendoset me “{ $title }”
+# Which times of a repeating event to delete.
+calendar-delete-which = Cilat?
+calendar-delete-this = Vetëm këtë
+calendar-delete-all = Të gjitha
+
+## An invitation in an email
+
+calendar-on-your-calendar = Në kalendarin tuaj
+calendar-show-the-day = Shfaq ditën
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = Në kalendarin e { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Ky email nuk tregon për cilën herë bëhet fjalë. Përgjigjuni nga kalendari juaj.
+
+## The form
+
+calendar-edit-event = Redakto ngjarjen
+calendar-title = Titulli
+calendar-start = Fillon
+calendar-end = Mbaron
+calendar-calendar = Kalendari
+calendar-invite-people = Fto njerëz
+calendar-remove-guest = Hiq { $name }
+calendar-nobody-by-that-name = Shkruani një adresë të plotë për të ftuar dikë të ri.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Zgjidhni më parë se kë keni ndër mend.
+calendar-place = Vendi ose lidhja
+calendar-add-video = Shto një lidhje video
+calendar-notes = Shënime
+calendar-repeat = Përsëritja
+calendar-repeat-never = Nuk përsëritet
+calendar-repeat-daily = Çdo ditë
+calendar-repeat-weekdays = Çdo ditë pune
+calendar-repeat-weekly = Çdo javë
+calendar-repeat-monthly = Çdo muaj
+calendar-repeat-yearly = Çdo vit
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } orë
+calendar-hours-minutes = { $hours } orë { $minutes } min
+calendar-guests-get-email = Të ftuarit marrin një email të cilit mund t’i përgjigjen.
+calendar-gets-cancellation = { $name } njoftohet për anulimin.
+calendar-get-cancellations = { $n } të ftuar njoftohen për anulimin.
+calendar-all-get-cancellation = Të ftuarit njoftohen për anulimin.
+calendar-save = Ruaj
+calendar-send-update = Dërgo përditësimin
+calendar-invite-one = Fto { $name }
+calendar-invite-many =
+    { $n ->
+        [one] Fto { $n } person
+       *[other] Fto { $n } persona
+    }
+calendar-none-writable = Asnjë nga kalendarët tuaj nuk pranon ngjarje të reja.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Prano dhe zhvendos “{ $title }”
+calendar-say-yes-and-ask = Prano dhe kërko zhvendosjen e “{ $title }”
+calendar-suggest-another-time = Kërko një orar tjetër nga { $name }
+calendar-ask-title = Kërko nga { $name } të zhvendosë “{ $title }”
+calendar-move-title = Zhvendos “{ $title }”
+calendar-next-free-times = Oraret tuaja të ardhshme të lira, sipas të gjithë kalendarëve
+calendar-still-overlaps = Ende mbivendoset me “{ $title }”
+calendar-show-on-week = Shfaq te java
+calendar-pick-room-for-both = Zgjidhni një orar që lë vend për të dyja.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } merr një email që propozon këtë orar: { $time }.
+calendar-nobody-told = Merrni pjesë vetëm ju, ndaj nuk njoftohet askush.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } i ftuar njoftohet për orarin e ri.
+       *[other] { $n } të ftuar njoftohen për orarin e ri.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } merr përgjigjen tuaj: po.
+calendar-yes-by-hand = { $name } ende pret përgjigjen tuaj: jepeni pasi të jetë nisur ky mesazh.
+calendar-send = Dërgo
+calendar-move = Zhvendos
+calendar-yes-and-move = Prano dhe zhvendos
+calendar-ask-to = Për { $address }
+calendar-ask-from = Nga { $address }
+calendar-improve = Përmirëso
+calendar-improving = Po përmirësohet…
+calendar-help-cut = Përgjigjja u ndërpre në mes. Mesazhi juaj mbeti siç ishte.
+calendar-ask-failed = Emaili nuk u shkrua dot. Nuk u dërgua asgjë.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Mesazhi nuk e përmend orën { $time }.
+calendar-no-free-time = Nuk ka asnjë orar të lirë rreth asaj kohe.
+calendar-not-all-read = Disa nga kalendarët tuaj nuk u lexuan dot për atë ditë.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = A mund ta zhvendosim “{ $title }”?
+calendar-ask-hello = Përshëndetje { $name },
+calendar-ask-invited = Faleminderit për ftesën për “{ $title }” ({ $day }, { $time }). Në atë orë kam tashmë diçka tjetër.
+calendar-ask-accepted = Më doli diçka tjetër pikërisht në të njëjtën kohë me “{ $title }” ({ $day }, { $time }).
+calendar-ask-offer = A do t’ju përshtatej ky orar tjetër: { $day }, { $time }?
+calendar-ask-offer-same-day = A do t’ju përshtatej po atë ditë, në { $time }?
+calendar-ask-thanks = Faleminderit,
+
+## The Undo pill, and what went wrong
+
+calendar-added = “{ $title }” u shtua
+calendar-saved = “{ $title }” u ruajt
+calendar-moved = “{ $title }” u zhvendos
+calendar-deleted = “{ $title }” u fshi
+calendar-invited-one = { $name } u ftua
+calendar-invited-many =
+    { $n ->
+        [one] { $n } person u ftua
+       *[other] { $n } persona u ftuan
+    }
+calendar-answered = Përgjigjja u dërgua
+calendar-said-yes = { $name } merr përgjigjen tuaj: po
+calendar-said-maybe = { $name } merr përgjigjen tuaj: ndoshta
+calendar-said-no = { $name } merr përgjigjen tuaj: jo
+calendar-asked = Po kërkohet zhvendosja nga { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = As përgjigjja juaj “po” nuk u dha.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Përgjigjja juaj “po” nuk u dha: përgjigjuni ftesës pasi të jetë nisur ai mesazh.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra u mbyll para se kalendari juaj të merrte ndryshimin tuaj të fundit te “{ $title }”. Shikojeni përsëri.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra u mbyll para se kalendari juaj të merrte ndryshimet tuaja të fundit te “{ $title }” dhe te { $n } ngjarje tjetër. Shikojini përsëri.
+       *[other] Nimbra u mbyll para se kalendari juaj të merrte ndryshimet tuaja të fundit te “{ $title }” dhe te { $n } ngjarje të tjera. Shikojini përsëri.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = “{ $title }” nuk është ruajtur ende.
+calendar-open-again = Hape përsëri
+calendar-change-gone = Ajo ngjarje nuk është më në kalendar.
+calendar-change-outdated = Ajo ngjarje ndryshoi ndërkohë. Shikojeni përsëri, pastaj bëni ndryshimin tuaj.
+calendar-change-refused = Ai kalendar nuk jua lejon këtë ndryshim.
+calendar-change-offline = Jashtë linje: kalendari nuk u ndryshua.
+calendar-change-failed = Kalendari nuk e pranoi ndryshimin. Provoni përsëri.
+# The answer never came back.
+calendar-change-unsure = Kalendari nuk tregoi nëse e pranoi ndryshimin. Po lexohet përsëri.
+calendar-change-signed-out = Keni dalë nga llogaria: kalendari nuk u ndryshua. Fillimisht hyni përsëri.
+calendar-change-busy = Kalendari nuk pranon më ndryshime për momentin. Provoni përsëri pas disa minutash.
+calendar-disconnect-failed = Llogaria u hoq nga Nimbra, por nuk u fshi dot gjithçka që ruhej prej saj.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Kalendarët e lidhur
+settings-calendar-count =
+    { $n ->
+        [one] { $n } kalendar
+       *[other] { $n } kalendarë
+    }
+settings-calendar-remove = Hiq
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra e harron këtë llogari. Ngjarjet tuaja mbeten te { $service }.
+settings-calendar-connect = Lidh një kalendar
+settings-calendar-connect-button = Lidh
+settings-calendar-google = Google Calendar
+settings-calendar-google-detail = Një llogari Gmail ose Google Workspace
+settings-calendar-microsoft = Microsoft 365 dhe Outlook
+settings-calendar-microsoft-detail = Një llogari Microsoft pune, shkolle ose personale
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Një llogari Zoho Mail ose Zoho Workplace
+settings-calendar-space = Hapësira e çdo llogarie
+settings-calendar-space-detail = Ngjarjet e saj shfaqen atje. Në hapësirat e tjera shfaqen vetëm si “I zënë”.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = një tast i faqes së kalendarit
+
+## The sample calendar's calendars
+
+calendar-sample-team = Ekipi
+calendar-sample-launches = Lançimet
+calendar-sample-studio = Studio
+calendar-sample-personal = Personale
+calendar-sample-holidays = Festat

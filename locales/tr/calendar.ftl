@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Posta
+calendar-side-calendar = Takvim
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Takvim, yanıt bekleyen { $n } davet
+       *[other] Takvim, yanıt bekleyen { $n } davet
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Tüm alanlar
+calendar-month-before = Önceki ay
+calendar-month-after = Sonraki ay
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Gizli takvimler “Meşgul” olarak görünür.
+# Opens Settings › Calendar.
+calendar-add = Takvim ekle
+
+## The page
+
+calendar-new-event = Yeni etkinlik
+calendar-today = Bugün
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Gösterilen günler
+calendar-day = Gün
+calendar-week = Hafta
+calendar-month = Ay
+calendar-day-before = Önceki gün
+calendar-day-after = Sonraki gün
+calendar-week-before = Önceki hafta
+calendar-week-after = Sonraki hafta
+calendar-week-number = { $n }. hafta
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Etkinlik yok
+        [one] { $n } etkinlik
+       *[other] { $n } etkinlik
+    }
+# Events or guests there is no room for.
+calendar-more = { $n } daha
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Meşgul
+calendar-untitled = Başlıksız
+calendar-not-answered = Yanıtlanmadı
+
+## Connecting an account
+
+calendar-connect-title = Takviminiz, postanızın yanında
+calendar-connect-detail = Zaten kullandığınız takvimleri bağlayın. Nimbra onlarla doğrudan konuşur; etkinlikleriniz bu bilgisayarda ve hesabınızda kalır.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = { $service } hesabını bağla
+calendar-connecting = { $service } ile oturum açmayı tarayıcınızda tamamlayın.
+calendar-connect-failed = { $service } ile oturum açılamadı. Yeniden deneyin.
+calendar-connect-sample = Bu, örnek takvim. Kendi takviminizi bağlamak için Nimbra’yı kendi postanızla açın.
+calendar-cancel = Vazgeç
+calendar-try-again = Yeniden dene
+calendar-trouble-signed-out = Bu takvimin oturumu kapalı. Yenilikleri görmek için yeniden oturum açın.
+calendar-trouble-offline = Çevrimdışı. Takvimin son okunan hâli gösteriliyor.
+calendar-trouble-busy = Sağlayıcı, Nimbra’dan yavaşlamasını istedi. Takvim birkaç dakika sonra yeniden okunacak.
+calendar-trouble-no-client = Nimbra’nın bu sürümü henüz bu takvimde oturum açamıyor.
+calendar-trouble-other = Bu takvim okunamadı. Son okunan hâli gösteriliyor.
+
+## An event
+
+calendar-close = Kapat
+calendar-edit = Düzenle
+calendar-delete = Sil
+calendar-going = Katılacak mısınız?
+calendar-yes = Evet
+calendar-maybe = Belki
+calendar-no = Hayır
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Her seferinde
+calendar-this-time = Yalnızca bu sefer
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = { $service } üzerinde yanıtla
+# A guest who has not answered.
+calendar-waiting = Bekliyor
+calendar-organizer = Düzenleyen
+calendar-people =
+    { $n ->
+        [one] { $n } davetli
+       *[other] { $n } davetli
+    }
+calendar-count-yes = { $n } evet
+calendar-count-waiting = { $n } bekliyor
+calendar-starts-in =
+    { $n ->
+        [0] Şimdi başlıyor
+       *[other] { $n } dk sonra başlıyor
+    }
+calendar-under-way = Sürüyor
+calendar-join = Katıl
+calendar-reminder-start = Başladığında anımsat
+calendar-reminder-minutes =
+    { $n ->
+        [one] { $n } dakika önce anımsat
+       *[other] { $n } dakika önce anımsat
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] { $n } saat önce anımsat
+       *[other] { $n } saat önce anımsat
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] { $n } gün önce anımsat
+       *[other] { $n } gün önce anımsat
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Yeni zaman istendi: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = O saatte boşsunuz
+calendar-busy-then = O saatte meşgulsünüz
+calendar-overlaps = “{ $title }” ile çakışıyor
+# Which times of a repeating event to delete.
+calendar-delete-which = Hangileri silinsin?
+calendar-delete-this = Yalnızca bu
+calendar-delete-all = Tümü
+
+## An invitation in an email
+
+calendar-on-your-calendar = Takviminizde
+calendar-show-the-day = Günü göster
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = { $address } takviminde
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Bu e-postada hangi tarihin kastedildiği belli değil. Takviminizden yanıtlayın.
+
+## The form
+
+calendar-edit-event = Etkinliği düzenle
+calendar-title = Başlık
+calendar-start = Başlangıç
+calendar-end = Bitiş
+calendar-calendar = Takvim
+calendar-invite-people = Kişi davet et
+calendar-remove-guest = { $name } kişisini çıkar
+calendar-nobody-by-that-name = Yeni birini davet etmek için adresin tamamını yazın.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Davet etmeden önce kişiyi listeden seçin.
+calendar-place = Yer veya bağlantı
+calendar-add-video = Görüntülü görüşme bağlantısı ekle
+calendar-notes = Notlar
+calendar-repeat = Tekrar
+calendar-repeat-never = Tekrarlanmaz
+calendar-repeat-daily = Her gün
+calendar-repeat-weekdays = Hafta içi her gün
+calendar-repeat-weekly = Her hafta
+calendar-repeat-monthly = Her ay
+calendar-repeat-yearly = Her yıl
+# How long an event is, beside its end.
+calendar-minutes = { $n } dk
+calendar-hours = { $n } sa
+calendar-hours-minutes = { $hours } sa { $minutes } dk
+calendar-guests-get-email = Davetliler, yanıtlayabilecekleri bir e-posta alır.
+calendar-gets-cancellation = { $name } iptal bildirimi alır.
+calendar-get-cancellations = { $n } davetli iptal bildirimi alır.
+calendar-all-get-cancellation = Tüm davetliler iptal bildirimi alır.
+calendar-save = Kaydet
+calendar-send-update = Güncellemeyi gönder
+calendar-invite-one = { $name } kişisini davet et
+calendar-invite-many =
+    { $n ->
+        [one] { $n } kişiyi davet et
+       *[other] { $n } kişiyi davet et
+    }
+calendar-none-writable = Takvimlerinizin hiçbirine yeni etkinlik eklenemiyor.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Evet de ve “{ $title }” etkinliğini taşı
+calendar-say-yes-and-ask = Evet de ve “{ $title }” için yeni zaman iste
+calendar-suggest-another-time = { $name } kişisinden başka bir zaman iste
+calendar-ask-title = { $name } kişisinden “{ $title }” için yeni zaman iste
+calendar-move-title = “{ $title }” etkinliğini taşı
+calendar-next-free-times = Sıradaki boş zamanlarınız (tüm takvimlere bakıldı)
+calendar-still-overlaps = Hâlâ “{ $title }” ile çakışıyor
+calendar-show-on-week = Haftada göster
+calendar-pick-room-for-both = İkisine de yer bırakan bir zaman seçin.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name }, yeni zaman olarak { $time } öneren bir e-posta alır.
+calendar-nobody-told = Etkinlikte yalnızca siz varsınız, bu yüzden kimseye haber verilmez.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } davetliye yeni zaman bildirilir.
+       *[other] { $n } davetliye yeni zaman bildirilir.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } evet yanıtınızı alır.
+calendar-yes-by-hand = { $name } hâlâ yanıtınızı bekliyor: bu ileti gönderildikten sonra yanıtlayın.
+calendar-send = Gönder
+calendar-move = Taşı
+calendar-yes-and-move = Evet de ve taşı
+calendar-ask-to = Kime: { $address }
+calendar-ask-from = Kimden: { $address }
+calendar-improve = İyileştir
+calendar-improving = İyileştiriliyor…
+calendar-help-cut = Yanıt yarıda kesildi. İletiniz olduğu gibi duruyor.
+calendar-ask-failed = E-posta yazılamadı. Hiçbir şey gönderilmedi.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = İletide { $time } geçmiyor.
+calendar-no-free-time = O sıralarda boş zaman yok.
+calendar-not-all-read = O gün için takvimlerinizin tümü okunamadı.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = “{ $title }” başka bir zamana alınabilir mi?
+calendar-ask-hello = Merhaba { $name },
+calendar-ask-invited = { $day } saat { $time } için “{ $title }” davetinize teşekkür ederim. Ne yazık ki o saatte başka bir işim var.
+calendar-ask-accepted = { $day } saat { $time } için başka bir işim çıktı ve “{ $title }” ile çakışıyor.
+calendar-ask-offer = Bunun yerine { $day } saat { $time } size uyar mı?
+calendar-ask-offer-same-day = Bunun yerine aynı gün saat { $time } size uyar mı?
+calendar-ask-thanks = Teşekkürler,
+
+## The Undo pill, and what went wrong
+
+calendar-added = “{ $title }” eklendi
+calendar-saved = “{ $title }” kaydedildi
+calendar-moved = “{ $title }” taşındı
+calendar-deleted = “{ $title }” silindi
+calendar-invited-one = { $name } davet edildi
+calendar-invited-many =
+    { $n ->
+        [one] { $n } kişi davet edildi
+       *[other] { $n } kişi davet edildi
+    }
+calendar-answered = Yanıtlandı
+calendar-said-yes = { $name } evet yanıtınızı alır
+calendar-said-maybe = { $name } belki yanıtınızı alır
+calendar-said-no = { $name } hayır yanıtınızı alır
+calendar-asked = { $name } kişisinden yeni zaman isteniyor
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Evet yanıtınız da verilmedi.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Evet yanıtınız verilmedi: ileti gönderildikten sonra daveti yanıtlayın.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = “{ $title }” için yaptığınız son değişiklik takviminize ulaşmadan Nimbra kapandı. Etkinliğe yeniden bakın.
+calendar-left-many =
+    { $n ->
+        [one] “{ $title }” ve { $n } etkinlik daha için yaptığınız son değişiklikler takviminize ulaşmadan Nimbra kapandı. Etkinliklere yeniden bakın.
+       *[other] “{ $title }” ve { $n } etkinlik daha için yaptığınız son değişiklikler takviminize ulaşmadan Nimbra kapandı. Etkinliklere yeniden bakın.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = “{ $title }” henüz kaydedilmedi.
+calendar-open-again = Yeniden aç
+calendar-change-gone = Bu etkinlik artık takvimde yok.
+calendar-change-outdated = Bu etkinlik bu arada değişti. Yeniden bakın, sonra değişikliğinizi yapın.
+calendar-change-refused = Bu takvim, bu değişikliği yapmanıza izin vermiyor.
+calendar-change-offline = Çevrimdışı: takvim değiştirilmedi.
+calendar-change-failed = Takvim değişikliği almadı. Yeniden deneyin.
+# The answer never came back.
+calendar-change-unsure = Takvim, değişikliği alıp almadığını bildirmedi. Yeniden okunuyor.
+calendar-change-signed-out = Oturum kapalı: takvim değiştirilmedi. Önce yeniden oturum açın.
+calendar-change-busy = Takvim şimdilik başka değişiklik almıyor. Birkaç dakika sonra yeniden deneyin.
+calendar-disconnect-failed = Hesap Nimbra’dan kaldırıldı, ancak ondan saklananların tümü silinemedi.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Bağlı takvimler
+settings-calendar-count =
+    { $n ->
+        [one] { $n } takvim
+       *[other] { $n } takvim
+    }
+settings-calendar-remove = Kaldır
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra bu hesabı unutur. Etkinlikleriniz { $service } hesabınızda kalır.
+settings-calendar-connect = Takvim bağlayın
+settings-calendar-connect-button = Bağla
+settings-calendar-google = Google Takvim
+settings-calendar-google-detail = Gmail veya Google Workspace hesabı
+settings-calendar-microsoft = Microsoft 365 ve Outlook
+settings-calendar-microsoft-detail = İş, okul veya kişisel Microsoft hesabı
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Zoho Mail veya Zoho Workplace hesabı
+settings-calendar-space = Her hesabın alanı
+settings-calendar-space-detail = Etkinlikleri orada görünür. Diğer alanlarda yalnızca “Meşgul” olarak görünür.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = takvim sayfası
+
+## The sample calendar's calendars
+
+calendar-sample-team = Ekip
+calendar-sample-launches = Lansmanlar
+calendar-sample-studio = Stüdyo
+calendar-sample-personal = Kişisel
+calendar-sample-holidays = Resmî tatiller

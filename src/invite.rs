@@ -11,6 +11,8 @@ use chrono::{
 pub struct Event {
     /// Updates to an event keep its UID: the newest message's copy stands for it.
     pub uid: String,
+    /// Which times of the event this is about (`RECURRENCE-ID`, `RRULE`).
+    pub occurrence: Occurrence,
     pub title: Option<String>,
     pub start: When,
     /// When it ends, if after it starts; an all-day event's last day (not the day after).
@@ -20,6 +22,19 @@ pub struct Event {
     /// Where to join it online (https only).
     pub link: Option<String>,
     pub cancelled: bool,
+}
+
+/// Which times of an event an invitation is about.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Occurrence {
+    /// The event, which does not say that it repeats.
+    Only,
+    /// Every time of one that repeats.
+    Every,
+    /// The one a repeating event has then.
+    At(When),
+    /// One of them, named in a way that is not understood.
+    Unread,
 }
 
 /// An event's start or end, in this computer's time zone.
@@ -88,12 +103,19 @@ pub fn events(ics: &str) -> Vec<Event> {
         }
     }
     // A repeating event's changed occurrences share its UID: the event itself stands for
-    // them, when it is there.
+    // them, when it is there. Without it, the first does, but it is not about that one alone.
     let mut kept: Vec<Event> = Vec::new();
     for (event, master) in &events {
         let shadowed = !master && events.iter().any(|(e, m)| *m && e.uid == event.uid);
-        if !shadowed && !kept.iter().any(|e| e.uid == event.uid) {
-            kept.push(event.clone());
+        if shadowed {
+            continue;
+        }
+        match kept.iter_mut().find(|e| e.uid == event.uid) {
+            Some(first) if first.occurrence != event.occurrence => {
+                first.occurrence = Occurrence::Unread;
+            }
+            Some(_) => {}
+            None => kept.push(event.clone()),
         }
     }
     kept
@@ -132,7 +154,8 @@ fn unfold(ics: &str) -> Vec<Line> {
 }
 
 fn line(text: &str) -> Option<Line> {
-    // The value starts at the first colon outside a quoted parameter.
+    // The value starts at the first colon outside a quoted parameter. A line without one is
+    // kept, with no value: what it names is there, and cannot be read.
     let mut quoted = false;
     let colon = text.char_indices().find_map(|(i, ch)| match ch {
         '"' => {
@@ -141,8 +164,8 @@ fn line(text: &str) -> Option<Line> {
         }
         ':' if !quoted => Some(i),
         _ => None,
-    })?;
-    let (head, value) = (&text[..colon], &text[colon + 1..]);
+    });
+    let (head, value) = colon.map_or((text, ""), |at| (&text[..at], &text[at + 1..]));
     let mut parts = head.split(';');
     let name = parts.next()?.trim().to_ascii_uppercase();
     let params = parts
@@ -213,6 +236,7 @@ fn event(props: &[&Line], zones: &[Zone], cancel_all: bool) -> Option<Event> {
         .find_map(phone);
     Some(Event {
         uid: said("UID").unwrap_or_default(),
+        occurrence: occurrence(props, zones),
         title: said("SUMMARY"),
         start,
         end,
@@ -223,6 +247,27 @@ fn event(props: &[&Line], zones: &[Zone], cancel_all: bool) -> Option<Event> {
         cancelled: cancel_all
             || get("STATUS").is_some_and(|p| p.value.eq_ignore_ascii_case("CANCELLED")),
     })
+}
+
+/// An answer goes to what this says, so nothing is guessed: neither a zone that is not
+/// described, nor that a meeting repeats when what says so cannot be read.
+fn occurrence(props: &[&Line], zones: &[Zone]) -> Occurrence {
+    let all = |name: &str| -> Vec<&Line> {
+        let named = props.iter().filter(|p| p.name == name);
+        named.copied().collect()
+    };
+    let is_rule = |rule: &&Line| rule.value.to_ascii_uppercase().contains("FREQ=");
+    let is_dates = |dates: &&Line| {
+        let day = dates.value.trim().get(..8).unwrap_or_default();
+        NaiveDate::parse_from_str(day, "%Y%m%d").is_ok()
+    };
+    let (rules, dates) = (all("RRULE"), all("RDATE"));
+    match all("RECURRENCE-ID").as_slice() {
+        [one] => exactly(one, zones).map_or(Occurrence::Unread, Occurrence::At),
+        [] if rules.is_empty() && dates.is_empty() => Occurrence::Only,
+        [] if rules.iter().all(is_rule) && dates.iter().all(is_dates) => Occurrence::Every,
+        _ => Occurrence::Unread,
+    }
 }
 
 fn is_https(value: &str) -> bool {
@@ -295,9 +340,17 @@ fn phone(text: &str) -> Option<String> {
     None
 }
 
-/// A DTSTART or DTEND: a day, a moment in UTC (`Z`), in a named zone (`TZID`), or floating
-/// (the same clock time wherever one is, so here).
+/// A DTSTART or DTEND, on the clocks here when its zone is not described.
 fn when(prop: &Line, zones: &[Zone]) -> Option<When> {
+    exactly(prop, zones).or_else(|| {
+        let naive = NaiveDateTime::parse_from_str(prop.value.trim(), "%Y%m%dT%H%M%S").ok()?;
+        Local.from_local_datetime(&naive).earliest().map(When::At)
+    })
+}
+
+/// A day, a moment in UTC (`Z`), in a named zone (`TZID`), or floating (the same clock time
+/// wherever one is, so here).
+fn exactly(prop: &Line, zones: &[Zone]) -> Option<When> {
     let value = prop.value.trim();
     if prop
         .param("VALUE")
@@ -315,10 +368,9 @@ fn when(prop: &Line, zones: &[Zone]) -> Option<When> {
         ));
     }
     let naive = NaiveDateTime::parse_from_str(value, "%Y%m%dT%H%M%S").ok()?;
-    let here = || Local.from_local_datetime(&naive).earliest();
     let at = match prop.param("TZID") {
-        None => here(),
-        Some(tzid) => in_zone(naive, tzid, zones).or_else(here),
+        None => Local.from_local_datetime(&naive).earliest(),
+        Some(tzid) => in_zone(naive, tzid, zones),
     };
     at.map(When::At)
 }
@@ -589,6 +641,77 @@ BEGIN:VEVENT\nUID:w\nSUMMARY:Weekly (moved)\nRECURRENCE-ID:20261208T100000Z\nDTS
         let events = events(ics);
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].title.as_deref(), Some("Weekly"));
+        assert_eq!(events[0].occurrence, Occurrence::Every);
+    }
+
+    #[test]
+    fn one_time_of_a_repeating_event_says_which() {
+        let ics = "BEGIN:VEVENT\nUID:w\nRECURRENCE-ID:20261208T100000Z\nDTSTART:20261209T100000Z\nEND:VEVENT";
+        let moved = &events(ics)[0];
+        let Occurrence::At(When::At(occurrence)) = moved.occurrence else {
+            panic!("{moved:?}")
+        };
+        assert_eq!(
+            occurrence.to_utc().to_rfc3339(),
+            "2026-12-08T10:00:00+00:00"
+        );
+        let day = "BEGIN:VEVENT\nUID:w\nRECURRENCE-ID;VALUE=DATE:20261208\nDTSTART;VALUE=DATE:20261209\nEND:VEVENT";
+        let on = chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap();
+        assert_eq!(events(day)[0].occurrence, Occurrence::At(When::Day(on)));
+    }
+
+    #[test]
+    fn an_event_that_does_not_say_clearly_which_times_it_is_about_is_not_guessed() {
+        let about = |lines: &str| {
+            let ics = format!("BEGIN:VEVENT\nUID:w\nDTSTART:20261224T130000Z\n{lines}\nEND:VEVENT");
+            events(&ics)[0].occurrence
+        };
+        for unclear in [
+            "RECURRENCE-ID:next week",
+            "RECURRENCE-ID",
+            "RECURRENCE-ID:",
+            "RECURRENCE-ID;20261224T130000Z",
+            "RECURRENCE-ID;TZID=\"Europe/Paris:20261224T130000",
+            "RECURRENCE-ID;TZID=Nowhere/Known:20261224T130000",
+            "RECURRENCE-ID:20261224T130000Z\nRECURRENCE-ID:20261225T130000Z",
+            "RRULE:FREQ=DAILY\nRECURRENCE-ID:next week",
+            "RRULE",
+            "RRULE:",
+            "RRULE;broken",
+            "RDATE:",
+            "RDATE:later",
+            "RRULE:FREQ=DAILY\nRDATE:",
+        ] {
+            assert_eq!(about(unclear), Occurrence::Unread, "{unclear}");
+        }
+        assert_eq!(about("SUMMARY:Lunch"), Occurrence::Only);
+        assert_eq!(about("RRULE:FREQ=DAILY"), Occurrence::Every);
+        for dates in [
+            "RDATE:20261225T130000Z",
+            "RDATE;VALUE=DATE:20261225,20261226",
+            "RDATE;VALUE=PERIOD:20261225T130000Z/PT1H",
+        ] {
+            assert_eq!(about(dates), Occurrence::Every, "{dates}");
+        }
+        assert!(matches!(
+            about("RECURRENCE-ID;TZID=Europe/Paris:20261224T130000"),
+            Occurrence::At(When::At(_))
+        ));
+    }
+
+    #[test]
+    fn an_invitation_to_two_times_of_a_meeting_is_not_to_the_first_alone() {
+        let one = |day: &str| {
+            format!(
+                "BEGIN:VEVENT\nUID:w\nRECURRENCE-ID:{day}T100000Z\nDTSTART:{day}T110000Z\nEND:VEVENT\n"
+            )
+        };
+        let (first, second) = (one("20261208"), one("20261215"));
+        let both = events(&format!("{first}{second}"));
+        assert_eq!(both.len(), 1);
+        assert_eq!(both[0].occurrence, Occurrence::Unread);
+        let twice = events(&format!("{first}{first}"));
+        assert!(matches!(twice[0].occurrence, Occurrence::At(_)));
     }
 
     #[test]

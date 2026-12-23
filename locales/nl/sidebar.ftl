@@ -54,7 +54,7 @@ sidebar-hide-folders-inside = Verberg mappen hierin
 ## The sample mailbox's Split Inbox and labels
 
 sidebar-demo-team = Team
-sidebar-demo-calendar = Agenda
+sidebar-demo-calendar = Uitnodigingen
 sidebar-demo-newsletters = Nieuwsbrieven
 sidebar-demo-other = Overig
 sidebar-demo-product = Product

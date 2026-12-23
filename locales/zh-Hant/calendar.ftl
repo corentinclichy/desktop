@@ -1,0 +1,284 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = 郵件
+calendar-side-calendar = 行事曆
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+       *[other] 行事曆，{ $n } 個邀請未回覆
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = 所有空間
+calendar-month-before = 上個月
+calendar-month-after = 下個月
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = 隱藏的行事曆會顯示為「忙碌」。
+# Opens Settings › Calendar.
+calendar-add = 新增行事曆
+
+## The page
+
+calendar-new-event = 新增行程
+calendar-today = 今天
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = 顯示範圍
+calendar-day = 日
+calendar-week = 週
+calendar-month = 月
+calendar-day-before = 前一天
+calendar-day-after = 後一天
+calendar-week-before = 上一週
+calendar-week-after = 下一週
+calendar-week-number = 第 { $n } 週
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] 沒有行程
+       *[other] { $n } 個行程
+    }
+# Events or guests there is no room for.
+calendar-more = 還有 { $n } 個
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = 忙碌
+calendar-untitled = 無標題
+calendar-not-answered = 未回覆
+
+## Connecting an account
+
+calendar-connect-title = 行事曆，就在郵件旁邊
+calendar-connect-detail = 連接你現有的行事曆。Nimbra 會直接與它們溝通，你的行程只會保存在這部電腦和你的帳號中。
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = 連接 { $service }
+calendar-connecting = 請在瀏覽器中完成 { $service } 登入。
+calendar-connect-failed = 未能登入 { $service }。請再試一次。
+calendar-connect-sample = 這是範例行事曆。若要連接你自己的行事曆，請用你自己的郵件帳號打開 Nimbra。
+calendar-cancel = 取消
+calendar-try-again = 再試一次
+calendar-trouble-signed-out = 此行事曆已登出。請重新登入以查看最新內容。
+calendar-trouble-offline = 目前離線。顯示的是上次讀取的行事曆。
+calendar-trouble-busy = 服務供應商要求 Nimbra 放慢速度。幾分鐘後會重新讀取。
+calendar-trouble-no-client = 此版本的 Nimbra 還無法登入該行事曆。
+calendar-trouble-other = 無法讀取此行事曆。顯示的是上次讀取的內容。
+
+## An event
+
+calendar-close = 關閉
+calendar-edit = 編輯
+calendar-delete = 刪除
+calendar-going = 要參加嗎？
+calendar-yes = 參加
+calendar-maybe = 不確定
+calendar-no = 不參加
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = 每一次
+calendar-this-time = 僅這一次
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = 在 { $service } 上回覆
+# A guest who has not answered.
+calendar-waiting = 未回覆
+calendar-organizer = 主辦人
+calendar-people =
+    { $n ->
+       *[other] { $n } 位受邀者
+    }
+calendar-count-yes = { $n } 人參加
+calendar-count-waiting = { $n } 人未回覆
+calendar-starts-in =
+    { $n ->
+        [0] 現在開始
+       *[other] { $n } 分鐘後開始
+    }
+calendar-under-way = 進行中
+calendar-join = 加入
+calendar-reminder-start = 開始時提醒
+calendar-reminder-minutes =
+    { $n ->
+       *[other] { $n } 分鐘前提醒
+    }
+calendar-reminder-hours =
+    { $n ->
+       *[other] { $n } 小時前提醒
+    }
+calendar-reminder-days =
+    { $n ->
+       *[other] { $n } 天前提醒
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = 已請對方改到 { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = 你這個時間有空
+calendar-busy-then = 你這個時間有安排
+calendar-overlaps = 與「{ $title }」衝突
+# Which times of a repeating event to delete.
+calendar-delete-which = 要刪除哪些？
+calendar-delete-this = 僅這一次
+calendar-delete-all = 全部
+
+## An invitation in an email
+
+calendar-on-your-calendar = 已在你的行事曆中
+calendar-show-the-day = 查看當天
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = 在 { $address } 的行事曆中
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = 這封郵件沒有說明是哪一次。請在行事曆中回覆。
+
+## The form
+
+calendar-edit-event = 編輯行程
+calendar-title = 標題
+calendar-start = 開始
+calendar-end = 結束
+calendar-calendar = 行事曆
+calendar-invite-people = 邀請他人
+calendar-remove-guest = 移除 { $name }
+calendar-nobody-by-that-name = 若要邀請新的人，請輸入完整的電子郵件地址。
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = 請先選擇你要邀請的人。
+calendar-place = 地點或連結
+calendar-add-video = 加入視訊會議連結
+calendar-notes = 備註
+calendar-repeat = 重複
+calendar-repeat-never = 不重複
+calendar-repeat-daily = 每天
+calendar-repeat-weekdays = 每個工作日
+calendar-repeat-weekly = 每週
+calendar-repeat-monthly = 每月
+calendar-repeat-yearly = 每年
+# How long an event is, beside its end.
+calendar-minutes = { $n } 分鐘
+calendar-hours = { $n } 小時
+calendar-hours-minutes = { $hours } 小時 { $minutes } 分鐘
+calendar-guests-get-email = 受邀者會收到可以直接回覆的郵件。
+calendar-gets-cancellation = { $name } 會收到取消通知。
+calendar-get-cancellations = { $n } 位受邀者會收到取消通知。
+calendar-all-get-cancellation = 所有受邀者都會收到取消通知。
+calendar-save = 儲存
+calendar-send-update = 寄出更新
+calendar-invite-one = 邀請 { $name }
+calendar-invite-many =
+    { $n ->
+       *[other] 邀請 { $n } 人
+    }
+calendar-none-writable = 你的行事曆都無法加入新行程。
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = 接受並更改「{ $title }」的時間
+calendar-say-yes-and-ask = 接受並請對方更改「{ $title }」的時間
+calendar-suggest-another-time = 請 { $name } 換個時間
+calendar-ask-title = 請 { $name } 更改「{ $title }」的時間
+calendar-move-title = 更改「{ $title }」的時間
+calendar-next-free-times = 你接下來的空檔（已檢查所有行事曆）
+calendar-still-overlaps = 仍與「{ $title }」衝突
+calendar-show-on-week = 在週檢視中查看
+calendar-pick-room-for-both = 請選擇一個兩邊都不衝突的時間。
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } 會收到郵件，詢問能否改到 { $time }。
+calendar-nobody-told = 此行程只有你一人，不會通知任何人。
+calendar-guests-told =
+    { $n ->
+       *[other] { $n } 位受邀者會收到新時間的通知。
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } 會收到你參加的回覆。
+calendar-yes-by-hand = { $name } 仍在等你的回覆：請在這封郵件寄出後再回覆。
+calendar-send = 寄出
+calendar-move = 更改時間
+calendar-yes-and-move = 接受並更改時間
+calendar-ask-to = 收件人：{ $address }
+calendar-ask-from = 寄件人：{ $address }
+calendar-improve = 潤飾
+calendar-improving = 正在潤飾…
+calendar-help-cut = 回答被截斷了。你的郵件保持原樣。
+calendar-ask-failed = 無法撰寫這封郵件。沒有寄出任何內容。
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = 郵件中沒有提到 { $time }。
+calendar-no-free-time = 那段時間前後都沒有空檔。
+calendar-not-all-read = 那一天有些行事曆無法讀取。
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = 「{ $title }」可以改個時間嗎？
+calendar-ask-hello = { $name } 你好，
+calendar-ask-invited = 謝謝你邀請我參加 { $day } { $time } 的「{ $title }」。不過那個時間我已經有安排了。
+calendar-ask-accepted = { $day } { $time } 我臨時有別的安排，和「{ $title }」撞在一起了。
+calendar-ask-offer = 請問改到 { $day } { $time } 方便嗎？
+calendar-ask-offer-same-day = 請問改到同一天的 { $time } 方便嗎？
+calendar-ask-thanks = 謝謝！
+
+## The Undo pill, and what went wrong
+
+calendar-added = 已加入「{ $title }」
+calendar-saved = 已儲存「{ $title }」
+calendar-moved = 已更改「{ $title }」的時間
+calendar-deleted = 已刪除「{ $title }」
+calendar-invited-one = 已邀請 { $name }
+calendar-invited-many =
+    { $n ->
+       *[other] 已邀請 { $n } 人
+    }
+calendar-answered = 已回覆
+calendar-said-yes = 已回覆 { $name }：參加
+calendar-said-maybe = 已回覆 { $name }：不確定
+calendar-said-no = 已回覆 { $name }：不參加
+calendar-asked = 正在請 { $name } 更改時間
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = 你參加的回覆也沒有送出。
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = 你參加的回覆還沒有送出：請在那封郵件寄出後再回覆邀請。
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = 你對「{ $title }」的最後更改還沒有傳到行事曆，Nimbra 就結束了。請再檢查一下。
+calendar-left-many =
+    { $n ->
+       *[other] 你對「{ $title }」和另外 { $n } 個行程的最後更改還沒有傳到行事曆，Nimbra 就結束了。請再檢查一下。
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = 「{ $title }」尚未儲存。
+calendar-open-again = 重新打開
+calendar-change-gone = 該行程已不在行事曆中。
+calendar-change-outdated = 該行程在這段期間有變動。請重新查看，然後再更改。
+calendar-change-refused = 此行事曆不允許你進行這項更改。
+calendar-change-offline = 目前離線：行事曆未更改。
+calendar-change-failed = 行事曆沒有接受此更改。請再試一次。
+# The answer never came back.
+calendar-change-unsure = 行事曆沒有確認是否接受了此更改。正在重新讀取。
+calendar-change-signed-out = 已登出：行事曆未更改。請先重新登入。
+calendar-change-busy = 行事曆暫時不再接受更改。請幾分鐘後再試一次。
+calendar-disconnect-failed = 帳號已從 Nimbra 移除，但為它保存的部分資料無法刪除。
+
+## Settings › Calendar
+
+settings-calendar-accounts = 已連接的行事曆
+settings-calendar-count =
+    { $n ->
+       *[other] { $n } 個行事曆
+    }
+settings-calendar-remove = 移除
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra 會移除此帳號。你的行程仍會保留在 { $service } 中。
+settings-calendar-connect = 連接行事曆
+settings-calendar-connect-button = 連接
+settings-calendar-google = Google 日曆
+settings-calendar-google-detail = Gmail 或 Google Workspace 帳號
+settings-calendar-microsoft = Microsoft 365 和 Outlook
+settings-calendar-microsoft-detail = 公司、學校或個人 Microsoft 帳號
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Zoho Mail 或 Zoho Workplace 帳號
+settings-calendar-space = 每個帳號所屬的空間
+settings-calendar-space-detail = 其行程會顯示在該空間中。在其他空間中只會顯示為「忙碌」。
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = 行事曆頁面的按鍵
+
+## The sample calendar's calendars
+
+calendar-sample-team = 團隊
+calendar-sample-launches = 產品上市
+calendar-sample-studio = 工作室
+calendar-sample-personal = 個人
+calendar-sample-holidays = 國定假日

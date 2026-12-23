@@ -1,0 +1,1021 @@
+//! An event's card, beside it on the calendar: what it is, who comes, the user's answer, and
+//! what they can do to it.
+
+use nimbra_core::calendar::{Answer, Guest, Times, When, last_day, midnight};
+
+use super::changes::Change;
+use super::grid::{Where, times_said, title_of};
+use super::sync::Done;
+use super::*;
+use crate::theme::readable_text_on;
+use crate::ui::button_wrapping;
+use crate::when;
+
+/// The card's width, and the form's and the request's, which hold fields.
+pub const WIDTH: f32 = 348.;
+pub const WIDE: f32 = 420.;
+/// The gap between an event and what opens beside it, and around it in the window.
+const GAP: f32 = 8.;
+/// The people a card names; the rest are counted.
+const NAMED: usize = 8;
+/// A meeting this close says how long until it starts.
+const SOON: i64 = 60;
+
+/// Where something opens from an event.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Side {
+    Left,
+    Right,
+    /// Over the event's own end: a day alone leaves no room beside it.
+    Over,
+}
+
+fn side_of(place: Where, column: usize, columns: usize) -> Side {
+    match place {
+        Where::Panel => Side::Left,
+        Where::Page if columns == 1 => Side::Over,
+        Where::Page if column * 2 >= columns => Side::Left,
+        Where::Page => Side::Right,
+    }
+}
+
+impl Nimbra {
+    /// What opens over the calendar: a card with the window's own edge and shadow, `width`
+    /// wide, scrolling when the window is too short for it.
+    pub(super) fn sheet_over(
+        &self,
+        t: &Theme,
+        width: f32,
+        content: impl IntoElement,
+    ) -> Stateful<Div> {
+        let tallest = self
+            .frame
+            .map_or(600., |frame| from_screen(frame.size.height) - 2. * GAP);
+        div()
+            .id("calendar-sheet")
+            .occlude()
+            .flex()
+            .flex_col()
+            .w(dp(width))
+            .max_h(dp(tallest))
+            .overflow_y_scroll()
+            .rounded(dp(12.))
+            .bg(t.raised)
+            .border_1()
+            .border_color(t.border_strong)
+            .shadow(vec![shadow(t.shadow, 18., 44., -12.)])
+            .text_color(t.text)
+            .text_size(dp(13.))
+            .line_height(dp(18.))
+            .font_weight(FontWeight::NORMAL)
+            .child(content)
+    }
+
+    /// Puts `content` beside the event it is a child of, whole in the window.
+    fn beside(
+        &self,
+        t: &Theme,
+        (place, column): (Where, usize),
+        width: f32,
+        content: impl IntoElement,
+    ) -> AnyElement {
+        let columns = match place {
+            Where::Panel => 1,
+            Where::Page => self.calendar.days().len().min(7),
+        };
+        let side = side_of(place, column, columns);
+        let sheet = self.sheet_over(t, width, content);
+        let (anchor, away) = match side {
+            Side::Right => (gpui::Anchor::TopLeft, GAP),
+            Side::Left => (gpui::Anchor::TopRight, -GAP),
+            Side::Over => (gpui::Anchor::TopRight, -2. * GAP),
+        };
+        let edge = crate::ui::to_screen(GAP);
+        div()
+            .absolute()
+            .top_0()
+            .map(|d| match side {
+                Side::Left => d.left_0(),
+                Side::Right | Side::Over => d.right_0(),
+            })
+            .child(
+                gpui::deferred(
+                    gpui::anchored()
+                        .anchor(anchor)
+                        .offset(gpui::point(crate::ui::to_screen(away), px(0.)))
+                        .snap_to_window_with_margin(edge)
+                        .child(sheet),
+                )
+                .with_priority(1),
+            )
+            .into_any_element()
+    }
+
+    /// What is open beside this event: its card.
+    pub(super) fn popover_of(
+        &self,
+        t: &Theme,
+        key: &EventKey,
+        place: Where,
+        column: usize,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        if self.calendar.solving.is_some() {
+            return None;
+        }
+        let event = self.open_event().filter(|event| key.is(event))?;
+        let card = self.event_details(t, event, cx);
+        Some(self.beside(t, (place, column), WIDTH, card))
+    }
+
+    /// The form, beside the event being written.
+    pub(super) fn form_popover(
+        &self,
+        t: &Theme,
+        column: usize,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let form = self.event_form(t, cx);
+        self.beside(t, (Where::Page, column), WIDE, form)
+    }
+
+    /// The request to move a meeting, beside the time picked for it.
+    pub(super) fn ask_popover(
+        &self,
+        t: &Theme,
+        column: usize,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let ask = self.ask_box(t, self.calendar.solving.as_ref()?, cx)?;
+        Some(self.beside(t, (Where::Page, column), WIDE, div().p(dp(16.)).child(ask)))
+    }
+
+    /// Opens an event's card, or puts it away.
+    pub(super) fn toggle_event_card(&mut self, key: EventKey, cx: &mut Context<Self>) {
+        if self
+            .calendar
+            .form
+            .as_ref()
+            .is_some_and(|form| form.is_started(cx))
+        {
+            return;
+        }
+        let open = self.calendar.card.as_ref() == Some(&key);
+        self.calendar.close_over();
+        self.calendar.card = (!open).then_some(key);
+        self.pending_focus = Some(self.focus.clone());
+        cx.notify();
+    }
+
+    /// J and K: the card of the next event shown, or the one before; the first to come when
+    /// none is open.
+    pub(super) fn step_event(&mut self, by: isize, cx: &mut Context<Self>) {
+        let events = self.shown_events(&self.calendar.days());
+        if events.is_empty() || self.calendar.form.is_some() || self.calendar.solving.is_some() {
+            return;
+        }
+        let open = self
+            .calendar
+            .card
+            .as_ref()
+            .and_then(|key| events.iter().position(|event| key.is(event)));
+        let now = self.calendar.now();
+        let at = match open {
+            Some(at) => at.saturating_add_signed(by).min(events.len() - 1),
+            None => events
+                .iter()
+                .position(|event| event.end.moment() > now && !layout::is_long(event))
+                .unwrap_or(0),
+        };
+        let event = &events[at];
+        self.calendar.card = Some(EventKey::of(event));
+        self.calendar.deleting = false;
+        self.reveal_on_page(event.start.moment(), event.end.moment());
+        cx.notify();
+    }
+
+    /// Scrolls the page's hours to a time, when it is not in view already.
+    pub(super) fn reveal_on_page(&self, start: DateTime<Local>, end: DateTime<Local>) {
+        if let Some((from, to)) = layout::minutes_in(start.date_naive(), start, end) {
+            self.calendar.page_hours.reveal(from, to, page::HOUR);
+        }
+    }
+
+    /// The event whose card is open, while the view and the days shown have it: nothing is
+    /// done to one that is not on screen.
+    pub(super) fn open_event(&self) -> Option<&Event> {
+        let event = self.calendar.book.find(self.calendar.card.as_ref()?)?;
+        let (from, to) = self.days_shown()?;
+        (event.within(from, to) && self.calendar_shows(event)).then_some(event)
+    }
+
+    /// From when to when the calendar is looked at: the page's days, else the panel's.
+    fn days_shown(&self) -> Option<(DateTime<Local>, DateTime<Local>)> {
+        let days = self.days_in(self.shown_place());
+        let (first, last) = (days.first()?, days.last()?);
+        Some((midnight(*first), midnight(days_away(*last, 1))))
+    }
+
+    /// Someone else's meeting the user was asked to come to, not over yet.
+    fn is_invitation(&self, event: &Event) -> bool {
+        let calendar = self.calendar.book.calendar_of(event);
+        event.answer.is_some()
+            && !event.mine
+            && event.end.moment() > self.calendar.now()
+            && calendar.is_some_and(|calendar| calendar.own)
+    }
+
+    /// Whether the user can say here if they come.
+    pub(super) fn is_answerable(&self, event: &Event) -> bool {
+        let calendar = self.calendar.book.calendar_of(event);
+        self.is_invitation(event) && calendar.is_some_and(|calendar| calendar.answers)
+    }
+
+    /// Which times of a repeating meeting an answer given on the calendar is for: all of
+    /// them until one of them has an answer, then the one it is given on.
+    pub(super) fn times_to_answer(&self, event: &Event) -> Times {
+        if self.calendar.book.is_series_waiting(event) {
+            Times::All
+        } else {
+            Times::This
+        }
+    }
+
+    /// Whether its times can be changed here.
+    pub(super) fn is_editable(&self, event: &Event) -> bool {
+        self.calendar
+            .book
+            .calendar_of(event)
+            .is_some_and(|calendar| event.editable(calendar))
+            && !changes::is_on_its_way(event)
+    }
+
+    pub(super) fn answer_event(
+        &mut self,
+        event: &Event,
+        answer: Answer,
+        times: Times,
+        cx: &mut Context<Self>,
+    ) {
+        if event.answer == Some(answer) || !self.is_answerable(event) {
+            return;
+        }
+        let name = event.organizer.as_ref().map(solve::first_name);
+        let label = match (answer, name) {
+            (Answer::Yes, Some(name)) => t!("calendar-said-yes", name = name),
+            (Answer::Maybe, Some(name)) => t!("calendar-said-maybe", name = name),
+            (Answer::No, Some(name)) => t!("calendar-said-no", name = name),
+            _ => t!("calendar-answered"),
+        };
+        let label = match said_times(event, times) {
+            Some(which) => format!("{label} · {which}").into(),
+            None => label,
+        };
+        let done = Done {
+            label,
+            changes: vec![Change::Answer {
+                event: Box::new(event.clone()),
+                answer,
+                times,
+            }],
+            ..Done::default()
+        };
+        self.change_calendar(done, cx);
+        if answer == Answer::No {
+            self.calendar.card = None;
+        }
+        cx.notify();
+    }
+
+    /// Y, M and N on the open card.
+    pub(super) fn answer_open_event(&mut self, answer: Answer, cx: &mut Context<Self>) -> bool {
+        let Some(event) = self.open_event().cloned() else {
+            return false;
+        };
+        let can = self.is_answerable(&event);
+        if can {
+            let times = self.times_to_answer(&event);
+            self.answer_event(&event, answer, times, cx);
+        }
+        can
+    }
+
+    /// Deletes the open event; one that repeats asks which of its times first, and one with
+    /// guests says they are told.
+    pub(super) fn delete_open_event(&mut self, times: Option<Times>, cx: &mut Context<Self>) {
+        let Some(event) = self.open_event().cloned() else {
+            return;
+        };
+        if !self.is_editable(&event) {
+            return;
+        }
+        if times.is_none() && (event.series.is_some() || !event.guests.is_empty()) {
+            self.calendar.deleting = !self.calendar.deleting;
+            cx.notify();
+            return;
+        }
+        self.calendar.close_over();
+        let title = title_of(&event);
+        let done = Done {
+            label: t!("calendar-deleted", title = title.as_ref()),
+            changes: vec![Change::Delete {
+                event: Box::new(event),
+                times: times.unwrap_or(Times::This),
+            }],
+            ..Done::default()
+        };
+        self.change_calendar(done, cx);
+    }
+
+    /// Where an invitation is answered when it cannot be here: its page at the provider.
+    pub(super) fn answer_elsewhere(
+        &self,
+        t: &Theme,
+        event: &Event,
+        cx: &mut Context<Self>,
+    ) -> Option<Stateful<Div>> {
+        if !self.is_invitation(event) || self.is_answerable(event) {
+            return None;
+        }
+        let page = event.page.clone()?;
+        let service = self.service_of(event)?;
+        let label = t!("calendar-answer-at", service = service.name());
+        Some(
+            button(t, ButtonKind::Secondary, &label, None)
+                .id("calendar-answer-at")
+                .reader_stop(self.key_stop("calendar-answer-at", cx), 9., t.violet)
+                .a11y_button(label)
+                .press_soft()
+                .child(icon("external", 13., t.text2))
+                .on_click(move |_, _, cx| {
+                    cx.stop_propagation();
+                    cx.open_url(&page)
+                }),
+        )
+    }
+
+    /// Yes, Maybe and No, the one said marked. `keys`: they show their key.
+    pub(super) fn answer_buttons(
+        &self,
+        t: &Theme,
+        event: &Event,
+        times: Times,
+        keys: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let said = event.answer;
+        let answers = [
+            (Answer::Yes, t!("calendar-yes"), "Y"),
+            (Answer::Maybe, t!("calendar-maybe"), "M"),
+            (Answer::No, t!("calendar-no"), "N"),
+        ];
+        div()
+            .id("calendar-answers")
+            .role(gpui::Role::RadioGroup)
+            .aria_label(t!("calendar-going"))
+            .flex()
+            .flex_wrap()
+            .gap(dp(6.))
+            .children(
+                answers
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (answer, label, key))| {
+                        let on = said == Some(answer);
+                        let event = event.clone();
+                        let works = keys
+                            && (self.on_calendar()
+                                || crate::shortcuts::is_free_in_mail(&key.to_lowercase()));
+                        let hint = (works && !on).then_some(key);
+                        button(t, ButtonKind::Secondary, &label, hint)
+                            .id(("calendar-answer", i))
+                            .reader_stop(self.key_stop(("calendar-answer", i), cx), 9., t.violet)
+                            .role(gpui::Role::RadioButton)
+                            .aria_label(label)
+                            .when(works, |d| d.aria_keyshortcuts(key))
+                            .aria_toggled(if on {
+                                gpui::Toggled::True
+                            } else {
+                                gpui::Toggled::False
+                            })
+                            .press_soft()
+                            .when(on, |d| {
+                                d.bg(crate::theme::mixed(t.surface, t.violet, 0.16))
+                                    .border_color(t.violet)
+                                    .child(icon("check", 14., t.accent_text))
+                            })
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.answer_event(&event, answer, times, cx)
+                            }))
+                    }),
+            )
+    }
+
+    /// What is already at an event's time, that it would clash with: one that nobody was asked
+    /// to move first.
+    pub(super) fn clash_with(&self, event: &Event) -> Option<&Event> {
+        let book = &self.calendar.book;
+        book.clashes(Some(event), event.start, event.end)
+            .into_iter()
+            .min_by_key(|met| self.calendar.asked_of(met).is_some())
+    }
+
+    /// Whether the user is free at an event's time, and what is there when they are not. What
+    /// this view hides is only said to take their time. Nothing is said of a time whose day
+    /// is not read yet.
+    pub(super) fn availability(&self, t: &Theme, event: &Event) -> Option<Div> {
+        let met = self.clash_with(event);
+        let time = (event.start.moment(), event.end.moment());
+        if met.is_none() && !self.knows_calendar_between(time) {
+            return None;
+        }
+        let (dot, words, under) = match met {
+            None => (t.mint, t!("calendar-free-then"), None),
+            Some(met) => {
+                let mut under = when_met(met, event.start);
+                if self.calendar_shows(met) {
+                    if let Some(calendar) = self.calendar.book.calendar_of(met) {
+                        under = format!("{under} · {}", calendar.name);
+                    }
+                    if let Some(to) = self.calendar.asked_of(met) {
+                        let time = when::local(to, when::WEEKDAY_TIME);
+                        under = t!("calendar-asked-to-move", time = time).to_string();
+                    }
+                }
+                (t.amber, self.met_said(met), Some(under))
+            }
+        };
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(dp(2.))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(dp(8.))
+                        .child(div().flex_none().size(dp(7.)).rounded_full().bg(dot))
+                        .child(
+                            div()
+                                .min_w(dp(0.))
+                                .font_weight(FontWeight::MEDIUM)
+                                .child(words),
+                        ),
+                )
+                .children(under.map(|under| meta(under, t.text2).pl(dp(15.)))),
+        )
+    }
+
+    /// "Overlaps Pricing review", or that the user is busy when the view hides it.
+    pub(super) fn met_said(&self, met: &Event) -> SharedString {
+        if self.calendar_shows(met) {
+            let title = title_of(met);
+            t!("calendar-overlaps", title = title.as_ref())
+        } else {
+            t!("calendar-busy-then")
+        }
+    }
+
+    /// The way out of a clash, while the invitation is not answered: saying yes to these
+    /// `times` of it and moving the meeting it falls on, or asking for another time for it.
+    pub(super) fn way_out(
+        &self,
+        t: &Theme,
+        event: &Event,
+        times: Times,
+        cx: &mut Context<Self>,
+    ) -> Option<Stateful<Div>> {
+        let (keep, moving, label) = self.way_out_of(event, times)?;
+        let hint = (self.calendar.open && self.calendar.card.is_some()).then_some("↵");
+        Some(
+            button_wrapping(t, ButtonKind::Secondary, &label, hint)
+                .id("calendar-solve")
+                .debug_selector(|| "calendar-solve".into())
+                .reader_stop(self.key_stop("calendar-solve", cx), 9., t.violet)
+                .a11y_button(label)
+                .press_soft()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.solve(keep.clone(), moving.clone(), cx)
+                })),
+        )
+    }
+
+    /// Return on the open card: the way out it offers.
+    pub(super) fn solve_open_event(&mut self, cx: &mut Context<Self>) {
+        let way = self
+            .open_event()
+            .and_then(|event| self.way_out_of(event, self.times_to_answer(event)));
+        if let Some((keep, moving, _)) = way {
+            self.solve(keep, moving, cx);
+        }
+    }
+
+    /// What `way_out` does: the invitation kept (if it is) with the times of it that get a
+    /// yes, the meeting to move, and the words of the button.
+    fn way_out_of(
+        &self,
+        event: &Event,
+        times: Times,
+    ) -> Option<(Option<solve::Kept>, EventKey, SharedString)> {
+        if event.answer != Some(Answer::Waiting) || !self.is_invitation(event) {
+            return None;
+        }
+        let met = self.clash_with(event)?;
+        if self.calendar.asked_of(met).is_some() {
+            return None;
+        }
+        let movable = self.calendar_shows(met) && self.can_move(met);
+        if movable && self.is_answerable(event) {
+            let title = title_of(met);
+            let label = if self.is_editable(met) {
+                t!("calendar-say-yes-and-move", title = title.as_ref())
+            } else {
+                t!("calendar-say-yes-and-ask", title = title.as_ref())
+            };
+            return Some((Some((EventKey::of(event), times)), EventKey::of(met), label));
+        }
+        if !self.can_move(event) {
+            return None;
+        }
+        let name = event.organizer.as_ref().map(solve::first_name)?;
+        let label = t!("calendar-suggest-another-time", name = name);
+        Some((None, EventKey::of(event), label))
+    }
+
+    fn event_details(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Stateful<Div> {
+        let calendar = self.calendar.book.calendar_of(event);
+        let tone = self.calendar_color(t, calendar);
+        let now = self.calendar.now();
+        let past = event.end.moment() <= now;
+        let minutes = (event.start.moment() - now).num_minutes();
+        let soon = !event.start.is_day() && (0..=SOON).contains(&minutes);
+        let editable = self.is_editable(event);
+        let title = title_of(event);
+        let answerable = self.is_answerable(event);
+        // The page's keys are the mail's own in the panel.
+        let key = |key: &'static str| if self.calendar.open { key } else { "" };
+        let close = icon_button(t, "x")
+            .id("calendar-card-close")
+            .role(gpui::Role::Button)
+            .labelled_tip(t.dark, t!("calendar-close"), "Esc")
+            .press(t)
+            .on_click(cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.calendar.close_over();
+                cx.notify();
+            }));
+        let head = div()
+            .flex()
+            .items_start()
+            .gap(dp(10.))
+            .child(
+                div()
+                    .flex_none()
+                    .mt(dp(4.))
+                    .size(dp(12.))
+                    .rounded(dp(4.))
+                    .bg(tone),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(dp(0.))
+                    .child(
+                        div()
+                            .text_size(dp(15.))
+                            .line_height(dp(20.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(title.clone()),
+                    )
+                    .child(meta(when_said(event), t.text2).mt(dp(2.))),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_none()
+                    .mt(dp(-5.))
+                    .mr(dp(-6.))
+                    .when(editable, |d| {
+                        d.child(
+                            icon_button(t, "pencil")
+                                .id("calendar-edit")
+                                .role(gpui::Role::Button)
+                                .labelled_tip(t.dark, t!("calendar-edit"), key("E"))
+                                .press(t)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.edit_open_event(cx)
+                                })),
+                        )
+                        .child(
+                            icon_button(t, "trash")
+                                .id("calendar-delete")
+                                .role(gpui::Role::Button)
+                                .labelled_tip(t.dark, t!("calendar-delete"), key("⌫"))
+                                .press(t)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.delete_open_event(None, cx)
+                                })),
+                        )
+                    })
+                    .child(close),
+            );
+        let fact = |glyph: &str, content: AnyElement| {
+            div()
+                .flex()
+                .items_start()
+                .gap(dp(10.))
+                .child(
+                    div()
+                        .flex()
+                        .flex_none()
+                        .justify_center()
+                        .w(dp(12.))
+                        .pt(dp(2.))
+                        .child(icon(glyph, 14., t.text3)),
+                )
+                .child(div().flex_1().min_w(dp(0.)).child(content))
+        };
+        let words = |text: String| div().child(text).into_any_element();
+        let join = event.join.clone().filter(|_| !past).map(|link| {
+            let kind = if soon {
+                ButtonKind::Primary
+            } else {
+                ButtonKind::Secondary
+            };
+            div()
+                .flex()
+                .items_center()
+                .gap(dp(10.))
+                .pl(dp(22.))
+                .child(
+                    button(t, kind, &t!("reading-event-join"), None)
+                        .id("calendar-join")
+                        .a11y_button(t!("reading-event-join"))
+                        .aria_description(link.clone())
+                        .tooltip(tip(t.dark, link.clone(), ""))
+                        .press_soft()
+                        .on_click(move |_, _, cx| {
+                            cx.stop_propagation();
+                            cx.open_url(&link)
+                        }),
+                )
+                .when(soon, |d| {
+                    d.child(meta(t!("calendar-starts-in", n = minutes), t.text2))
+                })
+        });
+        let account = self
+            .calendar
+            .prefs
+            .accounts
+            .iter()
+            .find(|account| account.id == event.account);
+        let of_calendar = calendar.map(|calendar| {
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(dp(5.))
+                .child(calendar.name.clone())
+                .children(
+                    account
+                        .filter(|account| account.email != calendar.name)
+                        .map(|account| div().text_color(t.text2).child(account.email.clone())),
+                )
+                .into_any_element()
+        });
+        let asked = self.calendar.asked_of(event).map(|to| {
+            let time = when::local(to, when::WEEKDAY_TIME);
+            words(t!("calendar-asked-to-move", time = time).to_string())
+        });
+        let notes = plain_notes(&event.notes);
+        let waiting = event.answer == Some(Answer::Waiting);
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap(dp(10.))
+            .p(dp(16.))
+            .child(head)
+            .children(join)
+            .children(
+                (waiting && self.is_invitation(event))
+                    .then(|| self.availability(t, event))
+                    .flatten()
+                    .map(|words| words.pl(dp(22.))),
+            )
+            .children(of_calendar.map(|content| fact("calendar", content)))
+            .children(asked.map(|content| fact("clock", content)))
+            .when(!event.place.is_empty(), |d| {
+                d.child(fact("map-pin", words(event.place.clone())))
+            })
+            .children((!notes.is_empty()).then(|| fact("pencil", words(notes))))
+            .children(
+                event
+                    .reminder
+                    .map(|minutes| fact("bell", words(reminder_said(minutes)))),
+            )
+            .children(self.people_of(t, event).map(|people| fact("users", people)))
+            .children(
+                self.way_out(t, event, self.times_to_answer(event), cx)
+                    .map(|button| div().flex().pl(dp(22.)).child(button)),
+            );
+        div()
+            .id("calendar-card")
+            .role(gpui::Role::Dialog)
+            .aria_label(title)
+            .child(body)
+            .when(self.calendar.deleting, |d| {
+                d.child(self.before_deleting(t, event, cx))
+            })
+            .when(answerable && !self.calendar.deleting, |d| {
+                let times = self.times_to_answer(event);
+                let which = said_times(event, times);
+                d.child(
+                    foot(t)
+                        .child(
+                            div()
+                                .flex_1()
+                                .child(meta(t!("calendar-going"), t.text2))
+                                .children(which.map(|which| meta(which, t.text2))),
+                        )
+                        .child(self.answer_buttons(t, event, times, true, cx)),
+                )
+            })
+            .when(!self.calendar.deleting, |d| {
+                d.children(self.answer_elsewhere(t, event, cx).map(|button| {
+                    let said = match event.answer {
+                        Some(Answer::Yes) => t!("calendar-yes"),
+                        Some(Answer::Maybe) => t!("calendar-maybe"),
+                        Some(Answer::No) => t!("calendar-no"),
+                        Some(Answer::Waiting) | None => t!("calendar-not-answered"),
+                    };
+                    let going = format!("{} {said}", t!("calendar-going"));
+                    foot(t).child(meta(going, t.text2).flex_1()).child(button)
+                }))
+            })
+    }
+
+    /// What deleting an event does, before it is: its guests are told, and of one that
+    /// repeats, which times go. The other times can have more guests than this one.
+    fn before_deleting(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Div {
+        let guests = match event.guests.as_slice() {
+            [] => None,
+            [one] => Some(t!(
+                "calendar-gets-cancellation",
+                name = solve::first_name(one)
+            )),
+            many => Some(t!("calendar-get-cancellations", n = many.len())),
+        };
+        let choice = |id: &'static str, key: &'static str, label: SharedString, times: Times| {
+            let hint = self.calendar.open.then_some(key);
+            let guests = guests.clone().map(|guests| match times {
+                Times::This => guests,
+                Times::All => t!("calendar-all-get-cancellation"),
+            });
+            let said = match guests {
+                Some(guests) => format!("{label}. {guests}").into(),
+                None => label.clone(),
+            };
+            button(t, ButtonKind::Secondary, &label, hint)
+                .id(id)
+                .a11y_button(said)
+                .press_soft()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.delete_open_event(Some(times), cx)
+                }))
+        };
+        let repeats = event.series.is_some();
+        foot(t)
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(dp(if guests.is_some() { 160. } else { 64. }))
+                    .when(repeats, |d| {
+                        d.child(meta(t!("calendar-delete-which"), t.text2))
+                    })
+                    .children(guests.clone().map(|guests| {
+                        let words = match repeats {
+                            true => t!("calendar-all-get-cancellation"),
+                            false => guests,
+                        };
+                        meta(words, t.text2)
+                    })),
+            )
+            .child(div().flex().flex_none().ml_auto().gap(dp(8.)).map(|d| {
+                if repeats {
+                    d.child(choice(
+                        "delete-this",
+                        "1",
+                        t!("calendar-delete-this"),
+                        Times::This,
+                    ))
+                    .child(choice(
+                        "delete-all",
+                        "2",
+                        t!("calendar-delete-all"),
+                        Times::All,
+                    ))
+                } else {
+                    d.child(choice("delete-it", "↵", t!("calendar-delete"), Times::This))
+                }
+            }))
+    }
+
+    /// Who comes, with what each said.
+    fn people_of(&self, t: &Theme, event: &Event) -> Option<AnyElement> {
+        if event.guests.is_empty() {
+            return None;
+        }
+        let organizer = event.organizer.as_ref();
+        let is_organizer =
+            |guest: &Guest| organizer.is_some_and(|o| o.email.eq_ignore_ascii_case(&guest.email));
+        let guests: Vec<&Guest> = event.guests.iter().filter(|g| !is_organizer(g)).collect();
+        let others = guests.len() + usize::from(organizer.is_some());
+        let yes = guests.iter().filter(|g| g.answer == Answer::Yes).count()
+            + usize::from(organizer.is_some());
+        let waiting = guests
+            .iter()
+            .filter(|g| g.answer == Answer::Waiting)
+            .count();
+        let row = |guest: &Guest, said: SharedString, ink: Hsla| {
+            let name = if guest.name.is_empty() {
+                guest.email.clone()
+            } else {
+                guest.name.clone()
+            };
+            div()
+                .flex()
+                .items_center()
+                .gap(dp(8.))
+                .h(dp(26.))
+                .child(self.guest_face(guest, 20.))
+                .child(div().flex_1().min_w(dp(0.)).truncate().child(name))
+                .child(meta(said, readable_text_on(ink, t.raised, t.dark)).flex_none())
+        };
+        let answered = |guest: &Guest| match guest.answer {
+            Answer::Yes => (t!("calendar-yes"), t.mint),
+            Answer::Maybe => (t!("calendar-maybe"), t.text2),
+            Answer::No => (t!("calendar-no"), t.rose),
+            Answer::Waiting => (t!("calendar-waiting"), t.text3),
+        };
+        let left = guests.len().saturating_sub(NAMED);
+        let mut count = t!("calendar-people", n = others).to_string();
+        for (n, said) in [
+            (yes, t!("calendar-count-yes", n = yes)),
+            (waiting, t!("calendar-count-waiting", n = waiting)),
+        ] {
+            if n > 0 {
+                count = format!("{count} · {said}");
+            }
+        }
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .child(div().mb(dp(4.)).child(count))
+                .children(organizer.map(|who| row(who, t!("calendar-organizer"), t.text2)))
+                .children(guests.iter().take(NAMED).map(|guest| {
+                    let (said, ink) = answered(guest);
+                    row(guest, said, ink)
+                }))
+                .when(left > 0, |d| {
+                    d.child(meta(t!("calendar-more", n = left), t.text2).mt(dp(4.)))
+                })
+                .into_any_element(),
+        )
+    }
+
+    pub(super) fn guest_face(&self, guest: &Guest, size: f32) -> AnyElement {
+        let label = if guest.name.is_empty() {
+            &guest.email
+        } else {
+            &guest.name
+        };
+        avatar(
+            crate::data::tone_of(&guest.email, label),
+            &crate::data::initials(label),
+            size,
+        )
+        .into_any_element()
+    }
+}
+
+/// The strip at the bottom of a card, for what is decided there.
+fn foot(t: &Theme) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .flex_wrap()
+        .gap(dp(8.))
+        .px(dp(16.))
+        .py(dp(10.))
+        .border_t_1()
+        .border_color(t.border)
+}
+
+/// Which times of a repeating meeting an answer is for. Nothing for one that does not repeat.
+pub fn said_times(event: &Event, times: Times) -> Option<SharedString> {
+    event.series.as_ref().map(|_| match times {
+        Times::All => t!("calendar-every-time"),
+        Times::This => t!("calendar-this-time"),
+    })
+}
+
+/// When `met` is, for something that starts `at` a time: its hours, with its day when it is on
+/// another one too.
+pub fn when_met(met: &Event, at: When) -> String {
+    let (start, end) = (met.start.moment(), met.end.moment());
+    let day = at.moment().date_naive();
+    if met.start.is_day() || start.date_naive() != day || end.date_naive() != day {
+        when_said(met)
+    } else {
+        times_said(start, end)
+    }
+}
+
+/// "Thu, Dec 24 · 14:00 – 15:00", or the days of one that lasts whole days.
+pub fn when_said(event: &Event) -> String {
+    let (start, end) = (event.start.moment(), event.end.moment());
+    let day = |day: NaiveDate| when::day(day, when::FULL_DAY);
+    if event.start.is_day() {
+        let (first, last) = (start.date_naive(), last_day(end.date_naive()));
+        return if last > first {
+            t!("reading-event-range", start = day(first), end = day(last)).to_string()
+        } else {
+            format!("{} · {}", day(first), t!("reading-event-all-day"))
+        };
+    }
+    if layout::is_long(event) || end.date_naive() != start.date_naive() {
+        let at = |at| when::local(at, when::WEEKDAY_DAY_TIME);
+        return t!("reading-event-range", start = at(start), end = at(end)).to_string();
+    }
+    format!("{} · {}", day(start.date_naive()), times_said(start, end))
+}
+
+fn reminder_said(minutes: u32) -> String {
+    match minutes {
+        0 => t!("calendar-reminder-start"),
+        m if m.is_multiple_of(24 * 60) => t!("calendar-reminder-days", n = m / (24 * 60)),
+        m if m.is_multiple_of(60) => t!("calendar-reminder-hours", n = m / 60),
+        m => t!("calendar-reminder-minutes", n = m),
+    }
+    .to_string()
+}
+
+/// An event's notes as plain text, shortened: providers keep them as HTML.
+pub fn plain_notes(notes: &str) -> String {
+    const LONGEST: usize = 400;
+    let notes = notes.replace("<br>", "\n").replace("</p>", "\n");
+    let mut text = String::new();
+    let mut in_tag = false;
+    let mut chars = notes.chars().peekable();
+    while let Some(ch) = chars.next() {
+        let opens = |next: &char| next.is_ascii_alphabetic() || matches!(next, '/' | '!');
+        match ch {
+            '<' if chars.peek().is_some_and(opens) => in_tag = true,
+            '>' if in_tag => in_tag = false,
+            _ if !in_tag => text.push(ch),
+            _ => {}
+        }
+    }
+    let text = text
+        .replace("&nbsp;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&");
+    let text = text.trim();
+    match text.char_indices().nth(LONGEST) {
+        Some((cut, _)) => format!("{}…", text[..cut].trim_end()),
+        None => text.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_card_opens_on_the_side_with_room() {
+        assert_eq!(side_of(Where::Page, 0, 7), Side::Right);
+        assert_eq!(side_of(Where::Page, 3, 7), Side::Right);
+        assert_eq!(side_of(Where::Page, 4, 7), Side::Left);
+        assert_eq!(side_of(Where::Page, 0, 1), Side::Over);
+        assert_eq!(side_of(Where::Panel, 0, 1), Side::Left);
+    }
+
+    #[test]
+    fn notes_read_as_text() {
+        assert_eq!(
+            plain_notes("<p>Bring <b>two</b> ideas &amp; a pen</p><br>"),
+            "Bring two ideas & a pen"
+        );
+        assert_eq!(plain_notes("5 < 6"), "5 < 6");
+        assert!(plain_notes(&"é".repeat(500)).ends_with('…'));
+    }
+}

@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = E-mail
+calendar-side-calendar = Agenda
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Agenda, { $n } uitnodiging te beantwoorden
+       *[other] Agenda, { $n } uitnodigingen te beantwoorden
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Alle ruimtes
+calendar-month-before = Vorige maand
+calendar-month-after = Volgende maand
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = Verborgen agenda’s zie je als “Bezet”.
+# Opens Settings › Calendar.
+calendar-add = Voeg een agenda toe
+
+## The page
+
+calendar-new-event = Nieuwe afspraak
+calendar-today = Vandaag
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Getoonde dagen
+calendar-day = Dag
+calendar-week = Week
+calendar-month = Maand
+calendar-day-before = Vorige dag
+calendar-day-after = Volgende dag
+calendar-week-before = Vorige week
+calendar-week-after = Volgende week
+calendar-week-number = Week { $n }
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Geen afspraken
+        [one] { $n } afspraak
+       *[other] { $n } afspraken
+    }
+# Events or guests there is no room for.
+calendar-more = Nog { $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Bezet
+calendar-untitled = Geen titel
+calendar-not-answered = Niet beantwoord
+
+## Connecting an account
+
+calendar-connect-title = Je agenda, naast je e-mail
+calendar-connect-detail = Verbind de agenda’s die je al hebt. Nimbra praat er rechtstreeks mee, en je afspraken blijven op deze computer en in je account.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = Verbind { $service }
+calendar-connecting = Rond het inloggen bij { $service } af in je browser.
+calendar-connect-failed = Inloggen bij { $service } is niet gelukt. Probeer het opnieuw.
+calendar-connect-sample = Dit is de voorbeeldagenda. Open Nimbra met je eigen e-mail om die van jou te verbinden.
+calendar-cancel = Annuleer
+calendar-try-again = Probeer opnieuw
+calendar-trouble-signed-out = Deze agenda is uitgelogd. Log opnieuw in om te zien wat er nieuw is.
+calendar-trouble-offline = Offline. Je ziet de agenda zoals hij was.
+calendar-trouble-busy = De provider vroeg Nimbra om rustiger aan te doen. De agenda wordt over een paar minuten opnieuw gelezen.
+calendar-trouble-no-client = Deze versie van Nimbra kan nog niet bij die agenda inloggen.
+calendar-trouble-other = Deze agenda kon niet worden gelezen. Je ziet hem zoals hij was.
+
+## An event
+
+calendar-close = Sluit
+calendar-edit = Wijzig
+calendar-delete = Verwijder
+calendar-going = Ga je?
+calendar-yes = Ja
+calendar-maybe = Misschien
+calendar-no = Nee
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Alle keren
+calendar-this-time = Alleen deze keer
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Antwoord bij { $service }
+# A guest who has not answered.
+calendar-waiting = In afwachting
+calendar-organizer = Organisator
+calendar-people =
+    { $n ->
+        [one] { $n } gast
+       *[other] { $n } gasten
+    }
+calendar-count-yes = { $n } ja
+calendar-count-waiting = { $n } in afwachting
+calendar-starts-in =
+    { $n ->
+        [0] Begint nu
+       *[other] Begint over { $n } min
+    }
+calendar-under-way = Nu bezig
+calendar-join = Neem deel
+calendar-reminder-start = Herinnering bij het begin
+calendar-reminder-minutes =
+    { $n ->
+        [one] Herinnering { $n } minuut vooraf
+       *[other] Herinnering { $n } minuten vooraf
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Herinnering { $n } uur vooraf
+       *[other] Herinnering { $n } uur vooraf
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Herinnering { $n } dag vooraf
+       *[other] Herinnering { $n } dagen vooraf
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Andere tijd gevraagd: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Dan ben je vrij
+calendar-busy-then = Dan ben je bezet
+calendar-overlaps = Overlapt met { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Welke?
+calendar-delete-this = Deze
+calendar-delete-all = Allemaal
+
+## An invitation in an email
+
+calendar-on-your-calendar = In je agenda
+calendar-show-the-day = Toon de dag
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = In de agenda van { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = In deze e-mail staat niet om welke keer het gaat. Antwoord in je agenda.
+
+## The form
+
+calendar-edit-event = Wijzig afspraak
+calendar-title = Titel
+calendar-start = Begint
+calendar-end = Eindigt
+calendar-calendar = Agenda
+calendar-invite-people = Nodig mensen uit
+calendar-remove-guest = Verwijder { $name }
+calendar-nobody-by-that-name = Typ een volledig adres om iemand anders uit te nodigen.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = Kies eerst wie je wilt uitnodigen.
+calendar-place = Locatie of link
+calendar-add-video = Voeg een videolink toe
+calendar-notes = Notities
+calendar-repeat = Herhaal
+calendar-repeat-never = Wordt niet herhaald
+calendar-repeat-daily = Elke dag
+calendar-repeat-weekdays = Elke werkdag
+calendar-repeat-weekly = Elke week
+calendar-repeat-monthly = Elke maand
+calendar-repeat-yearly = Elk jaar
+# How long an event is, beside its end.
+calendar-minutes = { $n } min
+calendar-hours = { $n } u
+calendar-hours-minutes = { $hours } u { $minutes } min
+calendar-guests-get-email = Gasten krijgen een e-mail die ze kunnen beantwoorden.
+calendar-gets-cancellation = { $name } krijgt bericht dat de afspraak niet doorgaat.
+calendar-get-cancellations = { $n } gasten krijgen bericht dat de afspraak niet doorgaat.
+calendar-all-get-cancellation = De gasten krijgen bericht dat de afspraak niet doorgaat.
+calendar-save = Bewaar
+calendar-send-update = Verstuur wijziging
+calendar-invite-one = Nodig { $name } uit
+calendar-invite-many =
+    { $n ->
+        [one] Nodig { $n } persoon uit
+       *[other] Nodig { $n } personen uit
+    }
+calendar-none-writable = In geen van je agenda’s kun je een nieuwe afspraak zetten.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Zeg ja en verplaats { $title }
+calendar-say-yes-and-ask = Zeg ja en vraag om { $title } te verplaatsen
+calendar-suggest-another-time = Vraag { $name } om een andere tijd
+calendar-ask-title = Vraag { $name } om { $title } te verplaatsen
+calendar-move-title = Verplaats { $title }
+calendar-next-free-times = Je eerstvolgende vrije momenten, alle agenda’s meegerekend
+calendar-still-overlaps = Overlapt nog met { $title }
+calendar-show-on-week = Toon in de week
+calendar-pick-room-for-both = Kies een tijd waarop ze allebei passen.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } krijgt een e-mail met je voorstel: { $time }.
+calendar-nobody-told = Alleen jij doet mee, dus niemand krijgt bericht.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } gast krijgt bericht over de nieuwe tijd.
+       *[other] { $n } gasten krijgen bericht over de nieuwe tijd.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } krijgt je “Ja”.
+calendar-yes-by-hand = { $name } wacht nog op je antwoord: geef het zodra dit bericht is verstuurd.
+calendar-send = Verstuur
+calendar-move = Verplaats
+calendar-yes-and-move = Zeg ja en verplaats
+calendar-ask-to = Aan { $address }
+calendar-ask-from = Van { $address }
+calendar-improve = Verbeter
+calendar-improving = Verbeteren…
+calendar-help-cut = Het antwoord werd afgekapt. Je bericht is niet veranderd.
+calendar-ask-failed = De e-mail kon niet worden geschreven. Er is niets verstuurd.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = In het bericht staat { $time } niet.
+calendar-no-free-time = Rond die tijd is er niets vrij.
+calendar-not-all-read = Niet al je agenda’s konden voor die dag worden gelezen.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = Kunnen we “{ $title }” verplaatsen?
+calendar-ask-hello = Hallo { $name },
+calendar-ask-invited = Bedankt voor de uitnodiging voor “{ $title }” op { $day } om { $time }. Dan heb ik helaas al iets staan.
+calendar-ask-accepted = Er is op { $day } om { $time } iets tussengekomen, precies tijdens “{ $title }”.
+calendar-ask-offer = Zou het in plaats daarvan op { $day } om { $time } kunnen?
+calendar-ask-offer-same-day = Zou het diezelfde dag ook om { $time } kunnen?
+calendar-ask-thanks = Alvast bedankt,
+
+## The Undo pill, and what went wrong
+
+calendar-added = { $title } toegevoegd
+calendar-saved = { $title } bewaard
+calendar-moved = { $title } verplaatst
+calendar-deleted = { $title } verwijderd
+calendar-invited-one = { $name } uitgenodigd
+calendar-invited-many =
+    { $n ->
+        [one] { $n } persoon uitgenodigd
+       *[other] { $n } personen uitgenodigd
+    }
+calendar-answered = Antwoord gegeven
+calendar-said-yes = { $name } krijgt je “Ja”
+calendar-said-maybe = { $name } krijgt je “Misschien”
+calendar-said-no = { $name } krijgt je “Nee”
+calendar-asked = { $name } wordt om een andere tijd gevraagd
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Je “Ja” is ook niet doorgegeven.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Je “Ja” is niet doorgegeven: beantwoord de uitnodiging zodra dat bericht is verstuurd.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = Nimbra stopte voordat je laatste wijziging van “{ $title }” in je agenda stond. Kijk er nog eens naar.
+calendar-left-many =
+    { $n ->
+        [one] Nimbra stopte voordat je laatste wijzigingen van “{ $title }” en { $n } andere afspraak in je agenda stonden. Kijk er nog eens naar.
+       *[other] Nimbra stopte voordat je laatste wijzigingen van “{ $title }” en { $n } andere afspraken in je agenda stonden. Kijk er nog eens naar.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = { $title } is nog niet bewaard.
+calendar-open-again = Open weer
+calendar-change-gone = Die afspraak staat niet meer in de agenda.
+calendar-change-outdated = Die afspraak is intussen veranderd. Kijk er nog eens naar en maak dan je wijziging.
+calendar-change-refused = Die agenda staat deze wijziging niet toe.
+calendar-change-offline = Offline: de agenda is niet gewijzigd.
+calendar-change-failed = De agenda nam de wijziging niet over. Probeer het opnieuw.
+# The answer never came back.
+calendar-change-unsure = De agenda liet niet weten of de wijziging is overgenomen. Hij wordt opnieuw gelezen.
+calendar-change-signed-out = Uitgelogd: de agenda is niet gewijzigd. Log eerst opnieuw in.
+calendar-change-busy = De agenda neemt nu even geen wijzigingen meer aan. Probeer het over een paar minuten opnieuw.
+calendar-disconnect-failed = Het account is weg uit Nimbra, maar niet alles wat ervan was bewaard, kon worden verwijderd.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Verbonden agenda’s
+settings-calendar-count =
+    { $n ->
+        [one] { $n } agenda
+       *[other] { $n } agenda’s
+    }
+settings-calendar-remove = Verwijder
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = Nimbra vergeet dit account. Je afspraken blijven bij { $service }.
+settings-calendar-connect = Verbind een agenda
+settings-calendar-connect-button = Verbind
+settings-calendar-google = Google Agenda
+settings-calendar-google-detail = Een account van Gmail of Google Workspace
+settings-calendar-microsoft = Microsoft 365 en Outlook
+settings-calendar-microsoft-detail = Een Microsoft-account voor werk, school of privé
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Een account van Zoho Mail of Zoho Workplace
+settings-calendar-space = Ruimte van elk account
+settings-calendar-space-detail = De afspraken ervan zie je daar. In de andere ruimtes zie je ze alleen als “Bezet”.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = een toets van de agendapagina
+
+## The sample calendar's calendars
+
+calendar-sample-team = Team
+calendar-sample-launches = Lanceringen
+calendar-sample-studio = Studio
+calendar-sample-personal = Persoonlijk
+calendar-sample-holidays = Feestdagen

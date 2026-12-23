@@ -50,7 +50,7 @@ sidebar-hide-folders-inside = Piilota sisemmät kansiot
 ## The sample mailbox's Split Inbox and labels
 
 sidebar-demo-team = Tiimi
-sidebar-demo-calendar = Kalenteri
+sidebar-demo-calendar = Kutsut
 sidebar-demo-newsletters = Uutiskirjeet
 sidebar-demo-other = Muut
 sidebar-demo-product = Tuote

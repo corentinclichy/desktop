@@ -1,0 +1,295 @@
+# The calendar: its page, the day panel beside the mail, an invitation in an email, the
+# form of an event, and asking someone to move a meeting.
+
+## The sidebar
+
+# The two rows at its top while the calendar is shown, and the calendar's own beside the mail.
+calendar-side-mail = Levelek
+calendar-side-calendar = Naptár
+# For screen readers: the calendar's row, with invitations waiting for an answer.
+calendar-side-waiting =
+    { $n ->
+        [one] Naptár, { $n } megválaszolatlan meghívó
+       *[other] Naptár, { $n } megválaszolatlan meghívó
+    }
+# In the Space switcher, on the calendar only: the calendars of every Space at once.
+calendar-all-spaces = Összes tér
+calendar-month-before = Előző hónap
+calendar-month-after = Következő hónap
+# Under the calendars and their checkboxes.
+calendar-hidden-show-busy = A rejtett naptárak „Foglalt” jelzéssel látszanak.
+# Opens Settings › Calendar.
+calendar-add = Naptár hozzáadása
+
+## The page
+
+calendar-new-event = Új esemény
+calendar-today = Ma
+# For screen readers: the choice of Day, Week or Month.
+calendar-span = Megjelenített napok
+calendar-day = Nap
+calendar-week = Hét
+calendar-month = Hónap
+calendar-day-before = Előző nap
+calendar-day-after = Következő nap
+calendar-week-before = Előző hét
+calendar-week-after = Következő hét
+calendar-week-number = { $n }. hét
+# For screen readers: a day of the month.
+calendar-events =
+    { $n ->
+        [0] Nincs esemény
+        [one] { $n } esemény
+       *[other] { $n } esemény
+    }
+# Events or guests there is no room for.
+calendar-more = még { $n }
+# Stands for an event of a hidden calendar: only that the user is busy.
+calendar-busy = Foglalt
+calendar-untitled = Cím nélkül
+calendar-not-answered = Megválaszolatlan
+
+## Connecting an account
+
+calendar-connect-title = A naptára a levelei mellett
+calendar-connect-detail = Csatlakoztassa a meglévő naptárait. A Nimbra közvetlenül kommunikál velük, az eseményei pedig ezen a számítógépen és a fiókjában maradnak.
+# { $service } is Google, Microsoft or Zoho.
+calendar-connect-service = { $service } csatlakoztatása
+calendar-connecting = Fejezze be a { $service }-bejelentkezést a böngészőben.
+calendar-connect-failed = A { $service }-bejelentkezés nem sikerült. Próbálja újra.
+calendar-connect-sample = Ez a mintanaptár. A sajátja csatlakoztatásához nyissa meg a Nimbrát a saját leveleivel.
+calendar-cancel = Mégsem
+calendar-try-again = Újra
+calendar-trouble-signed-out = Ez a naptár ki van jelentkeztetve. Jelentkezzen be újra, hogy lássa az újdonságokat.
+calendar-trouble-offline = Offline. A naptár legutóbbi állapota látható.
+calendar-trouble-busy = A szolgáltató arra kérte a Nimbrát, hogy lassítson. A naptár néhány perc múlva újra betöltődik.
+calendar-trouble-no-client = A Nimbra e változata még nem tud bejelentkezni ebbe a naptárba.
+calendar-trouble-other = Ezt a naptárt nem sikerült beolvasni. A legutóbbi állapota látható.
+
+## An event
+
+calendar-close = Bezárás
+calendar-edit = Szerkesztés
+calendar-delete = Törlés
+calendar-going = Részt vesz?
+calendar-yes = Igen
+calendar-maybe = Talán
+calendar-no = Nem
+# Beside the answers, and after "Jonah gets your yes": which times of a repeating meeting.
+calendar-every-time = Minden alkalom
+calendar-this-time = Csak ez az alkalom
+# Opens the event on its provider's page. { $service } is Google, Microsoft or Zoho.
+calendar-answer-at = Válasz itt: { $service }
+# A guest who has not answered.
+calendar-waiting = Még nem válaszolt
+calendar-organizer = Szervező
+calendar-people =
+    { $n ->
+        [one] { $n } meghívott
+       *[other] { $n } meghívott
+    }
+calendar-count-yes = { $n } igen
+calendar-count-waiting = { $n } még nem válaszolt
+calendar-starts-in =
+    { $n ->
+        [0] Most kezdődik
+       *[other] { $n } perc múlva kezdődik
+    }
+calendar-under-way = Folyamatban
+calendar-join = Csatlakozás
+calendar-reminder-start = Emlékeztető kezdéskor
+calendar-reminder-minutes =
+    { $n ->
+        [one] Emlékeztető { $n } perccel előtte
+       *[other] Emlékeztető { $n } perccel előtte
+    }
+calendar-reminder-hours =
+    { $n ->
+        [one] Emlékeztető { $n } órával előtte
+       *[other] Emlékeztető { $n } órával előtte
+    }
+calendar-reminder-days =
+    { $n ->
+        [one] Emlékeztető { $n } nappal előtte
+       *[other] Emlékeztető { $n } nappal előtte
+    }
+# Its organizer was asked for another time, and has not moved it yet. { $time } is "Thu 3:00 PM".
+calendar-asked-to-move = Áthelyezés kérve: { $time }
+# What the time of an event or a request meets. { $title } is an event's title.
+calendar-free-then = Akkor ráér
+calendar-busy-then = Akkor nem ér rá
+calendar-overlaps = Ütközik ezzel: { $title }
+# Which times of a repeating event to delete.
+calendar-delete-which = Melyiket?
+calendar-delete-this = Csak ezt
+calendar-delete-all = Az összeset
+
+## An invitation in an email
+
+calendar-on-your-calendar = A naptárában
+calendar-show-the-day = Nap megjelenítése
+# The invitation was sent to one address, and it is on the calendar of another.
+calendar-on-the-calendar-of = Ebben a naptárban: { $address }
+# The email is about one time of a repeating meeting, and does not say which clearly.
+calendar-which-time-unknown = Az e-mailből nem derül ki, melyik alkalomról van szó. Válaszoljon a naptárában.
+
+## The form
+
+calendar-edit-event = Esemény szerkesztése
+calendar-title = Cím
+calendar-start = Kezdés
+calendar-end = Befejezés
+calendar-calendar = Naptár
+calendar-invite-people = Személyek meghívása
+calendar-remove-guest = { $name } eltávolítása
+calendar-nobody-by-that-name = Új személy meghívásához írjon be egy teljes e-mail-címet.
+# Something was typed that is no address, with people it could mean listed under it.
+calendar-pick-who = A meghívás előtt válassza ki, kire gondol.
+calendar-place = Hely vagy hivatkozás
+calendar-add-video = Videóhivatkozás hozzáadása
+calendar-notes = Jegyzetek
+calendar-repeat = Ismétlődés
+calendar-repeat-never = Nem ismétlődik
+calendar-repeat-daily = Minden nap
+calendar-repeat-weekdays = Minden munkanap
+calendar-repeat-weekly = Minden héten
+calendar-repeat-monthly = Minden hónapban
+calendar-repeat-yearly = Minden évben
+# How long an event is, beside its end.
+calendar-minutes = { $n } perc
+calendar-hours = { $n } óra
+calendar-hours-minutes = { $hours } óra { $minutes } perc
+calendar-guests-get-email = A meghívottak e-mailt kapnak, amelyre válaszolhatnak.
+calendar-gets-cancellation = { $name } értesítést kap a lemondásról.
+calendar-get-cancellations = { $n } meghívott értesítést kap a lemondásról.
+calendar-all-get-cancellation = A meghívottak értesítést kapnak a lemondásról.
+calendar-save = Mentés
+calendar-send-update = Frissítés küldése
+calendar-invite-one = { $name } meghívása
+calendar-invite-many =
+    { $n ->
+        [one] { $n } személy meghívása
+       *[other] { $n } személy meghívása
+    }
+calendar-none-writable = Egyik naptárába sem vehető fel új esemény.
+
+## Moving a meeting that overlaps another
+
+# On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-say-yes-and-move = Igen, és { $title } áthelyezése
+calendar-say-yes-and-ask = Igen, és { $title } áthelyezésének kérése
+calendar-suggest-another-time = Másik időpont kérése: { $name }
+calendar-ask-title = Áthelyezés kérése: { $title } ({ $name })
+calendar-move-title = { $title } áthelyezése
+calendar-next-free-times = A következő szabad időpontjai, az összes naptára alapján
+calendar-still-overlaps = Még mindig ütközik ezzel: { $title }
+calendar-show-on-week = Megjelenítés a heti nézetben
+calendar-pick-room-for-both = Válasszon olyan időpontot, amikor mindkettő elfér.
+# What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
+calendar-will-be-asked = { $name } e-mailben megkapja a javasolt időpontot: { $time }.
+calendar-nobody-told = Csak Ön vesz részt, így senki sem kap értesítést.
+calendar-guests-told =
+    { $n ->
+        [one] { $n } meghívott értesítést kap az új időpontról.
+       *[other] { $n } meghívott értesítést kap az új időpontról.
+    }
+# After one of the three above.
+calendar-gets-your-yes = { $name } megkapja a válaszát: igen.
+calendar-yes-by-hand = { $name } továbbra is várja a válaszát: adja meg, miután ez az üzenet elment.
+calendar-send = Küldés
+calendar-move = Áthelyezés
+calendar-yes-and-move = Igen, és áthelyezés
+calendar-ask-to = Címzett: { $address }
+calendar-ask-from = Feladó: { $address }
+calendar-improve = Javítás
+calendar-improving = Javítás folyamatban…
+calendar-help-cut = A válasz félbeszakadt. Az üzenete nem változott.
+calendar-ask-failed = Az e-mailt nem sikerült megírni. Semmi sem lett elküldve.
+# The message was reworded without the time picked. { $time } is "3:00 PM".
+calendar-ask-silent = Az üzenet nem említi ezt az időpontot: { $time }.
+calendar-no-free-time = Akkortájt nincs szabad időpont.
+calendar-not-all-read = Erre a napra nem sikerült az összes naptárát beolvasni.
+
+# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+calendar-ask-subject = { $title }: áthelyezhetnénk?
+calendar-ask-hello = Kedves { $name }!
+calendar-ask-invited = Köszönöm a meghívást: „{ $title }” ({ $day }, { $time }). Akkorra sajnos már van programom.
+calendar-ask-accepted = Sajnos közbejött valami, ami épp ütközik ezzel: „{ $title }” ({ $day }, { $time }).
+calendar-ask-offer = Megfelelne helyette ez az időpont: { $day }, { $time }?
+calendar-ask-offer-same-day = Megfelelne helyette ugyanaznap ez az időpont: { $time }?
+calendar-ask-thanks = Köszönettel,
+
+## The Undo pill, and what went wrong
+
+calendar-added = Hozzáadva: { $title }
+calendar-saved = Mentve: { $title }
+calendar-moved = Áthelyezve: { $title }
+calendar-deleted = Törölve: { $title }
+calendar-invited-one = Meghívva: { $name }
+calendar-invited-many =
+    { $n ->
+        [one] { $n } személy meghívva
+       *[other] { $n } személy meghívva
+    }
+calendar-answered = Válasz elküldve
+calendar-said-yes = { $name } megkapja a válaszát: igen
+calendar-said-maybe = { $name } megkapja a válaszát: talán
+calendar-said-no = { $name } megkapja a válaszát: nem
+calendar-asked = Áthelyezés kérése tőle: { $name }
+# Added to "… was not sent.", about the email asking to move a meeting.
+calendar-yes-not-given = Az „igen” válasza sem ment el.
+# Added to "… will be sent when you’re back online.", about the same email.
+calendar-yes-waits = Az „igen” válasza nem ment el: válaszoljon a meghívóra, miután az az üzenet elment.
+# Said at launch: what Nimbra could not tell the calendar before it was quit. { $title } is an event's.
+calendar-left-one = A Nimbra kilépett, mielőtt a naptára megkapta volna az utolsó módosítását ennél: { $title }. Nézze meg újra.
+calendar-left-many =
+    { $n ->
+        [one] A Nimbra kilépett, mielőtt a naptára megkapta volna az utolsó módosításait ezeknél: { $title } és még { $n } esemény. Nézze meg őket újra.
+       *[other] A Nimbra kilépett, mielőtt a naptára megkapta volna az utolsó módosításait ezeknél: { $title } és még { $n } esemény. Nézze meg őket újra.
+    }
+# An event being written when its calendar was hidden. Its button opens it again.
+calendar-put-away = Még nincs mentve: { $title }.
+calendar-open-again = Újbóli megnyitás
+calendar-change-gone = Ez az esemény már nincs a naptárban.
+calendar-change-outdated = Ez az esemény közben megváltozott. Nézze meg újra, majd végezze el a módosítást.
+calendar-change-refused = Ez a naptár nem engedi ezt a módosítást.
+calendar-change-offline = Offline: a naptár nem módosult.
+calendar-change-failed = A naptár nem fogadta el a módosítást. Próbálja újra.
+# The answer never came back.
+calendar-change-unsure = A naptár nem jelezte, hogy elfogadta-e a módosítást. Az újbóli beolvasása folyamatban van.
+calendar-change-signed-out = Kijelentkezve: a naptár nem módosult. Előbb jelentkezzen be újra.
+calendar-change-busy = A naptár most nem fogad több módosítást. Próbálja újra néhány perc múlva.
+calendar-disconnect-failed = A fiók kikerült a Nimbrából, de nem sikerült minden tárolt adatát törölni.
+
+## Settings › Calendar
+
+settings-calendar-accounts = Csatlakoztatott naptárak
+settings-calendar-count =
+    { $n ->
+        [one] { $n } naptár
+       *[other] { $n } naptár
+    }
+settings-calendar-remove = Eltávolítás
+# Asked before an account is removed. { $service } is Google, Microsoft or Zoho.
+settings-calendar-remove-detail = A Nimbra elfelejti ezt a fiókot. Az eseményei megmaradnak a { $service }-fiókjában.
+settings-calendar-connect = Naptár csatlakoztatása
+settings-calendar-connect-button = Csatlakoztatás
+settings-calendar-google = Google Naptár
+settings-calendar-google-detail = Gmail- vagy Google Workspace-fiók
+settings-calendar-microsoft = Microsoft 365 és Outlook
+settings-calendar-microsoft-detail = Munkahelyi, iskolai vagy személyes Microsoft-fiók
+settings-calendar-zoho = Zoho Calendar
+settings-calendar-zoho-detail = Zoho Mail- vagy Zoho Workplace-fiók
+settings-calendar-space = Az egyes fiókok tere
+settings-calendar-space-detail = A fiók eseményei ebben a térben látszanak. A többi térben csak „Foglalt” jelzéssel jelennek meg.
+
+# What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
+shortcuts-fixed-calendar = a naptároldal billentyűje
+
+## The sample calendar's calendars
+
+calendar-sample-team = Csapat
+calendar-sample-launches = Bevezetések
+calendar-sample-studio = Stúdió
+calendar-sample-personal = Személyes
+calendar-sample-holidays = Ünnepnapok
