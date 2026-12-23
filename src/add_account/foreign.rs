@@ -73,6 +73,7 @@ mod tests {
 
     fn at(url: &str) -> Discovered {
         Discovered {
+            foreign: None,
             session_url: url.into(),
             fastmail: false,
         }
@@ -113,6 +114,7 @@ mod tests {
             );
         }
         let fastmail = Discovered {
+            foreign: None,
             session_url: "https://api.fastmail.com/jmap/session".into(),
             fastmail: true,
         };
