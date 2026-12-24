@@ -187,6 +187,10 @@ impl Nimbra {
             cx.notify();
             return true;
         }
+        if self.stop_editing_ask(cx) {
+            return true;
+        }
+        let calendar = &mut self.calendar;
         if calendar.solving.is_some() || calendar.card.is_some() {
             calendar.close_over();
             cx.notify();

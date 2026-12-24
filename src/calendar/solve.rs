@@ -50,6 +50,8 @@ pub struct Solving {
     pub shown: Shown,
     /// The message as the user or writing help left it, in place of the one made here.
     pub words: Option<String>,
+    /// Those words were for another time, and do not name the one picked since.
+    pub outdated: bool,
 }
 
 impl Solving {
@@ -93,6 +95,7 @@ impl Solving {
             placed: false,
             shown: Shown::Page,
             words: None,
+            outdated: false,
         })
     }
 
@@ -106,6 +109,7 @@ impl Solving {
             placed: true,
             shown,
             words: None,
+            outdated: false,
         }
     }
 
@@ -116,7 +120,6 @@ impl Solving {
     pub fn choose(&mut self, pick: usize) {
         if pick < self.times.len() && pick != self.pick {
             self.pick = pick;
-            self.words = None;
         }
     }
 
@@ -125,7 +128,35 @@ impl Solving {
         self.times = vec![at];
         self.pick = 0;
         self.placed = true;
-        self.words = None;
+    }
+
+    /// The message, as written by the user or the help.
+    pub fn write(&mut self, words: String) {
+        self.words = Some(words);
+        self.outdated = false;
+    }
+
+    /// Nothing is left of the message.
+    pub fn is_blank(&self) -> bool {
+        self.words
+            .as_ref()
+            .is_some_and(|words| words.trim().is_empty())
+    }
+
+    /// What was written asks for the time picked now, in place of `was`. When it does not ask
+    /// in the words made here, it is left as it is, and is `outdated`.
+    pub fn say_new_time(&mut self, moving: &Event, was: Stretch) {
+        let now = self.picked();
+        let Some(words) = self.words.as_mut().filter(|_| now != was) else {
+            return;
+        };
+        let asked = offer(moving, was);
+        if words.contains(&asked) {
+            *words = words.replace(&asked, &offer(moving, now));
+            self.outdated = false;
+        } else {
+            self.outdated = true;
+        }
     }
 
     /// What is still in the way of the time picked: the kept meeting first, which stops it.
@@ -205,6 +236,18 @@ pub fn told(event: &Event) -> Vec<&Guest> {
     }
 }
 
+/// The words that ask for `to`, on another day or the same one.
+fn offer(moving: &Event, to: Stretch) -> String {
+    let time = when::local(to.0, when::TIME);
+    let time = format!("{time} ({})", zone_said(to.0));
+    if to.0.date_naive() == moving.start.moment().date_naive() {
+        t!("calendar-ask-offer-same-day", time = time).to_string()
+    } else {
+        let day = when::local(to.0, when::FULL_DAY);
+        t!("calendar-ask-offer", day = day, time = time).to_string()
+    }
+}
+
 /// The message that asks the organizer of `moving` for another time: a plain one, in the
 /// language shown, signed `me`. It says the time zone of the time asked for: whoever reads it
 /// may be in another.
@@ -217,9 +260,6 @@ pub fn words(moving: &Event, to: Stretch, me: &str) -> String {
     let at = |at: DateTime<Local>, pattern: Pattern| when::local(at, pattern);
     let start = moving.start.moment();
     let (then_day, then) = (at(start, when::FULL_DAY), at(start, when::TIME));
-    let same_day = to.0.date_naive() == start.date_naive();
-    let day = at(to.0, when::FULL_DAY);
-    let time = format!("{} ({})", at(to.0, when::TIME), zone_said(to.0));
     let ask = if moving.answer == Some(Answer::Waiting) {
         t!(
             "calendar-ask-invited",
@@ -235,11 +275,7 @@ pub fn words(moving: &Event, to: Stretch, me: &str) -> String {
             time = then
         )
     };
-    let offer = if same_day {
-        t!("calendar-ask-offer-same-day", time = time)
-    } else {
-        t!("calendar-ask-offer", day = day, time = time)
-    };
+    let offer = offer(moving, to);
     let hello = t!("calendar-ask-hello", name = name);
     let thanks = t!("calendar-ask-thanks");
     // With nobody to sign it, it ends there.
@@ -332,10 +368,30 @@ mod tests {
         solving.words = Some("Hello".into());
         solving.place((at(24, 13, 45), at(24, 14, 15)));
         assert!(solving.is_stuck(&book));
-        // What was written named another time.
-        assert_eq!(solving.words, None);
         solving.place((at(24, 15, 0), at(24, 15, 30)));
         assert!(!solving.is_stuck(&book));
+    }
+
+    #[test]
+    fn what_the_user_wrote_stays_when_the_time_changes() {
+        let book = book();
+        let moving = &book.events[1];
+        let at = |hour| (at(24, hour, 0), at(24, hour, 30));
+        let mut solving = Solving::placed(moving, at(16), Shown::Page);
+        solving.write(format!("{}\n\nSorry!", words(moving, at(16), "Mira")));
+        solving.place(at(17));
+        solving.say_new_time(moving, at(16));
+        let said = solving.words.clone().unwrap();
+        assert_eq!(said, format!("{}\n\nSorry!", words(moving, at(17), "Mira")));
+        assert!(!solving.outdated);
+        // In words of the user's own, the time is theirs to change.
+        solving.write("Could we do 5 PM?".into());
+        solving.place(at(15));
+        solving.say_new_time(moving, at(17));
+        assert_eq!(solving.words.as_deref(), Some("Could we do 5 PM?"));
+        assert!(solving.outdated);
+        solving.write(" \n".into());
+        assert!(solving.is_blank() && !solving.outdated);
     }
 
     #[test]

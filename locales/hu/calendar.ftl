@@ -195,7 +195,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } megkapja a válaszát: igen.
-calendar-yes-by-hand = { $name } továbbra is várja a válaszát: adja meg, miután ez az üzenet elment.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } új időpontja: { $time }.
 calendar-not-moved = { $title } nem lett áthelyezve.

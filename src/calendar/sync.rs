@@ -528,6 +528,7 @@ impl Nimbra {
             .is_some_and(|solving| solving.is_over(&calendar.book))
         {
             calendar.solving = None;
+            calendar.message = None;
         }
     }
 

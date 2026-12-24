@@ -1146,6 +1146,10 @@ impl Nimbra {
         let Some((column, minute)) = hours.at(at, days.len(), hour) else {
             return;
         };
+        // What was written is not lost to a click beside it.
+        if self.stop_editing_ask(cx) {
+            return;
+        }
         // A click beside what is open puts it away, and does nothing else.
         if self.calendar.card.is_some()
             || self.calendar.solving.is_some()

@@ -689,7 +689,6 @@ impl Nimbra {
                 self.calendar_mail_ended(serial, MailEnd::Went, cx);
                 if let Some(at) = parked {
                     let (_, composer) = self.parked.remove(at);
-                    self.rewritten_ask_went(&composer, cx);
                     answered = composer.answers.clone();
                     conversation = composer.draft_thread();
                     had_draft = composer.draft_id.is_some();

@@ -332,6 +332,7 @@ impl Nimbra {
     pub(in crate::app) fn drop_unseen_ask(&mut self) {
         if self.calendar.solving.is_some() && !self.is_ask_in_place() {
             self.calendar.solving = None;
+            self.calendar.message = None;
             self.calendar.writing = None;
         }
     }

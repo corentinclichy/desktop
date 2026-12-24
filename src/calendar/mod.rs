@@ -86,8 +86,8 @@ pub(super) struct CalendarState {
     solving: Option<Solving>,
     /// Writing help is at work on the message of `solving`.
     writing: Option<Task<()>>,
-    /// The message of a request, being written another way in the composer.
-    rewriting: Option<ask::Rewriting>,
+    /// The field the message of `solving` is written in, while it is.
+    message: Option<ask::Message>,
     drag: Option<grid::Drag>,
     asked: Vec<Asked>,
     /// The last event that could not be saved, or was put away, to write it again.
@@ -140,7 +140,7 @@ impl CalendarState {
             form: None,
             solving: None,
             writing: None,
-            rewriting: None,
+            message: None,
             drag: None,
             asked: Vec::new(),
             unsaved: None,
@@ -188,6 +188,7 @@ impl CalendarState {
         self.deleting = false;
         self.form = None;
         self.solving = None;
+        self.message = None;
         self.writing = None;
         self.drag = None;
     }

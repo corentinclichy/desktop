@@ -217,7 +217,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } получит ваше «да».
-calendar-yes-by-hand = { $name } всё ещё ждёт вашего ответа: ответьте, когда это письмо будет отправлено.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = «{ $title }»: новое время { $time }.
 calendar-not-moved = Событие «{ $title }» не перенесено.

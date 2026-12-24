@@ -195,7 +195,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } merr përgjigjen tuaj: po.
-calendar-yes-by-hand = { $name } ende pret përgjigjen tuaj: jepeni pasi të jetë nisur ky mesazh.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }” kalon në { $time }.
 calendar-not-moved = “{ $title }” nuk u zhvendos.

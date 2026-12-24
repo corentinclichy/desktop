@@ -187,7 +187,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name }さんに出席の回答が届きます。
-calendar-yes-by-hand = { $name }さんはまだ回答を待っています。このメッセージが送信されたら回答してください。
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = 「{ $title }」は{ $time }に変更されます。
 calendar-not-moved = 「{ $title }」の時間は変更されていません。

@@ -18,16 +18,14 @@ use crate::ai::{
     prompt::{Job as Request, tidy},
     settings as ai_settings,
 };
+use crate::input::{InputEvent, TextInput};
 use crate::theme::mixed;
 use crate::when;
 
-/// A request whose message is being written another way in the composer. It is a message like
-/// any other then, and nothing goes with it: the user answers the invitation themselves.
-pub struct Rewriting {
-    composer: u64,
-    to: String,
-    moving: EventKey,
-    at: Stretch,
+/// The message of a request, being written in its place.
+pub struct Message {
+    input: Entity<TextInput>,
+    _typed: gpui::Subscription,
 }
 
 /// The serials of the emails the calendar sends, clear of the composers' and the
@@ -136,8 +134,9 @@ impl Nimbra {
         let Some(solving) = &mut self.calendar.solving else {
             return;
         };
+        let was = solving.picked();
         solving.choose(pick);
-        self.calendar.writing = None;
+        self.say_new_time(was, cx);
         if self.calendar.open {
             self.show_picked_time(cx);
         }
@@ -154,9 +153,10 @@ impl Nimbra {
             .is_some_and(|solving| solving.moving.is(&event))
         {
             if let Some(solving) = &mut self.calendar.solving {
+                let was = solving.picked();
                 solving.place(to);
+                self.say_new_time(was, cx);
             }
-            self.calendar.writing = None;
             cx.notify();
             return;
         }
@@ -310,8 +310,9 @@ impl Nimbra {
         let Some(moving) = book.find(&solving.moving).cloned() else {
             return;
         };
-        // The help is still writing, or the time is no better than the one it has.
-        if solving.is_stuck(book) || self.calendar.writing.is_some() {
+        // The help is still writing, the time is no better than the one it has, or there is
+        // nothing to read.
+        if solving.is_stuck(book) || self.calendar.writing.is_some() || solving.is_blank() {
             return;
         }
         let kept = solving.keep.as_ref();
@@ -405,86 +406,92 @@ impl Nimbra {
             .map_err(|_| failed())
     }
 
-    /// Opens the message in the composer, to write it another way.
-    pub(super) fn edit_ask(&mut self, cx: &mut Context<Self>) {
-        if self.compose.is_some() {
-            self.notice = Some(t!("system-mailto-busy"));
-            cx.notify();
-            return;
-        }
-        let Some(solving) = self.calendar.solving.clone() else {
-            return;
-        };
-        let Some(moving) = self.calendar.book.find(&solving.moving).cloned() else {
-            return;
-        };
-        let Some(organizer) = &moving.organizer else {
-            return;
-        };
-        let title = title_of(&moving);
-        let words = self.asking_words(&solving, &moving);
-        let percent = crate::app::diagnostics::percent;
-        let link = format!(
-            "mailto:{}?subject={}&body={}",
-            percent(&organizer.email),
-            percent(&t!("calendar-ask-subject", title = title.as_ref())),
-            percent(&words)
-        );
-        let asker = self
-            .asks_from(&moving)
-            .map(|(account, from)| (account.id.clone(), from));
-        let to = organizer.email.clone();
-        self.calendar.close_over();
-        self.close_calendar(cx);
-        self.open_mailto(&link, asker.as_ref().map(|(id, _)| id.clone()), None, cx);
-        if let Some((account, from)) = asker {
-            let protection = self.new_protection(&account);
-            let signature = self.default_signature_for(&account, from.as_ref());
-            if let Some(composer) = &mut self.compose {
-                composer.from = from;
-                composer.protection = protection;
-                composer.show_signature = signature.is_some();
-                composer.signature = signature;
-            }
-        }
-        self.calendar.rewriting = self.compose.as_ref().map(|composer| Rewriting {
-            composer: composer.serial,
-            to,
-            moving: solving.moving.clone(),
-            at: solving.picked(),
-        });
-        let kept = solving.kept(&self.calendar.book);
-        if let Some(kept) = kept.filter(|_| solving.kept_at().is_some()) {
-            let title = title_of(kept);
-            self.notice = Some(t!("calendar-not-moved", title = title.as_ref()));
-        } else if let Some(organizer) = kept
-            .filter(|kept| kept.answer == Some(Answer::Waiting))
-            .and_then(|kept| kept.organizer.as_ref())
+    /// The message asks for the time picked now, in place of `was`, whatever else the user
+    /// wrote in it.
+    fn say_new_time(&mut self, was: Stretch, cx: &mut Context<Self>) {
+        self.calendar.writing = None;
+        if let Some(solving) = &mut self.calendar.solving
+            && let Some(moving) = self.calendar.book.find(&solving.moving)
         {
-            let name = solve::first_name(organizer);
-            self.notice = Some(t!("calendar-yes-by-hand", name = name));
+            solving.say_new_time(moving, was);
+        }
+        self.show_message(cx);
+    }
+
+    /// The field has the message as it is now, and can be typed in unless the help is at
+    /// work on it.
+    fn show_message(&mut self, cx: &mut Context<Self>) {
+        let calendar = &self.calendar;
+        let (Some(message), Some(solving)) = (&calendar.message, &calendar.solving) else {
+            return;
+        };
+        let Some(moving) = calendar.book.find(&solving.moving) else {
+            return;
+        };
+        let words = self.asking_words(solving, moving);
+        let busy = calendar.writing.is_some();
+        message.input.update(cx, |input, cx| {
+            if input.text() != words {
+                let end = words.len();
+                input.set(words, end, cx);
+            }
+            input.set_disabled(busy, cx);
+        });
+    }
+
+    /// Writes the message where it is: "Edit", or a click on its words.
+    pub(super) fn edit_ask(&mut self, cx: &mut Context<Self>) {
+        use gpui::Focusable as _;
+        if self.calendar.writing.is_some() {
+            return;
+        }
+        if self.calendar.message.is_none() {
+            let t = self.theme();
+            let Some(to) = self.calendar.solving.as_ref().and_then(|solving| {
+                let moving = self.calendar.book.find(&solving.moving)?;
+                Some(moving.organizer.as_ref()?.email.clone())
+            }) else {
+                return;
+            };
+            let input = cx.new(|cx| {
+                let mut input = TextInput::new(cx, "", t.text3, t.violet);
+                input.multiline();
+                input.tab_moves_focus();
+                input.set_label(t!("calendar-ask-to", address = to));
+                input
+            });
+            let typed = cx.subscribe(&input, |this, input, event, cx| match event {
+                InputEvent::Changed => {
+                    let text = input.read(cx).text();
+                    if let Some(solving) = &mut this.calendar.solving {
+                        solving.write(text);
+                    }
+                    cx.notify();
+                }
+                InputEvent::Enter => this.send_ask(cx),
+                _ => {}
+            });
+            self.calendar.message = Some(Message {
+                input,
+                _typed: typed,
+            });
+            self.show_message(cx);
+        }
+        if let Some(message) = &self.calendar.message {
+            self.pending_focus = Some(message.input.read(cx).focus_handle(cx));
         }
         cx.notify();
     }
 
-    /// A message from the composer has gone. When it was a request written another way, its
-    /// organizer is known as asked, unless it went to someone else in the end or its words no
-    /// longer say the time.
-    pub(in crate::app) fn rewritten_ask_went(&mut self, sent: &Composer, cx: &App) {
-        let rewriting = &mut self.calendar.rewriting;
-        let Some(rewriting) = rewriting.take_if(|asked| asked.composer == sent.serial) else {
-            return;
-        };
-        let is_to = |to: &String| mail::address_of(to).eq_ignore_ascii_case(&rewriting.to);
-        let says_when = sent
-            .typed(cx)
-            .contains(&when::local(rewriting.at.0, when::TIME));
-        let moving = self.calendar.book.find(&rewriting.moving);
-        if let Some(moving) = moving.filter(|_| says_when && sent.chips[0].iter().any(is_to)) {
-            let asked = asked(moving, rewriting.at);
-            self.calendar.asked.push(asked);
-            self.save_asked();
+    /// The message is written: it stays as it is, and the calendar has the keys again.
+    /// Whether it was being written.
+    pub(super) fn stop_editing_ask(&mut self, cx: &mut Context<Self>) -> bool {
+        let was_editing = self.calendar.message.take().is_some();
+        if was_editing {
+            self.pending_focus = Some(self.focus.clone());
+            cx.notify();
         }
+        was_editing
     }
 
     /// Has writing help say it better. Its answer takes the message's place.
@@ -531,13 +538,15 @@ impl Nimbra {
                 let text = tidy(&text);
                 match (failed, &mut this.calendar.solving) {
                     (Some(why), _) => this.notice = Some(why),
-                    (None, Some(solving)) if !text.is_empty() => solving.words = Some(text),
+                    (None, Some(solving)) if !text.is_empty() => solving.write(text),
                     _ => {}
                 }
+                this.show_message(cx);
                 cx.notify();
             })
             .ok();
         }));
+        self.show_message(cx);
         cx.notify();
     }
 
@@ -606,7 +615,7 @@ impl Nimbra {
         let way_out = self
             .way_out_of_placed(solving)
             .map(|way| self.way_out_button(t, way, on_page, cx));
-        let blocked = stuck || self.calendar.writing.is_some();
+        let blocked = stuck || self.calendar.writing.is_some() || solving.is_blank();
         let send = button(t, ButtonKind::Primary, &action, Some("⌘↵"))
             .id("calendar-send")
             .reader_stop(self.key_stop("calendar-send", cx), 9., t.violet)
@@ -812,7 +821,13 @@ impl Nimbra {
         let words = self.asking_words(solving, moving);
         let signature = self.asking_signature(moving);
         let time = when::local(solving.picked().0, when::TIME);
-        let silent = !words.contains(&time);
+        let silent = solving.outdated || !words.contains(&time);
+        let time = if solving.outdated {
+            when::local(solving.picked().0, when::WEEKDAY_DAY_TIME)
+        } else {
+            time
+        };
+        let editing = self.calendar.message.as_ref();
         let help_stop = self.key_stop("calendar-help", cx);
         let edit_stop = self.key_stop("calendar-ask-edit", cx);
         let link = |id: &'static str, stop, glyph: &'static str, label: SharedString| {
@@ -843,7 +858,11 @@ impl Nimbra {
                     .rounded(dp(9.))
                     .bg(t.surface)
                     .border_1()
-                    .border_color(t.border_strong)
+                    .border_color(if editing.is_some() {
+                        accent()
+                    } else {
+                        t.border_strong
+                    })
                     .child(
                         div()
                             .flex()
@@ -893,29 +912,40 @@ impl Nimbra {
                                     .px(dp(7.)),
                                 )
                             })
-                            .child(
-                                link(
-                                    "calendar-ask-edit",
-                                    edit_stop,
-                                    "pencil",
-                                    t!("calendar-edit"),
+                            .when(editing.is_none() && !writing, |d| {
+                                d.child(
+                                    link(
+                                        "calendar-ask-edit",
+                                        edit_stop,
+                                        "pencil",
+                                        t!("calendar-edit"),
+                                    )
+                                    .on_click(cx.listener(
+                                        |this, _, _, cx| {
+                                            cx.stop_propagation();
+                                            this.edit_ask(cx)
+                                        },
+                                    )),
                                 )
-                                .on_click(cx.listener(
-                                    |this, _, _, cx| {
-                                        cx.stop_propagation();
-                                        this.edit_ask(cx)
-                                    },
-                                )),
-                            ),
+                            }),
                     )
                     .child(
                         div()
                             .id("calendar-ask-words")
+                            .debug_selector(|| "calendar-ask-words".into())
+                            .cursor_text()
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.edit_ask(cx)
+                            }))
                             .px(dp(12.))
                             .py(dp(10.))
                             .line_height(dp(20.))
                             .when(writing, |d| d.opacity(0.5))
-                            .child(words)
+                            .map(|d| match editing {
+                                Some(message) => d.child(message.input.clone()),
+                                None => d.child(words),
+                            })
                             .children(signature.map(|signature| {
                                 div().pt(dp(10.)).text_color(t.text2).child(signature)
                             })),
@@ -1089,38 +1119,6 @@ pub(super) mod tests {
             let said = n.notice.clone().unwrap_or_default();
             assert!(said.contains(t!("calendar-yes-waits").as_ref()), "{said}");
         });
-    }
-
-    #[test]
-    fn a_request_written_another_way_is_a_message_and_gives_no_yes() {
-        for later in [false, true] {
-            let fake = Fake::new("me@example.com");
-            let mut app = gpui::TestAppContext::single();
-            let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
-            asking(&nimbra, cx, "me@example.com");
-            nimbra.update(cx, |n, cx| n.edit_ask(cx));
-            cx.run_until_parked();
-            nimbra.update(cx, |n, cx| {
-                let said = n.notice.clone().unwrap_or_default();
-                assert_eq!(said, t!("calendar-yes-by-hand", name = "Elena"));
-                let tomorrow = Utc::now() + chrono::Duration::days(1);
-                match later {
-                    true => n.schedule_send(tomorrow.timestamp_millis(), cx),
-                    false => n.send_mail(cx),
-                }
-            });
-            cx.run_until_parked();
-            let undo = undo_time(&nimbra, cx);
-            wait(cx, undo);
-            wait(cx, Duration::from_secs(5));
-            assert_eq!(fake.sent.lock().unwrap().len(), usize::from(!later));
-            assert_eq!(told(&nimbra, cx), Some(Answer::Waiting));
-            nimbra.read_with(cx, |n, _| {
-                assert_eq!(find(n, "crit").answer, Some(Answer::Waiting));
-                let pricing = find(n, "pricing-review");
-                assert_eq!(n.calendar.asked_of(&pricing).is_some(), !later);
-            });
-        }
     }
 
     #[test]

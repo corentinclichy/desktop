@@ -195,7 +195,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } saa vastauksesi: kyllä.
-calendar-yes-by-hand = { $name } odottaa yhä vastaustasi: anna se, kun tämä viesti on lähtenyt.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title }: uusi aika { $time }.
 calendar-not-moved = { $title } ei siirtynyt.

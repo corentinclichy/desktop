@@ -195,7 +195,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } evet yanıtınızı alır.
-calendar-yes-by-hand = { $name } hâlâ yanıtınızı bekliyor: bu ileti gönderildikten sonra yanıtlayın.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }” için yeni zaman: { $time }.
 calendar-not-moved = “{ $title }” taşınmadı.

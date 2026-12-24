@@ -195,7 +195,6 @@ calendar-guests-told =
     }
 # After one of the three above.
 calendar-gets-your-yes = { $name } vai receber seu “sim”.
-calendar-yes-by-hand = { $name } ainda espera sua resposta: responda depois que esta mensagem for enviada.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } passa para { $time }.
 calendar-not-moved = { $title } não foi remarcado.

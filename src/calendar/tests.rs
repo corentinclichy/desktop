@@ -1570,3 +1570,52 @@ fn the_mail_and_the_calendar_both_stay_in_the_sidebar() {
     click(on_mail[1], cx);
     assert_eq!(nimbra.read_with(cx, |n, _| first(n)), both);
 }
+
+#[test]
+fn the_message_of_a_request_is_written_in_its_place() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    lunch_on_the_review(&nimbra, cx);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    let words = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().expect("still open");
+            (solving.words.clone().unwrap_or_default(), solving.outdated)
+        })
+    };
+    let message = cx.debug_bounds("calendar-ask-words").expect("the message");
+    cx.simulate_click(message.center(), Default::default());
+    cx.run_until_parked();
+    // Letters that are keys of the page, and a new line, go in the message.
+    cx.simulate_keystrokes("enter");
+    cx.simulate_input("PS: 2 days, thanks");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.on_calendar() && n.compose.is_none()));
+    assert!(
+        words(cx).0.ends_with("\nPS: 2 days, thanks"),
+        "{words:?}",
+        words = words(cx)
+    );
+    // Esc leaves the field and keeps it; another time is said in it.
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    let before = words(cx).0;
+    cx.simulate_keystrokes("2");
+    cx.run_until_parked();
+    let (after, outdated) = words(cx);
+    assert!(after != before && after.ends_with("PS: 2 days, thanks") && !outdated);
+    // Sent from the field, with what was typed.
+    nimbra.update(cx, |n, cx| n.edit_ask(cx));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.calendar.solving.is_none() && n.calendar.message.is_none());
+        assert!(
+            n.calendar
+                .asked_of(&event(n, ("mira", "launch")).unwrap())
+                .is_some()
+        );
+    });
+}
