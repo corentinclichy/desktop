@@ -293,7 +293,8 @@ impl Nimbra {
     }
 
     fn month_page(&self, t: &Theme, days: &[NaiveDate], cx: &mut Context<Self>) -> Div {
-        let shown = self.on_days(days);
+        let shown = self.on_days_held(Where::Page, days);
+        let over = self.month_day_held_over();
         let weeks = days.chunks(7);
         let rows = weeks.enumerate().map(|(row, week)| {
             div()
@@ -302,14 +303,15 @@ impl Nimbra {
                 .min_h(dp(0.))
                 .border_t_1()
                 .border_color(t.border)
-                .children(
-                    week.iter()
-                        .enumerate()
-                        .map(|(i, day)| self.month_cell(t, &shown, *day, row * 7 + i, cx)),
-                )
+                .children(week.iter().enumerate().map(|(i, day)| {
+                    let cell = self.month_cell(t, &shown, *day, row * 7 + i, cx);
+                    // Where what is dragged would land.
+                    cell.when(over == Some(*day), |d| d.bg(t.selected))
+                }))
                 .into_any_element()
         });
         let rows: Vec<AnyElement> = rows.collect();
+        let measured = self.calendar.month_cells.clone();
         div()
             .flex()
             .flex_col()
@@ -324,7 +326,23 @@ impl Nimbra {
                         .child(meta(grid::short_weekday(*day), t.text3))
                 }),
             ))
-            .children(rows)
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h(dp(0.))
+                    .child(
+                        gpui::canvas(
+                            move |bounds, _, _| measured.set(Some(bounds)),
+                            |_, _, _, _| {},
+                        )
+                        .absolute()
+                        .size_full(),
+                    )
+                    .children(rows),
+            )
     }
 
     fn month_cell(
@@ -342,7 +360,9 @@ impl Nimbra {
         let busy = shown.is_busy(day);
         let is_open = |event: &Event| {
             let card = self.calendar.card.as_ref();
-            card.is_some_and(|key| key.is(event)) && shown.opens_on(event, day)
+            let open = card.is_some_and(|key| key.is(event)) && shown.opens_on(event, day);
+            // Nor is the one being dragged ever left out.
+            open || self.calendar.is_dragging(event)
         };
         // As many lines as the cell has room for, one of them for what is left over.
         let rows = self.calendar.days().len() / 7;
@@ -420,11 +440,13 @@ impl Nimbra {
                 let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
                 let waiting = event.answer == Some(Answer::Waiting);
                 let long = layout::is_long(event);
-                let open = self.calendar.card.as_ref() == Some(&key);
+                let dragged = self.calendar.is_dragging(event);
+                let open = dragged || self.calendar.card.as_ref() == Some(&key);
                 let past = event.end.moment() <= self.calendar.now();
                 let time = (!long).then(|| when::local(event.start.moment(), when::TIME));
                 div()
                     .id(("calendar-mark", n))
+                    .debug_selector(|| format!("event {}", title_of(event)))
                     .a11y_button(title_of(event))
                     .aria_description(time.clone().unwrap_or_default())
                     .relative()
@@ -452,12 +474,13 @@ impl Nimbra {
                             .truncate(),
                     )
                     .children(time.map(|time| mono(time, t.text3).text_size(dp(9.5)).flex_none()))
-                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .when(dragged, |d| d.cursor_grabbing())
+                    .on_mouse_down(MouseButton::Left, self.grab_in_month(&key, cx))
                     .on_click(cx.listener({
                         let key = key.clone();
                         move |this, _, _, cx| {
                             cx.stop_propagation();
-                            this.toggle_event_card(key.clone(), cx)
+                            this.click_event(key.clone(), cx)
                         }
                     }))
                     .children(

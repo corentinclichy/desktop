@@ -39,7 +39,9 @@ mod sync;
 #[cfg(test)]
 mod tests;
 
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -87,8 +89,6 @@ pub(super) struct CalendarState {
     /// The message of a request, being written another way in the composer.
     rewriting: Option<ask::Rewriting>,
     drag: Option<grid::Drag>,
-    /// What was dragged has just landed: the click that ends it opens nothing.
-    dropped: bool,
     asked: Vec<Asked>,
     /// The last event that could not be saved, or was put away, to write it again.
     unsaved: Option<sync::Unsaved>,
@@ -99,6 +99,8 @@ pub(super) struct CalendarState {
     /// The month the sidebar was turned to, when it is not the page's.
     side_month: Option<NaiveDate>,
     page_hours: grid::Hours,
+    /// Where a month's days were last drawn.
+    month_cells: Rc<Cell<Option<gpui::Bounds<gpui::Pixels>>>>,
     /// The sample's clock, when it is held.
     held_clock: Option<DateTime<Local>>,
 }
@@ -140,7 +142,6 @@ impl CalendarState {
             writing: None,
             rewriting: None,
             drag: None,
-            dropped: false,
             asked: Vec::new(),
             unsaved: None,
             panel: panel::DayPanel::new(today),
@@ -148,6 +149,7 @@ impl CalendarState {
             connect_failed: None,
             side_month: None,
             page_hours: grid::Hours::default(),
+            month_cells: Rc::default(),
             held_clock,
         }
     }
@@ -172,6 +174,12 @@ impl CalendarState {
             .into_iter()
             .find(|asked| !event.uid.is_empty() && asked.uid == event.uid && asked.was == start)
             .map(|asked| asked.to.with_timezone(&Local))
+    }
+
+    /// Whether `event` is what the pointer drags.
+    fn is_dragging(&self, event: &Event) -> bool {
+        let drag = self.drag.as_ref().filter(|drag| drag.is_moving());
+        drag.is_some_and(|drag| drag.holds(event))
     }
 
     /// Puts away what is open over the calendar.

@@ -8,7 +8,7 @@ use nimbra_core::calendar::{Answer, Draft, Guest, Repeat, When, planning};
 
 use super::book::Stretch;
 use super::changes::Change;
-use super::grid::{Where, minute_of};
+use super::grid::{Where, minute_of, whens};
 use super::sync::{Done, Unsaved};
 use super::*;
 use crate::input::{InputEvent, TextInput};
@@ -467,6 +467,18 @@ impl Nimbra {
         let draft = Draft::of(&event);
         let calendar = (event.account.clone(), event.calendar.clone());
         self.write_event(place, Some(event), &draft, calendar, cx);
+    }
+
+    /// An event let go on other days, in its form: Save tells its guests.
+    pub(super) fn edit_event_at(&mut self, event: Event, to: Stretch, cx: &mut Context<Self>) {
+        let (start, end) = whens(&event, to);
+        let draft = Draft {
+            start,
+            end,
+            ..Draft::of(&event)
+        };
+        let calendar = (event.account.clone(), event.calendar.clone());
+        self.write_event(self.shown_place(), Some(event), &draft, calendar, cx);
     }
 
     /// The form, with `draft` in it: `event` as it was changed so far, or a new one.

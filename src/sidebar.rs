@@ -720,6 +720,18 @@ impl Nimbra {
     }
 
     pub(super) fn go_to_row(&mut self, row: SidebarRow, cx: &mut Context<Self>) {
+        // On the mail already, its row goes to the inbox.
+        if row == SidebarRow::Mail && !self.on_calendar() {
+            let every = self.every_mode();
+            return self.select_mailbox(
+                if every {
+                    View::ALL_INBOXES
+                } else {
+                    View::Inbox
+                },
+                cx,
+            );
+        }
         if matches!(
             row,
             SidebarRow::Mail
@@ -2233,6 +2245,7 @@ impl Nimbra {
             .flex()
             .flex_col()
             .flex_none()
+            .children(self.places(t, &cursor, all_unread, cx))
             .when(many, |d| {
                 d.child(
                     nav(
@@ -2283,7 +2296,6 @@ impl Nimbra {
                     }),
                 )
             })
-            .child(self.calendar_nav(t, &cursor, !many, cx))
             .when(many, |d| d.children(accounts_toggle).children(account_rows))
             .when(split_titled, |d| d.child(split_toggle))
             .children(split_rows)
@@ -2443,29 +2455,67 @@ impl Nimbra {
         (page, cursor)
     }
 
-    /// The calendar's row: under All inboxes, or first with one account (`first`).
-    fn calendar_nav(
+    /// The mail and the calendar, at the top of the sidebar on both, so each is a click away
+    /// from the other. On the mail its own row has the accent alone: the mailbox open under it
+    /// is the one selected. On the calendar it says what is `unread`.
+    fn places(
         &self,
         t: &Theme,
         cursor: &Option<SidebarRow>,
-        first: bool,
+        unread: u32,
         cx: &mut Context<Self>,
-    ) -> Stateful<Div> {
-        let shown = self.on_calendar();
+    ) -> [Stateful<Div>; 2] {
+        let on_calendar = self.on_calendar();
+        let count = |n: usize, elsewhere: bool| (n > 0 && elsewhere).then(|| n.to_string());
+        let row = |place: SidebarRow,
+                   id: &'static str,
+                   glyph: &'static str,
+                   name: SharedString,
+                   (count, said): (Option<String>, Option<SharedString>),
+                   cx: &mut Context<Self>| {
+            let selected = on_calendar && place == SidebarRow::Calendar;
+            let here = place == SidebarRow::Mail && !on_calendar;
+            let row = nav(t, glyph, &name, count, selected, here.then_some(t.violet))
+                .when(here, |d| d.font_weight(FontWeight::MEDIUM))
+                .id(id)
+                .debug_selector(move || id.into())
+                .map(|d| tree_item(d, name, 1, selected, said))
+                .map(|d| self.keyed_row(d, cursor, &place))
+                .press(t)
+                .on_click(cx.listener({
+                    let place = place.clone();
+                    move |this, _, _, cx| this.go_to_row(place.clone(), cx)
+                }));
+            self.cursor_on(row, t, cursor, place, selected, NAV_RADIUS)
+        };
         let waiting = self.calendar_waiting();
-        let count = (waiting > 0 && !shown).then(|| waiting.to_string());
-        let name = t!("calendar-side-calendar");
-        let row = nav(t, "calendar", &name, count, shown, None)
-            .when(first, |d| d.mt(dp(SEARCH_GAP)))
-            .id("calendar")
-            .map(|d| {
-                let said = (waiting > 0).then(|| t!("calendar-side-waiting", n = waiting));
-                tree_item(d, name, 1, shown, said)
-            })
-            .map(|d| self.keyed_row(d, cursor, &SidebarRow::Calendar))
-            .press(t)
-            .on_click(cx.listener(|this, _, _, cx| this.go_to_row(SidebarRow::Calendar, cx)));
-        self.cursor_on(row, t, cursor, SidebarRow::Calendar, shown, NAV_RADIUS)
+        let mail = (
+            count(unread as usize, on_calendar),
+            (unread > 0).then(|| t!("system-taskbar-unread", n = u64::from(unread))),
+        );
+        let invitations = (
+            count(waiting, !on_calendar),
+            (waiting > 0).then(|| t!("calendar-side-waiting", n = waiting)),
+        );
+        [
+            row(
+                SidebarRow::Mail,
+                "sidebar-mail",
+                "mail",
+                t!("calendar-side-mail"),
+                mail,
+                cx,
+            )
+            .mt(dp(SEARCH_GAP)),
+            row(
+                SidebarRow::Calendar,
+                "sidebar-calendar",
+                "calendar",
+                t!("calendar-side-calendar"),
+                invitations,
+                cx,
+            ),
+        ]
     }
 
     /// The rows while the calendar's page is open: the way back to the mail, with what is
@@ -2477,19 +2527,19 @@ impl Nimbra {
         unread: u32,
         cx: &mut Context<Self>,
     ) -> Div {
-        let count = (unread > 0).then(|| unread.to_string());
-        let name = t!("calendar-side-mail");
-        let mail = nav(t, "inbox", &name, count, false, None)
-            .mt(dp(SEARCH_GAP))
-            .id("calendar-mail")
-            .map(|d| {
-                let said = (unread > 0).then(|| t!("system-taskbar-unread", n = u64::from(unread)));
-                tree_item(d, name, 1, false, said)
-            })
-            .map(|d| self.keyed_row(d, cursor, &SidebarRow::Mail))
-            .press(t)
-            .on_click(cx.listener(|this, _, _, cx| this.go_to_row(SidebarRow::Mail, cx)));
-        let mail = self.cursor_on(mail, t, cursor, SidebarRow::Mail, false, NAV_RADIUS);
+        self.places_alone(t, cursor, unread, cx)
+            .child(self.calendar_side(t, cursor, cx))
+    }
+
+    /// `places` with none of the mail's rows under them: on the calendar, and in a Space with
+    /// no account.
+    fn places_alone(
+        &self,
+        t: &Theme,
+        cursor: &Option<SidebarRow>,
+        unread: u32,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let places = div()
             .id("sidebar-tree")
             .role(gpui::Role::Tree)
@@ -2498,14 +2548,8 @@ impl Nimbra {
             .flex()
             .flex_col()
             .flex_none()
-            .child(mail)
-            .child(self.calendar_nav(t, cursor, false, cx));
-        div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .child(places)
-            .child(self.calendar_side(t, cursor, cx))
+            .children(self.places(t, cursor, unread, cx));
+        div().flex().flex_col().flex_none().child(places)
     }
 
     /// `rows` under the search field, scrolling, with their fades and scroll bar.
@@ -2546,7 +2590,7 @@ impl Nimbra {
             // An empty Space: what to do instead of another Space's mailboxes.
             .map(|d| {
                 if self.in_empty_space() && !self.on_calendar() {
-                    d.child(self.empty_space_view(t))
+                    d.child(self.empty_space_view(t, self.places_alone(t, cursor, 0, cx)))
                 } else {
                     d.child(scrolled)
                 }

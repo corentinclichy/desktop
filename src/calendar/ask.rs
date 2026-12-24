@@ -2,12 +2,12 @@
 //! that asks its organizer for one of them. Nothing goes out before Send, and Undo takes it
 //! back as it does a message.
 
-use nimbra_core::calendar::{Answer, Draft, When};
+use nimbra_core::calendar::{Answer, Draft};
 
 use super::book::Stretch;
 use super::card::said_times;
 use super::changes::Change;
-use super::grid::{Where, accent, title_of};
+use super::grid::{Where, accent, title_of, whens};
 use super::solve::Shown;
 use super::sync::Done;
 use super::*;
@@ -154,8 +154,13 @@ impl Nimbra {
             cx.notify();
             return;
         }
-        // Its guests hear of it: that is said, and sent, by hand.
-        if !event.guests.is_empty() {
+        let mine = self.is_editable(&event);
+        // Of whole days, that is said in its form, which has them.
+        if mine && event.start.is_day() && !event.guests.is_empty() {
+            return self.edit_event_at(event, to, cx);
+        }
+        // Its guests hear of it, or its organizer is asked: that is said, and sent, by hand.
+        if !mine || !event.guests.is_empty() {
             self.calendar.close_over();
             let shown = if self.calendar.open {
                 Shown::Page
@@ -163,6 +168,10 @@ impl Nimbra {
                 Shown::Panel
             };
             self.calendar.solving = Some(Solving::placed(&event, to, shown));
+            // A month has no hours to say it beside.
+            if self.calendar.open && self.calendar.prefs.span == Span::Month {
+                self.show_picked_time(cx);
+            }
             cx.notify();
             return;
         }
@@ -868,11 +877,12 @@ fn asked(moving: &Event, to: Stretch) -> Asked {
 }
 
 /// The event at another time, everything else about it kept.
-fn moved(event: &Event, (start, end): Stretch) -> Change {
+fn moved(event: &Event, to: Stretch) -> Change {
+    let (start, end) = whens(event, to);
     Change::Update {
         draft: Draft {
-            start: When::At(start.to_utc()),
-            end: When::At(end.to_utc()),
+            start,
+            end,
             ..Draft::of(event)
         },
         event: Box::new(event.clone()),

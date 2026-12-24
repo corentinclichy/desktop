@@ -1,13 +1,14 @@
 //! The hours of one or several days, side by side: the page's day and week, and the day
 //! panel. Events are drawn in it, moved by dragging them, and made by dragging over free
-//! time. What is dragged follows the pointer by the quarter of an hour, and nothing is
-//! changed until it is let go.
+//! time. What is dragged follows the pointer by the quarter of an hour, or by whole days over
+//! the hours and in a month, and nothing is changed until it is let go.
 
 use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{Bounds, MouseDownEvent, MouseMoveEvent, Pixels, Point, ScrollHandle, point};
-use nimbra_core::calendar::{Answer, midnight};
+use nimbra_core::calendar::{Answer, When, midnight};
 
 use super::book::Stretch;
 use super::layout::{self, Place, is_weekend, minutes_in, quarter};
@@ -24,6 +25,8 @@ const TOP: f32 = 12.;
 const MORNING: f32 = 8.;
 /// How far the pointer goes before a press is a drag.
 const DRAG_FROM: f32 = 4.;
+/// How often the hours scroll under what is held at their edge.
+const FRAME: Duration = Duration::from_millis(16);
 /// The least an event drawn by dragging lasts, in minutes.
 const LEAST: u32 = 15;
 /// What a click on free time makes, in minutes.
@@ -79,6 +82,11 @@ impl Hours {
         }
     }
 
+    #[cfg(test)]
+    pub fn width(&self) -> Pixels {
+        self.lanes.get().expect("drawn").size.width
+    }
+
     fn settle(&self, hour: f32) {
         if let Some(minute) = self.wanted.take() {
             let y = minute as f32 / 60. * hour;
@@ -98,12 +106,15 @@ impl Hours {
 }
 
 /// What the pointer holds.
-#[derive(Clone, Debug)]
 pub struct Drag {
     pub place: Where,
     kind: Held,
     from: Point<Pixels>,
+    /// Where the pointer is now.
+    at: Point<Pixels>,
     moved: bool,
+    /// The hours scroll under the pointer, held at their edge.
+    scrolling: Option<Task<()>>,
     /// Where it would land.
     start: DateTime<Local>,
     end: DateTime<Local>,
@@ -118,6 +129,10 @@ enum Held {
     Event(EventKey, i64, f32),
     /// The end of an event, on this day.
     End(EventKey, NaiveDate),
+    /// An event moved by whole days, at the hours it has: held on this day, from these times.
+    Days(EventKey, NaiveDate, Stretch),
+    /// One that stays where it is, which is said once it is pulled.
+    Fixed,
 }
 
 /// Which part of an event is pressed.
@@ -190,11 +205,23 @@ impl Drag {
         self.moved
     }
 
+    pub fn holds(&self, event: &Event) -> bool {
+        self.event().is_some_and(|key| key.is(event))
+    }
+
     fn event(&self) -> Option<&EventKey> {
         match &self.kind {
-            Held::Free(..) => None,
-            Held::Event(key, ..) | Held::End(key, _) => Some(key),
+            Held::Free(..) | Held::Fixed => None,
+            Held::Event(key, ..) | Held::End(key, _) | Held::Days(key, ..) => Some(key),
         }
+    }
+
+    fn is_by_days(&self) -> bool {
+        matches!(self.kind, Held::Days(..))
+    }
+
+    fn is_by_hours(&self) -> bool {
+        matches!(self.kind, Held::Free(..) | Held::Event(..) | Held::End(..))
     }
 
     pub fn times(&self) -> Stretch {
@@ -221,6 +248,11 @@ impl Drag {
             Held::End(_, last) => {
                 self.end = minute_of(*last, quarter(minute)).max(self.start + least);
             }
+            Held::Days(_, from, (start, end)) => {
+                let by = (day - *from).num_days();
+                (self.start, self.end) = (days_later(*start, by), days_later(*end, by));
+            }
+            Held::Fixed => {}
         }
     }
 }
@@ -234,6 +266,25 @@ pub fn minute_of(day: NaiveDate, minute: u32) -> DateTime<Local> {
     day.and_hms_opt(minute / 60, minute % 60, 0)
         .and_then(|time| Local.from_local_datetime(&time).earliest())
         .unwrap_or_else(|| midnight(day) + chrono::Duration::minutes(minute.into()))
+}
+
+/// The same time by the clock on the wall, `days` days later.
+fn days_later(at: DateTime<Local>, days: i64) -> DateTime<Local> {
+    use chrono::Timelike as _;
+    if days == 0 {
+        return at;
+    }
+    let minute = at.hour() * 60 + at.minute();
+    minute_of(days_away(at.date_naive(), days), minute)
+}
+
+/// `times` as the start and the end of `event`: whole days when it has no hours.
+pub fn whens(event: &Event, (start, end): Stretch) -> (When, When) {
+    if event.start.is_day() {
+        (When::Day(start.date_naive()), When::Day(end.date_naive()))
+    } else {
+        (When::At(start.to_utc()), When::At(end.to_utc()))
+    }
 }
 
 pub fn times_said(start: DateTime<Local>, end: DateTime<Local>) -> String {
@@ -289,7 +340,7 @@ impl Nimbra {
     ) -> Div {
         let (hours, _) = self.hours_of(look.place);
         hours.settle(look.hour);
-        let shown = self.on_days(days);
+        let shown = self.on_days_held(look.place, days);
         let today = self.calendar.today();
         let now = self.calendar.now();
         let minute_now = {
@@ -588,6 +639,7 @@ impl Nimbra {
                 },
                 i,
             ))
+            .debug_selector(|| format!("event {}", event.title))
             .a11y_button(event.title.clone())
             .aria_description(t!("reading-event-all-day"))
             .relative()
@@ -610,10 +662,10 @@ impl Nimbra {
                     .text_color(readable_text_on(ink, bg, t.dark))
                     .child(event.title.clone()),
             )
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_down(MouseButton::Left, self.grab(place, &key, Part::Whole, cx))
             .on_click(cx.listener({
                 let key = key.clone();
-                move |this, _, _, cx| this.toggle_event_card(key.clone(), cx)
+                move |this, _, _, cx| this.click_event(key.clone(), cx)
             }))
             .children(self.popover_of(t, &key, place, column, cx))
     }
@@ -642,6 +694,20 @@ impl Nimbra {
         })
     }
 
+    /// The same, with an event held by whole days where it would land.
+    pub(super) fn on_days_held(&self, place: Where, days: &[NaiveDate]) -> OnDays {
+        let mut shown = self.on_days(days);
+        let drag = self.calendar.drag.as_ref();
+        let drag = drag.filter(|drag| drag.moved && drag.is_by_days() && drag.place == place);
+        if let Some((drag, key)) = drag.and_then(|drag| Some((drag, drag.event()?))) {
+            for event in shown.events.iter_mut().filter(|event| key.is(event)) {
+                (event.start, event.end) = whens(event, drag.times());
+            }
+            shown.events.sort_by_key(|event| event.start.moment());
+        }
+        shown
+    }
+
     fn day_blocks(
         &self,
         t: &Theme,
@@ -654,7 +720,7 @@ impl Nimbra {
             .calendar
             .drag
             .as_ref()
-            .filter(|drag| drag.moved && drag.place == look.place);
+            .filter(|drag| drag.moved && drag.is_by_hours() && drag.place == look.place);
         let dragged = drag.and_then(Drag::event);
         // Side by side with what is hidden too: that the user is busy is seen beside.
         let mut times: Vec<(Option<&Event>, (u32, u32))> = shown
@@ -780,15 +846,8 @@ impl Nimbra {
             .flatten(),
         );
         let title = title_of(event);
-        let editable = calendar.is_some_and(|calendar| event.editable(calendar)) && !past;
-        let place = look.place;
-        let grab = |part: Part| {
-            let key = key.clone();
-            cx.listener(move |this, press: &MouseDownEvent, _, cx| {
-                cx.stop_propagation();
-                this.press_event(place, key.clone(), part, press.position);
-            })
-        };
+        let editable = calendar.is_some_and(|calendar| event.editable(calendar));
+        let grab = |part: Part| self.grab(look.place, &key, part, cx);
         let ends_here = minutes_in(days_away(day, 1), start, end).is_none();
         let mark = |name: &str| icon(name, 13., ink2);
         let of_space = |space: &crate::settings::Space| {
@@ -804,6 +863,7 @@ impl Nimbra {
                 },
                 column * 1000 + i,
             ))
+            .debug_selector(|| format!("event {title}"))
             .a11y_button(title.clone())
             .aria_description(said)
             // A few letters of it are drawn: the rest under the pointer.
@@ -818,11 +878,7 @@ impl Nimbra {
             .on_mouse_down(MouseButton::Left, grab(Part::Whole))
             .on_click(cx.listener({
                 let key = key.clone();
-                move |this, _, _, cx| {
-                    if !std::mem::take(&mut this.calendar.dropped) {
-                        this.toggle_event_card(key.clone(), cx)
-                    }
-                }
+                move |this, _, _, cx| this.click_event(key.clone(), cx)
             }))
             .child(
                 div()
@@ -1054,6 +1110,7 @@ impl Nimbra {
         let tone = self.calendar_color(t, calendar);
         let title = event.map_or_else(|| t!("calendar-new-event"), title_of);
         block(whole(from, to), hour)
+            .cursor_grabbing()
             .child(being_placed(t, tone, title, times_said(start, end)))
             .into_any_element()
     }
@@ -1088,53 +1145,139 @@ impl Nimbra {
             place,
             kind: Held::Free(day, minute),
             from: at,
+            at,
             moved: false,
+            scrolling: None,
             start,
             end: (start + chrono::Duration::minutes(CLICKED)).min(midnight(days_away(day, 1))),
         });
     }
 
-    fn press_event(&mut self, place: Where, key: EventKey, part: Part, at: Point<Pixels>) {
-        self.calendar.dropped = false;
-        let moving = self
-            .calendar
-            .solving
-            .as_ref()
-            .is_some_and(|solving| solving.moving == key);
-        let book = &self.calendar.book;
-        let Some(event) = book.find(&key) else {
-            return;
-        };
-        let editable = book
-            .calendar_of(event)
-            .is_some_and(|calendar| event.editable(calendar));
-        // A meeting someone else organizes is only put elsewhere to ask them for it.
-        let over = event.end.moment() <= self.calendar.now();
-        if (!editable && !moving) || over || changes::is_on_its_way(event) {
+    /// The press on an event, or on its end, that may drag it.
+    fn grab(
+        &self,
+        place: Where,
+        key: &EventKey,
+        part: Part,
+        cx: &Context<Self>,
+    ) -> impl Fn(&MouseDownEvent, &mut Window, &mut App) + use<> {
+        let (key, this) = (key.clone(), cx.weak_entity());
+        move |press, _, cx| {
+            cx.stop_propagation();
+            let press = |this: &mut Self, cx: &mut Context<Self>| {
+                this.press_event(place, key.clone(), part, press.position, cx)
+            };
+            this.update(cx, press).ok();
+        }
+    }
+
+    /// The press on an event's name in a month.
+    pub(super) fn grab_in_month(
+        &self,
+        key: &EventKey,
+        cx: &Context<Self>,
+    ) -> impl Fn(&MouseDownEvent, &mut Window, &mut App) + use<> {
+        self.grab(Where::Page, key, Part::Whole, cx)
+    }
+
+    /// A click on an event opens its card, but for the one that ends a drag: it comes before
+    /// what is dragged lands.
+    pub(super) fn click_event(&mut self, key: EventKey, cx: &mut Context<Self>) {
+        if !self.calendar.drag.as_ref().is_some_and(Drag::is_moving) {
+            self.toggle_event_card(key, cx)
+        }
+    }
+
+    fn is_month(&self, place: Where) -> bool {
+        place == Where::Page && self.calendar.prefs.span == Span::Month
+    }
+
+    /// The day under a point of the window, in a month or over the hours.
+    fn day_under(&self, place: Where, at: Point<Pixels>) -> Option<NaiveDate> {
+        let days = self.days_in(place);
+        if self.is_month(place) {
+            let cells = self.calendar.month_cells.get()?;
+            let part = |along: Pixels, whole: Pixels, count: usize| {
+                let n = (along / whole * count as f32).floor();
+                n.clamp(0., count as f32 - 1.) as usize
+            };
+            let column = part(at.x - cells.left(), cells.size.width, 7);
+            let row = part(at.y - cells.top(), cells.size.height, days.len() / 7);
+            return days.get(row * 7 + column).copied();
+        }
+        let (hours, hour) = self.hours_of(place);
+        let (column, _) = hours.at(at, days.len(), hour)?;
+        days.get(column).copied()
+    }
+
+    /// The day of the month that what is dragged is over.
+    pub(super) fn month_day_held_over(&self) -> Option<NaiveDate> {
+        let drag = self.calendar.drag.as_ref()?;
+        (drag.moved && self.is_month(drag.place))
+            .then(|| self.day_under(drag.place, drag.at))
+            .flatten()
+    }
+
+    fn press_event(
+        &mut self,
+        place: Where,
+        key: EventKey,
+        part: Part,
+        at: Point<Pixels>,
+        cx: &mut Context<Self>,
+    ) {
+        let calendar = &self.calendar;
+        // What is being written elsewhere would be lost.
+        if calendar.form.as_ref().is_some_and(|f| f.is_started(cx)) {
             return;
         }
-        let (start, end) = (event.start.moment(), event.end.moment());
-        let (hours, hour) = self.hours_of(place);
-        let days = self.days_in(place);
-        let Some((column, minute)) = hours.at(at, days.len(), hour) else {
+        let Some(event) = calendar.book.find(&key) else {
             return;
         };
-        let day = days[column];
-        let kind = match part {
-            Part::Whole => {
-                use chrono::Timelike as _;
-                let later = (day - start.date_naive()).num_days();
-                let starts = start.hour() * 60 + start.minute();
-                let grip = later as f32 * layout::DAY as f32 + minute - starts as f32;
-                Held::Event(key, later, grip)
+        if changes::is_on_its_way(event) {
+            return;
+        }
+        let solving = calendar.solving.as_ref();
+        let moving = solving.is_some_and(|solving| solving.moving == key);
+        let (start, end) = (event.start.moment(), event.end.moment());
+        let days = self.days_in(place);
+        let by_days = layout::is_long(event) || self.is_month(place);
+        // Over a single day's hours there is no other day to go to.
+        if by_days && days.len() == 1 {
+            return;
+        }
+        // A meeting someone else organizes is put elsewhere to ask them for it.
+        let kind = if !moving && !self.is_editable(event) && !self.can_move(event) {
+            Held::Fixed
+        } else if by_days {
+            let Some(day) = self.day_under(place, at) else {
+                return;
+            };
+            Held::Days(key, day, (start, end))
+        } else {
+            let (hours, hour) = self.hours_of(place);
+            let Some((column, minute)) = hours.at(at, days.len(), hour) else {
+                return;
+            };
+            let day = days[column];
+            match part {
+                Part::Whole => {
+                    use chrono::Timelike as _;
+                    let later = (day - start.date_naive()).num_days();
+                    let starts = start.hour() * 60 + start.minute();
+                    let grip = later as f32 * layout::DAY as f32 + minute - starts as f32;
+                    Held::Event(key, later, grip)
+                }
+                Part::End => Held::End(key, day),
             }
-            Part::End => Held::End(key, day),
         };
         self.calendar.drag = Some(Drag {
             place,
             kind,
             from: at,
+            at,
             moved: false,
+            scrolling: None,
             start,
             end,
         });
@@ -1155,18 +1298,88 @@ impl Nimbra {
             cx.notify();
             return;
         }
+        drag.at = event.position;
         let gone = event.position - drag.from;
         let far = from_screen(gone.x.abs()).max(from_screen(gone.y.abs()));
-        drag.moved |= far >= DRAG_FROM;
-        let days = self.days_in(place);
-        let (hours, hour) = self.hours_of(place);
-        if drag.moved
-            && let Some((column, minute)) = hours.at(event.position, days.len(), hour)
-        {
-            drag.follow(days[column], minute);
-            cx.notify();
+        if !drag.moved && far >= DRAG_FROM {
+            drag.moved = true;
+            if matches!(drag.kind, Held::Fixed) {
+                self.notice = Some(t!("calendar-change-refused"));
+                cx.notify();
+            }
+            // Its card was about where it was.
+            self.calendar.card = None;
+            self.calendar.deleting = false;
         }
         self.calendar.drag = Some(drag);
+        self.follow_pointer(cx);
+        self.scroll_under_pointer(cx);
+    }
+
+    /// Puts what is dragged where the pointer is.
+    fn follow_pointer(&mut self, cx: &mut Context<Self>) {
+        let drag = self.calendar.drag.as_ref();
+        let Some(drag) = drag.filter(|drag| drag.moved) else {
+            return;
+        };
+        let to = if drag.is_by_days() {
+            self.day_under(drag.place, drag.at).map(|day| (day, 0.))
+        } else {
+            let days = self.days_in(drag.place);
+            let (hours, hour) = self.hours_of(drag.place);
+            let under = hours.at(drag.at, days.len(), hour);
+            under.map(|(column, minute)| (days[column], minute))
+        };
+        if let (Some(drag), Some((day, minute))) = (&mut self.calendar.drag, to) {
+            drag.follow(day, minute);
+            cx.notify();
+        }
+    }
+
+    /// Held near the top or the bottom of the hours, what is dragged gets to those out of
+    /// view: they scroll for as long as it is there.
+    fn scroll_under_pointer(&mut self, cx: &mut Context<Self>) {
+        let drag = self.calendar.drag.as_ref();
+        let Some(drag) = drag.filter(|d| d.moved && d.is_by_hours() && d.scrolling.is_none())
+        else {
+            return;
+        };
+        let (hours, _) = self.hours_of(drag.place);
+        if !crate::edge_scroll::scrolls(&hours.scroll, drag.at.y, crate::ui::zoom()) {
+            return;
+        }
+        let scrolling = cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(FRAME).await;
+                let more = this.update(cx, |this, cx| this.scroll_a_frame(cx));
+                if !more.unwrap_or_default() {
+                    break;
+                }
+            }
+        });
+        if let Some(drag) = &mut self.calendar.drag {
+            drag.scrolling = Some(scrolling);
+        }
+    }
+
+    /// One step of it. Whether there is more to come.
+    fn scroll_a_frame(&mut self, cx: &mut Context<Self>) -> bool {
+        // The hours were drawn since the last step: another one is under the pointer.
+        self.follow_pointer(cx);
+        let Some(drag) = &self.calendar.drag else {
+            return false;
+        };
+        let (hours, _) = self.hours_of(drag.place);
+        let zoom = crate::ui::zoom();
+        let went = crate::edge_scroll::step(&hours.scroll, drag.at.y, zoom, FRAME);
+        if went == px(0.) {
+            if let Some(drag) = &mut self.calendar.drag {
+                drag.scrolling = None;
+            }
+            return false;
+        }
+        cx.notify();
+        true
     }
 
     /// The button is let go: what was dragged lands, and a plain click on free time starts
@@ -1177,14 +1390,16 @@ impl Nimbra {
         };
         cx.notify();
         let times = drag.times();
-        let Some(key) = drag.event().cloned() else {
+        if matches!(drag.kind, Held::Free(..)) {
             self.new_event_at(times, cx);
+            return;
+        }
+        let Some(key) = drag.event().cloned() else {
             return;
         };
         if !drag.moved {
             return;
         }
-        self.calendar.dropped = true;
         let Some(event) = self.calendar.book.find(&key).cloned() else {
             return;
         };
@@ -1399,7 +1614,9 @@ mod tests {
             place: Where::Page,
             kind,
             from: point(px(0.), px(0.)),
+            at: point(px(0.), px(0.)),
             moved: true,
+            scrolling: None,
             start,
             end,
         }

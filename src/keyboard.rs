@@ -14,7 +14,7 @@ pub enum Pane {
 #[derive(Clone, PartialEq, Debug)]
 pub enum Row {
     Search,
-    /// Back to the mail, from the calendar.
+    /// To the mail, from the calendar; on the mail, to its inbox.
     Mail,
     Calendar,
     /// On the calendar's page, a calendar's row: Return shows it, or hides it.
@@ -88,8 +88,8 @@ pub struct Sidebar<'a> {
     /// The account shown keeps tags (IMAP keywords): its Tags section shows with none yet,
     /// to make the first. Never under All inboxes.
     pub keeps_tags: bool,
-    /// The calendar has a row: `true` while its page is open, where the mail's rows give way
-    /// to the calendars.
+    /// The mail and the calendar have a row each: `true` while the calendar's page is open,
+    /// where the mail's rows give way to the calendars.
     pub calendar: Option<bool>,
     /// What its page lists under its row, while it is open: each calendar, and the way to
     /// connect another account.
@@ -785,8 +785,10 @@ impl Sidebar<'_> {
     pub fn rows(&self) -> Vec<Row> {
         let open = |key: &str| !self.collapsed.iter().any(|k| k == key);
         let mut rows = vec![Row::Search];
-        if self.calendar == Some(true) {
+        if self.calendar.is_some() {
             rows.extend([Row::Mail, Row::Calendar]);
+        }
+        if self.calendar == Some(true) {
             rows.extend(self.calendar_rows.iter().cloned());
             if self.spaces {
                 rows.push(Row::Spaces);
@@ -796,9 +798,6 @@ impl Sidebar<'_> {
         }
         if self.several() {
             rows.push(Row::AllInboxes);
-        }
-        if self.calendar.is_some() {
-            rows.push(Row::Calendar);
         }
         if self.several() {
             if self.titled("accounts") {

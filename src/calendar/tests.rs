@@ -1265,3 +1265,209 @@ fn what_the_provider_refused_opens_again_as_it_was_written() {
     let again = theirs.iter().filter(|e| e.title.starts_with("Lunch"));
     assert_eq!(again.count(), 1);
 }
+
+/// Drags with the button held, from one point of the window to another, and lets go.
+fn drag(cx: &mut Cx, from: gpui::Point<gpui::Pixels>, to: gpui::Point<gpui::Pixels>) {
+    use gpui::{Modifiers, MouseButton};
+    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::default());
+    let half = gpui::point((from.x + to.x) / 2., (from.y + to.y) / 2.);
+    for at in [half, to] {
+        cx.simulate_mouse_move(at, MouseButton::Left, Modifiers::default());
+        cx.run_until_parked();
+    }
+    cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::default());
+    cx.run_until_parked();
+}
+
+/// Where an event is drawn on the page, a little under its top left corner.
+fn grip(cx: &mut Cx, title: &'static str) -> gpui::Point<gpui::Pixels> {
+    let name: &'static str = Box::leak(format!("event {title}").into_boxed_str());
+    let drawn = cx.debug_bounds(name).expect(title);
+    drawn.origin + gpui::point(crate::ui::to_screen(20.), crate::ui::to_screen(8.))
+}
+
+/// When the sample's event of that name is, among those on the page.
+fn when_is(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut Cx,
+    title: &str,
+) -> (DateTime<Local>, DateTime<Local>) {
+    nimbra.read_with(cx, |n, _| {
+        let events = &n.calendar.book.events;
+        let event = events.iter().find(|event| event.title == title);
+        let event = event.expect("a sample event");
+        (event.start.moment(), event.end.moment())
+    })
+}
+
+fn december(day: u32, hour: u32, minute: u32) -> DateTime<Local> {
+    super::book::tests::at(day, hour, minute)
+}
+
+/// A day's column in the week, and an hour's height, on screen.
+fn a_day_and_an_hour(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> (gpui::Pixels, gpui::Pixels) {
+    let width = nimbra.read_with(cx, |n, _| n.calendar.page_hours.width());
+    (width / 7., crate::ui::to_screen(page::HOUR))
+}
+
+#[test]
+fn an_event_is_dragged_to_another_day_and_hour() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    let from = grip(cx, "Pick up Luka");
+    // Tuesday 17:30, to Thursday two hours earlier.
+    drag(cx, from, from + gpui::point(day * 2., -hour * 2.));
+    let now = when_is(&nimbra, cx, "Pick up Luka");
+    assert_eq!(now, (december(24, 15, 30), december(24, 16, 0)));
+    // The click that ends it opens no card; the next one does.
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.card.is_none()));
+    let there = grip(cx, "Pick up Luka");
+    cx.simulate_click(there, gpui::Modifiers::default());
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.card.is_some()));
+}
+
+#[test]
+fn an_event_that_is_over_is_dragged_too() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, _) = a_day_and_an_hour(&nimbra, cx);
+    let from = grip(cx, "Pricing tiers, slide 14");
+    drag(cx, from, from + gpui::point(day * 2., gpui::px(0.)));
+    let now = when_is(&nimbra, cx, "Pricing tiers, slide 14");
+    assert_eq!(now, (december(23, 14, 0), december(23, 15, 30)));
+}
+
+#[test]
+fn an_event_of_whole_days_is_dragged_by_days() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, _) = a_day_and_an_hour(&nimbra, cx);
+    let from = grip(cx, "Code freeze");
+    drag(cx, from, from + gpui::point(day, gpui::px(0.)));
+    let now = when_is(&nimbra, cx, "Code freeze");
+    assert_eq!(now, (december(22, 0, 0), december(25, 0, 0)));
+    nimbra.read_with(cx, |n, _| {
+        let events = &n.calendar.book.events;
+        let event = events.iter().find(|event| event.title == "Code freeze");
+        assert!(event.unwrap().start.is_day(), "still of whole days");
+        assert!(n.calendar.card.is_none());
+    });
+}
+
+#[test]
+fn a_month_moves_an_event_to_another_day_at_its_hour() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_keystrokes("m");
+    cx.run_until_parked();
+    let from = grip(cx, "Dentist");
+    let cells = nimbra
+        .read_with(cx, |n, _| n.calendar.month_cells.get())
+        .unwrap();
+    let rows = nimbra.read_with(cx, |n, _| n.calendar.days().len() / 7);
+    let cell = gpui::point(cells.size.width / 7., cells.size.height / rows as f32);
+    // Wednesday 23, to Tuesday of the week after.
+    drag(cx, from, from + gpui::point(-cell.x, cell.y));
+    let now = when_is(&nimbra, cx, "Dentist");
+    assert_eq!(now, (december(29, 12, 0), december(29, 13, 0)));
+    // The month is still what shows, with no day opened by the click.
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(n.calendar.prefs.span, Span::Month);
+        assert!(n.calendar.card.is_none());
+    });
+}
+
+#[test]
+fn a_meeting_someone_else_organizes_is_dragged_to_ask_for_it() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (_, hour) = a_day_and_an_hour(&nimbra, cx);
+    let before = when_is(&nimbra, cx, "Press embargo call");
+    let from = grip(cx, "Press embargo call");
+    drag(cx, from, from + gpui::point(gpui::px(0.), hour));
+    nimbra.read_with(cx, |n, _| {
+        let solving = n.calendar.solving.as_ref().expect("the request");
+        assert_eq!(solving.picked().0, december(22, 17, 0));
+        assert!(!n.calendar.sync.is_holding(), "nobody hears of it yet");
+    });
+    assert_eq!(when_is(&nimbra, cx, "Press embargo call"), before);
+}
+
+#[test]
+fn an_event_that_stays_where_it_is_says_so_when_it_is_pulled() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, _) = a_day_and_an_hour(&nimbra, cx);
+    let before = when_is(&nimbra, cx, "Christmas Day");
+    let from = grip(cx, "Christmas Day");
+    drag(cx, from, from + gpui::point(-day, gpui::px(0.)));
+    assert_eq!(when_is(&nimbra, cx, "Christmas Day"), before);
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(n.notice, Some(t!("calendar-change-refused")));
+        assert!(n.calendar.card.is_none() && n.calendar.form.is_none());
+    });
+}
+
+#[test]
+fn an_event_held_at_the_edge_scrolls_the_hours() {
+    use gpui::{Modifiers, MouseButton};
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_resize(gpui::size(gpui::px(1300.), gpui::px(700.)));
+    cx.run_until_parked();
+    let from = grip(cx, "Lunch with Ana");
+    let edge = gpui::point(from.x, gpui::px(695.));
+    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_move(edge, MouseButton::Left, Modifiers::default());
+    let held =
+        |cx: &mut Cx| nimbra.read_with(cx, |n, _| n.calendar.drag.as_ref().unwrap().times().0);
+    let first = held(cx);
+    for _ in 0..200 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(16));
+        cx.run_until_parked();
+    }
+    // To the end of the day, and it stops there.
+    let last = held(cx);
+    assert!(last > first, "{first} {last}");
+    assert!(last >= december(22, 22, 0), "{last}");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.drag.is_none()));
+    assert_eq!(
+        when_is(&nimbra, cx, "Lunch with Ana").0,
+        december(22, 13, 0)
+    );
+}
+
+#[test]
+fn the_mail_and_the_calendar_both_stay_in_the_sidebar() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    let places = |cx: &mut Cx| {
+        ["sidebar-mail", "sidebar-calendar"].map(|row| cx.debug_bounds(row).expect(row))
+    };
+    let on_mail = places(cx);
+    let click = |row: gpui::Bounds<gpui::Pixels>, cx: &mut Cx| {
+        cx.simulate_click(row.center(), gpui::Modifiers::default());
+        cx.run_until_parked();
+    };
+    click(on_mail[1], cx);
+    assert!(nimbra.read_with(cx, |n, _| n.on_calendar()));
+    assert_eq!(places(cx), on_mail, "in the same place");
+    click(on_mail[0], cx);
+    assert!(!nimbra.read_with(cx, |n, _| n.on_calendar()));
+    // On the mail already, back to the inbox.
+    nimbra.update(cx, |n, cx| n.select_mailbox(mail::View::Sent, cx));
+    cx.run_until_parked();
+    click(on_mail[0], cx);
+    assert!(nimbra.read_with(cx, |n, _| n.mailbox.base() == mail::View::Inbox));
+    // The arrows walk them in that order, on both.
+    let first = |n: &Nimbra| n.sidebar_now().rows()[1..3].to_vec();
+    let both = [SidebarRow::Mail, SidebarRow::Calendar];
+    assert_eq!(nimbra.read_with(cx, |n, _| first(n)), both);
+    click(on_mail[1], cx);
+    assert_eq!(nimbra.read_with(cx, |n, _| first(n)), both);
+}
