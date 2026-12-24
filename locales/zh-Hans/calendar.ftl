@@ -190,6 +190,8 @@ calendar-gets-your-yes = { $name } 会收到你参加的回复。
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }”将改到 { $time }。
 calendar-not-moved = “{ $title }”的时间没有更改。
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } 会收到更新。
 calendar-send = 发送
 calendar-move = 更改时间
 calendar-yes-and-move = 接受并更改时间
@@ -209,6 +211,8 @@ calendar-ask-subject = “{ $title }”能否改个时间？
 calendar-ask-hello = { $name }，你好！
 calendar-ask-invited = 谢谢你邀请我参加 { $day } { $time } 的“{ $title }”。不过那个时间我已经有安排了。
 calendar-ask-accepted = { $day } { $time } 我临时有别的安排，和“{ $title }”冲突了。
+# Moved by choice, with nothing else then.
+calendar-ask-planned = “{ $title }”原定于 { $day } { $time }。
 calendar-ask-offer = 改到 { $day } { $time } 你方便吗？
 calendar-ask-offer-same-day = 改到同一天的 { $time } 你方便吗？
 calendar-ask-thanks = 谢谢！

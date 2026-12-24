@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } evet yanıtınızı alır.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }” için yeni zaman: { $time }.
 calendar-not-moved = “{ $title }” taşınmadı.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } güncellemeyi alır.
 calendar-send = Gönder
 calendar-move = Taşı
 calendar-yes-and-move = Evet de ve taşı
@@ -217,6 +219,8 @@ calendar-ask-subject = “{ $title }” başka bir zamana alınabilir mi?
 calendar-ask-hello = Merhaba { $name },
 calendar-ask-invited = { $day } saat { $time } için “{ $title }” davetinize teşekkür ederim. Ne yazık ki o saatte başka bir işim var.
 calendar-ask-accepted = { $day } saat { $time } için başka bir işim çıktı ve “{ $title }” ile çakışıyor.
+# Moved by choice, with nothing else then.
+calendar-ask-planned = “{ $title }”, { $day } saat { $time } için planlandı.
 calendar-ask-offer = Bunun yerine { $day } saat { $time } size uyar mı?
 calendar-ask-offer-same-day = Bunun yerine aynı gün saat { $time } size uyar mı?
 calendar-ask-thanks = Teşekkürler,

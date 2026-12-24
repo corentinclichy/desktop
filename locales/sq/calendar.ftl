@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } merr përgjigjen tuaj: po.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }” kalon në { $time }.
 calendar-not-moved = “{ $title }” nuk u zhvendos.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } merr përditësimin.
 calendar-send = Dërgo
 calendar-move = Zhvendos
 calendar-yes-and-move = Prano dhe zhvendos
@@ -217,6 +219,8 @@ calendar-ask-subject = A mund ta zhvendosim “{ $title }”?
 calendar-ask-hello = Përshëndetje { $name },
 calendar-ask-invited = Faleminderit për ftesën për “{ $title }” ({ $day }, { $time }). Në atë orë kam tashmë diçka tjetër.
 calendar-ask-accepted = Më doli diçka tjetër pikërisht në të njëjtën kohë me “{ $title }” ({ $day }, { $time }).
+# Moved by choice, with nothing else then.
+calendar-ask-planned = “{ $title }” është planifikuar për { $day } në { $time }.
 calendar-ask-offer = A do t’ju përshtatej ky orar tjetër: { $day }, { $time }?
 calendar-ask-offer-same-day = A do t’ju përshtatej po atë ditë, në { $time }?
 calendar-ask-thanks = Faleminderit,

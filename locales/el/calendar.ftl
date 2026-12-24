@@ -199,6 +199,8 @@ calendar-gets-your-yes = { $name } θα λάβει το «ναι» σας.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = Νέα ώρα για «{ $title }»: { $time }.
 calendar-not-moved = Το «{ $title }» δεν μεταφέρθηκε.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } θα λάβει την ενημέρωση.
 calendar-send = Αποστολή
 calendar-move = Μεταφορά
 calendar-yes-and-move = Αποδοχή και μεταφορά
@@ -218,6 +220,8 @@ calendar-ask-subject = Μπορούμε να μεταφέρουμε τη συν�
 calendar-ask-hello = Γεια σας { $name },
 calendar-ask-invited = Ευχαριστώ για την πρόσκληση στη συνάντηση «{ $title }» ({ $day }, { $time }). Έχω ήδη κάτι άλλο εκείνη την ώρα.
 calendar-ask-accepted = Μου προέκυψε κάτι άλλο ακριβώς την ώρα της συνάντησης «{ $title }» ({ $day }, { $time }).
+# Moved by choice, with nothing else then.
+calendar-ask-planned = Το «{ $title }» είναι προγραμματισμένο για { $day } στις { $time }.
 calendar-ask-offer = Θα σας βόλευε να τη μεταφέρουμε για { $day }, στις { $time };
 calendar-ask-offer-same-day = Θα σας βόλευε να γίνει την ίδια ημέρα, στις { $time };
 calendar-ask-thanks = Σας ευχαριστώ,

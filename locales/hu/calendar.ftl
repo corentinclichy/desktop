@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } megkapja a válaszát: igen.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } új időpontja: { $time }.
 calendar-not-moved = { $title } nem lett áthelyezve.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } megkapja a frissítést.
 calendar-send = Küldés
 calendar-move = Áthelyezés
 calendar-yes-and-move = Igen, és áthelyezés
@@ -217,6 +219,8 @@ calendar-ask-subject = { $title }: áthelyezhetnénk?
 calendar-ask-hello = Kedves { $name }!
 calendar-ask-invited = Köszönöm a meghívást: „{ $title }” ({ $day }, { $time }). Akkorra sajnos már van programom.
 calendar-ask-accepted = Sajnos közbejött valami, ami épp ütközik ezzel: „{ $title }” ({ $day }, { $time }).
+# Moved by choice, with nothing else then.
+calendar-ask-planned = A(z) „{ $title }” tervezett időpontja: { $day }, { $time }.
 calendar-ask-offer = Megfelelne helyette ez az időpont: { $day }, { $time }?
 calendar-ask-offer-same-day = Megfelelne helyette ugyanaznap ez az időpont: { $time }?
 calendar-ask-thanks = Köszönettel,

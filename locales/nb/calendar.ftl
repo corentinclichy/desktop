@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } får ditt ja.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } flyttes til { $time }.
 calendar-not-moved = { $title } er ikke flyttet.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } får oppdateringen.
 calendar-send = Send
 calendar-move = Flytt
 calendar-yes-and-move = Si ja og flytt
@@ -217,6 +219,8 @@ calendar-ask-subject = Kan vi flytte «{ $title }»?
 calendar-ask-hello = Hei { $name },
 calendar-ask-invited = Takk for invitasjonen til «{ $title }» { $day } kl. { $time }. Da har jeg dessverre allerede en avtale.
 calendar-ask-accepted = Det har dukket opp noe annet { $day } kl. { $time }, samtidig med «{ $title }».
+# Moved by choice, with nothing else then.
+calendar-ask-planned = «{ $title }» er planlagt { $day } kl. { $time }.
 calendar-ask-offer = Kunne det passe { $day } kl. { $time } i stedet?
 calendar-ask-offer-same-day = Kunne det passe kl. { $time } samme dag i stedet?
 calendar-ask-thanks = På forhånd takk

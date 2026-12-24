@@ -15,12 +15,20 @@ use crate::ai::{
     self, Update,
     actions::Action as Help,
     model::AiError,
-    prompt::{Job as Request, tidy},
+    prompt::{Job as ToImprove, tidy},
     settings as ai_settings,
 };
 use crate::input::{InputEvent, TextInput};
 use crate::theme::mixed;
 use crate::when;
+
+/// What an organizer is asked.
+struct Request {
+    event: Event,
+    at: Stretch,
+    /// The user put it there, with nothing in the way of where it is.
+    by_choice: bool,
+}
 
 /// The message of a request, being written in its place.
 pub struct Message {
@@ -72,6 +80,14 @@ impl Nimbra {
         let known = self.knows_calendar_on(event.start.moment().date_naive());
         let closed = |day| !self.knows_calendar_on(day);
         let solving = Solving::new(book, keep, event, now, closed);
+        // What was written to the organizer of the one put on top is kept.
+        let solving = solving.map(|mut solving| {
+            if let Some(before) = self.calendar.solving.as_ref().filter(|_| on_top) {
+                solving.words = before.words.clone();
+                solving.outdated = before.outdated;
+            }
+            solving
+        });
         // The meeting put on top of it stays there, to be moved alone.
         if solving.is_some() || !on_top {
             self.calendar.close_over();
@@ -193,23 +209,21 @@ impl Nimbra {
         self.change_calendar(done, cx);
     }
 
-    /// The way out for a meeting of the user's own put on top of another: that one moves, or
-    /// its organizer is asked to move it, and the first goes where it was put.
+    /// The way out for a meeting put on top of another: that one moves too. The organizer of
+    /// the one that is not the user's is asked.
     pub(super) fn way_out_of_placed(
         &self,
         solving: &Solving,
     ) -> Option<(Option<solve::Kept>, EventKey, SharedString)> {
         let book = &self.calendar.book;
         let placed = book.find(&solving.moving)?;
-        if !solving.placed
-            || solving.keep.is_some()
-            || placed.start.is_day()
-            || !self.is_editable(placed)
-        {
+        if !solving.placed || solving.keep.is_some() || placed.start.is_day() {
             return None;
         }
         let met = solving.in_the_way(book)?;
-        if !self.calendar_shows(met) || !self.can_move(met) {
+        // One organizer is asked at a time.
+        let can_both = self.is_editable(placed) || self.is_editable(met);
+        if !can_both || !self.calendar_shows(met) || !self.can_move(met) {
             return None;
         }
         let title = title_of(met);
@@ -290,11 +304,31 @@ impl Nimbra {
     }
 
     /// The email as it is now: the user's words, or those made here.
-    fn asking_words(&self, solving: &Solving, moving: &Event) -> String {
-        solving
-            .words
-            .clone()
-            .unwrap_or_else(|| solve::words(moving, solving.picked(), &self.signs_as(moving)))
+    fn asking_words(&self, solving: &Solving, request: &Request) -> String {
+        solving.words.clone().unwrap_or_else(|| {
+            let me = self.signs_as(&request.event);
+            solve::words(&request.event, request.at, request.by_choice, &me)
+        })
+    }
+
+    /// The meeting whose organizer is written to, and the time asked for: the one that moves,
+    /// or the one put on top of it. `None` when both are the user's own.
+    fn request_of(&self, solving: &Solving) -> Option<Request> {
+        let book = &self.calendar.book;
+        let moving = book.find(&solving.moving)?;
+        if !self.is_editable(moving) {
+            return Some(Request {
+                event: moving.clone(),
+                at: solving.picked(),
+                by_choice: solving.placed && solving.keep.is_none(),
+            });
+        }
+        let (kept, at) = solving.kept(book).zip(solving.kept_at())?;
+        (!self.is_editable(kept)).then(|| Request {
+            event: kept.clone(),
+            at,
+            by_choice: true,
+        })
     }
 
     /// ⌘↩ and the button: the meeting moves, or its organizer is asked to move it, and the
@@ -330,7 +364,7 @@ impl Nimbra {
         });
         let to = solving.picked();
         let title = title_of(&moving);
-        if self.is_editable(&moving) {
+        let Some(request) = self.request_of(&solving) else {
             self.calendar.close_over();
             let done = Done {
                 label: t!("calendar-moved", title = title.as_ref()),
@@ -339,9 +373,14 @@ impl Nimbra {
             };
             self.change_calendar(done, cx);
             return;
-        }
-        let words = self.asking_words(&solving, &moving);
-        let mail = match self.asking_mail(&moving, &words) {
+        };
+        let with_it = if self.is_editable(&moving) {
+            Some(moved(&moving, to))
+        } else {
+            with_it
+        };
+        let words = self.asking_words(&solving, &request);
+        let mail = match self.asking_mail(&request.event, &words) {
             Ok(mail) => mail,
             Err(why) => {
                 self.notice = Some(why);
@@ -356,12 +395,12 @@ impl Nimbra {
                 .spawn(async move { keeping.keep_asking() })
                 .detach();
         }
-        let name = moving.organizer.as_ref().map(solve::first_name);
+        let name = request.event.organizer.as_ref().map(solve::first_name);
         self.calendar.close_over();
         let done = Done {
             label: t!("calendar-asked", name = name.unwrap_or_default()),
             changes: with_it.into_iter().collect(),
-            asked: Some(asked(&moving, to)),
+            asked: Some(asked(&request.event, request.at)),
             mail,
         };
         self.change_calendar(done, cx);
@@ -410,8 +449,15 @@ impl Nimbra {
     /// wrote in it.
     fn say_new_time(&mut self, was: Stretch, cx: &mut Context<Self>) {
         self.calendar.writing = None;
+        // Asked for the meeting put on top, whose time is not the one picked here.
+        let solving = self.calendar.solving.as_ref();
+        let asks_for_kept = solving.is_some_and(|solving| {
+            let request = self.request_of(solving);
+            request.is_none_or(|request| !solving.moving.is(&request.event))
+        });
         if let Some(solving) = &mut self.calendar.solving
             && let Some(moving) = self.calendar.book.find(&solving.moving)
+            && !asks_for_kept
         {
             solving.say_new_time(moving, was);
         }
@@ -425,10 +471,10 @@ impl Nimbra {
         let (Some(message), Some(solving)) = (&calendar.message, &calendar.solving) else {
             return;
         };
-        let Some(moving) = calendar.book.find(&solving.moving) else {
+        let Some(request) = self.request_of(solving) else {
             return;
         };
-        let words = self.asking_words(solving, moving);
+        let words = self.asking_words(solving, &request);
         let busy = calendar.writing.is_some();
         message.input.update(cx, |input, cx| {
             if input.text() != words {
@@ -447,10 +493,12 @@ impl Nimbra {
         }
         if self.calendar.message.is_none() {
             let t = self.theme();
-            let Some(to) = self.calendar.solving.as_ref().and_then(|solving| {
-                let moving = self.calendar.book.find(&solving.moving)?;
-                Some(moving.organizer.as_ref()?.email.clone())
-            }) else {
+            let Some(to) = self
+                .calendar
+                .solving
+                .as_ref()
+                .and_then(|solving| Some(self.request_of(solving)?.event.organizer?.email))
+            else {
                 return;
             };
             let input = cx.new(|cx| {
@@ -500,13 +548,13 @@ impl Nimbra {
         let Some(solving) = self.calendar.solving.clone() else {
             return;
         };
-        let Some(moving) = self.calendar.book.find(&solving.moving).cloned() else {
+        let Some(request) = self.request_of(&solving) else {
             return;
         };
-        let job = Request {
-            subject: moving.title.clone(),
-            text: self.asking_words(&solving, &moving),
-            me: self.signs_as(&moving),
+        let job = ToImprove {
+            subject: request.event.title.clone(),
+            text: self.asking_words(&solving, &request),
+            me: self.signs_as(&request.event),
             budget: settings.budget(),
             ..Default::default()
         };
@@ -597,16 +645,17 @@ impl Nimbra {
         let kept = solving.kept(book);
         let yes =
             kept.filter(|kept| solving.kept_at().is_none() && kept.answer == Some(Answer::Waiting));
+        let request = self.request_of(solving);
         let told = solve::told_by_moving([
             mine.then_some(moving),
-            kept.filter(|_| solving.kept_at().is_some()),
+            kept.filter(|kept| solving.kept_at().is_some() && self.is_editable(kept)),
         ]);
         let promise = if stuck {
             t!("calendar-pick-room-for-both").to_string()
         } else {
-            self.promised(solving, moving, told, yes)
+            self.promised(solving, moving, &told, yes)
         };
-        let action = match (mine, told == 0, yes.is_some()) {
+        let action = match (request.is_none(), told.is_empty(), yes.is_some()) {
             (false, ..) => t!("calendar-send"),
             (true, false, _) => t!("calendar-send-update"),
             (true, true, true) => t!("calendar-yes-and-move"),
@@ -706,9 +755,11 @@ impl Nimbra {
                         .child(self.time_chips(t, solving, cx)),
                 )
                 .children(way_out.map(|button| div().flex().child(button)))
-                .when(!mine, |d| {
-                    d.child(self.asking_message(t, solving, moving, cx))
-                })
+                .children(
+                    request
+                        .as_ref()
+                        .map(|request| self.asking_message(t, solving, request, cx)),
+                )
                 .child(
                     div()
                         .flex()
@@ -725,29 +776,32 @@ impl Nimbra {
         &self,
         solving: &Solving,
         moving: &Event,
-        told: usize,
+        told: &[String],
         yes: Option<&Event>,
     ) -> String {
         let at = |(start, _): Stretch| when::local(start, when::WEEKDAY_DAY_TIME);
-        let mine = self.is_editable(moving);
         let mut said = Vec::new();
-        if !mine {
-            let name = moving.organizer.as_ref().map(solve::first_name);
-            let (name, time) = (name.unwrap_or_default(), at(solving.picked()));
+        let request = self.request_of(solving);
+        if let Some(request) = &request {
+            let name = request.event.organizer.as_ref().map(solve::first_name);
+            let (name, time) = (name.unwrap_or_default(), at(request.at));
             said.push(t!("calendar-will-be-asked", name = name, time = time));
         }
-        if let Some((kept, to)) = solving.kept(&self.calendar.book).zip(solving.kept_at()) {
-            let title = title_of(kept);
-            said.push(t!(
-                "calendar-goes-to",
-                title = title.as_ref(),
-                time = at(to)
-            ));
+        // With one that moves alone, its time is over the button already.
+        let kept = solving.kept(&self.calendar.book).zip(solving.kept_at());
+        let both = kept.map(|kept| [Some(kept), Some((moving, solving.picked()))]);
+        for (event, to) in both.into_iter().flatten().flatten() {
+            if self.is_editable(event) {
+                let title = title_of(event);
+                let (title, time) = (title.as_ref(), at(to));
+                said.push(t!("calendar-goes-to", title = title, time = time));
+            }
         }
-        if told > 0 {
-            said.push(t!("calendar-guests-told", n = told));
-        } else if mine {
-            said.push(t!("calendar-nobody-told"));
+        match told {
+            [] if request.is_none() => said.push(t!("calendar-nobody-told")),
+            [] => {}
+            [name] => said.push(t!("calendar-gets-update", name = name.as_str())),
+            _ => said.push(t!("calendar-guests-told", n = told.len())),
         }
         if let Some(organizer) = yes.and_then(|kept| kept.organizer.as_ref()) {
             let name = solve::first_name(organizer);
@@ -809,21 +863,22 @@ impl Nimbra {
         &self,
         t: &Theme,
         solving: &Solving,
-        moving: &Event,
+        request: &Request,
         cx: &mut Context<Self>,
     ) -> Div {
+        let moving = &request.event;
         let organizer = moving.organizer.as_ref();
         let to = organizer.map(|who| who.email.clone()).unwrap_or_default();
         let from = self.asks_as(moving);
         let settings = ai_settings::load();
         let helps = settings.ready() && !settings.needs_notice_for(&Help::Improve);
         let writing = self.calendar.writing.is_some();
-        let words = self.asking_words(solving, moving);
+        let words = self.asking_words(solving, request);
         let signature = self.asking_signature(moving);
-        let time = when::local(solving.picked().0, when::TIME);
+        let time = when::local(request.at.0, when::TIME);
         let silent = solving.outdated || !words.contains(&time);
         let time = if solving.outdated {
-            when::local(solving.picked().0, when::WEEKDAY_DAY_TIME)
+            when::local(request.at.0, when::WEEKDAY_DAY_TIME)
         } else {
             time
         };

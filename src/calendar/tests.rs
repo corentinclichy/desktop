@@ -1619,3 +1619,50 @@ fn the_message_of_a_request_is_written_in_its_place() {
         );
     });
 }
+
+#[test]
+fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let contract = "Contract v3 sign-off";
+    let put = (december(23, 15, 30), december(23, 16, 0));
+    nimbra.update(cx, |n, cx| {
+        let pricing = event(n, PRICING).unwrap();
+        n.move_event(pricing, put, cx);
+        // Jonah is asked, with no excuse: nothing is in the way of where it is.
+        n.edit_ask(cx);
+    });
+    cx.run_until_parked();
+    cx.simulate_input("!");
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    let written = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            n.calendar.solving.as_ref().unwrap().words.clone().unwrap()
+        })
+    };
+    let words = written(cx);
+    assert!(words.contains("is planned for"), "{words}");
+    let button = cx.debug_bounds("calendar-solve").expect("the way out");
+    cx.simulate_click(button.center(), Default::default());
+    cx.run_until_parked();
+    // The contract gets a time of its own, and what Jonah reads is the same.
+    cx.simulate_keystrokes("2");
+    cx.run_until_parked();
+    assert_eq!(written(cx), words);
+    let to = nimbra.read_with(cx, |n, _| {
+        let solving = n.calendar.solving.as_ref().unwrap();
+        assert!(!solving.outdated);
+        solving.picked()
+    });
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    assert_eq!(when_is(&nimbra, cx, contract), to);
+    nimbra.read_with(cx, |n, _| {
+        let pricing = event(n, PRICING).unwrap();
+        assert_eq!(n.calendar.asked_of(&pricing), Some(put.0));
+    });
+    cx.simulate_keystrokes("z");
+    cx.run_until_parked();
+    assert_eq!(when_is(&nimbra, cx, contract).0, december(23, 15, 0));
+}

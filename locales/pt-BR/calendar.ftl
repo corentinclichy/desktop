@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } vai receber seu “sim”.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } passa para { $time }.
 calendar-not-moved = { $title } não foi remarcado.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } vai receber a atualização.
 calendar-send = Enviar
 calendar-move = Remarcar
 calendar-yes-and-move = Aceitar e remarcar
@@ -217,6 +219,8 @@ calendar-ask-subject = Podemos remarcar { $title }?
 calendar-ask-hello = Olá, { $name },
 calendar-ask-invited = Agradeço o convite para “{ $title }”, { $day }, às { $time }. Já tenho um compromisso nesse horário.
 calendar-ask-accepted = Surgiu outro compromisso para { $day }, às { $time }, bem na hora de “{ $title }”.
+# Moved by choice, with nothing else then.
+calendar-ask-planned = “{ $title }” está marcado para { $day } às { $time }.
 calendar-ask-offer = Podemos remarcar para { $day }, às { $time }?
 calendar-ask-offer-same-day = Podemos remarcar para o mesmo dia, às { $time }?
 calendar-ask-thanks = Agradeço desde já,

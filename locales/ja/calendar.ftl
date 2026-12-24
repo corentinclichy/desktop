@@ -190,6 +190,8 @@ calendar-gets-your-yes = { $name }さんに出席の回答が届きます。
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = 「{ $title }」は{ $time }に変更されます。
 calendar-not-moved = 「{ $title }」の時間は変更されていません。
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name }さんに変更が通知されます。
 calendar-send = 送信
 calendar-move = 時間を変更
 calendar-yes-and-move = 出席と回答して変更
@@ -209,6 +211,8 @@ calendar-ask-subject = 「{ $title }」の日程変更のお願い
 calendar-ask-hello = { $name }さん、お疲れさまです。
 calendar-ask-invited = { $day } { $time }の「{ $title }」にご招待いただき、ありがとうございます。あいにく、その時間は先約があります。
 calendar-ask-accepted = { $day } { $time }に別の予定が入り、「{ $title }」と重なってしまいました。
+# Moved by choice, with nothing else then.
+calendar-ask-planned = 「{ $title }」は{ $day } { $time }に予定されています。
 calendar-ask-offer = 代わりに、{ $day } { $time }ではいかがでしょうか。
 calendar-ask-offer-same-day = 代わりに、同じ日の{ $time }ではいかがでしょうか。
 calendar-ask-thanks = よろしくお願いいたします。

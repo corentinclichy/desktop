@@ -190,6 +190,8 @@ calendar-gets-your-yes = { $name }님에게 참석한다고 알립니다.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = “{ $title }” 일정은 { $time }(으)로 변경됩니다.
 calendar-not-moved = “{ $title }” 일정은 변경되지 않았습니다.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name }님에게 변경 내용이 전달됩니다.
 calendar-send = 보내기
 calendar-move = 시간 변경
 calendar-yes-and-move = 참석으로 응답하고 변경
@@ -209,6 +211,8 @@ calendar-ask-subject = “{ $title }” 시간을 변경할 수 있을까요?
 calendar-ask-hello = { $name }님, 안녕하세요.
 calendar-ask-invited = { $day } { $time } “{ $title }”에 초대해 주셔서 감사합니다. 그런데 그 시간에는 이미 다른 일정이 있습니다.
 calendar-ask-accepted = { $day } { $time }에 다른 일정이 생겨 “{ $title }” 일정과 겹치게 되었습니다.
+# Moved by choice, with nothing else then.
+calendar-ask-planned = “{ $title }” 일정이 { $day } { $time }에 예정되어 있습니다.
 calendar-ask-offer = 대신 { $day } { $time }에 가능하실까요?
 calendar-ask-offer-same-day = 대신 같은 날 { $time }에 가능하실까요?
 calendar-ask-thanks = 감사합니다.

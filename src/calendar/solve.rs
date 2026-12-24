@@ -219,11 +219,13 @@ pub fn first_name(guest: &Guest) -> String {
     }
 }
 
-/// How many people hear that `events` moved, each counted once.
-pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -> usize {
+/// The first names of those who hear that `events` moved, each once.
+pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -> Vec<String> {
+    let mut seen = HashSet::new();
     let told = events.into_iter().flatten().flat_map(told);
-    let told: HashSet<_> = told.map(|guest| guest.email.to_lowercase()).collect();
-    told.len()
+    told.filter(|guest| seen.insert(guest.email.to_lowercase()))
+        .map(first_name)
+        .collect()
 }
 
 /// Everyone who hears of a change to `event`: its guests when it is the user's, and
@@ -250,8 +252,8 @@ fn offer(moving: &Event, to: Stretch) -> String {
 
 /// The message that asks the organizer of `moving` for another time: a plain one, in the
 /// language shown, signed `me`. It says the time zone of the time asked for: whoever reads it
-/// may be in another.
-pub fn words(moving: &Event, to: Stretch, me: &str) -> String {
+/// may be in another. `by_choice`: nothing is in the way of where it is.
+pub fn words(moving: &Event, to: Stretch, by_choice: bool, me: &str) -> String {
     let name = moving
         .organizer
         .as_ref()
@@ -260,7 +262,14 @@ pub fn words(moving: &Event, to: Stretch, me: &str) -> String {
     let at = |at: DateTime<Local>, pattern: Pattern| when::local(at, pattern);
     let start = moving.start.moment();
     let (then_day, then) = (at(start, when::FULL_DAY), at(start, when::TIME));
-    let ask = if moving.answer == Some(Answer::Waiting) {
+    let ask = if by_choice {
+        t!(
+            "calendar-ask-planned",
+            title = moving.title.as_str(),
+            day = then_day,
+            time = then
+        )
+    } else if moving.answer == Some(Answer::Waiting) {
         t!(
             "calendar-ask-invited",
             title = moving.title.as_str(),
@@ -378,11 +387,17 @@ mod tests {
         let moving = &book.events[1];
         let at = |hour| (at(24, hour, 0), at(24, hour, 30));
         let mut solving = Solving::placed(moving, at(16), Shown::Page);
-        solving.write(format!("{}\n\nSorry!", words(moving, at(16), "Mira")));
+        solving.write(format!(
+            "{}\n\nSorry!",
+            words(moving, at(16), false, "Mira")
+        ));
         solving.place(at(17));
         solving.say_new_time(moving, at(16));
         let said = solving.words.clone().unwrap();
-        assert_eq!(said, format!("{}\n\nSorry!", words(moving, at(17), "Mira")));
+        assert_eq!(
+            said,
+            format!("{}\n\nSorry!", words(moving, at(17), false, "Mira"))
+        );
         assert!(!solving.outdated);
         // In words of the user's own, the time is theirs to change.
         solving.write("Could we do 5 PM?".into());
@@ -397,14 +412,24 @@ mod tests {
     #[test]
     fn the_message_names_the_meeting_and_the_time_asked_for() {
         let book = book();
-        let said = words(&book.events[1], (at(24, 16, 0), at(24, 16, 30)), "Mira");
+        let said = words(
+            &book.events[1],
+            (at(24, 16, 0), at(24, 16, 30)),
+            false,
+            "Mira",
+        );
         assert!(said.starts_with("Hi Jonah,"), "{said}");
         assert!(said.contains("“Pricing”"), "{said}");
         let time = when::local(at(24, 16, 0), when::TIME);
         let zone = zone_said(at(24, 16, 0));
         assert!(said.contains(&format!("{time} ({zone})")), "{said}");
         assert!(said.ends_with("Mira"), "{said}");
-        let another_day = words(&book.events[1], (at(28, 9, 0), at(28, 9, 30)), "Mira");
+        let another_day = words(
+            &book.events[1],
+            (at(28, 9, 0), at(28, 9, 30)),
+            false,
+            "Mira",
+        );
         assert!(another_day.contains(&when::local(at(28, 9, 0), when::FULL_DAY)));
     }
 

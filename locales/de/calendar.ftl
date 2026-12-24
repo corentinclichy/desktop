@@ -198,6 +198,8 @@ calendar-gets-your-yes = { $name } bekommt deine Zusage.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } wird verschoben auf { $time }.
 calendar-not-moved = { $title } wurde nicht verschoben.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } bekommt die Aktualisierung.
 calendar-send = Senden
 calendar-move = Verschieben
 calendar-yes-and-move = Zusagen und verschieben
@@ -217,6 +219,8 @@ calendar-ask-subject = Könnten wir „{ $title }“ verschieben?
 calendar-ask-hello = Hallo { $name },
 calendar-ask-invited = danke für die Einladung zu „{ $title }“ am { $day } um { $time }. Da habe ich leider schon einen Termin.
 calendar-ask-accepted = mir ist am { $day } um { $time } etwas dazwischengekommen, genau zur selben Zeit wie „{ $title }“.
+# Moved by choice, with nothing else then.
+calendar-ask-planned = „{ $title }“ ist für { $day } um { $time } geplant.
 calendar-ask-offer = Würde stattdessen { $day } um { $time } passen?
 calendar-ask-offer-same-day = Würde es am selben Tag auch um { $time } passen?
 calendar-ask-thanks = Vielen Dank und viele Grüße

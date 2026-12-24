@@ -211,6 +211,8 @@ calendar-gets-your-yes = { $name } va primi răspunsul „da”.
 # The meeting put on top of the other, in the same request, and what is said when it was not.
 calendar-goes-to = { $title } se mută la { $time }.
 calendar-not-moved = { $title } nu s-a mutat.
+# The only guest of a meeting that moves.
+calendar-gets-update = { $name } va primi actualizarea.
 calendar-send = Trimite
 calendar-move = Mută
 calendar-yes-and-move = Acceptă și mută
@@ -230,6 +232,8 @@ calendar-ask-subject = Am putea muta { $title }?
 calendar-ask-hello = Bună, { $name },
 calendar-ask-invited = Mulțumesc pentru invitația la „{ $title }”, { $day }, la { $time }. Am deja altceva la ora aceea.
 calendar-ask-accepted = Mi-a apărut altceva { $day }, la { $time }, exact în același timp cu „{ $title }”.
+# Moved by choice, with nothing else then.
+calendar-ask-planned = „{ $title }” este programat { $day } la { $time }.
 calendar-ask-offer = Am putea muta întâlnirea pe { $day }, la { $time }?
 calendar-ask-offer-same-day = Am putea muta întâlnirea în aceeași zi, la { $time }?
 calendar-ask-thanks = Mulțumesc,
