@@ -197,6 +197,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } θα λάβει το «ναι» σας.
 calendar-yes-by-hand = { $name } περιμένει ακόμη την απάντησή σας: δώστε την μόλις φύγει αυτό το μήνυμα.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = Νέα ώρα για «{ $title }»: { $time }.
+calendar-not-moved = Το «{ $title }» δεν μεταφέρθηκε.
 calendar-send = Αποστολή
 calendar-move = Μεταφορά
 calendar-yes-and-move = Αποδοχή και μεταφορά

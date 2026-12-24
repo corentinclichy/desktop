@@ -3,6 +3,7 @@
 
 use nimbra_core::calendar::Times;
 
+use super::solve::Gets;
 use super::*;
 
 /// The sample's invitation, which overlaps another meeting.
@@ -68,7 +69,7 @@ impl Nimbra {
                         self.sample_key(("mira", "pricing-review")),
                     )
                 {
-                    self.solve(Some((keep, Times::This)), moving, cx);
+                    self.solve(Some((keep, Gets::Yes(Times::This))), moving, cx);
                 }
             }
         }

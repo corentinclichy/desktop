@@ -188,6 +188,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } 會收到你參加的回覆。
 calendar-yes-by-hand = { $name } 仍在等你的回覆：請在這封郵件寄出後再回覆。
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = 「{ $title }」將改到 { $time }。
+calendar-not-moved = 「{ $title }」的時間沒有更改。
 calendar-send = 寄出
 calendar-move = 更改時間
 calendar-yes-and-move = 接受並更改時間

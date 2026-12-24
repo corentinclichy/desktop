@@ -188,6 +188,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name }님에게 참석한다고 알립니다.
 calendar-yes-by-hand = { $name }님이 아직 응답을 기다리고 있습니다. 이 메시지가 전송된 다음 응답하십시오.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = “{ $title }” 일정은 { $time }(으)로 변경됩니다.
+calendar-not-moved = “{ $title }” 일정은 변경되지 않았습니다.
 calendar-send = 보내기
 calendar-move = 시간 변경
 calendar-yes-and-move = 참석으로 응답하고 변경

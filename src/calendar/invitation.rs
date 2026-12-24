@@ -279,7 +279,7 @@ impl Nimbra {
         }
         let (event, times) = self.invited_event(invitation)?;
         let is_from_it = match &ask.keep {
-            Some(keep) => keep.is(event) && ask.yes_to == times,
+            Some((keep, gets)) => keep.is(event) && *gets == solve::Gets::Yes(times),
             None => ask.moving.is(event),
         };
         is_from_it.then_some(ask)

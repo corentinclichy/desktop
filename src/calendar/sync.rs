@@ -525,7 +525,7 @@ impl Nimbra {
         if calendar
             .solving
             .as_ref()
-            .is_some_and(|solving| calendar.book.find(&solving.moving).is_none())
+            .is_some_and(|solving| solving.is_over(&calendar.book))
         {
             calendar.solving = None;
         }
@@ -717,7 +717,7 @@ impl Nimbra {
         self.forget_parting_calendars(cx);
         self.rebuild_calendar_book();
         cx.notify();
-        (!ended.undone.is_empty()).then(|| end.unsaid())
+        end.unsaid(&ended.undone)
     }
 
     /// The mail account `account` goes, and what waited to be sent from it: a request to
@@ -808,25 +808,24 @@ impl Nimbra {
         }
         self.rebuild_calendar_book();
         if let Some((change, error)) = told.failed.map(|failed| *failed) {
-            let no_yes = told.left.iter().any(Change::is_yes);
-            self.say_change_failed(change, &error, no_yes, cx);
+            self.say_change_failed(change, &error, &told.left, cx);
         }
         self.read_calendars(cx);
         cx.notify();
     }
 
     /// A change its provider did not take. One written in the form is not lost: the notice
-    /// opens it again. `no_yes`: the answer that was to go with it was not given either.
+    /// opens it again. `left`: what was to go with it, and was not done either.
     fn say_change_failed(
         &mut self,
         change: Change,
         error: &anyhow::Error,
-        no_yes: bool,
+        left: &[Change],
         cx: &mut Context<Self>,
     ) {
         let mut words = change_failed(error);
-        if no_yes {
-            words = format!("{words} {}", t!("calendar-yes-not-given")).into();
+        if let Some(unsaid) = MailEnd::Failed.unsaid(left) {
+            words = format!("{words} {unsaid}").into();
         }
         self.calendar.unsaved = match change {
             // Made or not, it is not to be written twice.
@@ -1027,12 +1026,23 @@ pub enum MailEnd {
 }
 
 impl MailEnd {
-    /// What is said of a yes that did not go with it.
-    pub fn unsaid(self) -> SharedString {
-        match self {
-            MailEnd::Waits => t!("calendar-yes-waits"),
-            MailEnd::Went | MailEnd::Failed => t!("calendar-yes-not-given"),
+    /// What is said of `undone`, which was to go with it: a yes, or a meeting moved.
+    pub fn unsaid(self, undone: &[Change]) -> Option<SharedString> {
+        if undone.iter().any(Change::is_yes) {
+            return Some(match self {
+                MailEnd::Waits => t!("calendar-yes-waits"),
+                MailEnd::Went | MailEnd::Failed => t!("calendar-yes-not-given"),
+            });
         }
+        undone.iter().find_map(|change| match change {
+            Change::Update { event, draft }
+                if (event.start, event.end) != (draft.start, draft.end) =>
+            {
+                let title = grid::title_of(event);
+                Some(t!("calendar-not-moved", title = title.as_ref()))
+            }
+            _ => None,
+        })
     }
 }
 

@@ -200,6 +200,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } riceverà il tuo «sì».
 calendar-yes-by-hand = { $name } aspetta ancora la tua risposta: inviala quando questo messaggio sarà partito.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = { $title } passa a { $time }.
+calendar-not-moved = { $title } non è stato spostato.
 calendar-send = Invia
 calendar-move = Sposta
 calendar-yes-and-move = Accetta e sposta

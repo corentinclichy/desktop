@@ -218,6 +218,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } отримає ваше «так».
 calendar-yes-by-hand = { $name } досі чекає на вашу відповідь: дайте її, коли цей лист буде надіслано.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = «{ $title }»: новий час { $time }.
+calendar-not-moved = Подію «{ $title }» не перенесено.
 calendar-send = Надіслати
 calendar-move = Перенести
 calendar-yes-and-move = Прийняти й перенести

@@ -196,6 +196,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } bekommt deine Zusage.
 calendar-yes-by-hand = { $name } wartet noch auf deine Antwort: Gib sie, sobald diese Nachricht gesendet ist.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = { $title } wird verschoben auf { $time }.
+calendar-not-moved = { $title } wurde nicht verschoben.
 calendar-send = Senden
 calendar-move = Verschieben
 calendar-yes-and-move = Zusagen und verschieben

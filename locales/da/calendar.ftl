@@ -196,6 +196,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } får dit ja.
 calendar-yes-by-hand = { $name } venter stadig på dit svar: giv det, når denne besked er sendt.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = { $title } flyttes til { $time }.
+calendar-not-moved = { $title } er ikke flyttet.
 calendar-send = Send
 calendar-move = Flyt
 calendar-yes-and-move = Sig ja og flyt

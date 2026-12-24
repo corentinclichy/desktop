@@ -487,27 +487,39 @@ impl Nimbra {
         times: Times,
         cx: &mut Context<Self>,
     ) -> Option<Stateful<Div>> {
-        let (keep, moving, label) = self.way_out_of(event, times)?;
-        let hint = (self.calendar.open && self.calendar.card.is_some()).then_some("↵");
-        Some(
-            button_wrapping(t, ButtonKind::Secondary, &label, hint)
-                .id("calendar-solve")
-                .debug_selector(|| "calendar-solve".into())
-                .reader_stop(self.key_stop("calendar-solve", cx), 9., t.violet)
-                .a11y_button(label)
-                .press_soft()
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    cx.stop_propagation();
-                    this.solve(keep.clone(), moving.clone(), cx)
-                })),
-        )
+        let way = self.way_out_of(event, times)?;
+        let has_key = self.calendar.open && self.calendar.card.is_some();
+        Some(self.way_out_button(t, way, has_key, cx))
     }
 
-    /// Return on the open card: the way out it offers.
+    /// The button of a way out, with Return beside it when that takes it.
+    pub(super) fn way_out_button(
+        &self,
+        t: &Theme,
+        (keep, moving, label): (Option<solve::Kept>, EventKey, SharedString),
+        has_key: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        button_wrapping(t, ButtonKind::Secondary, &label, has_key.then_some("↵"))
+            .id("calendar-solve")
+            .debug_selector(|| "calendar-solve".into())
+            .reader_stop(self.key_stop("calendar-solve", cx), 9., t.violet)
+            .a11y_button(label)
+            .press_soft()
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.stop_propagation();
+                this.solve(keep.clone(), moving.clone(), cx)
+            }))
+    }
+
+    /// Return on the open card, or on a meeting put on top of another: the way out it offers.
     pub(super) fn solve_open_event(&mut self, cx: &mut Context<Self>) {
-        let way = self
-            .open_event()
-            .and_then(|event| self.way_out_of(event, self.times_to_answer(event)));
+        let way = match &self.calendar.solving {
+            Some(solving) => self.way_out_of_placed(solving),
+            None => self
+                .open_event()
+                .and_then(|event| self.way_out_of(event, self.times_to_answer(event))),
+        };
         if let Some((keep, moving, _)) = way {
             self.solve(keep, moving, cx);
         }
@@ -535,7 +547,8 @@ impl Nimbra {
             } else {
                 t!("calendar-say-yes-and-ask", title = title.as_ref())
             };
-            return Some((Some((EventKey::of(event), times)), EventKey::of(met), label));
+            let keep = (EventKey::of(event), solve::Gets::Yes(times));
+            return Some((Some(keep), EventKey::of(met), label));
         }
         if !self.can_move(event) {
             return None;

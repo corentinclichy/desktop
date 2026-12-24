@@ -218,6 +218,9 @@ calendar-guests-told =
 # After one of the three above.
 calendar-gets-your-yes = { $name } dostane tvé „ano“.
 calendar-yes-by-hand = { $name } pořád čeká na tvou odpověď: odpověz, až tato zpráva odejde.
+# The meeting put on top of the other, in the same request, and what is said when it was not.
+calendar-goes-to = „{ $title }“: nový termín { $time }.
+calendar-not-moved = Událost „{ $title }“ se nepřesunula.
 calendar-send = Odeslat
 calendar-move = Přesunout
 calendar-yes-and-move = Přijmout a přesunout

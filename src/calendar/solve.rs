@@ -1,5 +1,7 @@
 //! Two meetings at the same time: which one moves, where to, and the email that asks for it.
 
+use std::collections::HashSet;
+
 use chrono::{DateTime, Duration, Local, NaiveDate};
 use nimbra_core::calendar::{Answer, Event, Guest, Times, When, planning};
 
@@ -23,16 +25,23 @@ pub enum Shown {
     Email(Option<ThreadKey>),
 }
 
-/// The meeting another makes room for, and which times of it get a yes when it repeats.
-pub type Kept = (EventKey, Times);
+/// What the meeting that stays gets, with the other out of its way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Gets {
+    /// A yes, to these times of it when it repeats.
+    Yes(Times),
+    /// The time the user put it at, on top of the other.
+    Time(Stretch),
+}
+
+/// The meeting another makes room for, and what it gets.
+pub type Kept = (EventKey, Gets);
 
 /// A meeting being moved out of the way of another.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Solving {
     /// The meeting that stays, when there is one.
-    pub keep: Option<EventKey>,
-    /// Which times of it get the yes, when it repeats.
-    pub yes_to: Times,
+    pub keep: Option<Kept>,
     pub moving: EventKey,
     pub times: Vec<Stretch>,
     pub pick: usize,
@@ -48,7 +57,7 @@ impl Solving {
     /// `None` when it cannot move: a whole day, or no time is free.
     pub fn new(
         book: &Book,
-        keep: Option<(&Event, Times)>,
+        keep: Option<(&Event, Gets)>,
         moving: &Event,
         now: DateTime<Local>,
         closed: impl Fn(NaiveDate) -> bool,
@@ -58,7 +67,16 @@ impl Solving {
             return None;
         }
         // The kept meeting is not answered yet, and still holds its time.
-        let taken: Vec<Event> = book.taken().cloned().collect();
+        let mut taken: Vec<Event> = book.taken().cloned().collect();
+        if let Some((kept, Gets::Time((start, end)))) = keep {
+            taken.retain(|event| !event.is_copy_of(kept));
+            taken.push(Event {
+                start: When::At(start.to_utc()),
+                end: When::At(end.to_utc()),
+                free: false,
+                ..kept.clone()
+            });
+        }
         let times = planning::free_times(
             &taken,
             start,
@@ -68,8 +86,7 @@ impl Solving {
             CHOICES,
         );
         (!times.is_empty()).then(|| Solving {
-            keep: keep.map(|(keep, _)| EventKey::of(keep)),
-            yes_to: keep.map_or(Times::This, |(_, times)| times),
+            keep: keep.map(|(keep, gets)| (EventKey::of(keep), gets)),
             moving: EventKey::of(moving),
             times,
             pick: 0,
@@ -83,7 +100,6 @@ impl Solving {
     pub fn placed(moving: &Event, at: Stretch, shown: Shown) -> Self {
         Solving {
             keep: None,
-            yes_to: Times::This,
             moving: EventKey::of(moving),
             times: vec![at],
             pick: 0,
@@ -116,18 +132,36 @@ impl Solving {
     pub fn in_the_way<'a>(&self, book: &'a Book) -> Option<&'a Event> {
         let (start, end) = self.picked();
         let kept = self.kept(book).filter(|kept| {
-            kept.start.moment() < end && start < kept.end.moment() && !kept.start.is_day()
+            let (from, to) = self
+                .kept_at()
+                .unwrap_or_else(|| (kept.start.moment(), kept.end.moment()));
+            from < end && start < to && !kept.start.is_day()
         });
+        // Put at another time, it leaves the one it has.
+        let leaves = self.kept_at().and_then(|_| self.kept(book));
         kept.or_else(|| {
             let moving = book.find(&self.moving);
             book.clashes(moving, When::At(start.to_utc()), When::At(end.to_utc()))
-                .first()
-                .copied()
+                .into_iter()
+                .find(|event| leaves.is_none_or(|kept| !event.is_copy_of(kept)))
         })
     }
 
     pub fn kept<'a>(&self, book: &'a Book) -> Option<&'a Event> {
-        self.keep.as_ref().and_then(|keep| book.find(keep))
+        self.keep.as_ref().and_then(|(keep, _)| book.find(keep))
+    }
+
+    /// The time the user put the kept meeting at, when it moves too.
+    pub fn kept_at(&self) -> Option<Stretch> {
+        match self.keep {
+            Some((_, Gets::Time(at))) => Some(at),
+            _ => None,
+        }
+    }
+
+    /// Neither can be done anymore: the meeting to move is gone, or the one put in its place.
+    pub fn is_over(&self, book: &Book) -> bool {
+        book.find(&self.moving).is_none() || (self.kept_at().is_some() && self.kept(book).is_none())
     }
 
     /// The time picked still overlaps the meeting it makes room for.
@@ -135,7 +169,7 @@ impl Solving {
         self.keep.is_some()
             && self
                 .in_the_way(book)
-                .is_some_and(|event| self.keep.as_ref().is_some_and(|keep| keep.is(event)))
+                .is_some_and(|event| self.keep.as_ref().is_some_and(|(keep, _)| keep.is(event)))
     }
 }
 
@@ -152,6 +186,13 @@ pub fn first_name(guest: &Guest) -> String {
     } else {
         name.split_whitespace().next().unwrap_or(name).to_string()
     }
+}
+
+/// How many people hear that `events` moved, each counted once.
+pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -> usize {
+    let told = events.into_iter().flatten().flat_map(told);
+    let told: HashSet<_> = told.map(|guest| guest.email.to_lowercase()).collect();
+    told.len()
 }
 
 /// Everyone who hears of a change to `event`: its guests when it is the user's, and
@@ -248,7 +289,7 @@ mod tests {
         let book = book();
         let solving = Solving::new(
             &book,
-            Some((&book.events[0], Times::This)),
+            Some((&book.events[0], Gets::Yes(Times::This))),
             &book.events[1],
             at(22, 10, 24),
             |_| false,
@@ -282,7 +323,7 @@ mod tests {
         let book = book();
         let mut solving = Solving::new(
             &book,
-            Some((&book.events[0], Times::This)),
+            Some((&book.events[0], Gets::Yes(Times::This))),
             &book.events[1],
             at(22, 10, 24),
             |_| false,

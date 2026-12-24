@@ -1021,8 +1021,9 @@ impl Nimbra {
         };
         let several = solving.times.len() > 1;
         let choices = solving.times.iter().enumerate();
-        choices
-            .filter_map(|(i, (start, end))| {
+        self.kept_block(t, solving, day, look.hour)
+            .into_iter()
+            .chain(choices.filter_map(|(i, (start, end))| {
                 let (from, to) = minutes_in(day, *start, *end)?;
                 let picked = i == solving.pick;
                 let bg = if picked {
@@ -1066,8 +1067,32 @@ impl Nimbra {
                         .children(self.ask_at(t, i, (look.place, column), cx))
                         .into_any_element(),
                 )
-            })
+            }))
             .collect()
+    }
+
+    /// The meeting put on top of the one that moves, where it will be.
+    fn kept_block(
+        &self,
+        t: &Theme,
+        solving: &Solving,
+        day: NaiveDate,
+        hour: f32,
+    ) -> Option<AnyElement> {
+        let (start, end) = solving.kept_at()?;
+        let (from, to) = minutes_in(day, start, end)?;
+        let event = solving.kept(&self.calendar.book)?;
+        let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
+        Some(
+            block(whole(from, to), hour)
+                .child(being_placed(
+                    t,
+                    tone,
+                    title_of(event),
+                    times_said(start, end),
+                ))
+                .into_any_element(),
+        )
     }
 
     /// The event being written, where it would be.

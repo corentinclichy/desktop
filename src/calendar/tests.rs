@@ -651,7 +651,10 @@ fn a_yes_with_a_request_is_to_the_times_the_email_is_about() {
         nimbra.update(cx, |n, _| {
             let ask = n.calendar.solving.clone().expect("the request");
             n.calendar.close_over();
-            ask.yes_to
+            match ask.keep {
+                Some((_, solve::Gets::Yes(times))) => times,
+                keep => panic!("{keep:?}"),
+            }
         })
     };
     names(Occurrence::At, cx);
@@ -1334,9 +1337,9 @@ fn an_event_that_is_over_is_dragged_too() {
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
     let (day, _) = a_day_and_an_hour(&nimbra, cx);
     let from = grip(cx, "Pricing tiers, slide 14");
-    drag(cx, from, from + gpui::point(day * 2., gpui::px(0.)));
+    drag(cx, from, from + gpui::point(day, gpui::px(0.)));
     let now = when_is(&nimbra, cx, "Pricing tiers, slide 14");
-    assert_eq!(now, (december(23, 14, 0), december(23, 15, 30)));
+    assert_eq!(now, (december(22, 14, 0), december(22, 15, 30)));
 }
 
 #[test]
@@ -1393,6 +1396,102 @@ fn a_meeting_someone_else_organizes_is_dragged_to_ask_for_it() {
         assert!(!n.calendar.sync.is_holding(), "nobody hears of it yet");
     });
     assert_eq!(when_is(&nimbra, cx, "Press embargo call"), before);
+}
+
+/// Lunch with Ana, Tuesday at 13:00, put on top of Jonah's Q4 launch review, at 11:00.
+fn lunch_on_the_review(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
+    let (_, hour) = a_day_and_an_hour(nimbra, cx);
+    let from = grip(cx, "Lunch with Ana");
+    drag(cx, from, from - gpui::point(gpui::px(0.), hour * 2.));
+}
+
+#[test]
+fn a_meeting_put_on_top_of_another_offers_to_ask_for_that_one_to_move() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (lunch, review) = ("Lunch with Ana", "Q4 launch review");
+    let before = when_is(&nimbra, cx, lunch);
+    let put = (december(22, 11, 0), december(22, 12, 0));
+    let ask = |cx: &mut Cx| {
+        lunch_on_the_review(&nimbra, cx);
+        assert!(cx.debug_bounds("calendar-solve").is_some(), "the way out");
+        cx.simulate_keystrokes("enter");
+        cx.run_until_parked();
+    };
+    ask(cx);
+    nimbra.read_with(cx, |n, _| {
+        let solving = n.calendar.solving.as_ref().expect("the request");
+        assert!(solving.moving.is(&event(n, ("mira", "launch")).unwrap()));
+        assert_eq!(solving.kept_at(), Some(put));
+        // Never where lunch goes, but where it was is free.
+        let starts: Vec<_> = solving.times.iter().map(|time| time.0).collect();
+        assert!(starts.contains(&before.0), "{starts:?}");
+        assert!(solving.times.iter().all(|time| time.0 >= put.1));
+        assert!(!solving.is_stuck(&n.calendar.book));
+        assert!(!n.calendar.sync.is_holding(), "nobody hears of it yet");
+    });
+    assert_eq!(when_is(&nimbra, cx, lunch), before);
+    // One Send does both, and one Undo takes both back.
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    let is_asked = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            let review = event(n, ("mira", "launch")).unwrap();
+            n.calendar.asked_of(&review).is_some()
+        })
+    };
+    assert_eq!(when_is(&nimbra, cx, lunch), put);
+    assert!(is_asked(cx));
+    cx.simulate_keystrokes("z");
+    cx.run_until_parked();
+    assert_eq!(when_is(&nimbra, cx, lunch), before);
+    assert!(!is_asked(cx));
+    ask(cx);
+    cx.simulate_keystrokes("cmd-enter");
+    wait(cx, Duration::from_secs(60));
+    let theirs = told(&nimbra, cx, sample::HELLO, "studio");
+    let theirs = theirs.iter().find(|event| event.title == lunch).unwrap();
+    assert_eq!(theirs.start.moment(), put.0);
+    // The review is Jonah's: it stays until he moves it.
+    assert_eq!(when_is(&nimbra, cx, review).0, put.0);
+    assert!(is_asked(cx));
+}
+
+#[test]
+fn an_event_with_no_guest_put_on_top_of_a_meeting_asks_what_to_do() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (_, hour) = a_day_and_an_hour(&nimbra, cx);
+    let before = when_is(&nimbra, cx, "Dentist");
+    let from = grip(cx, "Dentist");
+    // On the user's own Contract v3 sign-off, Wednesday at 15:00: both move.
+    drag(cx, from, from + gpui::point(gpui::px(0.), hour * 3.));
+    assert_eq!(when_is(&nimbra, cx, "Dentist"), before);
+    let button = cx.debug_bounds("calendar-solve").expect("the way out");
+    cx.simulate_click(button.center(), Default::default());
+    cx.run_until_parked();
+    let to = nimbra.read_with(cx, |n, _| n.calendar.solving.as_ref().unwrap().picked());
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    let there = (december(23, 15, 0), december(23, 16, 0));
+    assert_eq!(when_is(&nimbra, cx, "Dentist"), there);
+    assert_eq!(when_is(&nimbra, cx, "Contract v3 sign-off"), to);
+    assert!(to.0 >= there.1 || to.1 <= there.0);
+}
+
+#[test]
+fn a_meeting_that_is_over_is_not_offered_to_move() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    let from = grip(cx, "Lunch with Ana");
+    // On yesterday's 1:1 with Jonah.
+    drag(cx, from, from - gpui::point(day, hour * 2.));
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.solving.is_some()));
+    assert!(cx.debug_bounds("calendar-solve").is_none());
+    cx.simulate_keystrokes("enter");
+    let kept = nimbra.read_with(cx, |n, _| n.calendar.solving.as_ref().unwrap().keep.clone());
+    assert_eq!(kept, None);
 }
 
 #[test]

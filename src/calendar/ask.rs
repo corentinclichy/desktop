@@ -8,7 +8,7 @@ use super::book::Stretch;
 use super::card::said_times;
 use super::changes::Change;
 use super::grid::{Where, accent, title_of, whens};
-use super::solve::Shown;
+use super::solve::{Gets, Shown};
 use super::sync::Done;
 use super::*;
 use crate::ai::{
@@ -51,8 +51,8 @@ impl Nimbra {
             && (self.is_demo() || self.asks_from(event).is_some())
     }
 
-    /// Starts moving `moving`, out of the way of `keep` when there is one, which gets a yes to
-    /// the times beside it.
+    /// Starts moving `moving`, out of the way of `keep` when there is one, which gets what is
+    /// beside it.
     pub(super) fn solve(
         &mut self,
         keep: Option<solve::Kept>,
@@ -60,18 +60,24 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) {
         let now = self.calendar.now();
-        let from_card = self.calendar.card.is_some();
+        let on_top = keep
+            .as_ref()
+            .is_some_and(|(_, gets)| matches!(gets, Gets::Time(_)));
+        let in_panel = on_top || self.calendar.card.is_some();
         let book = &self.calendar.book;
         let Some(event) = book.find(&moving) else {
             return;
         };
         let keep = keep
             .as_ref()
-            .and_then(|(key, times)| Some((book.find(key)?, *times)));
+            .and_then(|(key, gets)| Some((book.find(key)?, *gets)));
         let known = self.knows_calendar_on(event.start.moment().date_naive());
         let closed = |day| !self.knows_calendar_on(day);
         let solving = Solving::new(book, keep, event, now, closed);
-        self.calendar.close_over();
+        // The meeting put on top of it stays there, to be moved alone.
+        if solving.is_some() || !on_top {
+            self.calendar.close_over();
+        }
         if solving.is_none() {
             self.notice = Some(if known {
                 t!("calendar-no-free-time")
@@ -84,7 +90,7 @@ impl Nimbra {
         self.calendar.solving = solving;
         self.pending_focus = Some(self.focus.clone());
         // The day panel is too narrow to choose in; an invitation has the room.
-        if from_card && !self.calendar.open {
+        if in_panel && !self.calendar.open {
             return self.show_on_week(cx);
         }
         if self.calendar.open {
@@ -159,15 +165,17 @@ impl Nimbra {
         if mine && event.start.is_day() && !event.guests.is_empty() {
             return self.edit_event_at(event, to, cx);
         }
-        // Its guests hear of it, or its organizer is asked: that is said, and sent, by hand.
-        if !mine || !event.guests.is_empty() {
+        let shown = if self.calendar.open {
+            Shown::Page
+        } else {
+            Shown::Panel
+        };
+        let placed = Solving::placed(&event, to, shown);
+        // Its guests hear of it, its organizer is asked, or the meeting it falls on can move
+        // too: that is said, and sent, by hand.
+        if !mine || !event.guests.is_empty() || self.way_out_of_placed(&placed).is_some() {
             self.calendar.close_over();
-            let shown = if self.calendar.open {
-                Shown::Page
-            } else {
-                Shown::Panel
-            };
-            self.calendar.solving = Some(Solving::placed(&event, to, shown));
+            self.calendar.solving = Some(placed);
             // A month has no hours to say it beside.
             if self.calendar.open && self.calendar.prefs.span == Span::Month {
                 self.show_picked_time(cx);
@@ -183,6 +191,38 @@ impl Nimbra {
             ..Done::default()
         };
         self.change_calendar(done, cx);
+    }
+
+    /// The way out for a meeting of the user's own put on top of another: that one moves, or
+    /// its organizer is asked to move it, and the first goes where it was put.
+    pub(super) fn way_out_of_placed(
+        &self,
+        solving: &Solving,
+    ) -> Option<(Option<solve::Kept>, EventKey, SharedString)> {
+        let book = &self.calendar.book;
+        let placed = book.find(&solving.moving)?;
+        if !solving.placed
+            || solving.keep.is_some()
+            || placed.start.is_day()
+            || !self.is_editable(placed)
+        {
+            return None;
+        }
+        let met = solving.in_the_way(book)?;
+        if !self.calendar_shows(met) || !self.can_move(met) {
+            return None;
+        }
+        let title = title_of(met);
+        let label = match met.organizer.as_ref().filter(|_| !self.is_editable(met)) {
+            Some(organizer) => t!(
+                "calendar-ask-title",
+                name = solve::first_name(organizer),
+                title = title.as_ref()
+            ),
+            None => t!("calendar-move-title", title = title.as_ref()),
+        };
+        let keep = (EventKey::of(placed), Gets::Time(solving.picked()));
+        Some((Some(keep), EventKey::of(met), label))
     }
 
     /// The user's first name, to sign with, as the account it goes from has it.
@@ -258,7 +298,7 @@ impl Nimbra {
     }
 
     /// ⌘↩ and the button: the meeting moves, or its organizer is asked to move it, and the
-    /// one it made room for gets its yes.
+    /// one it made room for gets its yes, or the time it was put at.
     pub(super) fn send_ask(&mut self, cx: &mut Context<Self>) {
         if !self.is_ask_on_screen() {
             return;
@@ -274,13 +314,18 @@ impl Nimbra {
         if solving.is_stuck(book) || self.calendar.writing.is_some() {
             return;
         }
-        let kept = solving
-            .kept(book)
-            .filter(|kept| self.is_answerable(kept) && kept.answer == Some(Answer::Waiting));
-        let yes = kept.map(|kept| Change::Answer {
-            event: Box::new(kept.clone()),
-            answer: Answer::Yes,
-            times: solving.yes_to,
+        let kept = solving.keep.as_ref();
+        let kept = kept.and_then(|(key, gets)| Some((book.find(key)?, *gets)));
+        let with_it = kept.and_then(|(kept, gets)| match gets {
+            Gets::Yes(times) => {
+                let waits = self.is_answerable(kept) && kept.answer == Some(Answer::Waiting);
+                waits.then(|| Change::Answer {
+                    event: Box::new(kept.clone()),
+                    answer: Answer::Yes,
+                    times,
+                })
+            }
+            Gets::Time(at) => self.is_editable(kept).then(|| moved(kept, at)),
         });
         let to = solving.picked();
         let title = title_of(&moving);
@@ -288,7 +333,7 @@ impl Nimbra {
             self.calendar.close_over();
             let done = Done {
                 label: t!("calendar-moved", title = title.as_ref()),
-                changes: std::iter::once(moved(&moving, to)).chain(yes).collect(),
+                changes: std::iter::once(moved(&moving, to)).chain(with_it).collect(),
                 ..Done::default()
             };
             self.change_calendar(done, cx);
@@ -314,7 +359,7 @@ impl Nimbra {
         self.calendar.close_over();
         let done = Done {
             label: t!("calendar-asked", name = name.unwrap_or_default()),
-            changes: yes.into_iter().collect(),
+            changes: with_it.into_iter().collect(),
             asked: Some(asked(&moving, to)),
             mail,
         };
@@ -408,12 +453,15 @@ impl Nimbra {
             moving: solving.moving.clone(),
             at: solving.picked(),
         });
-        let kept = solving
-            .kept(&self.calendar.book)
+        let kept = solving.kept(&self.calendar.book);
+        if let Some(kept) = kept.filter(|_| solving.kept_at().is_some()) {
+            let title = title_of(kept);
+            self.notice = Some(t!("calendar-not-moved", title = title.as_ref()));
+        } else if let Some(organizer) = kept
             .filter(|kept| kept.answer == Some(Answer::Waiting))
             .and_then(|kept| kept.organizer.as_ref())
-            .map(solve::first_name);
-        if let Some(name) = kept {
+        {
+            let name = solve::first_name(organizer);
             self.notice = Some(t!("calendar-yes-by-hand", name = name));
         }
         cx.notify();
@@ -503,7 +551,6 @@ impl Nimbra {
         let book = &self.calendar.book;
         let moving = book.find(&solving.moving)?;
         let mine = self.is_editable(moving);
-        let told = solve::told(moving);
         let title = title_of(moving);
         let name = moving
             .organizer
@@ -519,6 +566,7 @@ impl Nimbra {
                 title = title.as_ref()
             )
         };
+        let on_page = self.calendar.open;
         let stuck = solving.is_stuck(book);
         let met = solving.in_the_way(book);
         let (over_times, warns) = match met {
@@ -537,40 +585,27 @@ impl Nimbra {
             None if solving.placed => (t!("calendar-free-then"), false),
             None => (t!("calendar-next-free-times"), false),
         };
-        let kept = solving
-            .kept(book)
-            .filter(|kept| kept.answer == Some(Answer::Waiting));
-        let (start, _) = solving.picked();
-        let at = when::local(start, when::WEEKDAY_DAY_TIME);
+        let kept = solving.kept(book);
+        let yes =
+            kept.filter(|kept| solving.kept_at().is_none() && kept.answer == Some(Answer::Waiting));
+        let told = solve::told_by_moving([
+            mine.then_some(moving),
+            kept.filter(|_| solving.kept_at().is_some()),
+        ]);
         let promise = if stuck {
             t!("calendar-pick-room-for-both").to_string()
         } else {
-            let first = if !mine {
-                t!("calendar-will-be-asked", name = name.clone(), time = at)
-            } else if told.is_empty() {
-                t!("calendar-nobody-told")
-            } else {
-                t!("calendar-guests-told", n = told.len())
-            };
-            let yes = kept
-                .and_then(|kept| kept.organizer.as_ref())
-                .map(|who| t!("calendar-gets-your-yes", name = solve::first_name(who)));
-            let which = kept.and_then(|kept| said_times(kept, solving.yes_to));
-            let mut promise = first.to_string();
-            if let Some(yes) = yes {
-                promise = format!("{promise} {yes}");
-            }
-            if let Some(which) = which {
-                promise = format!("{promise} {which}.");
-            }
-            promise
+            self.promised(solving, moving, told, yes)
         };
-        let action = match (mine, told.is_empty(), kept.is_some()) {
+        let action = match (mine, told == 0, yes.is_some()) {
             (false, ..) => t!("calendar-send"),
             (true, false, _) => t!("calendar-send-update"),
             (true, true, true) => t!("calendar-yes-and-move"),
             (true, true, false) => t!("calendar-move"),
         };
+        let way_out = self
+            .way_out_of_placed(solving)
+            .map(|way| self.way_out_button(t, way, on_page, cx));
         let blocked = stuck || self.calendar.writing.is_some();
         let send = button(t, ButtonKind::Primary, &action, Some("⌘↵"))
             .id("calendar-send")
@@ -588,7 +623,6 @@ impl Nimbra {
                         }))
                 }
             });
-        let on_page = self.calendar.open;
         let ink = if warns { t.amber } else { t.text2 };
         let ink = crate::theme::readable_text_on(ink, t.raised, t.dark);
         Some(
@@ -662,6 +696,7 @@ impl Nimbra {
                         )
                         .child(self.time_chips(t, solving, cx)),
                 )
+                .children(way_out.map(|button| div().flex().child(button)))
                 .when(!mine, |d| {
                     d.child(self.asking_message(t, solving, moving, cx))
                 })
@@ -674,6 +709,47 @@ impl Nimbra {
                         .child(send),
                 ),
         )
+    }
+
+    /// What sending does, in words: who is asked or told of what, and who gets a `yes`.
+    fn promised(
+        &self,
+        solving: &Solving,
+        moving: &Event,
+        told: usize,
+        yes: Option<&Event>,
+    ) -> String {
+        let at = |(start, _): Stretch| when::local(start, when::WEEKDAY_DAY_TIME);
+        let mine = self.is_editable(moving);
+        let mut said = Vec::new();
+        if !mine {
+            let name = moving.organizer.as_ref().map(solve::first_name);
+            let (name, time) = (name.unwrap_or_default(), at(solving.picked()));
+            said.push(t!("calendar-will-be-asked", name = name, time = time));
+        }
+        if let Some((kept, to)) = solving.kept(&self.calendar.book).zip(solving.kept_at()) {
+            let title = title_of(kept);
+            said.push(t!(
+                "calendar-goes-to",
+                title = title.as_ref(),
+                time = at(to)
+            ));
+        }
+        if told > 0 {
+            said.push(t!("calendar-guests-told", n = told));
+        } else if mine {
+            said.push(t!("calendar-nobody-told"));
+        }
+        if let Some(organizer) = yes.and_then(|kept| kept.organizer.as_ref()) {
+            let name = solve::first_name(organizer);
+            said.push(t!("calendar-gets-your-yes", name = name));
+        }
+        if let (Some(kept), Some((_, Gets::Yes(times)))) = (yes, &solving.keep)
+            && let Some(which) = said_times(kept, *times)
+        {
+            said.push(format!("{which}.").into());
+        }
+        said.join(" ")
     }
 
     /// The times to choose from, as buttons.
@@ -918,7 +994,7 @@ pub(super) mod tests {
             n.open_calendar(cx);
             let keys = ["crit", "pricing-review"].map(|id| EventKey::of(&find(n, id)));
             let [keep, moving] = keys;
-            n.solve(Some((keep, Times::This)), moving, cx);
+            n.solve(Some((keep, Gets::Yes(Times::This))), moving, cx);
             assert!(n.calendar.solving.is_some());
         });
         cx.run_until_parked();
@@ -1076,6 +1152,55 @@ pub(super) mod tests {
                 "{said}"
             );
         });
+    }
+
+    /// Lunch with Ana put where Pricing review is, which its organizer is asked to move.
+    /// Whether its provider was told of the new time, once the request went or did not.
+    fn lunch_in_its_place(fake: Arc<Fake>) -> (bool, String) {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake);
+        asking(&nimbra, cx, "me@example.com");
+        let to = nimbra.update(cx, |n, cx| {
+            n.calendar.close_over();
+            let pricing = find(n, "pricing-review");
+            let start = pricing.start.moment();
+            let to = (start, start + chrono::Duration::hours(1));
+            n.move_event(find(n, "lunch"), to, cx);
+            let placed = n.calendar.solving.clone().expect("said first");
+            let (keep, moving, _) = n.way_out_of_placed(&placed).expect("a way out");
+            assert!(moving.is(&pricing));
+            n.solve(keep, moving, cx);
+            n.send_ask(cx);
+            to
+        });
+        let undo = undo_time(&nimbra, cx);
+        wait(cx, undo);
+        wait(cx, Duration::from_secs(5));
+        nimbra.read_with(cx, |n, _| {
+            let provider = n.calendar.sync.provider(sample::HELLO).unwrap();
+            let around = |days| Utc::now() + chrono::Duration::days(days);
+            let events = provider.events("studio", around(-4000), around(4000));
+            let events = events.unwrap();
+            let theirs = events.iter().find(|event| event.id == "lunch").unwrap();
+            let moved = theirs.start.moment() == to.0;
+            assert_eq!(find(n, "lunch").start.moment() == to.0, moved);
+            (moved, n.notice.clone().unwrap_or_default().to_string())
+        })
+    }
+
+    #[test]
+    fn a_meeting_put_on_top_of_another_moves_with_the_request_or_says_it_did_not() {
+        let fake = Fake::new("me@example.com");
+        assert!(lunch_in_its_place(fake.clone()).0);
+        let sent = fake.sent.lock().unwrap().len();
+        assert_eq!(sent, 1);
+        let lost = Fake::new("me@example.com");
+        lost.send_answer_lost
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+        let (moved, said) = lunch_in_its_place(lost);
+        assert!(!moved);
+        let unsaid = t!("calendar-not-moved", title = "Lunch with Ana");
+        assert!(said.contains(unsaid.as_ref()), "{said}");
     }
 
     #[test]
