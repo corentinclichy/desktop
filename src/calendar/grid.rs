@@ -1330,7 +1330,10 @@ impl Nimbra {
                 .when(is_over, |d| d.left(relative(0.35)).w(relative(0.65)))
                 .id("calendar-draft")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(being_placed(t, tone, false, title, (start, end), height))
+                // Someone else's meeting stays where it is: only its reminder is written.
+                .when(!form.is_only_reminder(), |d| {
+                    d.child(being_placed(t, tone, false, title, (start, end), height))
+                })
                 .children(host)
                 .into_any_element(),
         )

@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Every weekday
 calendar-repeat-weekly = Every week
 calendar-repeat-monthly = Every month
 calendar-repeat-yearly = Every year
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Reminder
+calendar-edit-reminder = Change the reminder
+calendar-remind-none = No reminder
+calendar-remind-start = When it starts
+calendar-remind-before = { $length } before
+calendar-remind-days =
+    { $n ->
+        [one] { $n } day before
+       *[other] { $n } days before
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = On the day at { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] The day before at { $time }
+       *[other] { $n } days before at { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = A Zoho Mail or Zoho Workplace account
 settings-calendar-space = Space of each account
 settings-calendar-space-detail = Its events show there. In the other Spaces they only show as Busy.
 settings-calendar-notify = Notify me before meetings
-settings-calendar-notify-detail = At the event’s own reminder, or 10 minutes before it starts.
+settings-calendar-notify-detail = At the event’s own reminder. Without one, nothing is said.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = a key of the calendar's page

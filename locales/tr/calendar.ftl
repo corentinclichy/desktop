@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Hafta içi her gün
 calendar-repeat-weekly = Her hafta
 calendar-repeat-monthly = Her ay
 calendar-repeat-yearly = Her yıl
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Anımsatma
+calendar-edit-reminder = Anımsatmayı değiştir
+calendar-remind-none = Anımsatma yok
+calendar-remind-start = Başladığında
+calendar-remind-before = { $length } önce
+calendar-remind-days =
+    { $n ->
+        [one] { $n } gün önce
+       *[other] { $n } gün önce
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Aynı gün, { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Önceki gün, { $time }
+       *[other] { $n } gün önce, { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } dk
 calendar-hours = { $n } sa
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = Zoho Mail veya Zoho Workplace hesabı
 settings-calendar-space = Her hesabın alanı
 settings-calendar-space-detail = Etkinlikleri orada görünür. Diğer alanlarda yalnızca “Meşgul” olarak görünür.
 settings-calendar-notify = Toplantılardan önce bildir
-settings-calendar-notify-detail = Etkinliğin kendi anımsatma saatinde, yoksa başlamadan 10 dakika önce.
+settings-calendar-notify-detail = Etkinliğin kendi anımsatma saatinde. Anımsatma yoksa bildirim gelmez.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = takvim sayfası

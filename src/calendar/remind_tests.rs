@@ -1,0 +1,191 @@
+//! Choosing a reminder: what the list has, what a new event starts with, and that nobody
+//! hears of it, on the sample.
+
+use super::super::book::tests::{at, event as an_event};
+use super::super::tests::{Cx, on_the_calendar};
+use super::*;
+use nimbra_core::calendar::When;
+
+const LAUNCH: (&str, &str) = ("mira", "launch");
+const CONTRACT: (&str, &str) = ("mira", "contract");
+const FREEZE: (&str, &str) = ("team", "freeze");
+const DAY_BEFORE: u32 = 15 * 60;
+
+fn event(n: &Nimbra, (calendar, id): (&str, &str)) -> Event {
+    let mut events = n.calendar.book.events.iter();
+    let found = events.find(|e| e.calendar == calendar && e.id == id);
+    found.expect("a sample event").clone()
+}
+
+fn open_card(nimbra: &Entity<Nimbra>, cx: &mut Cx, which: (&str, &str)) {
+    nimbra.update(cx, |n, cx| {
+        let key = EventKey::of(&event(n, which));
+        n.toggle_event_card(key, cx);
+    });
+    cx.run_until_parked();
+}
+
+fn chosen(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> Option<u32> {
+    nimbra.read_with(cx, |n, _| n.calendar.form.as_ref().unwrap().reminder())
+}
+
+/// Takes the row that says `reminder`, with the keys.
+fn choose(nimbra: &Entity<Nimbra>, cx: &mut Cx, all_day: bool, reminder: Option<u32>) {
+    let rows = choices(all_day, chosen(nimbra, cx));
+    let from = rows.iter().position(|row| *row == chosen(nimbra, cx));
+    let to = rows.iter().position(|row| *row == reminder);
+    let (from, to) = (from.unwrap(), to.unwrap());
+    nimbra.update(cx, |n, cx| n.choose_reminder(cx));
+    cx.run_until_parked();
+    let key = if to > from { "down" } else { "up" };
+    for _ in 0..to.abs_diff(from) {
+        cx.simulate_keystrokes(key);
+    }
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(chosen(nimbra, cx), reminder);
+}
+
+/// What the form's button says.
+fn action(cx: &mut Cx) -> String {
+    use crate::app::a11y_tests::A11yTree;
+    cx.run_until_parked();
+    let node = A11yTree::of(cx).by_element_id("calendar-form-save");
+    node.and_then(|node| node.label().map(str::to_string))
+        .expect("the button")
+}
+
+#[test]
+fn the_list_has_what_the_event_has_in_its_place() {
+    let hours = choices(false, Some(10));
+    assert_eq!(hours[..3], [None, Some(0), Some(5)]);
+    assert_eq!(hours.len(), HOURS.len() + 1);
+    let other = choices(false, Some(45));
+    assert_eq!(other[5..8], [Some(30), Some(45), Some(60)]);
+    assert_eq!(choices(true, None), [None, Some(360), Some(DAY_BEFORE)]);
+}
+
+#[test]
+fn a_reminder_is_said_in_plain_words() {
+    let time = |hour| when::local(at(5, hour, 0), when::TIME);
+    assert_eq!(said(None, false), t!("calendar-remind-none"));
+    assert_eq!(said(Some(0), false), t!("calendar-remind-start"));
+    assert_eq!(said(Some(1440), false), t!("calendar-remind-days", n = 1));
+    for (minutes, days, hour) in [(900, 1, 9), (1440, 1, 0), (2340, 2, 9)] {
+        assert_eq!(
+            said(Some(minutes), true),
+            t!("calendar-remind-days-at", n = days, time = time(hour))
+        );
+    }
+    let same = t!("calendar-remind-same-day", time = time(0));
+    assert_eq!(said(Some(0), true), same);
+}
+
+#[test]
+fn a_new_event_starts_with_its_calendars_reminder() {
+    let none = Chosen::default();
+    assert_eq!(none.of(false, None, Reminds::Unsaid), Some(10));
+    assert_eq!(none.of(false, None, Reminds::Never), None);
+    assert_eq!(none.of(false, None, Reminds::Before(30)), Some(30));
+    assert_eq!(none.of(true, None, Reminds::Before(30)), None);
+    // Each of hours and whole days keeps what was chosen for it.
+    let mut one = none;
+    one.set(false, Some(5));
+    one.set(true, Some(DAY_BEFORE));
+    assert_eq!(one.of(false, None, Reminds::Never), Some(5));
+    assert_eq!(one.of(true, None, Reminds::Never), Some(DAY_BEFORE));
+}
+
+#[test]
+fn only_what_guests_see_is_more_than_a_reminder() {
+    let mut meeting = an_event(("work", "team"), "review", at(22, 11, 0), at(22, 12, 0));
+    meeting.notes = "Bring notes\n".into();
+    let mut draft = Draft::of(&meeting);
+    draft.reminder = Some(5);
+    draft.notes = "Bring notes".into();
+    assert!(!is_more(&meeting, &draft));
+    draft.end = When::At(at(22, 12, 30).to_utc());
+    assert!(is_more(&meeting, &draft));
+}
+
+#[test]
+fn a_reminder_alone_is_saved_and_no_update_is_sent() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    crate::app::a11y_tests::screen_reader_on(cx);
+    open_card(&nimbra, cx, CONTRACT);
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    choose(&nimbra, cx, false, Some(60));
+    assert_eq!(action(cx), t!("calendar-save").as_ref());
+    // Anything else is told to its guests.
+    let toggle = |n: &mut Nimbra, cx: &mut Context<Nimbra>| {
+        n.calendar.form.as_mut().unwrap().fill("Other", &[], cx);
+        cx.notify();
+    };
+    nimbra.update(cx, toggle);
+    assert_eq!(action(cx), t!("calendar-send-update").as_ref());
+    nimbra.update(cx, |n, cx| {
+        let was = event(n, CONTRACT);
+        let form = n.calendar.form.as_mut().unwrap();
+        form.fill(&was.title, &was.guests, cx);
+    });
+    assert_eq!(action(cx), t!("calendar-save").as_ref());
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(event(n, CONTRACT).reminder, Some(60));
+        assert!(n.calendar.sync.is_holding(), "it can be undone");
+    });
+}
+
+#[test]
+fn a_guest_chooses_their_own_reminder_and_nothing_else() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let before = nimbra.read_with(cx, |n, _| event(n, LAUNCH));
+    open_card(&nimbra, cx, LAUNCH);
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    choose(&nimbra, cx, false, None);
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    let after = nimbra.read_with(cx, |n, _| event(n, LAUNCH));
+    let expected = Event {
+        reminder: None,
+        ..before.clone()
+    };
+    assert_eq!(after, expected);
+    // Where the provider does not say it is theirs alone, it is not offered; nor once the
+    // meeting has begun.
+    nimbra.update(cx, |n, _| {
+        assert!(n.is_only_remindable(&after));
+        let elsewhere = Event {
+            account: sample::HOME.into(),
+            calendar: "personal".into(),
+            ..after.clone()
+        };
+        assert!(!n.is_only_remindable(&elsewhere));
+        let begun = Event {
+            start: When::At(at(22, 10, 0).to_utc()),
+            ..after.clone()
+        };
+        assert!(!n.is_only_remindable(&begun));
+        assert!(!n.is_editable(&after));
+    });
+}
+
+#[test]
+fn whole_days_have_their_own_choices() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    open_card(&nimbra, cx, FREEZE);
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    assert_eq!(chosen(&nimbra, cx), None);
+    choose(&nimbra, cx, true, Some(DAY_BEFORE));
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    let reminder = nimbra.read_with(cx, |n, _| event(n, FREEZE).reminder);
+    assert_eq!(reminder, Some(DAY_BEFORE));
+}

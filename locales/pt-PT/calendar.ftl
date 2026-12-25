@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Todos os dias úteis
 calendar-repeat-weekly = Todas as semanas
 calendar-repeat-monthly = Todos os meses
 calendar-repeat-yearly = Todos os anos
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Lembrete
+calendar-edit-reminder = Alterar o lembrete
+calendar-remind-none = Sem lembrete
+calendar-remind-start = No início
+calendar-remind-before = { $length } antes
+calendar-remind-days =
+    { $n ->
+        [one] { $n } dia antes
+       *[other] { $n } dias antes
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = No próprio dia às { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] No dia anterior às { $time }
+       *[other] { $n } dias antes às { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = Uma conta do Zoho Mail ou do Zoho Workplace
 settings-calendar-space = Espaço de cada conta
 settings-calendar-space-detail = Os eventos da conta aparecem nesse espaço. Nos outros, aparecem só como “Ocupado”.
 settings-calendar-notify = Avisar-me antes das reuniões
-settings-calendar-notify-detail = À hora do lembrete do evento ou, se não houver, 10 minutos antes do início.
+settings-calendar-notify-detail = À hora do lembrete do evento. Sem lembrete, não há notificação.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = um atalho da página do calendário

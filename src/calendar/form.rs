@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use gpui::ScrollHandle;
-use nimbra_core::calendar::{Account, Answer, Draft, Guest, Repeat, When, planning};
+use nimbra_core::calendar::{Account, Answer, Draft, Guest, Reminds, Repeat, When, planning};
 
 use super::book::Stretch;
 use super::changes::Change;
@@ -50,6 +50,7 @@ pub enum Choosing {
     End,
     Calendar,
     Repeat,
+    Reminder,
 }
 
 pub struct Form {
@@ -76,6 +77,12 @@ pub struct Form {
     /// How many of them.
     days: i64,
     repeat: Repeat,
+    reminder: remind::Chosen,
+    /// What its calendar gives new events.
+    reminds: Reminds,
+    /// Someone else's meeting: the user's own reminder is all there is to change.
+    only_reminder: bool,
+    reminder_focus: gpui::FocusHandle,
     video: bool,
     choosing: Option<Choosing>,
     /// The row the arrows are on in the open list, and the month its days are of.
@@ -156,7 +163,22 @@ impl Form {
         }
     }
 
+    pub fn is_only_reminder(&self) -> bool {
+        self.only_reminder
+    }
+
+    pub fn reminder(&self) -> Option<u32> {
+        let event = self.event.as_ref();
+        self.reminder.of(self.all_day, event, self.reminds)
+    }
+
     fn draft(&self, cx: &App) -> Draft {
+        if let Some(event) = self.event.as_ref().filter(|_| self.only_reminder) {
+            return Draft {
+                reminder: self.reminder(),
+                ..Draft::of(event)
+            };
+        }
         let text = |field: &Entity<TextInput>| field.read(cx).text().trim().to_string();
         let (start, end) = if self.all_day {
             let first = self.start.date_naive();
@@ -177,7 +199,7 @@ impl Form {
             },
             guests: self.guests.clone(),
             repeat: self.repeat,
-            reminder: before.and_then(|event| event.reminder),
+            reminder: self.reminder(),
             video: self.video,
         }
     }
@@ -242,7 +264,7 @@ fn ends(start: DateTime<Local>) -> Vec<DateTime<Local>> {
 }
 
 /// "1 h", "1 h 30": how long an end makes the event.
-fn length_said(minutes: i64) -> String {
+pub fn length_said(minutes: i64) -> String {
     match (minutes / 60, minutes % 60) {
         (0, m) => t!("calendar-minutes", n = m),
         (h, 0) => t!("calendar-hours", n = h),
@@ -398,6 +420,7 @@ impl Nimbra {
         self.calendar.form = Some(Form {
             guests,
             calendar: Some((calendar.account, calendar.id)),
+            reminds: calendar.reminds,
             ..form
         });
         self.focus_form_title(cx);
@@ -461,6 +484,10 @@ impl Nimbra {
             all_day: false,
             days: 1,
             repeat: Repeat::Never,
+            reminder: Default::default(),
+            reminds: Reminds::Unsaid,
+            only_reminder: false,
+            reminder_focus: cx.focus_handle(),
             video: false,
             choosing: None,
             at: 0,
@@ -474,7 +501,10 @@ impl Nimbra {
     fn focus_form_title(&mut self, cx: &mut Context<Self>) {
         use gpui::Focusable as _;
         if let Some(form) = &self.calendar.form {
-            self.pending_focus = Some(form.title.read(cx).focus_handle(cx));
+            self.pending_focus = Some(match form.only_reminder {
+                true => form.reminder_focus.clone(),
+                false => form.title.read(cx).focus_handle(cx),
+            });
         }
     }
 
@@ -483,7 +513,7 @@ impl Nimbra {
         let Some(event) = self.open_event().cloned() else {
             return;
         };
-        if !self.is_editable(&event) {
+        if !self.is_editable(&event) && !self.is_only_remindable(&event) {
             return;
         }
         let place = self.shown_place();
@@ -536,7 +566,13 @@ impl Nimbra {
             form.start = minute_of(times.0.date_naive(), 9 * 60);
             form.end = form.start + chrono::Duration::minutes(HOUR);
         }
+        form.reminder.set(form.all_day, draft.reminder);
+        form.only_reminder = event.as_ref().is_some_and(|e| self.is_only_remindable(e));
         form.calendar = Some(calendar);
+        let mut calendars = self.calendar.book.calendars.iter();
+        if let Some(calendar) = calendars.find(|calendar| form.is_on(calendar)) {
+            form.reminds = calendar.reminds;
+        }
         form.event = event;
         self.calendar.close_over();
         self.calendar.form = Some(form);
@@ -895,6 +931,11 @@ impl Nimbra {
             }
             Choosing::Calendar => calendars.iter().position(|c| form.is_on(c)).unwrap_or(0),
             Choosing::Repeat => REPEATS.iter().position(|r| *r == form.repeat).unwrap_or(0),
+            Choosing::Reminder => {
+                let now = form.reminder();
+                let rows = remind::choices(form.all_day, now);
+                rows.iter().position(|row| *row == now).unwrap_or(0)
+            }
         };
         form.month = layout::first_of_month(form.start.date_naive());
         let mut above = (form.at as f32 - 2.).max(0.) * ROW;
@@ -905,6 +946,13 @@ impl Nimbra {
         form.scroll
             .set_offset(gpui::point(px(0.), -crate::ui::to_screen(above)));
         cx.notify();
+    }
+
+    /// Opens the list of reminders, with the keys on it.
+    pub(super) fn choose_reminder(&mut self, cx: &mut Context<Self>) {
+        self.choose(Choosing::Reminder, cx);
+        let form = self.calendar.form.as_ref();
+        self.pending_focus = form.map(|form| form.reminder_focus.clone());
     }
 
     /// The rows of the open list.
@@ -936,6 +984,10 @@ impl Nimbra {
                 .into_iter()
                 .map(|repeat| (repeat_said(repeat), None))
                 .collect(),
+            Some(Choosing::Reminder) => remind::choices(form.all_day, form.reminder())
+                .into_iter()
+                .map(|reminder| (remind::said(reminder, form.all_day), None))
+                .collect(),
         }
     }
 
@@ -953,10 +1005,16 @@ impl Nimbra {
             Some(Choosing::Calendar) => {
                 if let Some(calendar) = calendars.get(at) {
                     form.video &= calendar.video;
+                    form.reminds = calendar.reminds;
                     form.calendar = Some((calendar.account.clone(), calendar.id.clone()));
                 }
             }
             Some(Choosing::Repeat) => form.repeat = REPEATS[at.min(REPEATS.len() - 1)],
+            Some(Choosing::Reminder) => {
+                let rows = remind::choices(form.all_day, form.reminder());
+                form.reminder
+                    .set(form.all_day, rows.get(at).copied().flatten());
+            }
             Some(Choosing::Day) | None => {}
         }
         self.follow_form(cx);
@@ -1042,7 +1100,9 @@ impl Nimbra {
             .calendars
             .iter()
             .find(|calendar| form.is_on(calendar));
-        let named = if form.event.is_some() {
+        let named = if form.only_reminder {
+            t!("calendar-edit-reminder")
+        } else if form.event.is_some() {
             t!("calendar-edit-event")
         } else {
             t!("calendar-new-event")
@@ -1091,7 +1151,16 @@ impl Nimbra {
             .flat_map(|event| &event.guests)
             .filter(|guest| !guests.iter().any(|g| g.email == guest.email))
             .collect();
+        // The user's own reminder is nobody else's business.
+        let is_own = form.event.as_ref().is_some_and(|event| {
+            let draft = Draft {
+                guests: guests.clone(),
+                ..draft.clone()
+            };
+            !remind::is_more(event, &draft)
+        });
         let action = match (&form.event, guests.as_slice()) {
+            (Some(_), _) if is_own => t!("calendar-save"),
             (Some(_), []) if gone.is_empty() => t!("calendar-save"),
             (Some(_), _) => t!("calendar-send-update"),
             (None, []) => t!("calendar-save"),
@@ -1099,7 +1168,7 @@ impl Nimbra {
             (None, many) => t!("calendar-invite-many", n = many.len()),
         };
         let said = match gone.as_slice() {
-            [] if guests.is_empty() => SharedString::default(),
+            [] if guests.is_empty() || is_own => SharedString::default(),
             [] => t!("calendar-guests-get-email"),
             [one] => t!("calendar-gets-cancellation", name = solve::first_name(one)),
             many => t!("calendar-get-cancellations", n = many.len()),
@@ -1172,6 +1241,7 @@ impl Nimbra {
                     cx,
                 )))
             })
+            .child(self.reminder_row(t, form, cx))
             .child(
                 tall_row("users")
                     .py(dp(1.))
@@ -1228,6 +1298,10 @@ impl Nimbra {
                         ),
                 ),
             });
+        let fields = match form.event.as_ref().filter(|_| form.only_reminder) {
+            Some(event) => self.only_reminder(t, form, event, cx),
+            None => fields,
+        };
         blank
             .key_context(CONTEXT)
             .role(gpui::Role::Dialog)
@@ -1269,7 +1343,11 @@ impl Nimbra {
                     .gap(dp(6.))
                     .px(dp(16.))
                     .pb(dp(16.))
-                    .children(self.form_availability(t, &draft, form.event.as_ref()))
+                    .children(
+                        (!form.only_reminder)
+                            .then(|| self.form_availability(t, &draft, form.event.as_ref()))
+                            .flatten(),
+                    )
                     .when(!said.is_empty(), |d| {
                         d.child(meta(said, t.text2).pl(dp(25.)))
                     })
@@ -1356,6 +1434,36 @@ impl Nimbra {
             )
     }
 
+    fn reminder_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {
+        let value = remind::said(form.reminder(), form.all_day);
+        div()
+            .flex()
+            .items_center()
+            .gap(dp(10.))
+            .min_h(dp(34.))
+            .child(icon("bell", 15., t.text3))
+            .child(self.chooser(t, form, Choosing::Reminder, value, cx))
+    }
+
+    /// Someone else's meeting: what it is, and the user's own reminder of it.
+    fn only_reminder(&self, t: &Theme, form: &Form, event: &Event, cx: &mut Context<Self>) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap(dp(6.))
+            .px(dp(16.))
+            .pt(dp(16.))
+            .child(
+                div()
+                    .text_size(dp(15.))
+                    .line_height(dp(20.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(super::grid::title_of(event)),
+            )
+            .child(meta(card::when_said(event), t.text2))
+            .child(self.reminder_row(t, form, cx))
+    }
+
     fn video_switch(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Stateful<Div> {
         self.form_switch(t, "calendar-video", t!("calendar-add-video"), form.video)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -1419,6 +1527,7 @@ impl Nimbra {
             Choosing::End => t!("calendar-end"),
             Choosing::Calendar => t!("calendar-calendar"),
             Choosing::Repeat => t!("calendar-repeat"),
+            Choosing::Reminder => t!("calendar-reminder"),
         };
         let account = (what == Choosing::Calendar)
             .then_some(form.calendar.as_ref())
@@ -1435,6 +1544,9 @@ impl Nimbra {
                 d.aria_description(format!("{name}, {}", self.account_said(account)))
             })
             .aria_expanded(open)
+            .when(what == Choosing::Reminder, |d| {
+                d.track_focus(&form.reminder_focus)
+            })
             .tab_index(0)
             .relative()
             .flex()
@@ -1557,6 +1669,7 @@ impl Nimbra {
             Choosing::Start => 104.,
             Choosing::End => 176.,
             Choosing::Repeat => 200.,
+            Choosing::Reminder => 232.,
             Choosing::Calendar => 300.,
         };
         let content = if what == Choosing::Day {

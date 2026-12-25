@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Minden munkanap
 calendar-repeat-weekly = Minden héten
 calendar-repeat-monthly = Minden hónapban
 calendar-repeat-yearly = Minden évben
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Emlékeztető
+calendar-edit-reminder = Emlékeztető módosítása
+calendar-remind-none = Nincs emlékeztető
+calendar-remind-start = Kezdéskor
+calendar-remind-before = Előtte: { $length }
+calendar-remind-days =
+    { $n ->
+        [one] { $n } nappal előtte
+       *[other] { $n } nappal előtte
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Aznap, { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Előző nap, { $time }
+       *[other] { $n } nappal előtte, { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } perc
 calendar-hours = { $n } óra
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = Zoho Mail- vagy Zoho Workplace-fiók
 settings-calendar-space = Az egyes fiókok tere
 settings-calendar-space-detail = A fiók eseményei ebben a térben látszanak. A többi térben csak „Foglalt” jelzéssel jelennek meg.
 settings-calendar-notify = Értesítés a megbeszélések előtt
-settings-calendar-notify-detail = Az esemény saját emlékeztetőjekor, ennek hiányában 10 perccel a kezdés előtt.
+settings-calendar-notify-detail = Az esemény saját emlékeztetőjekor. Emlékeztető nélkül nincs értesítés.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = a naptároldal billentyűje

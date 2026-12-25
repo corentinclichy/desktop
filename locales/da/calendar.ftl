@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Alle hverdage
 calendar-repeat-weekly = Hver uge
 calendar-repeat-monthly = Hver måned
 calendar-repeat-yearly = Hvert år
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Påmindelse
+calendar-edit-reminder = Skift påmindelse
+calendar-remind-none = Ingen påmindelse
+calendar-remind-start = Ved start
+calendar-remind-before = { $length } før
+calendar-remind-days =
+    { $n ->
+        [one] { $n } dag før
+       *[other] { $n } dage før
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Samme dag kl. { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Dagen før kl. { $time }
+       *[other] { $n } dage før kl. { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } t
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = En konto fra Zoho Mail eller Zoho Workplace
 settings-calendar-space = Område for hver konto
 settings-calendar-space-detail = Kontoens begivenheder vises der. I de andre områder vises de kun som “Optaget”.
 settings-calendar-notify = Giv mig besked om møder
-settings-calendar-notify-detail = På tidspunktet for begivenhedens egen påmindelse, ellers 10 minutter før start.
+settings-calendar-notify-detail = På tidspunktet for begivenhedens egen påmindelse. Uden påmindelse kommer der ingen notifikation.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = en tast på kalendersiden

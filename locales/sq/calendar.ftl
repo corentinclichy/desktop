@@ -160,6 +160,24 @@ calendar-repeat-weekdays = Çdo ditë pune
 calendar-repeat-weekly = Çdo javë
 calendar-repeat-monthly = Çdo muaj
 calendar-repeat-yearly = Çdo vit
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Kujtesë
+calendar-edit-reminder = Ndrysho kujtesën
+calendar-remind-none = Pa kujtesë
+calendar-remind-start = Kur fillon
+calendar-remind-before = { $length } para
+calendar-remind-days =
+    { $n ->
+        [one] { $n } ditë para
+       *[other] { $n } ditë para
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Po atë ditë në { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Një ditë para në { $time }
+       *[other] { $n } ditë para në { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } orë
@@ -325,7 +343,7 @@ settings-calendar-zoho-detail = Një llogari Zoho Mail ose Zoho Workplace
 settings-calendar-space = Hapësira e çdo llogarie
 settings-calendar-space-detail = Ngjarjet e saj shfaqen atje. Në hapësirat e tjera shfaqen vetëm si “I zënë”.
 settings-calendar-notify = Më njofto para takimeve
-settings-calendar-notify-detail = Në kohën e kujtesës së ngjarjes, përndryshe 10 minuta para fillimit.
+settings-calendar-notify-detail = Në kohën e kujtesës së ngjarjes. Pa kujtesë nuk ka njoftim.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = një tast i faqes së kalendarit

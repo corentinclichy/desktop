@@ -172,6 +172,27 @@ calendar-repeat-weekdays = Každý pracovní den
 calendar-repeat-weekly = Každý týden
 calendar-repeat-monthly = Každý měsíc
 calendar-repeat-yearly = Každý rok
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Připomenutí
+calendar-edit-reminder = Změnit připomenutí
+calendar-remind-none = Bez připomenutí
+calendar-remind-start = Na začátku
+calendar-remind-before = { $length } předem
+calendar-remind-days =
+    { $n ->
+        [one] { $n } den předem
+        [few] { $n } dny předem
+        [many] { $n } dne předem
+       *[other] { $n } dní předem
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Ve stejný den v { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Den předem v { $time }
+        [few] { $n } dny předem v { $time }
+       *[other] { $n } dní předem v { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h
@@ -353,7 +374,7 @@ settings-calendar-zoho-detail = Účet Zoho Mail nebo Zoho Workplace
 settings-calendar-space = Prostor každého účtu
 settings-calendar-space-detail = Jeho události se zobrazují v tomto prostoru. V ostatních jsou vidět jen jako „Obsazeno“.
 settings-calendar-notify = Upozorňovat na schůzky
-settings-calendar-notify-detail = V čase připomenutí události, jinak 10 minut před začátkem.
+settings-calendar-notify-detail = V čase připomenutí události. Bez připomenutí žádné oznámení nepřijde.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = klávesa stránky kalendáře

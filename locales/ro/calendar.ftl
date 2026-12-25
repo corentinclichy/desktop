@@ -166,6 +166,26 @@ calendar-repeat-weekdays = În fiecare zi lucrătoare
 calendar-repeat-weekly = În fiecare săptămână
 calendar-repeat-monthly = În fiecare lună
 calendar-repeat-yearly = În fiecare an
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Memento
+calendar-edit-reminder = Schimbă mementoul
+calendar-remind-none = Fără memento
+calendar-remind-start = La început
+calendar-remind-before = Cu { $length } înainte
+calendar-remind-days =
+    { $n ->
+        [one] Cu { $n } zi înainte
+        [few] Cu { $n } zile înainte
+       *[other] Cu { $n } de zile înainte
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = În aceeași zi la { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Cu o zi înainte la { $time }
+        [few] Cu { $n } zile înainte la { $time }
+       *[other] Cu { $n } de zile înainte la { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h
@@ -341,7 +361,7 @@ settings-calendar-zoho-detail = Un cont Zoho Mail sau Zoho Workplace
 settings-calendar-space = Spațiul fiecărui cont
 settings-calendar-space-detail = Evenimentele lui apar acolo. În celelalte spații apar doar ca „Ocupat”.
 settings-calendar-notify = Anunță-mă înainte de întâlniri
-settings-calendar-notify-detail = La ora mementoului evenimentului sau, dacă nu are, cu 10 minute înainte de început.
+settings-calendar-notify-detail = La ora mementoului evenimentului. Fără memento, nu se trimite nicio notificare.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = rezervat pentru pagina calendarului

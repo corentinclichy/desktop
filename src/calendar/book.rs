@@ -277,6 +277,8 @@ pub mod tests {
             video: false,
             own: true,
             answers: true,
+            reminds: Default::default(),
+            own_reminders: true,
         }
     }
 

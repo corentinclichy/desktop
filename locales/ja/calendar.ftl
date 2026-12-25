@@ -154,6 +154,23 @@ calendar-repeat-weekdays = 毎週平日
 calendar-repeat-weekly = 毎週
 calendar-repeat-monthly = 毎月
 calendar-repeat-yearly = 毎年
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = 通知
+calendar-edit-reminder = 通知を変更
+calendar-remind-none = 通知なし
+calendar-remind-start = 開始時
+calendar-remind-before = { $length }前
+calendar-remind-days =
+    { $n ->
+       *[other] { $n }日前
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = 当日の{ $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] 前日の{ $time }
+       *[other] { $n }日前の{ $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n }分
 calendar-hours = { $n }時間
@@ -314,7 +331,7 @@ settings-calendar-zoho-detail = Zoho MailまたはZoho Workplaceのアカウン�
 settings-calendar-space = 各アカウントのスペース
 settings-calendar-space-detail = 予定はそのスペースに表示されます。ほかのスペースでは「予定あり」とだけ表示されます。
 settings-calendar-notify = 会議の前に通知
-settings-calendar-notify-detail = 予定に設定された通知の時刻、なければ開始の10分前に通知します。
+settings-calendar-notify-detail = 予定に設定された通知の時刻にお知らせします。設定がなければ通知しません。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = カレンダー画面のキー操作

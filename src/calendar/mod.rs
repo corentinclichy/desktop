@@ -33,6 +33,7 @@ mod outbox;
 mod page;
 mod panel;
 pub(in crate::app) mod prefs;
+mod remind;
 mod reminders;
 mod sample;
 mod screens;
