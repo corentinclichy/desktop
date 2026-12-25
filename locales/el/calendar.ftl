@@ -173,6 +173,32 @@ calendar-remove-guest = Αφαίρεση: { $name }
 calendar-nobody-by-that-name = Πληκτρολογήστε μια ολόκληρη διεύθυνση για να προσκαλέσετε ένα νέο άτομο.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Επιλέξτε πρώτα ποιο άτομο εννοείτε.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] Έχει κάτι άλλο τότε: { $names }
+       *[other] Έχουν κάτι άλλο τότε: { $names }
+    }
+calendar-guests-and-you-busy = Έχετε κάτι άλλο τότε: { $names } και εσείς
+calendar-everyone-free = Όλοι είναι διαθέσιμοι τότε
+calendar-guests-and-you-free = Είστε διαθέσιμοι τότε: { $names } και εσείς
+calendar-guests-reading = Ανάγνωση ημερολογίων…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Δεν φαίνεται το ημερολόγιο: { $names }.
+       *[other] Δεν φαίνονται τα ημερολόγια: { $names }.
+    }
+calendar-guests-unread = Δεν φορτώθηκε το ημερολόγιο: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Συνδεθείτε ξανά στο { $service } για να δείτε πότε είναι διαθέσιμοι οι προσκεκλημένοι σας.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Επόμενη ελεύθερη ώρα: { $time }
+calendar-no-time-for-all = Καμία ώρα δεν βολεύει όλους τις επόμενες δύο εβδομάδες.
+calendar-put-at = Μεταφορά σε αυτή την ώρα: { $time }
 calendar-place = Τοποθεσία ή σύνδεσμος
 calendar-add-video = Προσθήκη συνδέσμου βίντεο
 calendar-notes = Σημειώσεις

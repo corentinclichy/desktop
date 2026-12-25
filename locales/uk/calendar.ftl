@@ -186,6 +186,33 @@ calendar-remove-guest = Вилучити: { $name }
 calendar-nobody-by-that-name = Щоб запросити когось нового, введіть адресу повністю.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Спершу виберіть, кого ви маєте на увазі.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] У цей час мають справи: { $names }
+    }
+calendar-guests-and-you-busy = У цей час мають справи: { $names } і ви
+calendar-everyone-free = У цей час усі вільні
+calendar-guests-and-you-free = У цей час вільні { $names } і ви
+calendar-guests-reading = Читання календарів…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Календаря не видно: { $names }.
+        [few] Календарів не видно: { $names }.
+        [many] Календарів не видно: { $names }.
+       *[other] Календарів не видно: { $names }.
+    }
+calendar-guests-unread = Календар не завантажено: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Увійдіть у { $service } знову, щоб бачити, коли вільні учасники.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Найближчий вільний час: { $time }
+calendar-no-time-for-all = У найближчі два тижні немає часу, зручного для всіх.
+calendar-put-at = Поставити на цей час: { $time }
 calendar-place = Місце або посилання
 calendar-add-video = Додати посилання на відеодзвінок
 calendar-notes = Нотатки

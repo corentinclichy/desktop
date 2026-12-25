@@ -58,6 +58,16 @@ impl Nimbra {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
             }
+            // Guests, one whose calendar is not seen: at a time one of them cannot, and at one
+            // offered.
+            "calendar-guests" | "calendar-guests-free" => {
+                self.new_event(cx);
+                self.fill_sample_guests(cx);
+                if screen == "calendar-guests-free" {
+                    let day = days_away(self.calendar.today(), 2);
+                    self.put_form_at(grid::minute_of(day, 11 * 60), cx);
+                }
+            }
             // Someone else's meeting, with the list of reminders open.
             "calendar-reminder" => {
                 self.calendar.card = self.sample_key(CRIT);
@@ -128,8 +138,12 @@ impl Nimbra {
 
     fn show_beside_mail(&mut self, screen: &str, cx: &mut Context<Self>) {
         match screen {
-            "calendar-panel" | "calendar-panel-form" => {
+            "calendar-panel" | "calendar-panel-form" | "calendar-panel-guests" => {
                 self.toggle_day_panel(cx);
+                if screen == "calendar-panel-guests" {
+                    self.new_event(cx);
+                    self.fill_sample_guests(cx);
+                }
                 if screen == "calendar-panel-form" {
                     self.new_event(cx);
                     self.fill_sample_form(cx);
@@ -178,6 +192,15 @@ impl Nimbra {
             form.put_off(30);
         }
         self.save_form(cx);
+    }
+
+    fn fill_sample_guests(&mut self, cx: &mut Context<Self>) {
+        let mut people = sample::people();
+        // Jonah, Ana, and Daniel from another company.
+        people.remove(2);
+        if let Some(form) = &mut self.calendar.form {
+            form.fill("Mood board review", &people[..3], cx);
+        }
     }
 
     fn fill_sample_form(&mut self, cx: &mut Context<Self>) {

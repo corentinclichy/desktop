@@ -1254,7 +1254,7 @@ impl Nimbra {
         sync.trouble.remove(&account.id);
         sync.read_at.retain(|(id, _), _| *id != account.id);
         self.read_calendars(cx);
-        cx.notify();
+        self.ask_guests_again(cx);
     }
 
     pub(super) fn calendar_trouble(&self) -> Option<(&Account, Trouble)> {
@@ -2026,6 +2026,15 @@ mod tests {
 
         fn answer(&self, _: &Event, _: Answer, _: Times) -> anyhow::Result<()> {
             Ok(())
+        }
+
+        fn busy(
+            &self,
+            _: &[String],
+            _: DateTime<Utc>,
+            _: DateTime<Utc>,
+        ) -> anyhow::Result<Vec<core::busy::Seen>> {
+            Ok(Vec::new())
         }
 
         fn create_calendar(&self, _: &str) -> anyhow::Result<Calendar> {

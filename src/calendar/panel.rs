@@ -340,6 +340,7 @@ impl Nimbra {
     }
 
     pub(in crate::app) fn day_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        self.follow_guests(cx);
         let t = self.theme();
         let day = self.calendar.panel.day;
         let today = self.calendar.today();

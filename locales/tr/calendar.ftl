@@ -168,6 +168,31 @@ calendar-remove-guest = { $name } kişisini çıkar
 calendar-nobody-by-that-name = Yeni birini davet etmek için adresin tamamını yazın.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Davet etmeden önce kişiyi listeden seçin.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] { $names } o saatte meşgul
+    }
+calendar-guests-and-you-busy = { $names } ve siz o saatte meşgulsünüz
+calendar-everyone-free = Herkes o saatte boş
+calendar-guests-and-you-free = { $names } ve siz o saatte boşsunuz
+calendar-guests-reading = Takvimler okunuyor…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Takvimi görünmüyor: { $names }.
+       *[other] Takvimleri görünmüyor: { $names }.
+    }
+calendar-guests-unread = Takvim yüklenemedi: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Davetlilerinizin ne zaman boş olduğunu görmek için { $service } hesabında yeniden oturum açın.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Sıradaki boş saat: { $time }
+calendar-no-time-for-all = Önümüzdeki iki haftada herkese uyan bir saat yok.
+calendar-put-at = Bu saate al: { $time }
 calendar-place = Yer veya bağlantı
 calendar-add-video = Görüntülü görüşme bağlantısı ekle
 calendar-notes = Notlar

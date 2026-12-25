@@ -112,6 +112,8 @@ pub struct Form {
     unknown: bool,
     /// Which times of a repeating event it is for, being asked.
     pub which: Option<series::Which>,
+    /// When its guests are busy.
+    pub together: together::Together,
     _events: Vec<gpui::Subscription>,
 }
 
@@ -121,12 +123,35 @@ impl Form {
         (!self.all_day).then_some((self.start, self.end))
     }
 
-    /// Writes the sample's event (`screens`).
     /// The event being changed.
     pub fn event(&self) -> Option<&Event> {
         self.event.as_ref()
     }
 
+    /// Its guests, but for one still being typed.
+    pub fn people(&self) -> &[Guest] {
+        &self.guests
+    }
+
+    /// The account its calendar is in.
+    pub fn account(&self) -> Option<&str> {
+        self.calendar.as_ref().map(|(account, _)| account.as_str())
+    }
+
+    pub fn starts(&self) -> DateTime<Local> {
+        self.start
+    }
+
+    /// Puts it at another time, as long as it is.
+    pub fn put_at(&mut self, start: DateTime<Local>) {
+        use chrono::Timelike as _;
+        if start.date_naive() != self.start.date_naive() {
+            self.move_to(start.date_naive());
+        }
+        self.start_at(start.hour() * 60 + start.minute());
+    }
+
+    /// Writes the sample's event (`screens`).
     pub fn fill(&mut self, title: &str, guests: &[Guest], cx: &mut App) {
         let title = title.to_string();
         self.title
@@ -268,7 +293,7 @@ impl Form {
     }
 
     /// Whole days, or hours: each as it was before the other.
-    fn toggle_all_day(&mut self) {
+    pub(super) fn toggle_all_day(&mut self) {
         self.all_day = !self.all_day;
         if self.all_day && self.end > self.start {
             let last = (self.end - chrono::Duration::minutes(1)).date_naive();
@@ -325,6 +350,21 @@ impl Form {
         self.start = minute_of(self.start.date_naive(), minute);
         self.end = self.start + length;
     }
+}
+
+/// The keys of the whole form, on it and on the times offered beside it.
+pub(super) fn on_form_keys<E: InteractiveElement>(element: E, cx: &mut Context<Nimbra>) -> E {
+    element
+        .on_action(cx.listener(|this, _: &SaveEvent, _, cx| this.save_form(cx)))
+        .on_action(cx.listener(|this, _: &CloseForm, _, cx| this.close_form(cx)))
+        .on_action(cx.listener(|_, _: &FormNext, window, cx| {
+            crate::ui::set_keyboard_focus(true);
+            window.focus_next(cx)
+        }))
+        .on_action(cx.listener(|_, _: &FormPrev, window, cx| {
+            crate::ui::set_keyboard_focus(true);
+            window.focus_prev(cx)
+        }))
 }
 
 /// How much of a list shows at once: all the ways to repeat, to compare them.
@@ -581,6 +621,7 @@ impl Nimbra {
             scroll: ScrollHandle::new(),
             unknown: false,
             which: None,
+            together: Default::default(),
             _events: events,
         }
     }
@@ -791,7 +832,7 @@ impl Nimbra {
         self.follow_form(cx);
     }
 
-    fn my_addresses(&self) -> Vec<String> {
+    pub(super) fn my_addresses(&self) -> Vec<String> {
         self.settings
             .accounts
             .iter()
@@ -807,7 +848,7 @@ impl Nimbra {
             .collect()
     }
 
-    fn guest_typed(&mut self, event: &InputEvent, cx: &mut Context<Self>) {
+    pub(super) fn guest_typed(&mut self, event: &InputEvent, cx: &mut Context<Self>) {
         let Some(form) = &mut self.calendar.form else {
             return;
         };
@@ -1437,6 +1478,11 @@ impl Nimbra {
                     .child(self.guest_field(t, form, cx)),
             )
             .children(self.guest_suggestions(t, form, cx))
+            .children(
+                form.has_guests()
+                    .then(|| self.guests_said(t, form, cx))
+                    .flatten(),
+            )
             .child({
                 let name = calendar.map_or_else(SharedString::default, |calendar| {
                     let name = self.calendar.prefs.calendar_name(calendar);
@@ -1526,8 +1572,7 @@ impl Nimbra {
                     cx.propagate()
                 }
             }))
-            .on_action(cx.listener(|this, _: &SaveEvent, _, cx| this.save_form(cx)))
-            .on_action(cx.listener(|this, _: &CloseForm, _, cx| this.close_form(cx)))
+            .map(|d| on_form_keys(d, cx))
             .child(
                 div()
                     .id("calendar-form-fields")
@@ -1544,7 +1589,8 @@ impl Nimbra {
                     .px(dp(16.))
                     .pb(dp(16.))
                     .children(
-                        (!form.only_reminder)
+                        // With guests, it is said of them all under their names.
+                        (!form.only_reminder && !form.has_guests())
                             .then(|| self.form_availability(t, &draft, form.event.as_ref()))
                             .flatten(),
                     )
@@ -2137,10 +2183,11 @@ impl Nimbra {
                 && form
                     .times()
                     .is_some_and(|(start, _)| self.calendar.days().contains(&start.date_naive()))
-        })
+        }) && self.form_apart().is_none()
     }
 
-    /// The form of an event with no hours, at the top of the page.
+    /// The form at the top of the page: of an event with no hours, or with guests, whose
+    /// hours beside it stay in sight.
     pub(super) fn form_alone(&self, t: &Theme, cx: &mut Context<Self>) -> Option<Div> {
         let on_page = self
             .calendar
@@ -2150,9 +2197,15 @@ impl Nimbra {
         (on_page && !self.form_has_a_block()).then(|| {
             div()
                 .absolute()
-                .top(dp(58.))
-                .right(dp(14.))
-                .child(self.sheet_over(t, card::WIDE, self.event_form(t, cx)))
+                .top(dp(card::APART_TOP))
+                .map(|d| match self.form_apart() {
+                    Some(card::Apart::Left) => d.left(dp(card::APART)),
+                    _ => d.right(dp(card::APART)),
+                })
+                .child(
+                    self.sheet_over(t, card::WIDE, self.event_form(t, cx))
+                        .max_h(dp(self.tallest_apart())),
+                )
         })
     }
 }

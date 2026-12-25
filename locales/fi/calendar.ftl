@@ -172,6 +172,32 @@ calendar-remove-guest = Poista { $name }
 calendar-nobody-by-that-name = Kutsu uusi henkilö kirjoittamalla koko osoite.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Valitse ensin, ketä tarkoitat.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } on silloin varattu
+       *[other] { $names } ovat silloin varattuja
+    }
+calendar-guests-and-you-busy = { $names } ja sinä olette silloin varattuja
+calendar-everyone-free = Kaikki ovat silloin vapaita
+calendar-guests-and-you-free = { $names } ja sinä olette silloin vapaita
+calendar-guests-reading = Luetaan kalentereita…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Kalenteri ei näy: { $names }.
+       *[other] Kalenterit eivät näy: { $names }.
+    }
+calendar-guests-unread = Kalenteria ei voitu ladata: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Kirjaudu uudelleen palveluun { $service }, niin näet, milloin kutsutut ovat vapaita.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Seuraava vapaa aika: { $time }
+calendar-no-time-for-all = Mikään aika ei sovi kaikille seuraavan kahden viikon aikana.
+calendar-put-at = Siirrä tähän aikaan: { $time }
 calendar-place = Paikka tai linkki
 calendar-add-video = Lisää videolinkki
 calendar-notes = Muistiinpanot

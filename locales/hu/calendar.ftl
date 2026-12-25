@@ -168,6 +168,32 @@ calendar-remove-guest = { $name } eltávolítása
 calendar-nobody-by-that-name = Új személy meghívásához írjon be egy teljes e-mail-címet.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = A meghívás előtt válassza ki, kire gondol.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } akkor nem ér rá
+       *[other] { $names } akkor nem érnek rá
+    }
+calendar-guests-and-you-busy = { $names } és Ön akkor nem érnek rá
+calendar-everyone-free = Akkor mindenki ráér
+calendar-guests-and-you-free = { $names } és Ön akkor ráérnek
+calendar-guests-reading = Naptárak olvasása…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Nem látható naptár: { $names }.
+       *[other] Nem látható naptárak: { $names }.
+    }
+calendar-guests-unread = Nem sikerült betölteni a naptárt: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Jelentkezzen be újra ide: { $service }, hogy lássa, mikor érnek rá a meghívottak.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Következő szabad időpont: { $time }
+calendar-no-time-for-all = A következő két hétben nincs mindenkinek megfelelő időpont.
+calendar-put-at = Áthelyezés erre az időpontra: { $time }
 calendar-place = Hely vagy hivatkozás
 calendar-add-video = Videóhivatkozás hozzáadása
 calendar-notes = Jegyzetek

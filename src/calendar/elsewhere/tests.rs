@@ -42,6 +42,14 @@ impl Provider for Breaks {
     ) -> anyhow::Result<Vec<Event>> {
         self.sample.events(id, from, to)
     }
+    fn busy(
+        &self,
+        people: &[String],
+        from: DateTime<Utc>,
+        to: DateTime<Utc>,
+    ) -> anyhow::Result<Vec<nimbra_core::calendar::busy::Seen>> {
+        self.sample.busy(people, from, to)
+    }
     fn create_calendar(&self, name: &str) -> anyhow::Result<Calendar> {
         self.sample.create_calendar(name)
     }

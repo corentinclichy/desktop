@@ -36,6 +36,8 @@ const ROOMY_COLUMN: f32 = 120.;
 /// What events leave free at the right of their day, however many there are: a press there
 /// makes another one over them.
 const FREE_EDGE: f32 = 14.;
+/// The same while the faces of the guests who are busy are there.
+const FACES_EDGE: f32 = 26.;
 /// Under this height an event is one line.
 const ONE_LINE: f32 = 38.;
 /// How much shows of the other events while a meeting is being moved.
@@ -333,8 +335,8 @@ fn fill(t: &Theme, tone: Hsla, fill: Fill) -> (Hsla, Hsla) {
 impl Nimbra {
     fn hours_of(&self, place: Where) -> (&Hours, f32) {
         match place {
-            Where::Page => (&self.calendar.page_hours, page::HOUR),
-            Where::Panel => (&self.calendar.panel.hours, panel::HOUR),
+            Where::Page => (&self.calendar.page_hours, hour_in(place)),
+            Where::Panel => (&self.calendar.panel.hours, hour_in(place)),
         }
     }
 
@@ -399,6 +401,7 @@ impl Nimbra {
                 .bg(t.border)
         });
         let measured = hours.lanes.clone();
+        let offered = self.times_for_all().unwrap_or_default();
         let lanes = div()
             .relative()
             .flex()
@@ -451,7 +454,7 @@ impl Nimbra {
                             this.press_free_time(place, event.position, cx)
                         }),
                     )
-                    .children(self.day_blocks(t, &shown, (column, *day), look, cx))
+                    .children(self.day_blocks(t, &shown, (column, *day), look, &offered, cx))
                     .when(*day == today, |d| d.child(now_line(t, y(minute_now))))
             }));
         let sheet = div()
@@ -744,6 +747,7 @@ impl Nimbra {
         shown: &OnDays,
         (column, day): (usize, NaiveDate),
         look: Look,
+        offered: &[Stretch],
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
         let drag = self
@@ -797,9 +801,15 @@ impl Nimbra {
             .top_0()
             .bottom_0()
             .left_0()
-            .right(dp(FREE_EDGE))
+            .right(dp(match self.has_guests_on(look.place) {
+                true => FACES_EDGE,
+                false => FREE_EDGE,
+            }))
             .children(blocks);
-        let mut blocks = vec![events.into_any_element()];
+        let (mut blocks, faces) = self.guests_on(t, day, column, look.place);
+        blocks.push(events.into_any_element());
+        blocks.extend(faces);
+        blocks.extend(self.offered_blocks(t, offered, day, look.place, cx));
         blocks.extend(self.plan_blocks(t, day, look, cx));
         blocks.extend(self.aimed_block(t, day, look));
         blocks.extend(self.draft_block(t, day, column, look, cx));
@@ -1326,8 +1336,9 @@ impl Nimbra {
         let calendar = self.calendar.book.calendars.iter().find(|c| form.is_on(c));
         let tone = self.calendar_color(t, calendar);
         let title = form.title_or_new(cx);
-        let host = (day == start.date_naive() && look.place == Where::Page)
-            .then(|| self.form_popover(t, column, cx));
+        let is_beside = look.place == Where::Page && self.form_apart().is_none();
+        let host =
+            (day == start.date_naive() && is_beside).then(|| self.form_popover(t, column, cx));
         let height = height_of(whole(from, to), look.hour);
         let is_over = self.calendar.book.events.iter().any(|event| {
             let is_itself = form.event().is_some_and(|own| EventKey::of(own).is(event));
@@ -1342,7 +1353,11 @@ impl Nimbra {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // Someone else's meeting stays where it is: only its reminder is written.
                 .when(!form.is_only_reminder(), |d| {
-                    d.child(being_placed(t, tone, false, title, (start, end), height))
+                    let taken = self.is_someone_busy();
+                    d.child(
+                        being_placed(t, tone, false, title, (start, end), height)
+                            .when(taken, |d| d.border_color(t.amber)),
+                    )
                 })
                 .children(host)
                 .into_any_element(),
@@ -1385,6 +1400,14 @@ impl Nimbra {
             }
             return;
         }
+        let day = days[column];
+        let half_hour = (minute / 30.).floor() as u32 * 30;
+        let start = minute_of(day, half_hour.min(layout::DAY - LEAST));
+        // With the hours of its guests in sight, a click puts the event being written there.
+        let form = self.calendar.form.as_ref();
+        if form.is_some_and(|f| f.place == place && f.has_guests() && f.is_started(cx)) {
+            return self.put_form_at(start, cx);
+        }
         // A click beside what is open puts it away, and does nothing else.
         if is_over {
             if !self
@@ -1399,9 +1422,6 @@ impl Nimbra {
             }
             return;
         }
-        let day = days[column];
-        let half_hour = (minute / 30.).floor() as u32 * 30;
-        let start = minute_of(day, half_hour.min(layout::DAY - LEAST));
         self.calendar.drag = Some(Drag {
             place,
             kind: Held::Free(day, minute),
@@ -1859,6 +1879,26 @@ fn busy_block(t: &Theme, at: Place, hour: f32, past: bool) -> Div {
                     ),
             ),
     )
+}
+
+/// The height of an hour in a grid.
+fn hour_in(place: Where) -> f32 {
+    match place {
+        Where::Page => page::HOUR,
+        Where::Panel => panel::HOUR,
+    }
+}
+
+/// An element in a day's column, from this minute.
+pub fn from_hour(place: Where, minute: u32) -> Div {
+    div()
+        .absolute()
+        .top(dp(minute as f32 / 60. * hour_in(place) + TOP))
+}
+
+/// An element over these minutes of a day's column, from edge to edge of its hours.
+pub fn over_hours(place: Where, from: u32, to: u32) -> Div {
+    from_hour(place, from).h(dp((to - from) as f32 / 60. * hour_in(place)))
 }
 
 fn whole(from: u32, to: u32) -> Place {

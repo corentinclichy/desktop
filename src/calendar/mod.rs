@@ -16,6 +16,7 @@
 //! - `reminders`: the notification before each meeting.
 //! - `repeat`: how a new event comes back, in its form.
 //! - `search`: finding an event, in what is kept and at the providers.
+//! - `together`: when the guests of the event being written are free.
 //! - `sample`: the sample calendar.
 //!
 //! With Spaces, the switcher in the sidebar filters the calendar without leaving it. It
@@ -49,6 +50,7 @@ mod series;
 mod side;
 mod solve;
 mod sync;
+mod together;
 
 #[cfg(test)]
 mod manage_tests;

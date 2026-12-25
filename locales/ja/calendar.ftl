@@ -162,6 +162,30 @@ calendar-remove-guest = { $name }さんを外す
 calendar-nobody-by-that-name = 新しい人を招待するには、メールアドレス全体を入力してください。
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = 招待する人を先に選んでください。
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] { $names }さんはこの時間に予定があります
+    }
+calendar-guests-and-you-busy = { $names }さんとあなたはこの時間に予定があります
+calendar-everyone-free = この時間は全員空いています
+calendar-guests-and-you-free = { $names }さんとあなたはこの時間空いています
+calendar-guests-reading = カレンダーを読み込み中…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+       *[other] { $names }さんのカレンダーは表示できません。
+    }
+calendar-guests-unread = カレンダーを読み込めませんでした：{ $names }
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = ゲストの空き時間を見るには、{ $service }にもう一度サインインしてください。
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = 次の空き時間：{ $time }
+calendar-no-time-for-all = 今後2週間に全員が空いている時間はありません。
+calendar-put-at = この時間にする：{ $time }
 calendar-place = 場所またはリンク
 calendar-add-video = ビデオ会議のリンクを追加
 calendar-notes = メモ

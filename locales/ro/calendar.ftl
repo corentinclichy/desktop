@@ -179,6 +179,34 @@ calendar-remove-guest = Elimină { $name }
 calendar-nobody-by-that-name = Scrieți o adresă completă pentru a invita altă persoană.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Alegeți la cine vă referiți înainte de a invita.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } are deja ceva la ora aceea
+        [few] { $names } au deja ceva la ora aceea
+       *[other] { $names } au deja ceva la ora aceea
+    }
+calendar-guests-and-you-busy = { $names } și dumneavoastră aveți deja ceva la ora aceea
+calendar-everyone-free = Toată lumea este liberă la ora aceea
+calendar-guests-and-you-free = { $names } și dumneavoastră nu aveți nimic la ora aceea
+calendar-guests-reading = Se citesc calendarele…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Calendar care nu se vede: { $names }.
+        [few] Calendare care nu se văd: { $names }.
+       *[other] Calendare care nu se văd: { $names }.
+    }
+calendar-guests-unread = Calendar neîncărcat: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Conectați-vă din nou la { $service } pentru a vedea când sunt liberi invitații.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Următoarea oră liberă: { $time }
+calendar-no-time-for-all = Nicio oră nu se potrivește tuturor în următoarele două săptămâni.
+calendar-put-at = Mută la această oră: { $time }
 calendar-place = Loc sau link
 calendar-add-video = Adaugă un link video
 calendar-notes = Note

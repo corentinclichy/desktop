@@ -172,6 +172,31 @@ calendar-remove-guest = Fjern { $name }
 calendar-nobody-by-that-name = Skriv hele adressen for å invitere en ny person.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Velg først hvem du vil invitere.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] { $names } er opptatt da
+    }
+calendar-guests-and-you-busy = { $names } og du er opptatt da
+calendar-everyone-free = Alle er ledige da
+calendar-guests-and-you-free = { $names } og du er ledige da
+calendar-guests-reading = Leser kalendere…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Kalender ikke synlig: { $names }.
+       *[other] Kalendere ikke synlige: { $names }.
+    }
+calendar-guests-unread = Kalender ikke lastet inn: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Logg på { $service } igjen for å se når gjestene dine er ledige.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Neste ledige tid: { $time }
+calendar-no-time-for-all = Ingen tid passer for alle de neste to ukene.
+calendar-put-at = Legg til dette tidspunktet: { $time }
 calendar-place = Sted eller lenke
 calendar-add-video = Legg til en videolenke
 calendar-notes = Notater

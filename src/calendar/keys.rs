@@ -11,6 +11,8 @@ use super::*;
 
 /// The page has the keys: not a field, the form, or the sidebar.
 pub const PAGE: &str = "Calendar && !Sidebar && !TextInput && !CalendarForm";
+/// A button of the form has them, or a time offered beside it: a field moves on by itself.
+const BUTTON: &str = "CalendarForm && !TextInput";
 /// The sidebar has them, beside the page.
 const SIDE: &str = "Calendar && Sidebar && !TextInput";
 /// An email's invitation is answered with the keys of the card.
@@ -52,6 +54,8 @@ actions!(
         CalendarRename,
         SaveEvent,
         CloseForm,
+        FormNext,
+        FormPrev,
         ChoiceNext,
         ChoicePrev,
         ChoiceTake,
@@ -104,6 +108,8 @@ pub fn page_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("up", Prev, side),
         KeyBinding::new("enter", Confirm, side),
         KeyBinding::new("escape", CloseForm, form),
+        KeyBinding::new("tab", FormNext, Some(BUTTON)),
+        KeyBinding::new("shift-tab", FormPrev, Some(BUTTON)),
         KeyBinding::new("up", ChoicePrev, form),
         KeyBinding::new("down", ChoiceNext, form),
         KeyBinding::new("enter", ChoiceTake, form),
