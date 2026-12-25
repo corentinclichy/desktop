@@ -174,6 +174,11 @@ calendar-put-back-one = Lägg tillbaka { $a }
 calendar-put-back-two = Lägg tillbaka { $a } och { $b }
 calendar-put-back-three = Lägg tillbaka { $a }, { $b } och { $c }
 calendar-put-back-many = Lägg tillbaka alla { $n } gäster
+# The line of the guests who may come or not under the others'
+calendar-optional = Valfria
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Gör valfri
+calendar-make-required = Gör obligatorisk
 calendar-remove-guest = Ta bort { $name }
 calendar-nobody-by-that-name = Skriv hela adressen för att bjuda in någon ny.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -174,6 +174,11 @@ calendar-put-back-one = Recolocar { $a }
 calendar-put-back-two = Recolocar { $a } e { $b }
 calendar-put-back-three = Recolocar { $a }, { $b } e { $c }
 calendar-put-back-many = Recolocar os { $n } convidados
+# The line of the guests who may come or not under the others'
+calendar-optional = Opcionais
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Tornar opcional
+calendar-make-required = Tornar obrigatório
 calendar-remove-guest = Remover { $name }
 calendar-nobody-by-that-name = Digite um endereço completo para convidar outra pessoa.
 # Something was typed that is no address, with people it could mean listed under it.

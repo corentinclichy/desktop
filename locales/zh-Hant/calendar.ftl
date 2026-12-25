@@ -164,6 +164,11 @@ calendar-put-back-one = 重新加入{ $a }
 calendar-put-back-two = 重新加入{ $a }和{ $b }
 calendar-put-back-three = 重新加入{ $a }、{ $b }和{ $c }
 calendar-put-back-many = 重新加入全部 { $n } 位來賓
+# The line of the guests who may come or not under the others'
+calendar-optional = 非必要
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = 設為非必要
+calendar-make-required = 設為必要
 calendar-remove-guest = 移除 { $name }
 calendar-nobody-by-that-name = 若要邀請新的人，請輸入完整的電子郵件地址。
 # Something was typed that is no address, with people it could mean listed under it.

@@ -170,6 +170,11 @@ calendar-put-back-one = Geri ekle: { $a }
 calendar-put-back-two = Geri ekle: { $a } ve { $b }
 calendar-put-back-three = Geri ekle: { $a }, { $b } ve { $c }
 calendar-put-back-many = { $n } konuğu geri ekle
+# The line of the guests who may come or not under the others'
+calendar-optional = İsteğe bağlı
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = İsteğe bağlı yap
+calendar-make-required = Gerekli yap
 calendar-remove-guest = { $name } kişisini çıkar
 calendar-nobody-by-that-name = Yeni birini davet etmek için adresin tamamını yazın.
 # Something was typed that is no address, with people it could mean listed under it.

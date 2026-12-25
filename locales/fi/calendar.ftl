@@ -174,6 +174,11 @@ calendar-put-back-one = Lisää takaisin: { $a }
 calendar-put-back-two = Lisää takaisin: { $a } ja { $b }
 calendar-put-back-three = Lisää takaisin: { $a }, { $b } ja { $c }
 calendar-put-back-many = Lisää kaikki { $n } vierasta takaisin
+# The line of the guests who may come or not under the others'
+calendar-optional = Valinnaiset
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Muuta valinnaiseksi
+calendar-make-required = Muuta pakolliseksi
 calendar-remove-guest = Poista { $name }
 calendar-nobody-by-that-name = Kutsu uusi henkilö kirjoittamalla koko osoite.
 # Something was typed that is no address, with people it could mean listed under it.

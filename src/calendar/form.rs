@@ -71,12 +71,18 @@ pub struct Form {
     pub place: Where,
     title: Entity<TextInput>,
     person: Entity<TextInput>,
+    /// The same for those who may come or not (`optional`), and whether their line was
+    /// asked for.
+    optional_person: Entity<TextInput>,
+    pub optional_line: bool,
+    /// Which of the two was typed in last: who is suggested goes on its line.
+    types_optional: bool,
     room: Entity<TextInput>,
     /// `None` for notes of several lines, which the field cannot hold: they are kept as
     /// they are, in `kept_notes`.
     notes: Option<Entity<TextInput>>,
     kept_notes: String,
-    guests: Vec<Guest>,
+    pub guests: Vec<Guest>,
     suggested: Vec<Guest>,
     /// The suggestion the arrows are on.
     suggestion: usize,
@@ -171,10 +177,12 @@ impl Form {
         self.guests.iter().any(is_them)
     }
 
-    /// Adds someone, once. Nothing is sent for it.
+    /// Adds someone, once: written again on the other line, they go there. Nothing is sent.
     pub fn invite(&mut self, guest: Guest) {
-        if !self.has_guest(&guest.email) {
-            self.guests.push(guest);
+        let mut guests = self.guests.iter_mut();
+        match guests.find(|g| g.email.eq_ignore_ascii_case(&guest.email)) {
+            Some(known) => known.optional = guest.optional,
+            None => self.guests.push(guest),
         }
     }
 
@@ -270,10 +278,15 @@ impl Form {
     /// the button names too.
     fn invited(&self, cx: &App) -> Vec<Guest> {
         let mut guests = self.guests.clone();
-        let typed = self.person.read(cx).text();
-        let there = |guest: &Guest| guest.email.eq_ignore_ascii_case(typed.trim());
-        if mail::is_address(typed.trim()) && !guests.iter().any(there) {
-            guests.push(invited(&typed, ""));
+        for optional in [false, true] {
+            let typed = self.guest_input(optional).read(cx).text();
+            let there = |guest: &Guest| guest.email.eq_ignore_ascii_case(typed.trim());
+            if mail::is_address(typed.trim()) && !guests.iter().any(there) {
+                guests.push(Guest {
+                    optional,
+                    ..invited(&typed, "")
+                });
+            }
         }
         guests
     }
@@ -281,8 +294,22 @@ impl Form {
     /// Something typed for a guest is no address: nobody knows who is meant until they are
     /// picked.
     fn has_half_a_guest(&self, cx: &App) -> bool {
-        let typed = self.person.read(cx).text();
-        !typed.trim().is_empty() && !mail::is_address(typed.trim())
+        self.half_a_guest(cx).is_some()
+    }
+
+    fn half_a_guest(&self, cx: &App) -> Option<String> {
+        let typed = [&self.person, &self.optional_person].map(|field| field.read(cx).text());
+        typed
+            .into_iter()
+            .find(|typed| !typed.trim().is_empty() && !mail::is_address(typed.trim()))
+    }
+
+    /// Where a guest is typed: on the optional ones' line, or on the first.
+    pub fn guest_input(&self, optional: bool) -> &Entity<TextInput> {
+        match optional {
+            true => &self.optional_person,
+            false => &self.person,
+        }
     }
 
     /// Whole days, or hours: each as it was before the other.
@@ -534,6 +561,9 @@ impl Nimbra {
         };
         let title_field = field(|| t!("calendar-title"), cx);
         let person = field(|| t!("calendar-invite-people"), cx);
+        // Its line has its name in front of it.
+        let optional_person = field(SharedString::default, cx);
+        optional_person.update(cx, |input, _| input.set_label(t!("calendar-optional")));
         let room = field(|| t!("calendar-place"), cx);
         let notes = field(|| t!("calendar-notes"), cx);
         title_field.update(cx, |input, cx| {
@@ -553,7 +583,12 @@ impl Nimbra {
                 InputEvent::Changed => cx.notify(),
                 _ => {}
             }),
-            cx.subscribe(&person, |this, _, event, cx| this.guest_typed(event, cx)),
+            cx.subscribe(&person, |this, _, event, cx| {
+                this.guest_typed(false, event, cx)
+            }),
+            cx.subscribe(&optional_person, |this, _, event, cx| {
+                this.guest_typed(true, event, cx)
+            }),
             cx.subscribe(&room, |this, _, event, cx| {
                 if matches!(event, InputEvent::Enter) {
                     this.save_form_without_guests(cx)
@@ -571,6 +606,9 @@ impl Nimbra {
             place,
             title: title_field,
             person,
+            optional_person,
+            optional_line: false,
+            types_optional: false,
             room,
             notes: Some(notes),
             kept_notes: String::new(),
@@ -741,11 +779,7 @@ impl Nimbra {
         }
         let title = form.title_or_new(cx);
         let words = t!("calendar-put-away", title = title.as_ref());
-        let typed = if form.has_half_a_guest(cx) {
-            form.person.read(cx).text()
-        } else {
-            String::new()
-        };
+        let typed = form.half_a_guest(cx).unwrap_or_default();
         self.calendar.unsaved = Some(Unsaved {
             draft: Draft {
                 guests: form.invited(cx),
@@ -838,7 +872,7 @@ impl Nimbra {
             .collect()
     }
 
-    fn guest_typed(&mut self, event: &InputEvent, cx: &mut Context<Self>) {
+    fn guest_typed(&mut self, optional: bool, event: &InputEvent, cx: &mut Context<Self>) {
         let Some(form) = &mut self.calendar.form else {
             return;
         };
@@ -846,7 +880,8 @@ impl Nimbra {
             InputEvent::Changed => {
                 form.unknown = false;
                 form.suggestion = 0;
-                let typed = form.person.read(cx).text();
+                form.types_optional = optional;
+                let typed = form.guest_input(optional).read(cx).text();
                 // A comma ends an address, as it does in the composer.
                 let address = typed.trim_end_matches([',', ';']).trim();
                 if typed.ends_with([',', ';']) && mail::is_address(address) {
@@ -861,9 +896,14 @@ impl Nimbra {
                 form.suggestion = (form.suggestion + 1).min(form.suggested.len() - 1);
             }
             InputEvent::Up => form.suggestion = form.suggestion.saturating_sub(1),
-            InputEvent::Enter => return self.take_typed_guest(cx),
+            InputEvent::Enter => {
+                form.types_optional = optional;
+                return self.take_typed_guest(cx);
+            }
             InputEvent::BackspaceAtStart => {
-                form.guests.pop();
+                if let Some(last) = form.guests.iter().rposition(|g| g.optional == optional) {
+                    form.guests.remove(last);
+                }
             }
             _ => {}
         }
@@ -876,7 +916,7 @@ impl Nimbra {
         let Some(form) = &mut self.calendar.form else {
             return;
         };
-        let typed = form.person.read(cx).text();
+        let typed = form.guest_input(form.types_optional).read(cx).text();
         let guest = if mail::is_address(typed.trim()) {
             Some(invited(&typed, ""))
         } else {
@@ -898,8 +938,9 @@ impl Nimbra {
         form.suggested.clear();
         form.suggestion = 0;
         form.unknown = false;
-        form.invite(guest);
-        form.person
+        let optional = form.types_optional;
+        form.invite(Guest { optional, ..guest });
+        form.guest_input(optional)
             .update(cx, |input, cx| input.set(String::new(), 0, cx));
         cx.notify();
     }
@@ -2051,72 +2092,52 @@ impl Nimbra {
             .into_any_element()
     }
 
-    fn guest_field(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {
+    /// A guest in the field, and the button that takes them out.
+    pub(super) fn guest_chip(
+        &self,
+        t: &Theme,
+        i: usize,
+        guest: &Guest,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let hover = t.selected;
-        div()
-            .flex()
-            .flex_1()
-            .flex_wrap()
-            .min_w(dp(0.))
-            .items_center()
-            .gap(dp(4.))
-            .p(dp(3.))
-            .rounded(dp(8.))
-            .bg(t.surface)
-            .border_1()
-            .border_color(t.control_edge)
-            .children(form.guests.iter().enumerate().map(|(i, guest)| {
-                let name = if guest.name.is_empty() {
-                    guest.email.clone()
-                } else {
-                    guest.name.clone()
-                };
-                let label = t!("calendar-remove-guest", name = name.clone());
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(5.))
-                    .h(dp(24.))
-                    .pl(dp(3.))
-                    .pr(dp(2.))
-                    .max_w(dp(220.))
-                    .rounded(dp(7.))
-                    .bg(t.hover)
-                    .child(self.guest_face(guest, 18.))
-                    .child(div().min_w(dp(0.)).truncate().child(name))
-                    .child(
-                        div()
-                            .id(("calendar-guest-remove", i))
-                            .a11y_button(label)
-                            .flex()
-                            .flex_none()
-                            .items_center()
-                            .justify_center()
-                            .size(dp(18.))
-                            .rounded(dp(5.))
-                            .cursor_pointer()
-                            .hover(move |s| s.bg(hover))
-                            .child(icon("x", 11., t.text2))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                cx.stop_propagation();
-                                if let Some(form) = &mut this.calendar.form
-                                    && i < form.guests.len()
-                                {
-                                    form.guests.remove(i);
-                                }
-                                cx.notify();
-                            })),
-                    )
+        let name = name_of(guest);
+        let label = t!("calendar-remove-guest", name = name.clone());
+        let remove = move |this: &mut Self, cx: &mut Context<Self>| {
+            if let Some(form) = &mut this.calendar.form
+                && i < form.guests.len()
+            {
+                form.guests.remove(i);
+            }
+            cx.notify();
+        };
+        chip(t, self.guest_face(guest, 18.), &name)
+            .id(("calendar-guest", i))
+            .debug_selector(move || format!("calendar-guest-{i}"))
+            .on_key_down(cx.listener(move |this, event: &gpui::KeyDownEvent, _, cx| {
+                if ["backspace", "delete"].contains(&event.keystroke.key.as_str()) {
+                    cx.stop_propagation();
+                    this.focus_form_guests(cx);
+                    remove(this, cx);
+                }
             }))
             .child(
                 div()
+                    .id(("calendar-guest-remove", i))
+                    .a11y_button(label)
                     .flex()
-                    .flex_1()
+                    .flex_none()
                     .items_center()
-                    .min_w(dp(110.))
-                    .h(dp(24.))
-                    .px(dp(6.))
-                    .child(form.person.clone()),
+                    .justify_center()
+                    .size(dp(18.))
+                    .rounded(dp(5.))
+                    .cursor_pointer()
+                    .hover(move |s| s.bg(hover))
+                    .child(icon("x", 11., t.text2))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        remove(this, cx);
+                    })),
             )
     }
 
@@ -2144,11 +2165,7 @@ impl Nimbra {
                 .children(unknown)
                 .children(form.suggested.iter().enumerate().map(|(i, guest)| {
                     let picked = guest.clone();
-                    let name = if guest.name.is_empty() {
-                        guest.email.clone()
-                    } else {
-                        guest.name.clone()
-                    };
+                    let name = name_of(guest);
                     div()
                         .id(("calendar-suggestion", i))
                         .a11y_button(name.clone())
@@ -2218,6 +2235,33 @@ fn starts_account(calendars: &[Calendar]) -> Vec<bool> {
     let first =
         |(i, calendar): (usize, &Calendar)| i == 0 || calendars[i - 1].account != calendar.account;
     calendars.iter().enumerate().map(first).collect()
+}
+
+/// What a guest is called: their name, else their address.
+pub fn name_of(guest: &Guest) -> String {
+    match guest.name.is_empty() {
+        true => guest.email.clone(),
+        false => guest.name.clone(),
+    }
+}
+
+/// A guest's face and name, without what can be done to them.
+pub fn chip(t: &Theme, face: AnyElement, name: &str) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap(dp(5.))
+        .h(dp(24.))
+        .pl(dp(2.))
+        .pr(dp(1.))
+        .max_w(dp(220.))
+        .rounded(dp(7.))
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .bg(t.hover)
+        .text_color(t.text)
+        .child(face)
+        .child(div().min_w(dp(0.)).truncate().child(name.to_string()))
 }
 
 fn invited(email: &str, name: &str) -> Guest {

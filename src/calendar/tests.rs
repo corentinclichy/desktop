@@ -50,7 +50,12 @@ fn shown(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> Vec<String> {
 }
 
 /// What the sample's provider has: what was told to it.
-fn told(nimbra: &Entity<Nimbra>, cx: &mut Cx, account: &str, calendar: &str) -> Vec<Event> {
+pub(super) fn told(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut Cx,
+    account: &str,
+    calendar: &str,
+) -> Vec<Event> {
     nimbra.read_with(cx, |n, _| {
         let around = |days| Utc::now() + chrono::Duration::days(days);
         let provider = &n.calendar.sync.provider(account).expect("read already");

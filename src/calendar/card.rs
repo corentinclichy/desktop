@@ -856,7 +856,8 @@ impl Nimbra {
         let organizer = event.organizer.as_ref();
         let is_organizer =
             |guest: &Guest| organizer.is_some_and(|o| o.email.eq_ignore_ascii_case(&guest.email));
-        let guests: Vec<&Guest> = event.guests.iter().filter(|g| !is_organizer(g)).collect();
+        let mut guests: Vec<&Guest> = event.guests.iter().filter(|g| !is_organizer(g)).collect();
+        guests.sort_by_key(|guest| guest.optional);
         let others = guests.len() + usize::from(organizer.is_some());
         let yes = guests.iter().filter(|g| g.answer == Answer::Yes).count()
             + usize::from(organizer.is_some());
@@ -865,11 +866,7 @@ impl Nimbra {
             .filter(|g| g.answer == Answer::Waiting)
             .count();
         let row = |guest: &Guest, said: SharedString, ink: Hsla| {
-            let name = if guest.name.is_empty() {
-                guest.email.clone()
-            } else {
-                guest.name.clone()
-            };
+            let name = form::name_of(guest);
             div()
                 .flex()
                 .items_center()
@@ -901,9 +898,13 @@ impl Nimbra {
                 .flex_col()
                 .child(div().mb(dp(4.)).child(count))
                 .children(organizer.map(|who| row(who, t!("calendar-organizer"), t.text2)))
-                .children(guests.iter().take(NAMED).map(|guest| {
+                .children(guests.iter().take(NAMED).enumerate().map(|(i, guest)| {
                     let (said, ink) = answered(guest);
-                    row(guest, said, ink)
+                    let is_first = guest.optional && (i == 0 || !guests[i - 1].optional);
+                    let head = meta(t!("calendar-optional"), t.text2).pt(dp(6.)).pb(dp(2.));
+                    div()
+                        .children(is_first.then_some(head))
+                        .child(row(guest, said, ink))
                 }))
                 .when(left > 0, |d| {
                     d.child(meta(t!("calendar-more", n = left), t.text2).mt(dp(4.)))

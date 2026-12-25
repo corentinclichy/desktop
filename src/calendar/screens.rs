@@ -56,6 +56,15 @@ impl Nimbra {
                 self.calendar.card = self.sample_key(("mira", "launch"));
                 self.duplicate_open_event(cx);
             }
+            // One of its guests may come or not.
+            "calendar-form-optional" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                let form = self.calendar.form.as_mut();
+                if let Some(guest) = form.and_then(|form| form.guests.last_mut()) {
+                    guest.optional = true;
+                }
+            }
             "calendar-form-color" => {
                 self.new_event(cx);
                 self.fill_sample_form(cx);

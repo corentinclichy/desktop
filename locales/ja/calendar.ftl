@@ -164,6 +164,11 @@ calendar-put-back-one = { $a }さんを戻す
 calendar-put-back-two = { $a }さん、{ $b }さんを戻す
 calendar-put-back-three = { $a }さん、{ $b }さん、{ $c }さんを戻す
 calendar-put-back-many = ゲスト { $n } 人を戻す
+# The line of the guests who may come or not under the others'
+calendar-optional = 任意
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = 任意参加にする
+calendar-make-required = 必須参加にする
 calendar-remove-guest = { $name }さんを外す
 calendar-nobody-by-that-name = 新しい人を招待するには、メールアドレス全体を入力してください。
 # Something was typed that is no address, with people it could mean listed under it.

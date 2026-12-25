@@ -172,6 +172,11 @@ calendar-put-back-one = Remettre { $a }
 calendar-put-back-two = Remettre { $a } et { $b }
 calendar-put-back-three = Remettre { $a }, { $b } et { $c }
 calendar-put-back-many = Remettre les { $n } invités
+# The line of the guests who may come or not under the others'
+calendar-optional = Facultatifs
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Passer en facultatif
+calendar-make-required = Passer en attendu
 calendar-remove-guest = Retirer { $name }
 calendar-nobody-by-that-name = Saisissez une adresse complète pour inviter quelqu’un de nouveau.
 # Something was typed that is no address, with people it could mean listed under it.

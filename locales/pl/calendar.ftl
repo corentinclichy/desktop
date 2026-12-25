@@ -188,6 +188,11 @@ calendar-put-back-one = Przywróć: { $a }
 calendar-put-back-two = Przywróć: { $a } i { $b }
 calendar-put-back-three = Przywróć: { $a }, { $b } i { $c }
 calendar-put-back-many = Przywróć wszystkich gości ({ $n })
+# The line of the guests who may come or not under the others'
+calendar-optional = Opcjonalni
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Oznacz jako opcjonalne
+calendar-make-required = Oznacz jako wymagane
 calendar-remove-guest = Usuń: { $name }
 calendar-nobody-by-that-name = Aby zaprosić kogoś nowego, wpisz pełny adres.
 # Something was typed that is no address, with people it could mean listed under it.

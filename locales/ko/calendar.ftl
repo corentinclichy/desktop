@@ -164,6 +164,11 @@ calendar-put-back-one = 다시 추가: { $a }
 calendar-put-back-two = 다시 추가: { $a }, { $b }
 calendar-put-back-three = 다시 추가: { $a }, { $b }, { $c }
 calendar-put-back-many = 참석자 { $n }명 다시 추가
+# The line of the guests who may come or not under the others'
+calendar-optional = 선택
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = 선택 참석으로 변경
+calendar-make-required = 필수 참석으로 변경
 calendar-remove-guest = { $name }님 제외
 calendar-nobody-by-that-name = 새로운 사람을 초대하려면 이메일 주소 전체를 입력하십시오.
 # Something was typed that is no address, with people it could mean listed under it.

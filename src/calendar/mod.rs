@@ -38,6 +38,7 @@ mod keys;
 mod layout;
 mod manage;
 mod names;
+mod optional;
 mod outbox;
 mod page;
 mod panel;

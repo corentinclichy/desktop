@@ -175,6 +175,11 @@ calendar-put-back-one = Επαναφορά: { $a }
 calendar-put-back-two = Επαναφορά: { $a } και { $b }
 calendar-put-back-three = Επαναφορά: { $a }, { $b } και { $c }
 calendar-put-back-many = Επαναφορά και των { $n } καλεσμένων
+# The line of the guests who may come or not under the others'
+calendar-optional = Προαιρετικοί
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Ορισμός ως προαιρετικού
+calendar-make-required = Ορισμός ως απαραίτητου
 calendar-remove-guest = Αφαίρεση: { $name }
 calendar-nobody-by-that-name = Πληκτρολογήστε μια ολόκληρη διεύθυνση για να προσκαλέσετε ένα νέο άτομο.
 # Something was typed that is no address, with people it could mean listed under it.

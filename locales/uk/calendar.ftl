@@ -188,6 +188,11 @@ calendar-put-back-one = Повернути: { $a }
 calendar-put-back-two = Повернути: { $a } і { $b }
 calendar-put-back-three = Повернути: { $a }, { $b } і { $c }
 calendar-put-back-many = Повернути всіх гостей ({ $n })
+# The line of the guests who may come or not under the others'
+calendar-optional = Необов’язкові
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Зробити необов’язковим
+calendar-make-required = Зробити обов’язковим
 calendar-remove-guest = Вилучити: { $name }
 calendar-nobody-by-that-name = Щоб запросити когось нового, введіть адресу повністю.
 # Something was typed that is no address, with people it could mean listed under it.

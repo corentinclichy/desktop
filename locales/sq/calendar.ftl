@@ -174,6 +174,11 @@ calendar-put-back-one = Rikthe: { $a }
 calendar-put-back-two = Rikthe: { $a } dhe { $b }
 calendar-put-back-three = Rikthe: { $a }, { $b } dhe { $c }
 calendar-put-back-many = Rikthe të { $n } të ftuarit
+# The line of the guests who may come or not under the others'
+calendar-optional = Opsionalë
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Bëje opsional
+calendar-make-required = Bëje të domosdoshëm
 calendar-remove-guest = Hiq { $name }
 calendar-nobody-by-that-name = Shkruani një adresë të plotë për të ftuar dikë të ri.
 # Something was typed that is no address, with people it could mean listed under it.

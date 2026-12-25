@@ -188,6 +188,11 @@ calendar-put-back-one = Vrátit: { $a }
 calendar-put-back-two = Vrátit: { $a } a { $b }
 calendar-put-back-three = Vrátit: { $a }, { $b } a { $c }
 calendar-put-back-many = Vrátit všechny hosty ({ $n })
+# The line of the guests who may come or not under the others'
+calendar-optional = Nepovinní
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Nastavit jako nepovinné
+calendar-make-required = Nastavit jako povinné
 calendar-remove-guest = Odebrat: { $name }
 calendar-nobody-by-that-name = Chceš-li pozvat někoho nového, zadej celou adresu.
 # Something was typed that is no address, with people it could mean listed under it.

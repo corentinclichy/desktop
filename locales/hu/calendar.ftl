@@ -170,6 +170,11 @@ calendar-put-back-one = Visszatétel: { $a }
 calendar-put-back-two = Visszatétel: { $a } és { $b }
 calendar-put-back-three = Visszatétel: { $a }, { $b } és { $c }
 calendar-put-back-many = Mind a(z) { $n } vendég visszatétele
+# The line of the guests who may come or not under the others'
+calendar-optional = Nem kötelező
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Legyen nem kötelező
+calendar-make-required = Legyen kötelező
 calendar-remove-guest = { $name } eltávolítása
 calendar-nobody-by-that-name = Új személy meghívásához írjon be egy teljes e-mail-címet.
 # Something was typed that is no address, with people it could mean listed under it.

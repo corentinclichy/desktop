@@ -178,6 +178,11 @@ calendar-put-back-one = Rimetti { $a }
 calendar-put-back-two = Rimetti { $a } e { $b }
 calendar-put-back-three = Rimetti { $a }, { $b } e { $c }
 calendar-put-back-many = Rimetti tutti i { $n } invitati
+# The line of the guests who may come or not under the others'
+calendar-optional = Facoltativi
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Rendi facoltativo
+calendar-make-required = Rendi necessario
 calendar-remove-guest = Rimuovi { $name }
 calendar-nobody-by-that-name = Scrivi un indirizzo completo per invitare un’altra persona.
 # Something was typed that is no address, with people it could mean listed under it.

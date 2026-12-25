@@ -174,6 +174,11 @@ calendar-put-back-one = Sæt { $a } på igen
 calendar-put-back-two = Sæt { $a } og { $b } på igen
 calendar-put-back-three = Sæt { $a }, { $b } og { $c } på igen
 calendar-put-back-many = Sæt alle { $n } gæster på igen
+# The line of the guests who may come or not under the others'
+calendar-optional = Valgfri
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Gør valgfri
+calendar-make-required = Gør påkrævet
 calendar-remove-guest = Fjern { $name }
 calendar-nobody-by-that-name = Skriv hele adressen for at invitere en ny person.
 # Something was typed that is no address, with people it could mean listed under it.

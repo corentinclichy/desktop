@@ -174,6 +174,11 @@ calendar-put-back-one = { $a } wieder einladen
 calendar-put-back-two = { $a } und { $b } wieder einladen
 calendar-put-back-three = { $a }, { $b } und { $c } wieder einladen
 calendar-put-back-many = Alle { $n } Gäste wieder einladen
+# The line of the guests who may come or not under the others'
+calendar-optional = Optional
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Als optional einladen
+calendar-make-required = Als erforderlich einladen
 calendar-remove-guest = { $name } entfernen
 calendar-nobody-by-that-name = Gib eine vollständige Adresse ein, um jemand Neues einzuladen.
 # Something was typed that is no address, with people it could mean listed under it.

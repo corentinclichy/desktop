@@ -181,6 +181,11 @@ calendar-put-back-one = Pune înapoi: { $a }
 calendar-put-back-two = Pune înapoi: { $a } și { $b }
 calendar-put-back-three = Pune înapoi: { $a }, { $b } și { $c }
 calendar-put-back-many = Pune înapoi toți cei { $n } invitați
+# The line of the guests who may come or not under the others'
+calendar-optional = Opționali
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Fă opțional
+calendar-make-required = Fă obligatoriu
 calendar-remove-guest = Elimină { $name }
 calendar-nobody-by-that-name = Scrieți o adresă completă pentru a invita altă persoană.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -457,6 +457,14 @@ impl Sketch {
         self
     }
 
+    /// Of its guests, who may come or not.
+    fn optional(mut self, who: (&str, &str)) -> Self {
+        for guest in &mut self.event.guests {
+            guest.optional |= guest.email == who.1;
+        }
+        self
+    }
+
     fn color(mut self, color: u32) -> Self {
         self.event.color = Some(color);
         self
@@ -526,6 +534,7 @@ fn events(now: DateTime<Local>) -> Vec<Event> {
             .place("Studio B")
             .invited_by(ELENA, Waiting)
             .guests(&[(ANA, Yes), (JONAH, Waiting), (SOFIA, Yes), (TOM, Waiting)])
+            .optional(TOM)
             .uid("design-crit-sample@nimbra.me"),
         sketch(WORK, "mira", "pricing-review", "Pricing review")
             .at(2, 14.5, 15.)

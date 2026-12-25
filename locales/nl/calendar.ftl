@@ -174,6 +174,11 @@ calendar-put-back-one = { $a } terugzetten
 calendar-put-back-two = { $a } en { $b } terugzetten
 calendar-put-back-three = { $a }, { $b } en { $c } terugzetten
 calendar-put-back-many = Alle { $n } gasten terugzetten
+# The line of the guests who may come or not under the others'
+calendar-optional = Optioneel
+# Pressing a guest does it: it goes to the other line.
+calendar-make-optional = Optioneel maken
+calendar-make-required = Verplicht maken
 calendar-remove-guest = Verwijder { $name }
 calendar-nobody-by-that-name = Typ een volledig adres om iemand anders uit te nodigen.
 # Something was typed that is no address, with people it could mean listed under it.
