@@ -213,6 +213,8 @@ calendar-no-time-for-all = No time suits everyone in the next two weeks.
 calendar-put-at = Put it on { $time }
 calendar-place = Place or link
 calendar-add-video = Add a video link
+calendar-stay-available = Stay available
+calendar-private = Private
 # What the guests of an event read about it, a field of several lines.
 calendar-description = Description
 # On an event’s card, under the start of a long description: shows the rest of it.

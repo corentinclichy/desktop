@@ -6086,6 +6086,10 @@ impl Nimbra {
             .adds_to_calendar()
             .then(|| (vec![of_file.clone()], m.clone()));
         let joinable = event.link.is_some();
+        let follow = match event.is_call() {
+            true => t!("reading-event-join"),
+            false => t!("actions-menu-open-link"),
+        };
         let page = div()
             .flex()
             .items_start()
@@ -6200,12 +6204,12 @@ impl Nimbra {
                                     button(
                                         t,
                                         ButtonKind::Secondary,
-                                        &t!("reading-event-join"),
+                                        &follow,
                                         None,
                                     )
                                     .id(("event-join", i))
                                     .reader_stop(self.key_stop(("event-join", i), cx), 9., t.violet)
-                                    .a11y_button(t!("reading-event-join"))
+                                    .a11y_button(follow.clone())
                                     .aria_description(link.clone())
                                     .press_soft()
                                     // Where it goes, before it is followed.

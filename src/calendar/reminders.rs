@@ -128,8 +128,6 @@ fn meetings<'a>(
     });
     let mut seen = HashSet::new();
     found.retain(|(id, _)| seen.insert(id.clone()));
-    // A whole day holds no time, as a rule: it is free, and its reminder is meant all the same.
-    found.retain(|(_, event)| !event.free || event.start.is_day());
     found
 }
 
@@ -331,7 +329,8 @@ mod tests {
             free: true,
             ..review()
         };
-        assert_eq!(told(vec![free], &[now]), [0]);
+        // To stay available is no reason to miss the reminder that was chosen.
+        assert_eq!(told(vec![free], &[now]), [1]);
     }
 
     #[test]

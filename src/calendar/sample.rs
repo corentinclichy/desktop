@@ -227,6 +227,8 @@ fn written(event: Event, draft: &Draft) -> Event {
         guests: draft.guests.clone(),
         reminder: draft.reminder,
         color: draft.color,
+        free: draft.free,
+        marked_private: draft.marked_private,
         ..event
     }
 }
@@ -389,13 +391,8 @@ impl Provider for Sample {
         })
     }
 
-    fn copy(&self, event: &Event, calendar: &str, draft: &Draft) -> Result<Event> {
-        let made = self.create(calendar, draft)?;
-        self.change(|events| {
-            let copy = events.iter_mut().find(|e| e.id == made.id).ok_or(Gone)?;
-            copy.free = event.free;
-            Ok(copy.clone())
-        })
+    fn copy(&self, _: &Event, calendar: &str, draft: &Draft) -> Result<Event> {
+        self.create(calendar, draft)
     }
 
     /// The colleagues' hours are those of `hours_taken`; anyone else's are not seen.
@@ -465,6 +462,7 @@ fn calendars() -> Vec<Calendar> {
         },
         own_reminders: account != HOME,
         deletable: !primary,
+        keeps_private: true,
     };
     let holidays = Calendar {
         writable: false,
@@ -553,6 +551,9 @@ fn blank(account: &str, calendar: &str, id: &str) -> Event {
         answer: None,
         free: false,
         private: false,
+        marked_private: false,
+        can_set_free: true,
+        can_set_private: true,
         reminder: None,
         color: None,
     }

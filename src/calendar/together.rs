@@ -619,7 +619,10 @@ impl Nimbra {
         let end = nimbra_core::calendar::When::At(time.1.to_utc());
         let clashes = self.calendar.book.clashes(form.event(), start, end);
         let met = clashes.first().copied();
-        let knows = self.knows_calendar_between(time);
+        // One that leaves the user available meets nothing, which does not make them free.
+        let is_met_free = met.is_some() && form.is_free();
+        let met = met.filter(|_| !is_met_free);
+        let knows = self.knows_calendar_between(time) && !is_met_free;
         // The dot, hollow when something is not known.
         let (sure, unsure) = (Some(t.mint), None);
         let line: Option<(Option<Hsla>, SharedString, Option<String>)> = if !busy.is_empty() {

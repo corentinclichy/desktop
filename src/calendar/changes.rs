@@ -463,6 +463,12 @@ pub fn written_over(draft: &Draft, before: &Event, now: &Event) -> Draft {
         color: pick(&draft.color, &was.color, &is.color),
         repeat: draft.repeat.clone(),
         was: draft.was.clone(),
+        free: pick(&draft.free, &was.free, &is.free),
+        marked_private: pick(
+            &draft.marked_private,
+            &was.marked_private,
+            &is.marked_private,
+        ),
         ..is
     }
 }
@@ -630,8 +636,11 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
         mine: true,
         can_change: true,
         answer: None,
-        free: draft.start.is_day(),
+        free: false,
         private: false,
+        marked_private: false,
+        can_set_free: true,
+        can_set_private: true,
         reminder: None,
         color: None,
     };
@@ -731,6 +740,8 @@ pub fn rewritten(event: &Event, draft: &Draft) -> Event {
         guests: draft.guests.clone(),
         reminder: draft.reminder,
         color: draft.color,
+        free: draft.free,
+        marked_private: draft.marked_private,
         ..event.clone()
     }
 }

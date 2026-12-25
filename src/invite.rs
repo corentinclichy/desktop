@@ -35,6 +35,14 @@ pub struct Event {
     pub cancelled: bool,
 }
 
+impl Event {
+    /// Its link goes to a video call, and not to a ticket or a page about it.
+    pub fn is_call(&self) -> bool {
+        let to = self.link.as_deref().map(str::trim);
+        to.is_some_and(|link| meeting_link(link).is_some_and(|call| link.starts_with(&call)))
+    }
+}
+
 /// How an event comes back, as far as a new one can be made the same.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Comes {
@@ -904,6 +912,9 @@ BEGIN:VEVENT\nUID:w\nSUMMARY:Weekly (moved)\nRECURRENCE-ID:20261208T100000Z\nDTS
         let e = &events(ics)[0];
         assert_eq!(e.location, None);
         assert_eq!(e.link.as_deref(), Some("https://zoom.us/j/123"));
+        assert!(e.is_call());
+        let ticket = "BEGIN:VEVENT\nUID:1\nDTSTART:20261224T100000Z\nURL:https://rail.example.com/?u=https://zoom.us/j/1\nEND:VEVENT";
+        assert!(events(ticket)[0].link.is_some() && !events(ticket)[0].is_call());
         let teams = "BEGIN:VEVENT\nUID:1\nDTSTART:20261224T100000Z\nDESCRIPTION:See https://example.com/agenda \
 and join at https://teams.microsoft.com/l/meetup-join/xyz\nEND:VEVENT";
         assert_eq!(

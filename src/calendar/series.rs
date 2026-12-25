@@ -124,7 +124,8 @@ impl Nimbra {
         // Another way to repeat is never for this time alone: even with one answer, what comes
         // of it is said first.
         let is_anew = matches!(draft.was, Some(Repeats::Series(_)));
-        if offered.is_empty() || (offered.len() < 2 && !is_anew) {
+        // So are all of them, when they are the only answer.
+        if offered.is_empty() || (offered == [Times::This] && !is_anew) {
             return false;
         }
         if self.asked_in_form(cx).is_some() {
