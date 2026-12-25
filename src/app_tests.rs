@@ -3671,7 +3671,7 @@ fn a_reply_closed_to_keep_shows_as_its_draft_at_once_until_the_server_lists_it()
 }
 
 #[test]
-fn a_reply_whose_draft_is_not_saved_goes_from_its_conversation_and_comes_back_to_say_so() {
+fn a_reply_whose_draft_cannot_reach_the_server_stays_in_its_conversation_kept_locally() {
     let fake = Fake::new("me@example.com");
     fake.add_message("t1", "m1", &["INBOX"], 1_000);
     let mut app = gpui::TestAppContext::single();
@@ -3679,10 +3679,12 @@ fn a_reply_whose_draft_is_not_saved_goes_from_its_conversation_and_comes_back_to
     let shown = reply_kept(&fake, &nimbra, false, true, cx);
     assert!(on_its_way(&shown), "shown from Close: {shown:?}");
     cx.run_until_parked();
-    assert_eq!(shown_in_t1(&nimbra, cx), ["m1"], "not saved");
+    // Kept on this computer (`local_drafts_tests`): still its draft in the conversation,
+    // and not back on screen with an error.
+    assert!(on_its_way(&shown_in_t1(&nimbra, cx)), "still shown");
     nimbra.read_with(cx, |n, _| {
-        let composer = n.compose.as_ref().expect("back on screen");
-        assert!(composer.error.is_some(), "saying why");
+        assert!(n.compose.is_none(), "stays closed");
+        assert_eq!(n.local_waiting(), 1);
     });
 }
 

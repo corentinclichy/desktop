@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### New
+
+- **Drafts are kept on your computer while the server can't be reached.** Closing a draft with no connection, or when the server didn't answer, put it back on screen with an error. It now stays closed and shows in Drafts, and in its conversation if it is a reply, with a struck-through cloud. You can open, edit, send or delete it as usual, quitting doesn't lose it, and Nimbra saves it to your account once the server answers. Thanks, [kwinchester531](https://github.com/kwinchester531).
+
 ### Changed
 
 - **Settings says where your Archive folder went.** On IMAP and Microsoft accounts, the folder used for Archive shows as Done in the sidebar and leaves the Folders list, which looked as if it was missing. Settings › Accounts › Mailbox behaviors now says so under Archive.

@@ -78,6 +78,8 @@ pub(crate) use composer::pill_bindings as compose_pill_bindings;
 use composer::*;
 pub(crate) use labels::sheet_bindings as label_sheet_bindings;
 
+#[path = "local_drafts.rs"]
+mod local_drafts;
 #[path = "outgoing.rs"]
 mod outgoing;
 
@@ -234,6 +236,9 @@ mod first_sync_tests;
 #[cfg(test)]
 #[path = "kept_rows_tests.rs"]
 mod kept_rows_tests;
+#[cfg(test)]
+#[path = "local_drafts_tests.rs"]
+mod local_drafts_tests;
 #[cfg(test)]
 #[path = "mail_safety_tests.rs"]
 mod mail_safety_tests;
@@ -1197,6 +1202,12 @@ pub struct Nimbra {
     /// until Drafts is listed again, by row id: Edit draft on such a row brings its
     /// composer back, as Gmail does not know the row's id.
     closed_drafts: Vec<(String, Composer)>,
+    /// The closed drafts kept on this computer that their server has not taken yet.
+    local_drafts: Vec<local_drafts::LocalDraft>,
+    /// Those being saved at this moment, and whether each was deleted meanwhile.
+    local_asked: Vec<(Arc<Job>, bool)>,
+    /// The open ones are saved again on a timer (`retry_local_later`).
+    local_retrying: bool,
     /// The message the last one opened here took the place of, while Undo can bring it
     /// back (`replace_compose`).
     replaced: Option<composer::Replaced>,
@@ -2730,6 +2741,9 @@ impl Nimbra {
             drafts_fetching: Default::default(),
             draft_wanted: None,
             closed_drafts: Vec::new(),
+            local_drafts: Vec::new(),
+            local_asked: Vec::new(),
+            local_retrying: false,
             replaced: None,
             hidden_drafts: HashMap::new(),
             sent_drafts: HashSet::new(),

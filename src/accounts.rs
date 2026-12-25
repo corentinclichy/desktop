@@ -2263,6 +2263,8 @@ impl Nimbra {
         for kept in self.cache.values_mut() {
             kept.retain(others);
         }
+        // On disk still: turned on again, its store gives them back (`Job::left_behind`).
+        self.let_go_locals(account);
         self.pending.forget_account(account);
         self.pruned.retain(|(_, of), _| of != account);
         let message = self.undo_message.take_if(|((_, of), _)| of == account);
