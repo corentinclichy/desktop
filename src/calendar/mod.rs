@@ -86,9 +86,9 @@ pub(super) struct CalendarState {
     solving: Option<Solving>,
     /// Where a click would put the meeting being moved: the half hour under the pointer.
     aimed: Option<DateTime<Local>>,
-    /// Writing help is at work on the message of `solving`.
-    writing: Option<Task<()>>,
-    /// The field the message of `solving` is written in, while it is.
+    /// The messages of `solving` that writing help is at work on.
+    writing: Vec<ask::Writing>,
+    /// The field one message of `solving` is written in, while it is.
     message: Option<ask::Message>,
     drag: Option<grid::Drag>,
     asked: Vec<Asked>,
@@ -142,7 +142,7 @@ impl CalendarState {
             form: None,
             solving: None,
             aimed: None,
-            writing: None,
+            writing: Vec::new(),
             message: None,
             drag: None,
             asked: Vec::new(),
@@ -209,7 +209,7 @@ impl CalendarState {
         self.solving = None;
         self.aimed = None;
         self.message = None;
-        self.writing = None;
+        self.writing.clear();
     }
 
     /// Puts away what is open over the days left behind, but for an event being written.

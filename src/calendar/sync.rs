@@ -94,7 +94,15 @@ pub struct Sync {
     line: Arc<Line>,
     /// Accounts removed here that were not told everything yet: forgotten once they are.
     parting: HashMap<String, Reach>,
+    /// Emails to the guests of an event that moves, until its provider has moved it.
+    notes: Vec<(u64, Note)>,
     watching: bool,
+}
+
+/// An email that goes once the event it is about has moved, and not if it does not.
+pub struct Note {
+    pub about: EventKey,
+    pub mail: Arc<Job>,
 }
 
 impl Sync {
@@ -111,6 +119,11 @@ impl Sync {
         self.read_at
             .get(&(account.to_string(), month))
             .is_none_or(|at| at.elapsed() >= most)
+    }
+
+    #[cfg(test)]
+    pub fn is_without_notes(&self) -> bool {
+        self.notes.is_empty()
     }
 
     #[cfg(test)]
@@ -531,6 +544,7 @@ impl Nimbra {
         {
             calendar.solving = None;
             calendar.message = None;
+            calendar.writing.clear();
         }
     }
 
@@ -566,6 +580,8 @@ impl Nimbra {
         let hold = crate::outbox::undo_delay(self.settings.undo_send);
         let serial = self.calendar.sync.next_serial();
         self.calendar.sync.done += 1;
+        let notes = done.notes.into_iter().map(|note| (serial, note));
+        self.calendar.sync.notes.extend(notes);
         self.calendar.sync.outbox.push(Entry {
             serial,
             label: done.label,
@@ -682,16 +698,37 @@ impl Nimbra {
         for serial in again {
             self.await_calendar_change(serial, hold, cx);
         }
-        if let Some(job) = undone.mail
-            && let Some(at) = self.sends.iter().position(|j| Arc::ptr_eq(j, &job))
-        {
-            self.sends.remove(at).forget();
+        let notes = self.take_notes(|serial, _| serial == undone.serial);
+        for job in undone.mail.into_iter().chain(notes) {
+            self.forget_calendar_mail(&job);
         }
         self.rebuild_calendar_book();
         self.close_undo(cx);
         self.offer_calendar_undo(cx);
         cx.notify();
         true
+    }
+
+    /// Takes out the emails to guests that are `wanted`, by what they were done with and are
+    /// about.
+    fn take_notes(&mut self, wanted: impl Fn(u64, &EventKey) -> bool) -> Vec<Arc<Job>> {
+        let notes = &mut self.calendar.sync.notes;
+        let taken = notes.extract_if(.., |(serial, note)| wanted(*serial, &note.about));
+        taken.map(|(_, note)| note.mail).collect()
+    }
+
+    /// An email that was to go with a change does not.
+    fn forget_calendar_mail(&mut self, job: &Arc<Job>) {
+        if let Some(at) = self.sends.iter().position(|j| Arc::ptr_eq(j, job)) {
+            self.sends.remove(at).forget();
+        }
+    }
+
+    /// `changes` were not made: their guests are not written to of them.
+    fn forget_notes_of(&mut self, changes: &[Change]) {
+        for job in self.take_notes(|_, about| changes.iter().any(|change| change.is_of(about))) {
+            self.forget_calendar_mail(&job);
+        }
     }
 
     /// The time to undo something is over.
@@ -740,6 +777,7 @@ impl Nimbra {
             self.calendar.asked.push(asked);
             self.save_asked();
         }
+        self.forget_notes_of(&ended.undone);
         self.tell_calendar(ended.ready, cx);
         self.forget_parting_calendars(cx);
         self.rebuild_calendar_book();
@@ -813,6 +851,31 @@ impl Nimbra {
 
     /// The providers were told: what they did is known now, and the rest was not done.
     fn calendar_told(&mut self, told: Told, cx: &mut Context<Self>) {
+        // Moved, its guests get the email written to them; deleted since, they do not.
+        let moved = |about: &EventKey| {
+            let mut done = told.done.iter().filter(|(change, _)| change.is_of(about));
+            done.any(|(change, _)| !matches!(change, Change::Delete { .. }))
+        };
+        let notes = self.take_notes(|serial, about| serial <= told.serial && moved(about));
+        for job in notes {
+            // Its account may have gone meanwhile, and its mail with it.
+            if self.sends.iter().any(|j| Arc::ptr_eq(j, &job)) {
+                self.send_job(job, cx);
+            }
+        }
+        let settled: Vec<Change> = told
+            .done
+            .iter()
+            .map(|(change, _)| change)
+            .chain(told.failed.iter().map(|failed| &failed.0))
+            .chain(&told.left)
+            .cloned()
+            .collect();
+        for job in self.take_notes(|serial, about| {
+            serial <= told.serial && settled.iter().any(|change| change.is_of(about))
+        }) {
+            self.forget_calendar_mail(&job);
+        }
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);
         let entry = calendar.sync.outbox.take(told.serial);
@@ -1023,6 +1086,8 @@ pub struct Done {
     /// An organizer asked for another time, by `mail`: the changes wait until it is sent.
     pub asked: Option<Asked>,
     pub mail: Option<Arc<Job>>,
+    /// The emails to the guests of the events that move.
+    pub notes: Vec<Note>,
 }
 
 /// An account being read.

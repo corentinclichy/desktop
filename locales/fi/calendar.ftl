@@ -209,6 +209,8 @@ calendar-conflict = Ristiriita: { $title }
 calendar-move-other = Siirrä toinen
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Saa kalenteripäivityksen
+# Under that: an email to them too.
+calendar-add-message = Lisää viesti
 calendar-gets-yes = Saa vastauksesi: kyllä
 calendar-plan-drop = Hylkää
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = Vastaanottaja: { $address }
 calendar-ask-from = Lähettäjä: { $address }
 calendar-improve = Paranna
 calendar-improving = Parannetaan…
+calendar-writing-like-me = Kirjoitetaan tyyliisi…
 calendar-help-cut = Vastaus katkesi kesken. Viestisi on ennallaan.
 calendar-ask-failed = Viestiä ei voitu kirjoittaa. Mitään ei lähetetty.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = ”{ $title }” on suunniteltu ajalle { $day } klo { $ti
 calendar-ask-offer = Sopisiko sinulle sen sijaan { $day } klo { $time }?
 calendar-ask-offer-same-day = Sopisiko sinulle sen sijaan samana päivänä klo { $time }?
 calendar-ask-thanks = Kiitos,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Siirsin tapaamisen ”{ $title }”: uusi aika on { $day } klo { $time }.
 
 ## The Undo pill, and what went wrong
 

@@ -209,6 +209,8 @@ calendar-conflict = Konflikt med { $title }
 calendar-move-other = Flytt den andre
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Får kalenderoppdateringen
+# Under that: an email to them too.
+calendar-add-message = Legg til en melding
 calendar-gets-yes = Får ditt ja
 calendar-plan-drop = Forkast
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = Til { $address }
 calendar-ask-from = Fra { $address }
 calendar-improve = Forbedre
 calendar-improving = Forbedrer…
+calendar-writing-like-me = Skriver i din stil…
 calendar-help-cut = Svaret ble avbrutt. Meldingen din er uendret.
 calendar-ask-failed = E-posten kunne ikke skrives. Ingenting ble sendt.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = «{ $title }» er planlagt { $day } kl. { $time }.
 calendar-ask-offer = Kunne det passe { $day } kl. { $time } i stedet?
 calendar-ask-offer-same-day = Kunne det passe kl. { $time } samme dag i stedet?
 calendar-ask-thanks = På forhånd takk
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Jeg har flyttet «{ $title }»: det nye tidspunktet er { $day } kl. { $time }.
 
 ## The Undo pill, and what went wrong
 

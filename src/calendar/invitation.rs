@@ -336,7 +336,7 @@ impl Nimbra {
         {
             self.calendar.solving = None;
             self.calendar.message = None;
-            self.calendar.writing = None;
+            self.calendar.writing.clear();
         }
     }
 

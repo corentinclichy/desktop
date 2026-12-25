@@ -231,6 +231,8 @@ calendar-conflict = Konflikt s „{ $title }“
 calendar-move-other = Přesunout tu druhou
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Dostane aktualizaci kalendáře
+# Under that: an email to them too.
+calendar-add-message = Přidat zprávu
 calendar-gets-yes = Dostane tvé „ano“
 calendar-plan-drop = Zahodit
 # Under the new time of a meeting that moves: the one it has.
@@ -248,6 +250,7 @@ calendar-ask-to = Komu: { $address }
 calendar-ask-from = Od: { $address }
 calendar-improve = Vylepšit
 calendar-improving = Vylepšování…
+calendar-writing-like-me = Píše se tvým stylem…
 calendar-help-cut = Odpověď skončila předčasně. Tvá zpráva zůstala beze změny.
 calendar-ask-failed = E-mail se nepodařilo sestavit. Nic se neodeslalo.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -265,6 +268,8 @@ calendar-ask-planned = „{ $title }“ je v plánu na { $day } v { $time }.
 calendar-ask-offer = Hodil by se ti jiný termín: { $day }, { $time }?
 calendar-ask-offer-same-day = Hodil by se ti ve stejný den jiný čas: { $time }?
 calendar-ask-thanks = Předem díky
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Přesouvám schůzku „{ $title }“: nový termín je { $day } v { $time }.
 
 ## The Undo pill, and what went wrong
 

@@ -533,7 +533,8 @@ fn what_moves_is_kept_wherever_the_user_goes_and_only_sent_in_sight() {
     asking_on_the_page(&nimbra, cx);
     nimbra.update(cx, |n, _| {
         let solving = n.calendar.solving.as_mut().unwrap();
-        solving.write("Hello Jonah".into());
+        let moving = solving.moving.clone();
+        solving.write(&moving, "Hello Jonah".into());
     });
     let plan = |cx: &mut Cx| nimbra.read_with(cx, |n, _| n.calendar.solving.clone());
     let before = plan(cx);
@@ -1796,7 +1797,10 @@ fn the_message_of_a_request_is_written_in_its_place() {
     let words = |cx: &mut Cx| {
         nimbra.read_with(cx, |n, _| {
             let solving = n.calendar.solving.as_ref().expect("still open");
-            (solving.words.clone().unwrap_or_default(), solving.outdated)
+            let written = solving.written(&solving.moving).cloned();
+            written.map_or_else(Default::default, |w| {
+                (w.words.unwrap_or_default(), w.outdated)
+            })
         })
     };
     let message = cx.debug_bounds("calendar-ask-words").expect("the message");
@@ -1821,7 +1825,10 @@ fn the_message_of_a_request_is_written_in_its_place() {
     let (after, outdated) = words(cx);
     assert!(after != before && after.ends_with("PS: 2 days, thanks") && !outdated);
     // Sent from the field, with what was typed.
-    nimbra.update(cx, |n, cx| n.edit_ask(cx));
+    nimbra.update(cx, |n, cx| {
+        let launch = EventKey::of(&event(n, ("mira", "launch")).unwrap());
+        n.edit_letter(&launch, cx)
+    });
     cx.run_until_parked();
     cx.simulate_keystrokes("cmd-enter");
     cx.run_until_parked();
@@ -1845,7 +1852,7 @@ fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
         let pricing = event(n, PRICING).unwrap();
         n.move_event(pricing, put, cx);
         // Jonah is asked, with no excuse: nothing is in the way of where it is.
-        n.edit_ask(cx);
+        n.edit_letter(&EventKey::of(&event(n, PRICING).unwrap()), cx);
     });
     cx.run_until_parked();
     cx.simulate_input("!");
@@ -1853,7 +1860,9 @@ fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
     cx.run_until_parked();
     let written = |cx: &mut Cx| {
         nimbra.read_with(cx, |n, _| {
-            n.calendar.solving.as_ref().unwrap().words.clone().unwrap()
+            let key = EventKey::of(&event(n, PRICING).unwrap());
+            let solving = n.calendar.solving.as_ref().unwrap();
+            solving.written(&key).unwrap().words.clone().unwrap()
         })
     };
     let words = written(cx);
@@ -1867,7 +1876,7 @@ fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
     assert_eq!(written(cx), words);
     let to = nimbra.read_with(cx, |n, _| {
         let solving = n.calendar.solving.as_ref().unwrap();
-        assert!(!solving.outdated);
+        assert!(solving.written.iter().all(|written| !written.outdated));
         solving.picked()
     });
     cx.simulate_keystrokes("cmd-enter");
@@ -1910,7 +1919,8 @@ fn a_request_goes_without_an_email_when_the_user_tells_the_organizer() {
     nimbra.read_with(cx, |n, _| {
         let solving = n.calendar.solving.as_ref().expect("still open");
         assert!(solving.moving.is(&event(n, PRICING).unwrap()));
-        assert!(solving.keep.is_none() && solving.untold.is_some());
+        let written = solving.written(&solving.moving).unwrap();
+        assert!(solving.keep.is_none() && written.goes == Some(false));
         assert_eq!(solving.picked(), put);
     });
     cx.simulate_keystrokes("cmd-enter");

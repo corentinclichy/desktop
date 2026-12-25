@@ -209,6 +209,8 @@ calendar-conflict = Konflikt me “{ $title }”
 calendar-move-other = Zhvendos tjetrin
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Merr përditësimin e kalendarit
+# Under that: an email to them too.
+calendar-add-message = Shto një mesazh
 calendar-gets-yes = Merr përgjigjen tuaj: po
 calendar-plan-drop = Hidh
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = Për { $address }
 calendar-ask-from = Nga { $address }
 calendar-improve = Përmirëso
 calendar-improving = Po përmirësohet…
+calendar-writing-like-me = Po shkruhet në stilin tuaj…
 calendar-help-cut = Përgjigjja u ndërpre në mes. Mesazhi juaj mbeti siç ishte.
 calendar-ask-failed = Emaili nuk u shkrua dot. Nuk u dërgua asgjë.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = “{ $title }” është planifikuar për { $day } në { 
 calendar-ask-offer = A do t’ju përshtatej ky orar tjetër: { $day }, { $time }?
 calendar-ask-offer-same-day = A do t’ju përshtatej po atë ditë, në { $time }?
 calendar-ask-thanks = Faleminderit,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = E zhvendosa “{ $title }”: tani është { $day } në { $time }.
 
 ## The Undo pill, and what went wrong
 

@@ -201,6 +201,8 @@ calendar-conflict = 与“{ $title }”冲突
 calendar-move-other = 移动另一个
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = 会收到日历更新
+# Under that: an email to them too.
+calendar-add-message = 添加留言
 calendar-gets-yes = 会收到你参加的回复
 calendar-plan-drop = 放弃
 # Under the new time of a meeting that moves: the one it has.
@@ -218,6 +220,7 @@ calendar-ask-to = 收件人：{ $address }
 calendar-ask-from = 发件人：{ $address }
 calendar-improve = 润色
 calendar-improving = 正在润色…
+calendar-writing-like-me = 正在以你的风格撰写…
 calendar-help-cut = 回答被截断了。你的邮件保持原样。
 calendar-ask-failed = 无法撰写这封邮件。没有发送任何内容。
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -235,6 +238,8 @@ calendar-ask-planned = “{ $title }”原定于 { $day } { $time }。
 calendar-ask-offer = 改到 { $day } { $time } 你方便吗？
 calendar-ask-offer-same-day = 改到同一天的 { $time } 你方便吗？
 calendar-ask-thanks = 谢谢！
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = 我更改了“{ $title }”的时间：现在是 { $day } { $time }。
 
 ## The Undo pill, and what went wrong
 

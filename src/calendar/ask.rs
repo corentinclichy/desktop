@@ -23,18 +23,76 @@ use crate::theme::mixed;
 use crate::ui::sentence;
 use crate::when;
 
-/// What an organizer is asked.
-struct Request {
+/// An email about a meeting that moves: its organizer is asked, or the guests of the user's
+/// own are told.
+#[derive(Clone)]
+struct Letter {
     event: Event,
     at: Stretch,
     /// The user put it there, with nothing in the way of where it is.
     by_choice: bool,
+    /// To the guests: the meeting moves whatever they say.
+    tells: bool,
+    /// Which of those on screen it is, for the ids of what it is drawn with.
+    n: usize,
 }
 
-/// The message of a request, being written in its place.
+impl Letter {
+    fn about(&self) -> EventKey {
+        EventKey::of(&self.event)
+    }
+
+    fn to(&self) -> Vec<&Guest> {
+        if self.tells {
+            solve::who_is_told(&self.event)
+        } else {
+            self.event.organizer.iter().collect()
+        }
+    }
+
+    fn addresses(&self) -> Vec<String> {
+        self.to().iter().map(|who| who.email.clone()).collect()
+    }
+}
+
+/// The message of a letter, being written in its place.
 pub struct Message {
+    about: EventKey,
     input: Entity<TextInput>,
     _typed: gpui::Subscription,
+}
+
+/// Writing help at work on a letter.
+pub struct Writing {
+    about: EventKey,
+    at: Stretch,
+    /// Started by itself, to write like the user: the message made here can go meanwhile.
+    by_itself: bool,
+    _task: Task<()>,
+}
+
+/// How long the time of a meeting has to stay before the help writes about it: it may be
+/// dragged again.
+const SETTLED: std::time::Duration = std::time::Duration::from_millis(700);
+
+/// What the help is asked for with "Write like me" on, of a letter that `tells` or asks. The
+/// message made here goes with it as the draft: it holds words of others, such as the
+/// meeting's title. Which of the two it is, is said here: models took one for the other.
+fn like_me(tells: bool) -> String {
+    let what = if tells {
+        "I moved the meeting named in the draft so far. Tell them it is moved, and to \
+when. It is done: ask nothing, and do not ask whether it suits them."
+    } else {
+        "Ask them to move the meeting named in the draft so far to the new time in it. It is a \
+question: nothing has moved yet."
+    };
+    format!(
+        "{what} Greet them the way I do, then one or two short sentences, as I would type them. \
+The draft was filled in by a form: use its facts, not its sentences or polite formulas. Name the \
+meeting. Copy the new clock time and the time zone after it as they are; days can be shorter, \
+like the weekday and its number. Give no reason, detail or promise the draft does not give. \
+Write in the draft's language."
+    )
 }
 
 /// How wide the meetings being moved are, beside the page.
@@ -43,6 +101,9 @@ pub const PLAN: f32 = 340.;
 /// The serials of the emails the calendar sends, clear of the composers' and the
 /// assistants'.
 const MAIL_SERIALS: u64 = 1 << 50;
+
+/// How many letters there can be at once (`Letter::n`).
+const LETTERS: u64 = 3;
 
 impl Nimbra {
     /// Whether another time can be asked for, or given, for this meeting: a timed one still
@@ -90,9 +151,7 @@ impl Nimbra {
         // What was written to the organizer of the one put on top is kept.
         let solving = solving.map(|mut solving| {
             if let Some(before) = self.calendar.solving.as_ref().filter(|_| on_top) {
-                solving.words = before.words.clone();
-                solving.outdated = before.outdated;
-                solving.untold = before.untold.clone();
+                solving.written = before.written.clone();
             }
             solving
         });
@@ -110,6 +169,7 @@ impl Nimbra {
             return;
         }
         self.calendar.solving = solving;
+        self.write_like_me(cx);
         self.pending_focus = Some(self.focus.clone());
         // The day panel is too narrow to choose in; an invitation has the room.
         if in_panel && !self.calendar.open {
@@ -158,9 +218,10 @@ impl Nimbra {
         let Some(solving) = &mut self.calendar.solving else {
             return;
         };
-        let was = solving.picked();
+        let (moving, was) = (solving.moving.clone(), solving.picked());
         solving.choose(pick);
-        self.say_new_time(was, cx);
+        let now = solving.picked();
+        self.say_new_time(&moving, was, now, cx);
         if self.calendar.open {
             self.show_picked_time(cx);
         }
@@ -179,7 +240,7 @@ impl Nimbra {
             if let Some(solving) = &mut self.calendar.solving {
                 let was = solving.picked();
                 solving.place(to);
-                self.say_new_time(was, cx);
+                self.say_new_time(&EventKey::of(&event), was, to, cx);
             }
             cx.notify();
             return;
@@ -209,6 +270,7 @@ impl Nimbra {
             }
             self.calendar.close_over();
             self.calendar.solving = Some(placed);
+            self.write_like_me(cx);
             // A month has no hours to say it beside.
             if self.calendar.open && self.calendar.prefs.span == Span::Month {
                 self.show_picked_time(cx);
@@ -251,16 +313,10 @@ impl Nimbra {
         };
         let is_kept = solving.keep.as_ref().is_some_and(|(key, _)| key.is(event));
         if let Some(was) = solving.kept_at().filter(|_| is_kept) {
-            let is_asked = self
-                .request_of(solving)
-                .is_some_and(|request| EventKey::of(event).is(&request.event));
             if let Some(solving) = &mut self.calendar.solving {
                 solving.keep = Some((EventKey::of(event), Gets::Time(to)));
-                if is_asked {
-                    solving.say_new_time(event, was, to);
-                }
             }
-            self.show_message(cx);
+            self.say_new_time(&EventKey::of(event), was, to, cx);
             cx.notify();
             return true;
         }
@@ -270,7 +326,9 @@ impl Nimbra {
         };
         self.solve(keep, moving, cx);
         if let Some(solving) = &mut self.calendar.solving {
+            let (moving, was) = (solving.moving.clone(), solving.picked());
             solving.place(to);
+            self.say_new_time(&moving, was, to, cx);
         }
         if self.calendar.open {
             self.show_picked_time(cx);
@@ -282,9 +340,10 @@ impl Nimbra {
     /// A click on the page while a meeting is being moved: it goes there.
     pub(super) fn place_at(&mut self, start: DateTime<Local>, cx: &mut Context<Self>) {
         if let Some(solving) = &mut self.calendar.solving {
-            let was = solving.picked();
-            solving.place((start, start + (was.1 - was.0)));
-            self.say_new_time(was, cx);
+            let (moving, was) = (solving.moving.clone(), solving.picked());
+            let now = (start, start + (was.1 - was.0));
+            solving.place(now);
+            self.say_new_time(&moving, was, now, cx);
         }
         self.calendar.aimed = None;
         cx.notify();
@@ -384,53 +443,103 @@ impl Nimbra {
         (!text.trim().is_empty()).then_some(text)
     }
 
-    /// The email as it is now: the user's words, or those made here.
-    fn asking_words(&self, solving: &Solving, request: &Request) -> String {
-        solving.words.clone().unwrap_or_else(|| {
-            let me = self.signs_as(&request.event);
-            solve::words(&request.event, request.at, request.by_choice, &me)
-        })
+    /// The email as it is now: the user's words, the help's, or those made here.
+    fn words_of(&self, solving: &Solving, letter: &Letter) -> String {
+        let written = solving.written(&letter.about());
+        written
+            .and_then(|written| written.words.clone())
+            .unwrap_or_else(|| self.made_words(letter))
+    }
+
+    fn made_words(&self, letter: &Letter) -> String {
+        let me = self.signs_as(&letter.event);
+        if letter.tells {
+            solve::words_to_guests(&letter.event, letter.at, &me)
+        } else {
+            solve::words(&letter.event, letter.at, letter.by_choice, &me)
+        }
     }
 
     /// The meeting whose organizer is written to, and the time asked for: the one that moves,
     /// or the one put on top of it. `None` when both are the user's own.
-    fn request_of(&self, solving: &Solving) -> Option<Request> {
+    fn request_of(&self, solving: &Solving) -> Option<Letter> {
         let book = &self.calendar.book;
         let moving = book.find(&solving.moving)?;
         if !self.is_editable(moving) {
-            return Some(Request {
+            return Some(Letter {
                 event: moving.clone(),
                 at: solving.picked(),
                 by_choice: solving.placed && solving.keep.is_none(),
+                tells: false,
+                n: 0,
             });
         }
         let (kept, at) = solving.kept(book).zip(solving.kept_at())?;
-        (!self.is_editable(kept)).then(|| Request {
+        (!self.is_editable(kept)).then(|| Letter {
             event: kept.clone(),
             at,
             by_choice: true,
+            tells: false,
+            n: 0,
         })
     }
 
-    /// Whether the user tells the organizer themselves: no email goes.
-    fn is_untold(&self, solving: &Solving, request: &Request) -> bool {
-        let untold = solving.untold.as_ref();
-        untold.is_some_and(|untold| untold.is(&request.event))
+    /// The emails there can be about what moves: the request, and word to the guests of the
+    /// user's own meetings.
+    fn letters(&self, solving: &Solving) -> Vec<Letter> {
+        let book = &self.calendar.book;
+        let moves = [
+            book.find(&solving.moving).zip(Some(solving.picked())),
+            solving.kept(book).zip(solving.kept_at()),
+        ];
+        let notes = moves.into_iter().enumerate().filter_map(|(i, moves)| {
+            let (event, at) = moves?;
+            let tells = self.is_editable(event)
+                && !solve::who_is_told(event).is_empty()
+                && (self.is_demo() || self.asks_from(event).is_some());
+            tells.then(|| Letter {
+                event: event.clone(),
+                at,
+                by_choice: true,
+                tells: true,
+                n: i + 1,
+            })
+        });
+        let notes: Vec<_> = notes.collect();
+        self.request_of(solving).into_iter().chain(notes).collect()
     }
 
-    /// "Don't send", and the way back.
-    fn tell_organizer(&mut self, tells: bool, cx: &mut Context<Self>) {
-        let solving = self.calendar.solving.as_ref();
-        let Some(request) = solving.and_then(|solving| self.request_of(solving)) else {
-            return;
-        };
-        self.calendar.writing = None;
-        self.calendar.message = None;
+    fn letter_about(&self, solving: &Solving, about: &EventKey) -> Option<Letter> {
+        let mut letters = self.letters(solving).into_iter();
+        letters.find(|letter| about.is(&letter.event))
+    }
+
+    /// Whether the email is sent: the user may tell an organizer themselves, and guests have
+    /// their calendar's own update.
+    fn goes(&self, solving: &Solving, letter: &Letter) -> bool {
+        let said = solving.written(&letter.about());
+        said.and_then(|written| written.goes)
+            .unwrap_or(!letter.tells)
+    }
+
+    /// "Don't send" and "Write to": whether the email about a meeting goes.
+    fn send_letter(&mut self, about: &EventKey, goes: bool, cx: &mut Context<Self>) {
+        self.calendar.writing.retain(|w| w.about != *about);
+        if self.is_written_in(about) {
+            self.calendar.message = None;
+        }
         if let Some(solving) = &mut self.calendar.solving {
-            solving.untold = (!tells).then(|| EventKey::of(&request.event));
+            solving.writing(about).goes = Some(goes);
         }
         self.pending_focus = Some(self.focus.clone());
+        self.write_like_me(cx);
         cx.notify();
+    }
+
+    /// Its field is open.
+    fn is_written_in(&self, about: &EventKey) -> bool {
+        let message = self.calendar.message.as_ref();
+        message.is_some_and(|message| message.about == *about)
     }
 
     /// The meeting that made room goes back where it is, and the one put on top of it stays
@@ -443,17 +552,14 @@ impl Nimbra {
             return;
         };
         let mut placed = Solving::placed(kept, at, solving.shown.clone());
-        // What was written to its organizer is kept.
-        if !self.is_editable(kept) {
-            placed.words = solving.words.clone();
-            placed.outdated = solving.outdated;
-            placed.untold = solving.untold.clone();
-        }
+        // What was written about that one is kept.
+        placed.written = solving.written.clone();
+        placed.written.retain(|written| written.about.is(kept));
         self.calendar.solving = Some(placed);
         self.calendar.message = None;
-        self.calendar.writing = None;
         self.calendar.aimed = None;
         self.pending_focus = Some(self.focus.clone());
+        self.write_like_me(cx);
         cx.notify();
     }
 
@@ -488,93 +594,99 @@ impl Nimbra {
         });
         let to = solving.picked();
         let title = title_of(&moving);
-        let Some(request) = self.request_of(&solving) else {
-            self.calendar.drop_plan();
-            self.calendar.close_over();
-            let done = Done {
-                label: t!("calendar-moved", title = title.as_ref()),
-                changes: std::iter::once(moved(&moving, to)).chain(with_it).collect(),
-                ..Done::default()
-            };
-            self.change_calendar(done, cx);
-            return;
-        };
-        let with_it = if self.is_editable(&moving) {
+        let request = self.request_of(&solving);
+        let with_it = if request.is_some() && self.is_editable(&moving) {
             Some(moved(&moving, to))
         } else {
             with_it
         };
-        let untold = self.is_untold(&solving, &request);
-        let mail = if untold {
-            None
-        } else {
-            let words = self.asking_words(&solving, &request);
-            match self.asking_mail(&request.event, &words) {
-                Ok(mail) => mail,
+        let mut mail = None;
+        let mut notes = Vec::new();
+        for letter in self.letters(&solving) {
+            if !self.goes(&solving, &letter) {
+                continue;
+            }
+            let words = self.words_of(&solving, &letter);
+            match self.mail_of(&letter, &words) {
+                Ok(Some(job)) if letter.tells => notes.push(sync::Note {
+                    about: letter.about(),
+                    mail: job,
+                }),
+                Ok(job) if !letter.tells => mail = job,
+                Ok(_) => {}
                 Err(why) => {
                     self.notice = Some(why);
                     cx.notify();
                     return;
                 }
             }
-        };
-        if let Some(job) = &mail {
+        }
+        for job in mail.iter().chain(notes.iter().map(|note| &note.mail)) {
             self.sends.push(job.clone());
             let keeping = job.clone();
             cx.background_executor()
                 .spawn(async move { keeping.keep_asking() })
                 .detach();
         }
-        let name = request.event.organizer.as_ref().map(solve::first_name);
-        let name = name.unwrap_or_default();
+        let untold = request.as_ref().is_some_and(|r| !self.goes(&solving, r));
         self.calendar.drop_plan();
         self.calendar.close_over();
-        let done = Done {
-            label: match with_it.as_ref().filter(|_| untold) {
-                Some(Change::Update { event, .. }) => {
-                    let title = title_of(event);
-                    t!("calendar-moved", title = title.as_ref())
-                }
-                _ if untold => t!("calendar-gets-nothing", name = name),
-                _ => t!("calendar-asked", name = name),
+        let done = match request {
+            None => Done {
+                label: t!("calendar-moved", title = title.as_ref()),
+                changes: std::iter::once(moved(&moving, to)).chain(with_it).collect(),
+                notes,
+                ..Done::default()
             },
-            changes: with_it.into_iter().collect(),
-            asked: Some(asked(&request.event, request.at)),
-            mail,
+            Some(request) => {
+                let name = request.event.organizer.as_ref().map(solve::first_name);
+                let name = name.unwrap_or_default();
+                Done {
+                    label: match with_it.as_ref().filter(|_| untold) {
+                        Some(Change::Update { event, .. }) => {
+                            let title = title_of(event);
+                            t!("calendar-moved", title = title.as_ref())
+                        }
+                        _ if untold => t!("calendar-gets-nothing", name = name),
+                        _ => t!("calendar-asked", name = name),
+                    },
+                    changes: with_it.into_iter().collect(),
+                    asked: Some(asked(&request.event, request.at)),
+                    mail,
+                    notes,
+                }
+            }
         };
         self.change_calendar(done, cx);
     }
 
-    /// The help is still writing, the time is no better than the one it has, or there is
-    /// nothing to read.
+    /// The help the user asked for is still writing, the time is no better than the one it
+    /// has, or there is nothing to read.
     fn is_send_blocked(&self, solving: &Solving) -> bool {
-        let goes = |request: &Request| !self.is_untold(solving, request);
-        let blank = solving.is_blank() && self.request_of(solving).as_ref().is_some_and(goes);
-        solving.is_stuck(&self.calendar.book) || self.calendar.writing.is_some() || blank
+        let is_blank =
+            |letter: &Letter| self.goes(solving, letter) && solving.is_blank(&letter.about());
+        solving.is_stuck(&self.calendar.book)
+            || self.calendar.writing.iter().any(|w| !w.by_itself)
+            || self.letters(solving).iter().any(is_blank)
     }
 
-    /// The email to the organizer, ready for the outbox. `None` with the sample: nothing is
-    /// sent.
-    fn asking_mail(
-        &mut self,
-        moving: &Event,
-        words: &str,
-    ) -> Result<Option<Arc<Job>>, SharedString> {
+    /// The email, ready for the outbox. `None` with the sample: nothing is sent.
+    fn mail_of(&mut self, letter: &Letter, words: &str) -> Result<Option<Arc<Job>>, SharedString> {
         if self.is_demo() {
             return Ok(None);
         }
         let failed = || t!("calendar-ask-failed");
-        let organizer = moving.organizer.as_ref().ok_or_else(failed)?;
-        let (account, from) = self.asks_from(moving).ok_or_else(failed)?;
+        let to = letter.addresses().join(", ");
+        let (account, from) = self.asks_from(&letter.event).ok_or_else(failed)?;
         let account_id = account.id.clone();
-        let title = title_of(moving);
-        let subject = t!("calendar-ask-subject", title = title.as_ref());
-        let mut outgoing = crate::mcp::drafts::new_message(
-            &self.settings,
-            account,
-            from,
-            (&organizer.email, &subject, words),
-        );
+        let title = title_of(&letter.event);
+        let subject = if letter.tells {
+            t!("calendar-moved", title = title.as_ref())
+        } else {
+            t!("calendar-ask-subject", title = title.as_ref())
+        };
+        let mut outgoing =
+            crate::mcp::drafts::new_message(&self.settings, account, from, (&to, &subject, words));
         outgoing.protection = self.new_protection(&account_id);
         crate::outbox::ready(&outgoing).map_err(|_| failed())?;
         if let Some(problem) = self.protection_problem(&account_id, &outgoing) {
@@ -586,30 +698,36 @@ impl Nimbra {
             draft_id: None,
             outgoing,
         };
-        let serial = MAIL_SERIALS + self.calendar.sync.next_serial();
+        // Those of one plan go together, each with a serial of its own.
+        let serial = self.calendar.sync.next_serial() * LETTERS + letter.n as u64;
+        let serial = MAIL_SERIALS + serial;
         Job::new(account_id, serial, client, store, mail)
             .map(Some)
             .map_err(|_| failed())
     }
 
-    /// The message asks for the time picked now, in place of `was`, whatever else the user
-    /// wrote in it.
-    fn say_new_time(&mut self, was: Stretch, cx: &mut Context<Self>) {
-        self.calendar.writing = None;
-        // Asked for the meeting put on top, whose time is not the one picked here.
-        let solving = self.calendar.solving.as_ref();
-        let asks_for_kept = solving.is_some_and(|solving| {
-            let request = self.request_of(solving);
-            request.is_none_or(|request| !solving.moving.is(&request.event))
-        });
+    /// The message about `event` names `now` in place of `was`, whatever else the user wrote
+    /// in it.
+    fn say_new_time(
+        &mut self,
+        event: &EventKey,
+        was: Stretch,
+        now: Stretch,
+        cx: &mut Context<Self>,
+    ) {
+        self.calendar.writing.retain(|w| w.about != *event);
+        let tells = self
+            .calendar
+            .book
+            .find(event)
+            .is_some_and(|event| self.is_editable(event));
         if let Some(solving) = &mut self.calendar.solving
-            && let Some(moving) = self.calendar.book.find(&solving.moving)
-            && !asks_for_kept
+            && let Some(event) = self.calendar.book.find(event)
         {
-            let now = solving.picked();
-            solving.say_new_time(moving, was, now);
+            solving.say_new_time(event, was, now, tells);
         }
         self.show_message(cx);
+        self.write_like_me(cx);
     }
 
     /// The field has the message as it is now, and can be typed in unless the help is at
@@ -619,11 +737,11 @@ impl Nimbra {
         let (Some(message), Some(solving)) = (&calendar.message, &calendar.solving) else {
             return;
         };
-        let Some(request) = self.request_of(solving) else {
+        let Some(letter) = self.letter_about(solving, &message.about) else {
             return;
         };
-        let words = self.asking_words(solving, &request);
-        let busy = calendar.writing.is_some();
+        let words = self.words_of(solving, &letter);
+        let busy = calendar.writing.iter().any(|w| w.about == message.about);
         message.input.update(cx, |input, cx| {
             if input.text() != words {
                 let end = words.len();
@@ -633,22 +751,22 @@ impl Nimbra {
         });
     }
 
-    /// Writes the message where it is: "Edit", or a click on its words.
-    pub(super) fn edit_ask(&mut self, cx: &mut Context<Self>) {
+    /// Writes the message where it is: a click on its words.
+    pub(super) fn edit_letter(&mut self, about: &EventKey, cx: &mut Context<Self>) {
         use gpui::Focusable as _;
-        if self.calendar.writing.is_some() {
+        let writing = &mut self.calendar.writing;
+        // From here on the words are the user's: the help does not change them by itself.
+        writing.retain(|w| w.about != *about || !w.by_itself);
+        if writing.iter().any(|w| w.about == *about) {
             return;
         }
-        if self.calendar.message.is_none() {
+        if !self.is_written_in(about) {
             let t = self.theme();
-            let Some(to) = self
-                .calendar
-                .solving
-                .as_ref()
-                .and_then(|solving| Some(self.request_of(solving)?.event.organizer?.email))
-            else {
+            let solving = self.calendar.solving.as_ref();
+            let Some(letter) = solving.and_then(|solving| self.letter_about(solving, about)) else {
                 return;
             };
+            let to = letter.addresses().join(", ");
             let input = cx.new(|cx| {
                 let mut input = TextInput::new(cx, "", t.text3, t.violet);
                 input.multiline();
@@ -656,11 +774,12 @@ impl Nimbra {
                 input.set_label(t!("calendar-ask-to", address = to));
                 input
             });
-            let typed = cx.subscribe(&input, |this, input, event, cx| match event {
+            let key = about.clone();
+            let typed = cx.subscribe(&input, move |this, input, event, cx| match event {
                 InputEvent::Changed => {
                     let text = input.read(cx).text();
                     if let Some(solving) = &mut this.calendar.solving {
-                        solving.write(text);
+                        solving.write(&key, text);
                     }
                     cx.notify();
                 }
@@ -668,6 +787,7 @@ impl Nimbra {
                 _ => {}
             });
             self.calendar.message = Some(Message {
+                about: about.clone(),
                 input,
                 _typed: typed,
             });
@@ -690,27 +810,90 @@ impl Nimbra {
         was_editing
     }
 
-    /// Has writing help say it better. Its answer takes the message's place.
-    fn help_ask(&mut self, cx: &mut Context<Self>) {
-        let settings = ai_settings::load();
+    /// With "Write like me" on, the emails that go are written the way the user writes, once
+    /// their times are settled: never over the user's own words, and once for each time.
+    /// Until then, and when that fails, there are the words made here.
+    fn write_like_me(&mut self, cx: &mut Context<Self>) {
         let Some(solving) = self.calendar.solving.clone() else {
+            self.calendar.writing.clear();
             return;
         };
-        let Some(request) = self.request_of(&solving) else {
+        let letters = self.letters(&solving);
+        self.calendar.writing.retain(|writing| {
+            let letter = letters
+                .iter()
+                .find(|letter| letter.about() == writing.about);
+            letter.is_some_and(|letter| letter.at == writing.at)
+        });
+        let settings = ai_settings::load();
+        let action = |tells| Help::Write {
+            instruction: like_me(tells),
+        };
+        if !settings.voice || !settings.ready() || settings.needs_notice_for(&action(false)) {
+            return;
+        }
+        for letter in letters {
+            let about = letter.about();
+            let written = solving.written(&about);
+            let is_done = written.is_some_and(|written| {
+                written.words.is_some() || written.helped == Some(letter.at)
+            });
+            let is_on = self.calendar.writing.iter().any(|w| w.about == about);
+            if self.goes(&solving, &letter) && !is_done && !is_on && !self.is_written_in(&about) {
+                self.help_with(&letter, action(letter.tells), true, cx);
+            }
+        }
+    }
+
+    /// "Improve": has writing help say it better. Its answer takes the message's place.
+    fn help_ask(&mut self, about: &EventKey, cx: &mut Context<Self>) {
+        let solving = self.calendar.solving.as_ref();
+        if let Some(letter) = solving.and_then(|solving| self.letter_about(solving, about)) {
+            self.calendar.writing.retain(|w| w.about != *about);
+            self.help_with(&letter, Help::Improve, false, cx);
+            self.show_message(cx);
+            cx.notify();
+        }
+    }
+
+    fn help_with(
+        &mut self,
+        letter: &Letter,
+        action: Help,
+        by_itself: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let settings = ai_settings::load();
+        let Some(solving) = &self.calendar.solving else {
             return;
         };
+        let account = self
+            .asks_from(&letter.event)
+            .map(|(account, _)| &account.id);
+        let account = account.unwrap_or(&self.account_id);
+        let voice = self.voice_of(&settings, account, letter.addresses());
+        let me = self.signs_as(&letter.event);
+        // Nimbra adds the signature: without one, the email ends with the user's name.
+        let signs = self.asking_signature(&letter.event).is_none();
+        let sign = Some(me.clone()).filter(|me| by_itself && signs && !me.is_empty());
         let job = ToImprove {
-            subject: request.event.title.clone(),
-            text: self.asking_words(&solving, &request),
-            me: self.signs_as(&request.event),
+            subject: letter.event.title.clone(),
+            text: self.words_of(solving, letter),
+            me,
             budget: settings.budget(),
             ..Default::default()
         };
-        let mut running = ai::start(Help::Improve, job, settings);
-        let stop = ai::StopOnDrop(running.cancel.clone());
-        self.calendar.writing = Some(cx.spawn(async move |this, cx| {
+        let (about, at) = (letter.about(), letter.at);
+        let was = letter.event.start.moment();
+        let new_day = was.date_naive() != at.0.date_naive();
+        let key = about.clone();
+        let task = cx.spawn(async move |this, cx| {
             use futures::StreamExt as _;
-            let _stop = stop;
+            if by_itself {
+                cx.background_executor().timer(SETTLED).await;
+            }
+            let mut running = ai::start_like(action, job, voice, settings);
+            let _stop = ai::StopOnDrop(running.cancel.clone());
             let mut text = String::new();
             let mut failed = None;
             while let Some(update) = running.updates.next().await {
@@ -719,30 +902,44 @@ impl Nimbra {
                     Update::Text(more) => text.push_str(&more),
                     Update::Done => break,
                     Update::Cut => {
-                        failed = Some(t!("calendar-help-cut"));
+                        failed = Some(Some(t!("calendar-help-cut")));
                         break;
                     }
                     Update::Failed(error) => {
-                        failed = (!matches!(error, AiError::Cancelled))
-                            .then(|| crate::i18n::lookup(error.message_key(), None));
+                        let told = !matches!(error, AiError::Cancelled);
+                        failed = Some(told.then(|| crate::i18n::lookup(error.message_key(), None)));
                         break;
                     }
                 }
             }
             this.update(cx, |this, cx| {
-                this.calendar.writing = None;
+                this.calendar.writing.retain(|w| w.about != key);
                 let text = tidy(&text);
                 match (failed, &mut this.calendar.solving) {
-                    (Some(why), _) => this.notice = Some(why),
-                    (None, Some(solving)) if !text.is_empty() => solving.write(text),
+                    (failed, Some(solving)) if by_itself => {
+                        let written = solving.writing(&key);
+                        written.helped = Some(at);
+                        // It has to say when: the words made here do.
+                        if failed.is_none() && names_time(&text, at, new_day) {
+                            written.words = Some(signed(text, sign.as_deref()));
+                            written.by_help = true;
+                        }
+                    }
+                    (Some(why), _) => this.notice = why.or(this.notice.take()),
+                    (None, Some(solving)) if !text.is_empty() => solving.write(&key, text),
                     _ => {}
                 }
                 this.show_message(cx);
                 cx.notify();
             })
             .ok();
-        }));
-        self.show_message(cx);
+        });
+        self.calendar.writing.push(Writing {
+            about,
+            at,
+            by_itself,
+            _task: task,
+        });
         cx.notify();
     }
 
@@ -913,7 +1110,9 @@ impl Nimbra {
         } else {
             self.promised(solving, moving, &told, yes)
         };
-        let untold = request.as_ref().is_some_and(|r| self.is_untold(solving, r));
+        let untold = request.as_ref().is_some_and(|r| !self.goes(solving, r));
+        let mut letters = self.letters(solving).into_iter();
+        let writes = letters.any(|letter| self.goes(solving, &letter));
         // The user's own meeting that moves with the one nobody is written about.
         let own = [Some(moving), kept.filter(|_| solving.kept_at().is_some())];
         let own = own
@@ -921,7 +1120,7 @@ impl Nimbra {
             .flatten()
             .find(|event| self.is_editable(event));
         let action = match (request.is_none(), told.is_empty(), yes.is_some()) {
-            (false, ..) if untold && yes.is_none() => match own {
+            (false, ..) if !writes && yes.is_none() => match own {
                 Some(own) => {
                     let title = title_of(own);
                     t!("calendar-move-title", title = title.as_ref())
@@ -1017,7 +1216,7 @@ impl Nimbra {
                 );
                 let undo = self.quiet_button(
                     t,
-                    "calendar-keep-other",
+                    ("calendar-keep-other", 0),
                     t!("calendar-cancel"),
                     t.text,
                     cx.listener(|this, _, _, cx| {
@@ -1155,7 +1354,7 @@ impl Nimbra {
     fn quiet_button(
         &self,
         t: &Theme,
-        id: &'static str,
+        (name, n): (&'static str, usize),
         label: SharedString,
         ink: Hsla,
         on_click: impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static,
@@ -1163,9 +1362,9 @@ impl Nimbra {
     ) -> Stateful<Div> {
         let (hover, lit) = (t.hover, t.text);
         div()
-            .id(id)
-            .debug_selector(move || id.into())
-            .reader_stop(self.key_stop(id, cx), 6., t.violet)
+            .id((name, n))
+            .debug_selector(move || numbered(name, n))
+            .reader_stop(self.key_stop((name, n), cx), 6., t.violet)
             .a11y_button(label.clone())
             .flex_none()
             .px(dp(8.))
@@ -1201,7 +1400,7 @@ impl Nimbra {
         let button = way.map(|(keep, moving, said)| {
             self.quiet_button(
                 t,
-                "calendar-solve",
+                ("calendar-solve", 0),
                 t!("calendar-move-other"),
                 t.text,
                 cx.listener(move |this, _, _, cx| {
@@ -1288,10 +1487,11 @@ impl Nimbra {
         event: &Event,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let request = self.request_of(solving);
-        let request = request.filter(|request| EventKey::of(event).is(&request.event));
-        if let Some(request) = request {
-            let message = self.asking_message(t, solving, &request, cx);
+        let letter = self.letter_about(solving, &EventKey::of(event));
+        if let Some(letter) = &letter
+            && (self.goes(solving, letter) || !letter.tells)
+        {
+            let message = self.asking_message(t, solving, letter, cx);
             return Some(message.into_any_element());
         }
         let stays = !solving.moving.is(event) && solving.kept_at().is_none();
@@ -1306,11 +1506,27 @@ impl Nimbra {
             };
             return Some(self.person(t, organizer, None, gets).into_any_element());
         }
-        let told = solve::told(event);
+        let told = solve::who_is_told(event);
         let (first, others) = told.split_first()?;
         let others = (!others.is_empty()).then_some(others.len());
         let line = self.person(t, first, others, t!("calendar-gets-new-time"));
-        Some(line.into_any_element())
+        let write = letter.map(|letter| {
+            let about = letter.about();
+            let button = self.quiet_button(
+                t,
+                ("calendar-tell", letter.n),
+                t!("calendar-add-message"),
+                t.text,
+                cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.send_letter(&about, true, cx)
+                }),
+                cx,
+            );
+            div().flex().ml(dp(-8.)).py(dp(4.)).child(button)
+        });
+        let column = div().flex().flex_col().gap(dp(10.));
+        Some(column.child(line).children(write).into_any_element())
     }
 
     /// Someone, as over a message: their face, their name, and a line under it.
@@ -1359,7 +1575,7 @@ impl Nimbra {
         if let Some(request) = &request {
             let name = request.event.organizer.as_ref().map(solve::first_name);
             let (name, time) = (name.unwrap_or_default(), at(request.at));
-            said.push(if self.is_untold(solving, request) {
+            said.push(if !self.goes(solving, request) {
                 t!("calendar-untold", name = name)
             } else {
                 t!("calendar-will-be-asked", name = name, time = time)
@@ -1442,24 +1658,25 @@ impl Nimbra {
         &self,
         t: &Theme,
         solving: &Solving,
-        request: &Request,
+        letter: &Letter,
         cx: &mut Context<Self>,
     ) -> Div {
-        let moving = &request.event;
         let column = div().flex().flex_col().gap(dp(10.));
-        let Some(organizer) = moving.organizer.as_ref() else {
+        let people = letter.to();
+        let Some((first, others)) = people.split_first() else {
             return column;
         };
-        let name = solve::first_name(organizer);
-        if self.is_untold(solving, request) {
+        let (about, n) = (letter.about(), letter.n);
+        let name = solve::first_name(first);
+        if !self.goes(solving, letter) {
             let back = self.quiet_button(
                 t,
-                "calendar-tell",
+                ("calendar-tell", n),
                 t!("calendar-write-to", name = name.clone()),
                 t.text,
-                cx.listener(|this, _, _, cx| {
+                cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
-                    this.tell_organizer(true, cx)
+                    this.send_letter(&about, true, cx)
                 }),
                 cx,
             );
@@ -1473,7 +1690,7 @@ impl Nimbra {
                             div()
                                 .flex_none()
                                 .opacity(0.45)
-                                .child(self.guest_face(organizer, 28.)),
+                                .child(self.guest_face(first, 28.)),
                         )
                         .child(
                             div()
@@ -1492,35 +1709,45 @@ impl Nimbra {
         }
         let settings = ai_settings::load();
         let helps = settings.ready() && !settings.needs_notice_for(&Help::Improve);
-        let writing = self.calendar.writing.is_some();
-        let words = self.asking_words(solving, request);
-        let signature = self.asking_signature(moving);
-        let time = when::local(request.at.0, when::TIME);
-        let silent = solving.outdated || !words.contains(&time);
-        let time = if solving.outdated {
-            when::local(request.at.0, when::WEEKDAY_DAY_TIME)
+        let writing = self.calendar.writing.iter().find(|w| w.about == about);
+        let by_itself = writing.is_some_and(|writing| writing.by_itself);
+        let (is_on, writing) = (writing.is_some(), writing.is_some() && !by_itself);
+        let words = self.words_of(solving, letter);
+        let signature = self.asking_signature(&letter.event);
+        let time = when::local(letter.at.0, when::TIME);
+        let outdated = solving.written(&about).is_some_and(|w| w.outdated);
+        let silent = outdated || !words.contains(&time);
+        let time = if outdated {
+            when::local(letter.at.0, when::WEEKDAY_DAY_TIME)
         } else {
             time
         };
         let editing = self.calendar.message.as_ref();
-        let from = self.asks_as(moving).filter(|from| !self.is_usual(from));
+        let editing = editing.filter(|message| message.about == about);
+        let from = self
+            .asks_as(&letter.event)
+            .filter(|from| !self.is_usual(from));
         let silence = self.quiet_button(
             t,
-            "calendar-tell-nobody",
+            ("calendar-tell-nobody", n),
             t!("calendar-dont-send"),
             t.text2,
-            cx.listener(|this, _, _, cx| {
-                cx.stop_propagation();
-                this.tell_organizer(false, cx)
+            cx.listener({
+                let about = about.clone();
+                move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.send_letter(&about, false, cx)
+                }
             }),
             cx,
         );
         let hover = t.hover;
         let label = t!("calendar-improve");
-        let help = (helps && !writing).then(|| {
+        let improves = about.clone();
+        let help = (helps && !is_on).then(|| {
             div()
-                .id("calendar-help")
-                .reader_stop(self.key_stop("calendar-help", cx), 6., t.violet)
+                .id(("calendar-help", n))
+                .reader_stop(self.key_stop(("calendar-help", n), cx), 6., t.violet)
                 .a11y_button(label.clone())
                 .flex()
                 .items_center()
@@ -1533,31 +1760,42 @@ impl Nimbra {
                 .press(t)
                 .child(icon("sparkles", 13., t.text2))
                 .child(meta(label, t.text2))
-                .on_click(cx.listener(|this, _, _, cx| {
+                .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
-                    this.help_ask(cx)
+                    this.help_ask(&improves, cx)
                 }))
         });
-        let working = writing
-            .then(|| crate::ui::ai_working(t, meta(t!("calendar-improving"), t.text2)).px(dp(8.)));
+        let working = is_on.then(|| {
+            let doing = if by_itself {
+                t!("calendar-writing-like-me")
+            } else {
+                t!("calendar-improving")
+            };
+            crate::ui::ai_working(t, meta(doing, t.text2)).px(dp(8.))
+        });
         column
             .child(
-                self.person(t, organizer, None, organizer.email.clone().into())
-                    .child(silence),
+                self.person(
+                    t,
+                    first,
+                    (!others.is_empty()).then_some(others.len()),
+                    first.email.clone().into(),
+                )
+                .child(silence),
             )
             .children(from.map(|address| {
                 meta(t!("calendar-ask-from", address = address), t.text2).truncate()
             }))
             .child(
                 div()
-                    .id("calendar-ask-words")
-                    .debug_selector(|| "calendar-ask-words".into())
-                    .reader_stop(self.key_stop("calendar-ask-words", cx), 8., t.violet)
+                    .id(("calendar-ask-words", n))
+                    .debug_selector(move || numbered("calendar-ask-words", n))
+                    .reader_stop(self.key_stop(("calendar-ask-words", n), cx), 8., t.violet)
                     .when(editing.is_none(), |d| d.a11y_button(t!("calendar-edit")))
                     .cursor_text()
-                    .on_click(cx.listener(|this, _, _, cx| {
+                    .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
-                        this.edit_ask(cx)
+                        this.edit_letter(&about, cx)
                     }))
                     .mx(dp(-10.))
                     .px(dp(10.))
@@ -1581,7 +1819,7 @@ impl Nimbra {
                         }),
                     ),
             )
-            .when(help.is_some() || writing, |d| {
+            .when(help.is_some() || is_on, |d| {
                 let line = div().flex().ml(dp(-8.));
                 d.child(line.children(help).children(working))
             })
@@ -1620,6 +1858,32 @@ fn asked(moving: &Event, to: Stretch) -> Asked {
 fn day_then_time(at: DateTime<Local>) -> String {
     let day = when::local(at, when::FULL_WEEKDAY_DAY_MONTH);
     format!("{day}, {}", when::local(at, when::TIME))
+}
+
+/// The name of what is drawn once for each letter, for tests.
+fn numbered(name: &str, n: usize) -> String {
+    if n == 0 {
+        name.into()
+    } else {
+        format!("{name}-{n}")
+    }
+}
+
+/// Whether `words` name the time of `at`, and its day when that changes too (`new_day`).
+fn names_time(words: &str, at: Stretch, new_day: bool) -> bool {
+    use chrono::Datelike as _;
+    let day = at.0.day().to_string();
+    let mut numbers = words.split(|c: char| !c.is_ascii_digit());
+    words.contains(&when::local(at.0, when::TIME))
+        && (!new_day || numbers.any(|number| number == day))
+}
+
+/// `words` with the user's name under them, unless they end with it.
+fn signed(words: String, name: Option<&str>) -> String {
+    match name {
+        Some(name) if !words.trim_end().ends_with(name) => format!("{words}\n{name}"),
+        _ => words,
+    }
 }
 
 /// Where a meeting is until it moves.
@@ -1846,6 +2110,155 @@ pub(super) mod tests {
         assert!(!moved);
         let unsaid = t!("calendar-not-moved", title = "Lunch with Ana");
         assert!(said.contains(unsaid.as_ref()), "{said}");
+    }
+
+    /// The user's own lunch with Ana put two hours later, in the panel.
+    fn lunch_later(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> EventKey {
+        asking(nimbra, cx, "me@example.com");
+        nimbra.update(cx, |n, cx| {
+            n.calendar.drop_plan();
+            let lunch = find(n, "lunch");
+            let (start, end) = (lunch.start.moment(), lunch.end.moment());
+            let later = chrono::Duration::days(30);
+            let key = EventKey::of(&lunch);
+            n.move_event(lunch, (start + later, end + later), cx);
+            assert!(n.calendar.solving.is_some());
+            key
+        })
+    }
+
+    #[test]
+    fn guests_are_written_to_only_when_asked_and_once_their_meeting_has_moved() {
+        // Sent as it is, with a message, undone, and refused by its provider.
+        for (writes, undoes, refused) in [
+            (false, false, false),
+            (true, false, false),
+            (true, true, false),
+            (true, false, true),
+        ] {
+            let fake = Fake::new("me@example.com");
+            let mut app = gpui::TestAppContext::single();
+            let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+            let lunch = lunch_later(&nimbra, cx);
+            nimbra.update(cx, |n, cx| {
+                if writes {
+                    n.send_letter(&lunch, true, cx);
+                }
+                if refused {
+                    let provider = n.calendar.sync.provider(sample::HELLO).unwrap();
+                    provider.delete(&find(n, "lunch"), Times::This).unwrap();
+                }
+                n.send_ask(cx);
+                assert_eq!(n.sends.len(), usize::from(writes));
+                if undoes {
+                    assert!(n.undo_calendar(cx));
+                    assert!(n.sends.is_empty());
+                }
+            });
+            cx.run_until_parked();
+            assert!(fake.sent.lock().unwrap().is_empty(), "not before Undo");
+            let undo = undo_time(&nimbra, cx);
+            wait(cx, undo);
+            wait(cx, Duration::from_secs(5));
+            let sent = fake.sent.lock().unwrap();
+            assert_eq!(sent.len(), usize::from(writes && !undoes && !refused));
+            for mail in sent.iter() {
+                assert!(mail.subject.contains("Lunch with Ana"), "{}", mail.subject);
+                assert!(mail.body.contains("I moved"), "{}", mail.body);
+            }
+            nimbra.read_with(cx, |n, _| {
+                assert!(n.sends.is_empty() && n.calendar.sync.is_without_notes());
+            });
+        }
+    }
+
+    /// The words about Pricing review, once the help has written them or been given up on.
+    fn words_once_helped(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> String {
+        wait(cx, SETTLED);
+        for _ in 0..500 {
+            cx.run_until_parked();
+            if nimbra.read_with(cx, |n, _| n.calendar.writing.is_empty()) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        nimbra.read_with(cx, |n, _| {
+            assert!(n.calendar.writing.is_empty(), "still writing");
+            let solving = n.calendar.solving.as_ref().unwrap();
+            n.words_of(solving, &n.request_of(solving).unwrap())
+        })
+    }
+
+    #[test]
+    fn a_request_is_written_like_the_user_when_that_is_on_and_never_over_their_words() {
+        use crate::ai::loopback::{Answer as Reply, LocalAi, Loopback};
+        let answer = Arc::new(std::sync::Mutex::new(String::new()));
+        let says = answer.clone();
+        let server = Loopback::start(move |_| Reply::Stream(vec![says.lock().unwrap().clone()]));
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        let _ai = LocalAi::on(&server);
+        // Off, nothing is asked of the model.
+        asking(&nimbra, cx, "me@example.com");
+        let made = words_once_helped(&nimbra, cx);
+        assert!(made.starts_with("Hi Jonah,") && server.asked().is_empty());
+        let times = nimbra.read_with(cx, |n, _| {
+            let times = &n.calendar.solving.as_ref().unwrap().times;
+            let said = times
+                .iter()
+                .map(|(start, _)| when::local(*start, when::TIME));
+            said.collect::<Vec<_>>()
+        });
+        let answers = |words: &str| *answer.lock().unwrap() = format!("hey jonah, {words}?");
+        ai_settings::change(|s| s.voice = true);
+        answers(&times[0]);
+        nimbra.update(cx, |n, _| n.calendar.drop_plan());
+        asking(&nimbra, cx, "me@example.com");
+        let said = words_once_helped(&nimbra, cx);
+        assert!(
+            said.starts_with(&format!("hey jonah, {}?", times[0])),
+            "{said}"
+        );
+        assert_eq!(server.asked().len(), 1);
+        // Another time is written about again, and an answer that leaves it out is not taken.
+        answers(&times[1]);
+        nimbra.update(cx, |n, cx| n.pick_time(1, cx));
+        let said = words_once_helped(&nimbra, cx);
+        assert!(
+            said.starts_with(&format!("hey jonah, {}?", times[1])),
+            "{said}"
+        );
+        nimbra.update(cx, |n, cx| n.pick_time(2, cx));
+        let said = words_once_helped(&nimbra, cx);
+        assert!(said.starts_with("Hi Jonah,") && said.contains(&times[2]));
+        assert_eq!(server.asked().len(), 3);
+        // The user's own words stay.
+        nimbra.update(cx, |n, cx| {
+            let solving = n.calendar.solving.as_mut().unwrap();
+            let key = solving.moving.clone();
+            solving.write(&key, "Mine".into());
+            n.pick_time(0, cx);
+        });
+        assert_eq!(words_once_helped(&nimbra, cx), "Mine");
+        assert_eq!(server.asked().len(), 3);
+    }
+
+    #[test]
+    fn the_message_made_here_can_go_while_the_help_writes() {
+        use crate::ai::loopback::{Answer as Reply, LocalAi, Loopback};
+        let server = Loopback::start(|_| Reply::Stream(vec!["never read".into()]));
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        let _ai = LocalAi::on(&server);
+        ai_settings::change(|s| s.voice = true);
+        asking(&nimbra, cx, "me@example.com");
+        nimbra.update(cx, |n, cx| {
+            assert_eq!(n.calendar.writing.len(), 1);
+            n.send_ask(cx);
+            assert!(n.calendar.solving.is_none() && n.calendar.writing.is_empty());
+        });
+        wait(cx, SETTLED);
+        assert!(server.asked().is_empty(), "sent before it was asked");
     }
 
     #[test]

@@ -222,6 +222,8 @@ calendar-conflict = Conflict cu { $title }
 calendar-move-other = Mută celălalt
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Primește actualizarea calendarului
+# Under that: an email to them too.
+calendar-add-message = Adaugă un mesaj
 calendar-gets-yes = Primește răspunsul „da”
 calendar-plan-drop = Renunță
 # Under the new time of a meeting that moves: the one it has.
@@ -239,6 +241,7 @@ calendar-ask-to = Către { $address }
 calendar-ask-from = De la { $address }
 calendar-improve = Îmbunătățește
 calendar-improving = Se îmbunătățește…
+calendar-writing-like-me = Se scrie în stilul dvs.…
 calendar-help-cut = Răspunsul a fost întrerupt. Mesajul dvs. a rămas așa cum era.
 calendar-ask-failed = E-mailul nu a putut fi scris. Nu s-a trimis nimic.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -256,6 +259,8 @@ calendar-ask-planned = „{ $title }” este programat { $day } la { $time }.
 calendar-ask-offer = Am putea muta întâlnirea pe { $day }, la { $time }?
 calendar-ask-offer-same-day = Am putea muta întâlnirea în aceeași zi, la { $time }?
 calendar-ask-thanks = Mulțumesc,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Am mutat „{ $title }”: noul termen este { $day }, la { $time }.
 
 ## The Undo pill, and what went wrong
 

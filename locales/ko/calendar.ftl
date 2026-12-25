@@ -201,6 +201,8 @@ calendar-conflict = “{ $title }” 일정과 충돌
 calendar-move-other = 다른 일정 옮기기
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = 캘린더 업데이트를 받습니다
+# Under that: an email to them too.
+calendar-add-message = 메시지 추가
 calendar-gets-yes = 참석 응답을 받습니다
 calendar-plan-drop = 폐기
 # Under the new time of a meeting that moves: the one it has.
@@ -218,6 +220,7 @@ calendar-ask-to = 받는 사람: { $address }
 calendar-ask-from = 보낸 사람: { $address }
 calendar-improve = 다듬기
 calendar-improving = 다듬는 중…
+calendar-writing-like-me = 내 문체로 작성 중…
 calendar-help-cut = 답변이 중간에 끊겼습니다. 메시지는 그대로입니다.
 calendar-ask-failed = 이메일을 작성하지 못했습니다. 아무것도 보내지 않았습니다.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -235,6 +238,8 @@ calendar-ask-planned = “{ $title }” 일정이 { $day } { $time }에 예정�
 calendar-ask-offer = 대신 { $day } { $time }에 가능하실까요?
 calendar-ask-offer-same-day = 대신 같은 날 { $time }에 가능하실까요?
 calendar-ask-thanks = 감사합니다.
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = “{ $title }” 일정을 옮겼습니다. 새 시간은 { $day } { $time }입니다.
 
 ## The Undo pill, and what went wrong
 

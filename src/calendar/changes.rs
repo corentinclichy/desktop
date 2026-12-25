@@ -88,6 +88,11 @@ impl Change {
         matches!(self, Change::Create { draft, .. } if id == id_until_made(draft))
     }
 
+    /// Whether it is done to this event, or makes it.
+    pub fn is_of(&self, key: &super::EventKey) -> bool {
+        self.about().is_some_and(|(event, _)| key.is(event)) || self.makes(&key.id)
+    }
+
     /// Whether the two are about one event: they get to the provider together.
     pub fn concerns(&self, other: &Change) -> bool {
         let is_made_by = |change: &Change, maker: &Change| {

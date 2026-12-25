@@ -231,6 +231,8 @@ calendar-conflict = Конфлікт із «{ $title }»
 calendar-move-other = Перенести іншу
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Отримає оновлення календаря
+# Under that: an email to them too.
+calendar-add-message = Додати повідомлення
 calendar-gets-yes = Отримає ваше «так»
 calendar-plan-drop = Відхилити
 # Under the new time of a meeting that moves: the one it has.
@@ -248,6 +250,7 @@ calendar-ask-to = Кому: { $address }
 calendar-ask-from = Від: { $address }
 calendar-improve = Покращити
 calendar-improving = Покращення…
+calendar-writing-like-me = Пишеться у вашому стилі…
 calendar-help-cut = Відповідь обірвалася, не закінчившись. Ваш лист залишився без змін.
 calendar-ask-failed = Не вдалося скласти лист. Нічого не надіслано.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -265,6 +268,8 @@ calendar-ask-planned = «{ $title }» заплановано на { $day } о { 
 calendar-ask-offer = Чи підійде вам інший час: { $day }, { $time }?
 calendar-ask-offer-same-day = Чи підійде вам інший час того самого дня: { $time }?
 calendar-ask-thanks = Заздалегідь дякую,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Переношу зустріч «{ $title }»: новий час { $day }, { $time }.
 
 ## The Undo pill, and what went wrong
 

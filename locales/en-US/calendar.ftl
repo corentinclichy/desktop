@@ -209,6 +209,8 @@ calendar-conflict = Conflict with { $title }
 calendar-move-other = Move the other
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Gets the calendar update
+# Under that: an email to them too.
+calendar-add-message = Add a message
 calendar-gets-yes = Gets your yes
 calendar-plan-drop = Discard
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = To { $address }
 calendar-ask-from = From { $address }
 calendar-improve = Improve
 calendar-improving = Improving…
+calendar-writing-like-me = Writing like you…
 calendar-help-cut = The answer was cut short. Your message is as it was.
 calendar-ask-failed = The email could not be written. Nothing was sent.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = “{ $title }” is planned for { $day } at { $time }.
 calendar-ask-offer = Would { $day } at { $time } work for you instead?
 calendar-ask-offer-same-day = Would { $time } the same day work for you instead?
 calendar-ask-thanks = Thank you,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = I moved “{ $title }”: it’s now on { $day } at { $time }.
 
 ## The Undo pill, and what went wrong
 

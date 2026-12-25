@@ -209,6 +209,8 @@ calendar-conflict = Ütközés: { $title }
 calendar-move-other = A másik áthelyezése
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Megkapja a naptárfrissítést
+# Under that: an email to them too.
+calendar-add-message = Üzenet hozzáadása
 calendar-gets-yes = Megkapja a válaszát: igen
 calendar-plan-drop = Elvetés
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = Címzett: { $address }
 calendar-ask-from = Feladó: { $address }
 calendar-improve = Javítás
 calendar-improving = Javítás folyamatban…
+calendar-writing-like-me = Írás az Ön stílusában…
 calendar-help-cut = A válasz félbeszakadt. Az üzenete nem változott.
 calendar-ask-failed = Az e-mailt nem sikerült megírni. Semmi sem lett elküldve.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = A(z) „{ $title }” tervezett időpontja: { $day }, { $
 calendar-ask-offer = Megfelelne helyette ez az időpont: { $day }, { $time }?
 calendar-ask-offer-same-day = Megfelelne helyette ugyanaznap ez az időpont: { $time }?
 calendar-ask-thanks = Köszönettel,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Áthelyeztem ezt: „{ $title }”. Az új időpont: { $day }, { $time }.
 
 ## The Undo pill, and what went wrong
 

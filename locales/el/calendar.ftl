@@ -210,6 +210,8 @@ calendar-conflict = Σύγκρουση με «{ $title }»
 calendar-move-other = Μεταφορά του άλλου
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Λαμβάνει την ενημέρωση ημερολογίου
+# Under that: an email to them too.
+calendar-add-message = Προσθήκη μηνύματος
 calendar-gets-yes = Λαμβάνει το «ναι» σας
 calendar-plan-drop = Απόρριψη
 # Under the new time of a meeting that moves: the one it has.
@@ -227,6 +229,7 @@ calendar-ask-to = Προς { $address }
 calendar-ask-from = Από { $address }
 calendar-improve = Βελτίωση
 calendar-improving = Γίνεται βελτίωση…
+calendar-writing-like-me = Γράφεται με το ύφος σας…
 calendar-help-cut = Η απάντηση διακόπηκε. Το μήνυμά σας έμεινε όπως ήταν.
 calendar-ask-failed = Δεν ήταν δυνατή η σύνταξη του email. Δεν στάλθηκε τίποτα.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -244,6 +247,8 @@ calendar-ask-planned = Το «{ $title }» είναι προγραμματισμ
 calendar-ask-offer = Θα σας βόλευε να τη μεταφέρουμε για { $day }, στις { $time };
 calendar-ask-offer-same-day = Θα σας βόλευε να γίνει την ίδια ημέρα, στις { $time };
 calendar-ask-thanks = Σας ευχαριστώ,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = Μετέφερα τη συνάντηση «{ $title }»: η νέα ώρα είναι { $day } στις { $time }.
 
 ## The Undo pill, and what went wrong
 

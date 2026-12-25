@@ -48,12 +48,25 @@ pub struct Solving {
     /// The time was put there by hand, on the calendar.
     pub placed: bool,
     pub shown: Shown,
-    /// The message as the user or writing help left it, in place of the one made here.
+    /// What was made of the emails about them: at most one for each meeting that moves.
+    pub written: Vec<Written>,
+}
+
+/// What the user or writing help made of the email about a meeting that moves.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Written {
+    pub about: EventKey,
+    /// The message as they left it, in place of the one made here.
     pub words: Option<String>,
     /// Those words were for another time, and do not name the one picked since.
     pub outdated: bool,
-    /// The meeting whose organizer gets no email: the user tells them.
-    pub untold: Option<EventKey>,
+    /// Whether it goes, once the user said so: a request does unless told otherwise, and
+    /// word to the guests of the user's own meeting does not.
+    pub goes: Option<bool>,
+    /// The words are the help's, untouched: they are written again for another time.
+    pub by_help: bool,
+    /// The time the help last wrote it for, by itself, whatever came of it.
+    pub helped: Option<Stretch>,
 }
 
 impl Solving {
@@ -86,9 +99,7 @@ impl Solving {
             pick: 0,
             placed: false,
             shown: Shown::Page,
-            words: None,
-            outdated: false,
-            untold: None,
+            written: Vec::new(),
         })
     }
 
@@ -101,9 +112,7 @@ impl Solving {
             pick: 0,
             placed: true,
             shown,
-            words: None,
-            outdated: false,
-            untold: None,
+            written: Vec::new(),
         }
     }
 
@@ -124,31 +133,66 @@ impl Solving {
         self.placed = true;
     }
 
-    /// The message, as written by the user or the help.
-    pub fn write(&mut self, words: String) {
-        self.words = Some(words);
-        self.outdated = false;
+    pub fn written(&self, about: &EventKey) -> Option<&Written> {
+        self.written.iter().find(|written| written.about == *about)
+    }
+
+    pub fn writing(&mut self, about: &EventKey) -> &mut Written {
+        let at = self.written.iter().position(|w| w.about == *about);
+        let at = at.unwrap_or_else(|| {
+            self.written.push(Written {
+                about: about.clone(),
+                words: None,
+                outdated: false,
+                goes: None,
+                by_help: false,
+                helped: None,
+            });
+            self.written.len() - 1
+        });
+        &mut self.written[at]
+    }
+
+    /// The message about a meeting, as written by the user, or by the help they asked for.
+    pub fn write(&mut self, about: &EventKey, words: String) {
+        let written = self.writing(about);
+        written.words = Some(words);
+        written.outdated = false;
+        written.by_help = false;
     }
 
     /// Nothing is left of the message.
-    pub fn is_blank(&self) -> bool {
-        self.words
-            .as_ref()
+    pub fn is_blank(&self, about: &EventKey) -> bool {
+        self.written(about)
+            .and_then(|written| written.words.as_ref())
             .is_some_and(|words| words.trim().is_empty())
     }
 
-    /// What was written asks for `now`, in place of `was`. When it does not ask
-    /// in the words made here, it is left as it is, and is `outdated`.
-    pub fn say_new_time(&mut self, moving: &Event, was: Stretch, now: Stretch) {
-        let Some(words) = self.words.as_mut().filter(|_| now != was) else {
+    /// What was written names `now`, in place of `was`. When it does not say it in the words
+    /// made here, it is left as it is, and is `outdated`; the help's own are let go of.
+    /// `tells`: it is word to the guests, not a request.
+    pub fn say_new_time(&mut self, event: &Event, was: Stretch, now: Stretch, tells: bool) {
+        let said = if tells { told } else { offer };
+        let about = EventKey::of(event);
+        let written = self.written.iter_mut().find(|w| w.about == about);
+        let Some(written) = written.filter(|_| now != was) else {
             return;
         };
-        let asked = offer(moving, was);
-        if words.contains(&asked) {
-            *words = words.replace(&asked, &offer(moving, now));
-            self.outdated = false;
+        if written.by_help {
+            written.words = None;
+            written.by_help = false;
+            written.outdated = false;
+            return;
+        }
+        let Some(words) = written.words.as_mut() else {
+            return;
+        };
+        let before = said(event, was);
+        if words.contains(&before) {
+            *words = words.replace(&before, &said(event, now));
+            written.outdated = false;
         } else {
-            self.outdated = true;
+            written.outdated = true;
         }
     }
 
@@ -235,7 +279,7 @@ pub fn first_name(guest: &Guest) -> String {
 /// The first names of those who hear that `events` moved, each once.
 pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -> Vec<String> {
     let mut seen = HashSet::new();
-    let told = events.into_iter().flatten().flat_map(told);
+    let told = events.into_iter().flatten().flat_map(who_is_told);
     told.filter(|guest| seen.insert(guest.email.to_lowercase()))
         .map(first_name)
         .collect()
@@ -243,7 +287,7 @@ pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -
 
 /// Everyone who hears of a change to `event`: its guests when it is the user's, and
 /// otherwise the person who organizes it.
-pub fn told(event: &Event) -> Vec<&Guest> {
+pub fn who_is_told(event: &Event) -> Vec<&Guest> {
     if event.mine {
         event.guests.iter().collect()
     } else {
@@ -261,6 +305,27 @@ fn offer(moving: &Event, to: Stretch) -> String {
         let day = when::local(to.0, when::FULL_DAY);
         t!("calendar-ask-offer", day = day, time = time).to_string()
     }
+}
+
+/// The words that say `event` is at `to` now.
+fn told(event: &Event, to: Stretch) -> String {
+    let time = when::local(to.0, when::TIME);
+    let time = format!("{time} ({})", zone_said(to.0));
+    let day = when::local(to.0, when::FULL_DAY);
+    let title = event.title.as_str();
+    t!("calendar-tell-moved", title = title, day = day, time = time).to_string()
+}
+
+/// The message to the guests of the user's own `event`, beside their calendar's update.
+pub fn words_to_guests(event: &Event, to: Stretch, me: &str) -> String {
+    let names: Vec<String> = who_is_told(event).into_iter().map(first_name).collect();
+    // A longer line of names is no greeting.
+    let hello = (1..=3)
+        .contains(&names.len())
+        .then(|| t!("calendar-ask-hello", name = names.join(", ")).to_string());
+    let parts = [hello.unwrap_or_default(), told(event, to), me.to_string()];
+    let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+    parts.join("\n\n")
 }
 
 /// The message that asks the organizer of `moving` for another time: a plain one, in the
@@ -387,7 +452,7 @@ mod tests {
             |_| false,
         )
         .unwrap();
-        solving.words = Some("Hello".into());
+        solving.write(&EventKey::of(&book.events[1]), "Hello".into());
         solving.place((at(24, 13, 45), at(24, 14, 15)));
         assert!(solving.is_stuck(&book));
         solving.place((at(24, 15, 0), at(24, 15, 30)));
@@ -421,27 +486,35 @@ mod tests {
         let book = book();
         let moving = &book.events[1];
         let at = |hour| (at(24, hour, 0), at(24, hour, 30));
+        let key = EventKey::of(moving);
         let mut solving = Solving::placed(moving, at(16), Shown::Page);
-        solving.write(format!(
-            "{}\n\nSorry!",
-            words(moving, at(16), false, "Mira")
-        ));
+        let left = |solving: &Solving| {
+            let written = solving.written(&key).unwrap();
+            (written.words.clone().unwrap_or_default(), written.outdated)
+        };
+        solving.write(
+            &key,
+            format!("{}\n\nSorry!", words(moving, at(16), false, "Mira")),
+        );
         solving.place(at(17));
-        solving.say_new_time(moving, at(16), at(17));
-        let said = solving.words.clone().unwrap();
+        solving.say_new_time(moving, at(16), at(17), false);
+        let (said, outdated) = left(&solving);
         assert_eq!(
             said,
             format!("{}\n\nSorry!", words(moving, at(17), false, "Mira"))
         );
-        assert!(!solving.outdated);
+        assert!(!outdated);
         // In words of the user's own, the time is theirs to change.
-        solving.write("Could we do 5 PM?".into());
+        solving.write(&key, "Could we do 5 PM?".into());
         solving.place(at(15));
-        solving.say_new_time(moving, at(17), at(15));
-        assert_eq!(solving.words.as_deref(), Some("Could we do 5 PM?"));
-        assert!(solving.outdated);
-        solving.write(" \n".into());
-        assert!(solving.is_blank() && !solving.outdated);
+        solving.say_new_time(moving, at(17), at(15), false);
+        assert_eq!(left(&solving), ("Could we do 5 PM?".into(), true));
+        solving.write(&key, " \n".into());
+        assert!(solving.is_blank(&key) && !left(&solving).1);
+        // The help's own words are not patched: they are written again.
+        solving.writing(&key).by_help = true;
+        solving.say_new_time(moving, at(15), at(16), false);
+        assert_eq!(solving.written(&key).unwrap().words, None);
     }
 
     #[test]
@@ -483,8 +556,8 @@ mod tests {
     #[test]
     fn those_told_are_the_guests_of_the_users_own_event_or_the_organizer() {
         let mut book = book();
-        assert_eq!(told(&book.events[1])[0].name, "Jonah Reyes");
+        assert_eq!(who_is_told(&book.events[1])[0].name, "Jonah Reyes");
         book.events[1].mine = true;
-        assert!(told(&book.events[1]).is_empty());
+        assert!(who_is_told(&book.events[1]).is_empty());
     }
 }

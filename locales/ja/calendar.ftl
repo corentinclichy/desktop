@@ -201,6 +201,8 @@ calendar-conflict = 「{ $title }」と重複
 calendar-move-other = もう一方を移動
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = カレンダーの更新が届きます
+# Under that: an email to them too.
+calendar-add-message = メッセージを追加
 calendar-gets-yes = 出席の回答が届きます
 calendar-plan-drop = 破棄
 # Under the new time of a meeting that moves: the one it has.
@@ -218,6 +220,7 @@ calendar-ask-to = 宛先：{ $address }
 calendar-ask-from = 差出人：{ $address }
 calendar-improve = 改善
 calendar-improving = 改善中…
+calendar-writing-like-me = あなたの文体で作成中…
 calendar-help-cut = 回答が途中で切れました。メッセージは元のままです。
 calendar-ask-failed = メールを作成できませんでした。何も送信されていません。
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -235,6 +238,8 @@ calendar-ask-planned = 「{ $title }」は{ $day } { $time }に予定されて�
 calendar-ask-offer = 代わりに、{ $day } { $time }ではいかがでしょうか。
 calendar-ask-offer-same-day = 代わりに、同じ日の{ $time }ではいかがでしょうか。
 calendar-ask-thanks = よろしくお願いいたします。
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = 「{ $title }」の日時を変更しました。新しい日時は{ $day } { $time }です。
 
 ## The Undo pill, and what went wrong
 

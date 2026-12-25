@@ -209,6 +209,8 @@ calendar-conflict = “{ $title }” ile çakışma
 calendar-move-other = Diğerini taşı
 # Under the changes, beside each person's name: what they get.
 calendar-gets-new-time = Takvim güncellemesini alır
+# Under that: an email to them too.
+calendar-add-message = Mesaj ekle
 calendar-gets-yes = Evet yanıtınızı alır
 calendar-plan-drop = Sil
 # Under the new time of a meeting that moves: the one it has.
@@ -226,6 +228,7 @@ calendar-ask-to = Kime: { $address }
 calendar-ask-from = Kimden: { $address }
 calendar-improve = İyileştir
 calendar-improving = İyileştiriliyor…
+calendar-writing-like-me = Sizin üslubunuzla yazılıyor…
 calendar-help-cut = Yanıt yarıda kesildi. İletiniz olduğu gibi duruyor.
 calendar-ask-failed = E-posta yazılamadı. Hiçbir şey gönderilmedi.
 # The message was reworded without the time picked. { $time } is "3:00 PM".
@@ -243,6 +246,8 @@ calendar-ask-planned = “{ $title }”, { $day } saat { $time } için planland�
 calendar-ask-offer = Bunun yerine { $day } saat { $time } size uyar mı?
 calendar-ask-offer-same-day = Bunun yerine aynı gün saat { $time } size uyar mı?
 calendar-ask-thanks = Teşekkürler,
+# To the guests of the user's own meeting, which has moved.
+calendar-tell-moved = “{ $title }” toplantısını taşıdım: yeni zaman { $day }, { $time }.
 
 ## The Undo pill, and what went wrong
 
