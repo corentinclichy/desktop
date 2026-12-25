@@ -292,7 +292,7 @@ fn tab_walks_the_links_of_the_card_and_return_opens_one() {
         // To the button for the rest of the notes.
         cx.simulate_keystrokes("tab tab tab tab");
         assert!(
-            focused(cx).contains("calendar-notes-whole"),
+            focused(cx).contains("calendar-description-whole"),
             "{}",
             focused(cx)
         );
@@ -301,7 +301,7 @@ fn tab_walks_the_links_of_the_card_and_return_opens_one() {
         redraw(cx);
         assert!(
             A11yTree::of(cx)
-                .find("Button", &t!("calendar-notes-whole"))
+                .find("Button", &t!("calendar-description-whole"))
                 .is_none()
         );
         let last = "https://northwind.example/2025/review".to_string();
@@ -321,7 +321,7 @@ fn tab_walks_the_links_of_the_card_and_return_opens_one() {
         assert!(cx.update(|window, _| focus.is_focused(window)));
         // Opened again, its notes are folded as at first.
         open_launch(nimbra, cx);
-        A11yTree::of(cx).expect("Button", &t!("calendar-notes-whole"));
+        A11yTree::of(cx).expect("Button", &t!("calendar-description-whole"));
     });
 }
 

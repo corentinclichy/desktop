@@ -213,9 +213,10 @@ calendar-no-time-for-all = No time suits everyone in the next two weeks.
 calendar-put-at = Put it on { $time }
 calendar-place = Place or link
 calendar-add-video = Add a video link
-calendar-notes = Notes
-# On an event’s card, under the start of long notes: shows the rest of them.
-calendar-notes-whole = Show all notes
+# What the guests of an event read about it, a field of several lines.
+calendar-description = Description
+# On an event’s card, under the start of a long description: shows the rest of it.
+calendar-description-whole = Show the whole description
 calendar-repeat = Repeat
 calendar-repeat-never = Does not repeat
 calendar-repeat-daily = Every day
@@ -574,7 +575,7 @@ shortcuts-fixed-calendar = a key of the calendar's page
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Search events
-calendar-search-placeholder = Search by title, guest, place or notes
+calendar-search-placeholder = Search by title, guest, place or description
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = UPCOMING
 calendar-search-past = PAST
@@ -613,7 +614,7 @@ calendar-stays-kind = This kind of event stays in its calendar.
 calendar-stays-files = Its attachments would be lost in the other calendars.
 calendar-stays-color = Its color would be lost in the other calendars.
 calendar-stays-video = Its video call would be lost in the other calendars.
-calendar-stays-notes = The formatting of its notes would be lost in the other calendars.
+calendar-stays-description = The formatting of its description would be lost in the other calendars.
 calendar-stays-details = Some of its details would be lost in the other calendars.
 calendar-stays-saving = Its calendar can be changed once it is saved.
 calendar-stays-unknown = Its calendar can’t be changed right now.

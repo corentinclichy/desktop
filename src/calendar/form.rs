@@ -11,6 +11,7 @@ use nimbra_core::calendar::{
 use super::anew::Present;
 use super::book::Stretch;
 use super::changes::Change;
+use super::description::Description;
 use super::elsewhere::Elsewhere;
 use super::grid::{Where, minute_of, whens};
 use super::repeat::{self, Ending, Number, Rule, Unit};
@@ -82,10 +83,7 @@ pub struct Form {
     /// Which of the two was typed in last: who is suggested goes on its line.
     types_optional: bool,
     room: Entity<TextInput>,
-    /// `None` for notes of several lines, which the field cannot hold: they are kept as
-    /// they are, in `kept_notes`.
-    notes: Option<Entity<TextInput>>,
-    kept_notes: String,
+    pub(super) description: Description,
     pub guests: Vec<Guest>,
     suggested: Vec<Guest>,
     /// The suggestion the arrows are on.
@@ -128,6 +126,8 @@ pub struct Form {
     pub(super) at: usize,
     month: NaiveDate,
     scroll: ScrollHandle,
+    /// Its fields, which scroll over its buttons in a low window.
+    fields: ScrollHandle,
     /// What was typed for a guest is nobody known, and no address.
     unknown: bool,
     /// Which times of a repeating event it is for, being asked.
@@ -277,7 +277,7 @@ impl Form {
                 written(&self.title)
                     || written(&self.person)
                     || written(&self.room)
-                    || self.notes.as_ref().is_some_and(written)
+                    || written(&self.description.field)
                     || !self.guests.is_empty()
             }
         }
@@ -337,10 +337,7 @@ impl Form {
             start,
             end,
             place: text(&self.room),
-            notes: match &self.notes {
-                Some(notes) => text(notes),
-                None => self.kept_notes.clone(),
-            },
+            notes: self.description.text(cx),
             guests: self.guests.clone(),
             repeat,
             was,
@@ -660,7 +657,7 @@ impl Nimbra {
         let optional_person = field(SharedString::default, cx);
         optional_person.update(cx, |input, _| input.set_label(t!("calendar-optional")));
         let room = field(|| t!("calendar-place"), cx);
-        let notes = field(|| t!("calendar-notes"), cx);
+        let description = Description::new(cx, &t);
         title_field.update(cx, |input, cx| {
             input.set(title.to_string(), title.len(), cx)
         });
@@ -689,10 +686,17 @@ impl Nimbra {
                     this.save_form_without_guests(cx)
                 }
             }),
-            cx.subscribe(&notes, |this, _, event, cx| {
-                if matches!(event, InputEvent::Enter) {
-                    this.save_form_without_guests(cx)
+            cx.subscribe(&description.field, |this, _, event, cx| match event {
+                // ⌘↩: Return is a new line there.
+                InputEvent::Enter => this.save_form(cx),
+                // The last of the fields, it grows out of sight in a low window.
+                InputEvent::Changed => {
+                    if let Some(form) = &this.calendar.form {
+                        form.fields.scroll_to_bottom();
+                    }
+                    cx.notify();
                 }
+                _ => {}
             }),
         ];
         Form {
@@ -706,8 +710,7 @@ impl Nimbra {
             quick: Default::default(),
             types_optional: false,
             room,
-            notes: Some(notes),
-            kept_notes: String::new(),
+            description,
             guests: Vec::new(),
             suggested: Vec::new(),
             suggestion: 0,
@@ -737,6 +740,7 @@ impl Nimbra {
             at: 0,
             month: layout::first_of_month(start.date_naive()),
             scroll: ScrollHandle::new(),
+            fields: ScrollHandle::new(),
             unknown: false,
             which: None,
             together: Default::default(),
@@ -803,12 +807,7 @@ impl Nimbra {
             field.update(cx, |input, cx| input.set(text.to_string(), text.len(), cx))
         };
         fill(&form.room, &draft.place, cx);
-        if draft.notes.contains('\n') || (event.is_some() && draft.notes.contains('<')) {
-            form.notes = None;
-            form.kept_notes = draft.notes.clone();
-        } else if let Some(notes) = &form.notes {
-            fill(notes, &draft.notes, cx);
-        }
+        form.description.fill(&draft.notes, cx);
         form.guests = draft.guests.clone();
         form.repeat = Rule::of(draft.repeat.as_ref(), times.0.date_naive());
         form.show_numbers(cx);
@@ -844,6 +843,7 @@ impl Nimbra {
         self.calendar.form = Some(form);
         self.look_elsewhere(cx);
         self.look_repeat(cx);
+        self.look_at_description(cx);
         self.focus_form_title(cx);
         cx.notify();
     }
@@ -1671,17 +1671,7 @@ impl Nimbra {
                 d.child(row("video").child(self.video_switch(t, form, cx)))
             })
             .child(row("map-pin").child(boxed(&form.room)))
-            .child(match &form.notes {
-                Some(notes) => row("pencil").child(boxed(notes)),
-                None => tall_row("pencil").child(
-                    div()
-                        .py(dp(8.))
-                        .flex_1()
-                        .min_w(dp(0.))
-                        .text_color(t.text2)
-                        .child(links::plain_notes(&form.kept_notes)),
-                ),
-            });
+            .child(tall_row("pencil").child(form.description_row(t)));
         let fields = match form.event.as_ref().filter(|_| form.only_reminder) {
             Some(event) => self.only_reminder(t, form, event, cx),
             None => fields,
@@ -1734,6 +1724,7 @@ impl Nimbra {
                     .id("calendar-form-fields")
                     .min_h(dp(0.))
                     .overflow_y_scroll()
+                    .track_scroll(&form.fields)
                     .child(fields),
             )
             .child(

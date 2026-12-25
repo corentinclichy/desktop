@@ -201,8 +201,8 @@ calendar-no-time-for-all = 今後2週間に全員が空いている時間はあ�
 calendar-put-at = この時間にする：{ $time }
 calendar-place = 場所またはリンク
 calendar-add-video = ビデオ会議のリンクを追加
-calendar-notes = メモ
-calendar-notes-whole = メモをすべて表示
+calendar-description = 説明
+calendar-description-whole = 説明をすべて表示
 calendar-repeat = 繰り返し
 calendar-repeat-never = 繰り返さない
 calendar-repeat-daily = 毎日
@@ -542,7 +542,7 @@ shortcuts-fixed-calendar = カレンダー画面のキー操作
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = 予定を検索
-calendar-search-placeholder = タイトル、ゲスト、場所、メモ
+calendar-search-placeholder = タイトル、ゲスト、場所、説明
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = 今後
 calendar-search-past = 過去
@@ -580,7 +580,7 @@ calendar-stays-kind = この種類の予定は、今のカレンダーから移�
 calendar-stays-files = ほかのカレンダーに移すと、添付ファイルが失われます。
 calendar-stays-color = ほかのカレンダーに移すと、色が失われます。
 calendar-stays-video = ほかのカレンダーに移すと、ビデオ通話が失われます。
-calendar-stays-notes = ほかのカレンダーに移すと、メモの書式が失われます。
+calendar-stays-description = ほかのカレンダーに移すと、説明の書式が失われます。
 calendar-stays-details = ほかのカレンダーに移すと、一部の詳細が失われます。
 calendar-stays-saving = カレンダーは、予定が保存されると変更できます。
 calendar-stays-unknown = カレンダーは今は変更できません。

@@ -368,6 +368,11 @@ impl Provider for Sample {
         })
     }
 
+    /// Whatever is written in the sample is.
+    fn notes_are_text(&self, _: &Event) -> Result<bool> {
+        Ok(true)
+    }
+
     fn move_to(&self, event: &Event, calendar: &str) -> Result<Event> {
         self.change(|events| {
             anyhow::ensure!(events.iter().any(|e| e.id == event.id), Gone);

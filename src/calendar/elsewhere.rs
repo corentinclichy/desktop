@@ -40,7 +40,7 @@ impl Why {
             Why::Event(Stays::Files) => t!("calendar-stays-files"),
             Why::Event(Stays::Color) => t!("calendar-stays-color"),
             Why::Event(Stays::Video) => t!("calendar-stays-video"),
-            Why::Event(Stays::Notes) => t!("calendar-stays-notes"),
+            Why::Event(Stays::Notes) => t!("calendar-stays-description"),
             Why::Event(Stays::Details) => t!("calendar-stays-details"),
             Why::Saving => t!("calendar-stays-saving"),
             Why::Unknown => t!("calendar-stays-unknown"),
@@ -266,4 +266,4 @@ impl Nimbra {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

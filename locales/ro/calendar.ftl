@@ -222,8 +222,8 @@ calendar-no-time-for-all = Nicio oră nu se potrivește tuturor în următoarele
 calendar-put-at = Mută la această oră: { $time }
 calendar-place = Loc sau link
 calendar-add-video = Adaugă un link video
-calendar-notes = Note
-calendar-notes-whole = Afișează toate notele
+calendar-description = Descriere
+calendar-description-whole = Afișează toată descrierea
 calendar-repeat = Repetare
 calendar-repeat-never = Nu se repetă
 calendar-repeat-daily = În fiecare zi
@@ -593,7 +593,7 @@ shortcuts-fixed-calendar = rezervat pentru pagina calendarului
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Căutați evenimente
-calendar-search-placeholder = Titlu, invitat, loc sau note
+calendar-search-placeholder = Titlu, invitat, loc sau descriere
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = URMEAZĂ
 calendar-search-past = TRECUTE
@@ -633,7 +633,7 @@ calendar-stays-kind = Acest tip de eveniment rămâne în calendarul său.
 calendar-stays-files = Atașamentele s-ar pierde în celelalte calendare.
 calendar-stays-color = Culoarea s-ar pierde în celelalte calendare.
 calendar-stays-video = Apelul video s-ar pierde în celelalte calendare.
-calendar-stays-notes = Formatarea notelor s-ar pierde în celelalte calendare.
+calendar-stays-description = Formatarea descrierii s-ar pierde în celelalte calendare.
 calendar-stays-details = Unele detalii s-ar pierde în celelalte calendare.
 calendar-stays-saving = Calendarul poate fi schimbat după ce evenimentul este salvat.
 calendar-stays-unknown = Calendarul nu poate fi schimbat acum.

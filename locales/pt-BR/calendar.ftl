@@ -213,8 +213,8 @@ calendar-no-time-for-all = Nenhum horário serve para todos nas próximas duas s
 calendar-put-at = Colocar neste horário: { $time }
 calendar-place = Local ou link
 calendar-add-video = Adicionar um link de vídeo
-calendar-notes = Notas
-calendar-notes-whole = Mostrar todas as notas
+calendar-description = Descrição
+calendar-description-whole = Mostrar toda a descrição
 calendar-repeat = Repetir
 calendar-repeat-never = Não se repete
 calendar-repeat-daily = Todos os dias
@@ -581,7 +581,7 @@ shortcuts-fixed-calendar = um atalho da página do calendário
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Buscar eventos
-calendar-search-placeholder = Título, convidado, local ou notas
+calendar-search-placeholder = Título, convidado, local ou descrição
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = PRÓXIMOS
 calendar-search-past = PASSADOS
@@ -620,7 +620,7 @@ calendar-stays-kind = Esse tipo de evento fica no calendário dele.
 calendar-stays-files = Os anexos seriam perdidos nos outros calendários.
 calendar-stays-color = A cor seria perdida nos outros calendários.
 calendar-stays-video = A chamada de vídeo seria perdida nos outros calendários.
-calendar-stays-notes = A formatação das notas seria perdida nos outros calendários.
+calendar-stays-description = A formatação da descrição seria perdida nos outros calendários.
 calendar-stays-details = Alguns detalhes seriam perdidos nos outros calendários.
 calendar-stays-saving = O calendário poderá ser alterado quando o evento estiver salvo.
 calendar-stays-unknown = Não é possível alterar o calendário agora.

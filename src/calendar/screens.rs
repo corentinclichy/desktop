@@ -116,6 +116,12 @@ impl Nimbra {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
             }
+            // Its description, of several lines.
+            "calendar-description" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                self.write_sample_description(cx);
+            }
             // Guests, one whose calendar is not seen: at a time one of them cannot, and at one
             // offered.
             "calendar-guests" | "calendar-guests-free" => {
@@ -204,6 +210,7 @@ impl Nimbra {
         match screen {
             "calendar-panel"
             | "calendar-panel-form"
+            | "calendar-panel-description"
             | "calendar-panel-guests"
             | "calendar-panel-links" => {
                 self.toggle_day_panel(cx);
@@ -214,9 +221,12 @@ impl Nimbra {
                     self.new_event(cx);
                     self.fill_sample_guests(cx);
                 }
-                if screen == "calendar-panel-form" {
+                if ["calendar-panel-form", "calendar-panel-description"].contains(&screen) {
                     self.new_event(cx);
                     self.fill_sample_form(cx);
+                }
+                if screen == "calendar-panel-description" {
+                    self.write_sample_description(cx);
                 }
             }
             _ => {
@@ -330,6 +340,26 @@ DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\
         if is_taken {
             self.title_entered(cx);
         }
+    }
+
+    fn write_sample_description(&mut self, cx: &mut Context<Self>) {
+        let text = std::env::var("NIMBRA_DESCRIPTION").unwrap_or_else(|_| {
+            "Agenda:\n1. The three directions\n2. What we keep\n3. Who does what\n\n\
+             Bring one picture each."
+                .into()
+        });
+        // Once the guests' hours are read, which take room over it.
+        cx.spawn(async move |this, cx| {
+            let pause = std::time::Duration::from_secs(2);
+            cx.background_executor().timer(pause).await;
+            this.update(cx, |this, cx| {
+                if let Some(form) = &mut this.calendar.form {
+                    form.write_description(&text, cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn fill_sample_guests(&mut self, cx: &mut Context<Self>) {

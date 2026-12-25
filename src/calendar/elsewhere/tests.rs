@@ -15,12 +15,12 @@ const PRICING: (&str, &str, &str) = (sample::WORK, "mira", "pricing");
 const CONTRACT: (&str, &str, &str) = (sample::WORK, "mira", "contract");
 
 /// What fails at a provider that does the rest as the sample does.
-type Fails = fn(&str) -> anyhow::Result<()>;
+pub(in crate::app::calendar) type Fails = fn(&str) -> anyhow::Result<()>;
 
-struct Breaks {
+pub(in crate::app::calendar) struct Breaks {
     sample: Arc<dyn Provider>,
     fails: Fails,
-    asked: Mutex<Vec<&'static str>>,
+    pub(in crate::app::calendar) asked: Mutex<Vec<&'static str>>,
 }
 
 impl Breaks {
@@ -85,6 +85,13 @@ impl Provider for Breaks {
         self.ask("ways")?;
         self.sample.ways(event)
     }
+    /// `NotAllowed` stands for a description with more than text.
+    fn notes_are_text(&self, event: &Event) -> anyhow::Result<bool> {
+        match self.ask("notes") {
+            Err(error) if error.is::<NotAllowed>() => Ok(false),
+            asked => asked.and_then(|()| self.sample.notes_are_text(event)),
+        }
+    }
     fn move_to(&self, event: &Event, calendar: &str) -> anyhow::Result<Event> {
         self.ask("move")?;
         self.sample.move_to(event, calendar)
@@ -95,7 +102,12 @@ impl Provider for Breaks {
     }
 }
 
-fn breaks(nimbra: &Entity<Nimbra>, cx: &mut Cx, account: &str, fails: Fails) -> Arc<Breaks> {
+pub(in crate::app::calendar) fn breaks(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut Cx,
+    account: &str,
+    fails: Fails,
+) -> Arc<Breaks> {
     nimbra.update(cx, |n, _| {
         let sync = &mut n.calendar.sync;
         let broken = Arc::new(Breaks {
@@ -109,7 +121,11 @@ fn breaks(nimbra: &Entity<Nimbra>, cx: &mut Cx, account: &str, fails: Fails) -> 
 }
 
 /// Opens the form of an event, as E on its card does.
-fn edit(nimbra: &Entity<Nimbra>, cx: &mut Cx, (account, calendar, id): (&str, &str, &str)) {
+pub(in crate::app::calendar) fn edit(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut Cx,
+    (account, calendar, id): (&str, &str, &str),
+) {
     nimbra.update(cx, |n, cx| {
         n.calendar.close_over();
         n.calendar.card = Some(EventKey {
@@ -124,7 +140,7 @@ fn edit(nimbra: &Entity<Nimbra>, cx: &mut Cx, (account, calendar, id): (&str, &s
 }
 
 /// Chooses another calendar with the keys.
-fn choose(nimbra: &Entity<Nimbra>, cx: &mut Cx, calendar: &str) {
+pub(in crate::app::calendar) fn choose(nimbra: &Entity<Nimbra>, cx: &mut Cx, calendar: &str) {
     nimbra.update(cx, |n, cx| {
         n.choose(Choosing::Calendar, cx);
         let to = n.form_calendars().iter().position(|c| c.id == calendar);
@@ -134,7 +150,7 @@ fn choose(nimbra: &Entity<Nimbra>, cx: &mut Cx, calendar: &str) {
     cx.run_until_parked();
 }
 
-fn save(cx: &mut Cx) {
+pub(in crate::app::calendar) fn save(cx: &mut Cx) {
     cx.simulate_keystrokes("cmd-enter");
     cx.run_until_parked();
 }
@@ -176,7 +192,7 @@ fn ids(n: &Nimbra) -> Vec<String> {
     n.form_calendars().into_iter().map(|c| c.id).collect()
 }
 
-fn undo_is_over(cx: &mut Cx) {
+pub(in crate::app::calendar) fn undo_is_over(cx: &mut Cx) {
     wait(cx, Duration::from_secs(60));
 }
 

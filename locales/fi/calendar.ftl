@@ -213,8 +213,8 @@ calendar-no-time-for-all = Mikään aika ei sovi kaikille seuraavan kahden viiko
 calendar-put-at = Siirrä tähän aikaan: { $time }
 calendar-place = Paikka tai linkki
 calendar-add-video = Lisää videolinkki
-calendar-notes = Muistiinpanot
-calendar-notes-whole = Näytä kaikki muistiinpanot
+calendar-description = Kuvaus
+calendar-description-whole = Näytä koko kuvaus
 calendar-repeat = Toisto
 calendar-repeat-never = Ei toistu
 calendar-repeat-daily = Joka päivä
@@ -565,7 +565,7 @@ shortcuts-fixed-calendar = kalenterisivun näppäin
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Etsi tapahtumia
-calendar-search-placeholder = Otsikko, vieras, paikka tai muistiinpanot
+calendar-search-placeholder = Otsikko, vieras, paikka tai kuvaus
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = TULEVAT
 calendar-search-past = MENNEET
@@ -604,7 +604,7 @@ calendar-stays-kind = Tällainen tapahtuma pysyy kalenterissaan.
 calendar-stays-files = Sen liitteet katoaisivat muissa kalentereissa.
 calendar-stays-color = Sen väri katoaisi muissa kalentereissa.
 calendar-stays-video = Sen videopuhelu katoaisi muissa kalentereissa.
-calendar-stays-notes = Sen muistiinpanojen muotoilu katoaisi muissa kalentereissa.
+calendar-stays-description = Sen kuvauksen muotoilu katoaisi muissa kalentereissa.
 calendar-stays-details = Osa sen tiedoista katoaisi muissa kalentereissa.
 calendar-stays-saving = Kalenterin voi vaihtaa, kun tapahtuma on tallennettu.
 calendar-stays-unknown = Kalenteria ei voi vaihtaa juuri nyt.

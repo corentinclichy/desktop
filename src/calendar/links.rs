@@ -396,10 +396,10 @@ impl Nimbra {
         let Some(folded) = notes.folded().filter(|_| !whole) else {
             return Some(linked(t, id, &notes, stops, cx));
         };
-        let label = t!("calendar-notes-whole");
+        let label = t!("calendar-description-whole");
         let all = button(t, ButtonKind::Secondary, &label, None)
-            .id("calendar-notes-whole")
-            .reader_stop(Some(stops.stop("calendar-notes-whole", cx)), 9., t.violet)
+            .id("calendar-description-whole")
+            .reader_stop(Some(stops.stop("calendar-description-whole", cx)), 9., t.violet)
             .a11y_button(label)
             .press_soft()
             .on_click(cx.listener(|this, _, _, cx| {

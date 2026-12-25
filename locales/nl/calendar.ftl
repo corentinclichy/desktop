@@ -213,8 +213,8 @@ calendar-no-time-for-all = Geen enkele tijd past iedereen in de komende twee wek
 calendar-put-at = Zet op deze tijd: { $time }
 calendar-place = Locatie of link
 calendar-add-video = Voeg een videolink toe
-calendar-notes = Notities
-calendar-notes-whole = Alle notities tonen
+calendar-description = Beschrijving
+calendar-description-whole = Hele beschrijving tonen
 calendar-repeat = Herhaal
 calendar-repeat-never = Wordt niet herhaald
 calendar-repeat-daily = Elke dag
@@ -563,7 +563,7 @@ shortcuts-fixed-calendar = een toets van de agendapagina
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Afspraken zoeken
-calendar-search-placeholder = Titel, gast, plaats of notities
+calendar-search-placeholder = Titel, gast, plaats of beschrijving
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = AANKOMEND
 calendar-search-past = VOORBIJ
@@ -602,7 +602,7 @@ calendar-stays-kind = Dit soort afspraak blijft in zijn agenda.
 calendar-stays-files = De bijlagen zouden in de andere agenda’s verloren gaan.
 calendar-stays-color = De kleur zou in de andere agenda’s verloren gaan.
 calendar-stays-video = Het videogesprek zou in de andere agenda’s verloren gaan.
-calendar-stays-notes = De opmaak van de notities zou in de andere agenda’s verloren gaan.
+calendar-stays-description = De opmaak van de beschrijving zou in de andere agenda’s verloren gaan.
 calendar-stays-details = Sommige details zouden in de andere agenda’s verloren gaan.
 calendar-stays-saving = Je kunt de agenda wijzigen zodra de afspraak is bewaard.
 calendar-stays-unknown = De agenda kan nu niet worden gewijzigd.

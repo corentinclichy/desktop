@@ -213,8 +213,8 @@ calendar-no-time-for-all = Ingen tid passar alla under de närmaste två veckorn
 calendar-put-at = Lägg på den här tiden: { $time }
 calendar-place = Plats eller länk
 calendar-add-video = Lägg till en videolänk
-calendar-notes = Anteckningar
-calendar-notes-whole = Visa alla anteckningar
+calendar-description = Beskrivning
+calendar-description-whole = Visa hela beskrivningen
 calendar-repeat = Upprepa
 calendar-repeat-never = Upprepas inte
 calendar-repeat-daily = Varje dag
@@ -568,7 +568,7 @@ shortcuts-fixed-calendar = en tangent på kalendersidan
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Sök händelser
-calendar-search-placeholder = Titel, gäst, plats eller anteckningar
+calendar-search-placeholder = Titel, gäst, plats eller beskrivning
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = KOMMANDE
 calendar-search-past = TIDIGARE
@@ -607,7 +607,7 @@ calendar-stays-kind = Den här typen av händelse stannar i sin kalender.
 calendar-stays-files = Dess bilagor skulle gå förlorade i de andra kalendrarna.
 calendar-stays-color = Dess färg skulle gå förlorad i de andra kalendrarna.
 calendar-stays-video = Dess videosamtal skulle gå förlorat i de andra kalendrarna.
-calendar-stays-notes = Anteckningarnas formatering skulle gå förlorad i de andra kalendrarna.
+calendar-stays-description = Beskrivningens formatering skulle gå förlorad i de andra kalendrarna.
 calendar-stays-details = Vissa uppgifter skulle gå förlorade i de andra kalendrarna.
 calendar-stays-saving = Kalendern kan ändras när händelsen har sparats.
 calendar-stays-unknown = Kalendern kan inte ändras just nu.

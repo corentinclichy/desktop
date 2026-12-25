@@ -228,8 +228,8 @@ calendar-no-time-for-all = В ближайшие две недели нет вр
 calendar-put-at = Поставить на это время: { $time }
 calendar-place = Место или ссылка
 calendar-add-video = Добавить ссылку на видеозвонок
-calendar-notes = Заметки
-calendar-notes-whole = Показать заметки полностью
+calendar-description = Описание
+calendar-description-whole = Показать описание полностью
 calendar-repeat = Повтор
 calendar-repeat-never = Не повторяется
 calendar-repeat-daily = Каждый день
@@ -636,7 +636,7 @@ shortcuts-fixed-calendar = клавиша страницы календаря
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Поиск событий
-calendar-search-placeholder = Название, гость, место или заметки
+calendar-search-placeholder = Название, гость, место или описание
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = ПРЕДСТОЯЩИЕ
 calendar-search-past = ПРОШЕДШИЕ
@@ -677,7 +677,7 @@ calendar-stays-kind = Событие такого типа остаётся в �
 calendar-stays-files = В других календарях пропали бы его вложения.
 calendar-stays-color = В других календарях пропал бы его цвет.
 calendar-stays-video = В других календарях пропал бы его видеозвонок.
-calendar-stays-notes = В других календарях пропало бы форматирование заметок.
+calendar-stays-description = В других календарях пропало бы форматирование описания.
 calendar-stays-details = В других календарях пропали бы некоторые его данные.
 calendar-stays-saving = Календарь можно будет изменить, когда событие сохранится.
 calendar-stays-unknown = Сейчас календарь изменить нельзя.

@@ -231,8 +231,8 @@ calendar-no-time-for-all = V příštích dvou týdnech se žádný čas nehodí
 calendar-put-at = Dát na tento čas: { $time }
 calendar-place = Místo nebo odkaz
 calendar-add-video = Přidat odkaz na videohovor
-calendar-notes = Poznámky
-calendar-notes-whole = Zobrazit celé poznámky
+calendar-description = Popis
+calendar-description-whole = Zobrazit celý popis
 calendar-repeat = Opakování
 calendar-repeat-never = Neopakuje se
 calendar-repeat-daily = Každý den
@@ -630,7 +630,7 @@ shortcuts-fixed-calendar = klávesa stránky kalendáře
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Hledat události
-calendar-search-placeholder = Název, host, místo nebo poznámky
+calendar-search-placeholder = Název, host, místo nebo popis
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = NADCHÁZEJÍCÍ
 calendar-search-past = MINULÉ
@@ -671,7 +671,7 @@ calendar-stays-kind = Tento druh události zůstává ve svém kalendáři.
 calendar-stays-files = V ostatních kalendářích by se ztratily její přílohy.
 calendar-stays-color = V ostatních kalendářích by se ztratila její barva.
 calendar-stays-video = V ostatních kalendářích by se ztratil její videohovor.
-calendar-stays-notes = V ostatních kalendářích by se ztratilo formátování poznámek.
+calendar-stays-description = V ostatních kalendářích by se ztratilo formátování popisu.
 calendar-stays-details = V ostatních kalendářích by se ztratily některé podrobnosti.
 calendar-stays-saving = Kalendář půjde změnit, až se událost uloží.
 calendar-stays-unknown = Kalendář teď nejde změnit.
