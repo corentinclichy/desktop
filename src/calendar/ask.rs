@@ -887,9 +887,7 @@ impl Nimbra {
         let (send, promise) = self.send_button(t, solving, moving, cx);
         let (over_times, ink) = self.over_times(t, solving);
         let request = self.request_of(solving);
-        let way_out = self
-            .way_out_of_placed(solving)
-            .map(|way| self.way_out_button(t, way, self.calendar.card.is_none(), cx));
+        let met = solving.in_the_way(book);
         let is_asked = |event: &Event| {
             let request = request.as_ref();
             request.is_some_and(|request| EventKey::of(event).is(&request.event))
@@ -898,15 +896,17 @@ impl Nimbra {
             .flex()
             .flex_col()
             .gap(dp(8.))
-            .child(meta(over_times, ink))
+            .when(met.is_none(), |d| d.child(meta(over_times, ink)))
             .when(solving.times.len() > 1, |d| {
                 d.child(self.time_chips(t, solving, cx))
-            })
-            .children(way_out.map(|button| div().flex().child(button)));
+            });
+        let is_last = !request.as_ref().is_some_and(|_| is_asked(moving));
+        let conflict = met.map(|met| self.conflict_strip(t, solving, met, is_last, cx));
         let mut cards = vec![
             self.plan_card(t, moving, Some(solving.picked()))
                 .border_color(accent())
-                .child(extra),
+                .child(extra)
+                .children(conflict),
         ];
         let kept = solving.kept(book);
         if let Some(kept) = kept {
@@ -1036,6 +1036,83 @@ impl Nimbra {
                         ),
                 ),
         )
+    }
+
+    /// What the time picked runs into, in one line, and the way out of it. `is_last`: it ends
+    /// its card, from edge to edge.
+    fn conflict_strip(
+        &self,
+        t: &Theme,
+        solving: &Solving,
+        met: &Event,
+        is_last: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let bg = mixed(t.surface, t.amber, 0.14);
+        let ink = crate::theme::readable_text_on(t.amber, bg, t.dark);
+        let words = if self.calendar_shows(met) {
+            let title = title_of(met);
+            t!("calendar-conflict", title = title.as_ref())
+        } else {
+            t!("calendar-busy-then")
+        };
+        let way = self.way_out_of_placed(solving);
+        let button = way.map(|(keep, moving, said)| {
+            let hover = mixed(bg, t.amber, 0.16);
+            div()
+                .id("calendar-solve")
+                .debug_selector(|| "calendar-solve".into())
+                .reader_stop(self.key_stop("calendar-solve", cx), 6., t.violet)
+                .a11y_button(said)
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap(dp(6.))
+                .px(dp(8.))
+                .py(dp(4.))
+                .mr(dp(-8.))
+                .rounded(dp(6.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(t.text)
+                .cursor_pointer()
+                .hover(move |s| s.bg(hover))
+                .press_soft()
+                .child(t!("calendar-move-other"))
+                .when(self.calendar.card.is_none(), |d| {
+                    d.child(crate::ui::kbd(t, "↵"))
+                })
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.solve(keep.clone(), moving.clone(), cx)
+                }))
+        });
+        div()
+            .flex()
+            .items_center()
+            .gap(dp(10.))
+            .min_h(dp(40.))
+            .px(dp(12.))
+            .py(dp(6.))
+            .mt(dp(4.))
+            .bg(bg)
+            .border_color(mixed(t.surface, t.amber, 0.3))
+            .map(|d| {
+                if is_last {
+                    d.mx(dp(-12.)).mb(dp(-12.)).border_t_1().rounded_b(dp(9.))
+                } else {
+                    d.border_1().rounded(dp(9.))
+                }
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(dp(0.))
+                    .line_clamp(2)
+                    .text_ellipsis()
+                    .text_color(ink)
+                    .child(words),
+            )
+            .children(button)
     }
 
     /// One of them: its name, where it is, and where it goes when it moves.

@@ -76,6 +76,11 @@ impl Form {
     }
 
     /// Writes the sample's event (`screens`).
+    /// The event being changed.
+    pub fn event(&self) -> Option<&Event> {
+        self.event.as_ref()
+    }
+
     pub fn fill(&mut self, title: &str, guests: &[Guest], cx: &mut App) {
         let title = title.to_string();
         self.title

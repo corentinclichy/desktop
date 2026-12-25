@@ -608,6 +608,49 @@ fn a_meeting_that_moves_goes_where_the_calendar_is_clicked_or_it_is_dragged() {
 }
 
 #[test]
+fn a_new_event_is_dragged_while_it_can_still_be_undone_and_is_made_where_it_is_left() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        n.new_event_at((december(23, 17, 0), december(23, 18, 0)), cx);
+        n.calendar.form.as_mut().unwrap().fill("Rdv", &[], cx);
+        n.save_form(cx);
+    });
+    cx.run_until_parked();
+    let from = grip(cx, "Rdv");
+    drag(cx, from, from + gpui::point(day * 2., gpui::px(0.)));
+    let there = (december(25, 17, 0), december(25, 18, 0));
+    assert_eq!(when_is(&nimbra, cx, "Rdv"), there);
+    // Undone, it is where it was made first; undone again, it was never made.
+    let undo = |cx: &mut Cx| nimbra.update(cx, |n, cx| assert!(n.undo_calendar(cx)));
+    undo(cx);
+    assert_eq!(when_is(&nimbra, cx, "Rdv").0, december(23, 17, 0));
+    // Held over the end of its delay, it waits to be let go.
+    let from = grip(cx, "Rdv");
+    let to = from + gpui::point(day * 3., hour);
+    cx.simulate_mouse_down(from, MouseButton::Left, Default::default());
+    cx.simulate_mouse_move(to, MouseButton::Left, Default::default());
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(90));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.sync.is_holding()));
+    cx.simulate_mouse_up(to, MouseButton::Left, Default::default());
+    cx.run_until_parked();
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(90));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.calendar.sync.is_holding());
+        let events = &n.calendar.book.events;
+        let made: Vec<_> = events.iter().filter(|e| e.title == "Rdv").collect();
+        assert_eq!(made.len(), 1);
+        assert!(!changes::is_not_made_yet(made[0]));
+        assert_eq!(made[0].start.moment(), december(26, 18, 0));
+    });
+}
+
+#[test]
 fn the_time_under_the_pointer_shows_and_a_click_takes_it_even_over_an_event() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
@@ -648,6 +691,24 @@ fn the_time_under_the_pointer_shows_and_a_click_takes_it_even_over_an_event() {
     assert_eq!(over(cx, contract), None);
     let past = contract - gpui::point(day * 2., gpui::px(0.));
     assert_eq!(over(cx, past), None);
+    // Half an hour before it, that time is shown in place of it, and not over it.
+    let near = contract - gpui::point(gpui::px(0.), hour / 2.);
+    assert_eq!(over(cx, near), Some(december(23, 14, 30)));
+    assert!(cx.debug_bounds("goes Q4 launch review").is_none());
+    assert_eq!(over(cx, contract), None);
+    assert!(cx.debug_bounds("goes Q4 launch review").is_some());
+    // Dragged, it leaves no other time under the pointer where it lands.
+    drag(cx, contract, contract + gpui::point(day, gpui::px(0.)));
+    assert!(cx.debug_bounds("calendar-aimed").is_none());
+    drag(cx, contract + gpui::point(day, gpui::px(0.)), contract);
+    // Where the lunch was shows until something goes there.
+    let lunch_was = |cx: &mut Cx| cx.debug_bounds("event Lunch with Ana").is_some();
+    assert!(lunch_was(cx));
+    nimbra.update(cx, |n, cx| n.place_at(december(22, 13, 15), cx));
+    cx.run_until_parked();
+    assert!(!lunch_was(cx));
+    nimbra.update(cx, |n, cx| n.place_at(december(23, 15, 0), cx));
+    cx.run_until_parked();
     // Out of the week, nothing is left under it.
     assert!(over(cx, contract + gpui::point(day, gpui::px(0.))).is_some());
     let panel = cx.debug_bounds("calendar-plan").unwrap().center();

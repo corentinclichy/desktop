@@ -227,13 +227,19 @@ impl Nimbra {
         }
     }
 
+    /// A new event on its way to its provider: until it has an id there, nothing can be done
+    /// to it. Before it leaves, what is done to it goes with it.
+    pub(super) fn is_calendar_event_leaving(&self, event: &Event) -> bool {
+        changes::is_not_made_yet(event) && !self.calendar.sync.outbox.holds_new(&event.id)
+    }
+
     /// Whether its times can be changed here.
     pub(super) fn is_editable(&self, event: &Event) -> bool {
         self.calendar
             .book
             .calendar_of(event)
             .is_some_and(|calendar| event.editable(calendar))
-            && !changes::is_on_its_way(event)
+            && !self.is_calendar_event_leaving(event)
     }
 
     pub(super) fn answer_event(

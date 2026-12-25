@@ -206,6 +206,9 @@ calendar-plan = Αλλαγές προς αποστολή
 calendar-free = Ελεύθερο
 calendar-plan-how = Κάντε κλικ σε μια ελεύθερη ώρα ή σύρετε μια συνάντηση εκεί.
 calendar-plan-first = Στείλτε ή ακυρώστε πρώτα τις αλλαγές στο ημερολόγιο.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Σύγκρουση με «{ $title }»
+calendar-move-other = Μεταφορά του άλλου
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Λαμβάνει το email σας
 # The time they are asked for: they have not said yes yet.

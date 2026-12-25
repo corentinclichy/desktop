@@ -205,6 +205,9 @@ calendar-plan = Lähetettävät muutokset
 calendar-free = Vapaa
 calendar-plan-how = Napsauta vapaata aikaa tai vedä tapaaminen toiseen aikaan.
 calendar-plan-first = Lähetä tai peru ensin kalenterin muutokset.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Ristiriita: { $title }
+calendar-move-other = Siirrä toinen
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Saa sähköpostisi
 # The time they are asked for: they have not said yes yet.

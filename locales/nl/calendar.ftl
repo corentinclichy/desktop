@@ -205,6 +205,9 @@ calendar-plan = Te versturen wijzigingen
 calendar-free = Vrij
 calendar-plan-how = Klik op een vrij tijdstip of sleep een afspraak ernaartoe.
 calendar-plan-first = Verstuur of annuleer eerst de wijzigingen in de agenda.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Conflict met { $title }
+calendar-move-other = Verplaats de andere
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Krijgt je e-mail
 # The time they are asked for: they have not said yes yet.

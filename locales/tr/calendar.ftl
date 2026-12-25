@@ -205,6 +205,9 @@ calendar-plan = Gönderilecek değişiklikler
 calendar-free = Boş
 calendar-plan-how = Boş bir zamana tıklayın veya bir toplantıyı başka bir zamana sürükleyin.
 calendar-plan-first = Önce takvimdeki değişiklikleri gönderin veya iptal edin.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = “{ $title }” ile çakışma
+calendar-move-other = Diğerini taşı
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = E-postanızı alır
 # The time they are asked for: they have not said yes yet.

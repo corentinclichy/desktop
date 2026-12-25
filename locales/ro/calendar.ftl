@@ -218,6 +218,9 @@ calendar-plan = Modificări de trimis
 calendar-free = Liber
 calendar-plan-how = Faceți clic pe o oră liberă sau trageți o întâlnire în altă parte.
 calendar-plan-first = Mai întâi trimiteți sau anulați modificările din calendar.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Conflict cu { $title }
+calendar-move-other = Mută celălalt
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Primește e-mailul dvs.
 # The time they are asked for: they have not said yes yet.

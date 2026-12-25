@@ -83,8 +83,21 @@ impl Change {
             .is_some_and(|(event, times)| is_one_of(other, event, times))
     }
 
+    /// The event it makes, by the id that has here until its provider gives it one.
+    pub fn makes(&self, id: &str) -> bool {
+        matches!(self, Change::Create { draft, .. } if id == id_until_made(draft))
+    }
+
     /// Whether the two are about one event: they get to the provider together.
     pub fn concerns(&self, other: &Change) -> bool {
+        let is_made_by = |change: &Change, maker: &Change| {
+            change
+                .about()
+                .is_some_and(|(event, _)| maker.makes(&event.id))
+        };
+        if is_made_by(self, other) || is_made_by(other, self) {
+            return true;
+        }
         let of = |change: &Change, other: &Change| {
             other
                 .about()
@@ -190,6 +203,28 @@ fn is_one_of(other: &Event, event: &Event, times: Times) -> bool {
 pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
     let mut left: Vec<Change> = Vec::new();
     for mut change in changes {
+        // An event not made yet is made as it is now, or not at all.
+        let maker = change.about().and_then(|(event, _)| {
+            let maker = |before: &Change| before.makes(&event.id);
+            left.iter().position(maker)
+        });
+        if let Some(at) = maker {
+            match (&mut left[at], change) {
+                (Change::Create { draft: made, .. }, Change::Update { draft, .. }) => {
+                    *made = Draft {
+                        key: std::mem::take(&mut made.key),
+                        repeat: made.repeat,
+                        video: made.video,
+                        ..draft
+                    };
+                }
+                (_, Change::Delete { .. }) => {
+                    left.remove(at);
+                }
+                _ => {}
+            }
+            continue;
+        }
         let same_kind = |before: &Change| match (&change, before) {
             (Change::Update { event, .. }, Change::Update { event: first, .. }) => {
                 is_one_of(first, event, Times::This)
@@ -287,8 +322,8 @@ fn rewritten(event: &Event, draft: &Draft) -> Event {
     }
 }
 
-/// Whether an event is still only here, on its way to its provider.
-pub fn is_on_its_way(event: &Event) -> bool {
+/// Whether an event is still only here: its provider has not given it an id.
+pub fn is_not_made_yet(event: &Event) -> bool {
     event.id.starts_with(NOT_YET)
 }
 
@@ -413,7 +448,53 @@ mod tests {
         new.show(&mut agendas);
         assert_eq!(titles(&agendas), ["two", "Later", "New"]);
         let shown = Book::of(agendas.values()).events;
-        assert_eq!(shown.iter().filter(|e| is_on_its_way(e)).count(), 1);
+        assert_eq!(shown.iter().filter(|e| is_not_made_yet(e)).count(), 1);
+    }
+
+    #[test]
+    fn an_event_changed_before_it_is_made_is_made_once_as_it_is_by_then() {
+        let mut agendas = agendas();
+        let written = Draft {
+            key: "abc".into(),
+            video: true,
+            ..Draft::of(&event(("work", "team"), "New", at(29, 9, 0), at(29, 9, 30)))
+        };
+        let new = Change::Create {
+            account: "work".into(),
+            calendar: "team".into(),
+            draft: written.clone(),
+        };
+        new.show(&mut agendas);
+        let shown = |agendas: &BTreeMap<String, Agenda>| {
+            let events = Book::of(agendas.values()).events;
+            let mut new = events.into_iter().filter(is_not_made_yet);
+            (new.next().unwrap(), new.count())
+        };
+        let (start, end) = (
+            When::At(at(30, 14, 0).to_utc()),
+            When::At(at(30, 14, 30).to_utc()),
+        );
+        let moved = update(&shown(&agendas).0, |draft| {
+            (draft.start, draft.end) = (start, end);
+        });
+        assert!(new.concerns(&moved) && moved.concerns(&new));
+        assert!(!moved.concerns(&update(&first(&agendas), |_| {})));
+        moved.show(&mut agendas);
+        let (event, others) = shown(&agendas);
+        assert_eq!((event.start, others), (start, 0));
+        let told = merged([new.clone(), moved]);
+        let made = Change::Create {
+            account: "work".into(),
+            calendar: "team".into(),
+            draft: Draft {
+                start,
+                end,
+                ..written
+            },
+        };
+        assert_eq!(told, [made]);
+        // Deleted before anyone heard of it, there is nothing to tell.
+        assert_eq!(merged([new, delete(&event, Times::This)]), []);
     }
 
     #[test]

@@ -101,6 +101,20 @@ impl Outbox {
         self.0.iter().rev().find(|entry| entry.is_held())
     }
 
+    /// The event of this id is not made yet, and nobody has heard of it: what is done to it
+    /// goes with it.
+    pub fn holds_new(&self, id: &str) -> bool {
+        let mut held = self.0.iter().filter(|entry| entry.is_held());
+        held.any(|entry| entry.changes.iter().any(|change| change.makes(id)))
+    }
+
+    /// `serial` goes with the making of the event of this id.
+    pub fn makes(&self, serial: u64, id: &str) -> bool {
+        let group = self.group_of(serial);
+        let mut going = self.0.iter().filter(|entry| group.contains(&entry.serial));
+        going.any(|entry| entry.changes.iter().any(|change| change.makes(id)))
+    }
+
     pub fn held(&mut self, serial: u64) -> Option<&mut Entry> {
         self.0
             .iter_mut()

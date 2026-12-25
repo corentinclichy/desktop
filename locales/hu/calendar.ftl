@@ -205,6 +205,9 @@ calendar-plan = Elküldendő módosítások
 calendar-free = Szabad
 calendar-plan-how = Kattintson egy szabad időpontra, vagy húzzon át egy eseményt.
 calendar-plan-first = Előbb küldje el vagy vesse el a naptár módosításait.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Ütközés: { $title }
+calendar-move-other = A másik áthelyezése
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Megkapja az e-mailjét
 # The time they are asked for: they have not said yes yet.

@@ -197,6 +197,9 @@ calendar-plan = 送信前の変更
 calendar-free = 空き
 calendar-plan-how = 空いている時間をクリックするか、予定をドラッグしてください。
 calendar-plan-first = 先にカレンダーの変更を送信するか、キャンセルしてください。
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = 「{ $title }」と重複
+calendar-move-other = もう一方を移動
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = メールが届きます
 # The time they are asked for: they have not said yes yet.

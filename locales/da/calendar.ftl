@@ -205,6 +205,9 @@ calendar-plan = Ændringer, der skal sendes
 calendar-free = Ledig
 calendar-plan-how = Klik på et ledigt tidspunkt, eller træk et møde derhen.
 calendar-plan-first = Send eller annuller først ændringerne i kalenderen.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Konflikt med { $title }
+calendar-move-other = Flyt den anden
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Får din e-mail
 # The time they are asked for: they have not said yes yet.

@@ -227,6 +227,9 @@ calendar-plan = Změny k odeslání
 calendar-free = Volno
 calendar-plan-how = Klikni na volný čas nebo událost přetáhni jinam.
 calendar-plan-first = Nejdřív odešli nebo zruš změny v kalendáři.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Konflikt s „{ $title }“
+calendar-move-other = Přesunout tu druhou
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Dostane tvůj e-mail
 # The time they are asked for: they have not said yes yet.

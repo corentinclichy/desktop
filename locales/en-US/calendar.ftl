@@ -205,6 +205,9 @@ calendar-plan = Changes to send
 calendar-free = Free
 calendar-plan-how = Click a free time, or drag a meeting to another one.
 calendar-plan-first = Send or cancel the changes on the calendar first.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Conflict with { $title }
+calendar-move-other = Move the other
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Gets your email
 # The time they are asked for: they have not said yes yet.

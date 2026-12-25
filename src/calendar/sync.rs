@@ -18,6 +18,8 @@ use super::*;
 const FRESH: Duration = Duration::from_secs(5 * 60);
 /// How often the line of the time now moves, and the age is looked at.
 const TICK: Duration = Duration::from_secs(20);
+/// How often an event that is being changed is looked at again, to make it.
+const IN_HAND: Duration = Duration::from_secs(1);
 /// How old it may get while only the invitations to answer are shown of it.
 const BEHIND: Duration = Duration::from_secs(15 * 60);
 /// How far from today the calendar is read for an invitation in an email, in days: its date
@@ -593,13 +595,34 @@ impl Nimbra {
                 let is_due = this.calendar.sync.outbox.held(serial).is_some_and(
                     |entry| matches!(entry.stage, Stage::Held { until } if until <= now),
                 );
-                if is_due {
+                if is_due && this.is_calendar_change_in_hand(serial) {
+                    this.await_calendar_change(serial, IN_HAND, cx);
+                } else if is_due {
                     this.calendar_change_due(serial, cx);
                 }
             })
             .ok();
         })
         .detach();
+    }
+
+    /// `serial` makes an event the user is moving or writing in just now: it is made once they
+    /// are done, as they leave it, and its guests hear of it once.
+    fn is_calendar_change_in_hand(&self, serial: u64) -> bool {
+        let calendar = &self.calendar;
+        let solving = calendar.solving.as_ref();
+        let in_hand = [
+            calendar.drag.as_ref().and_then(grid::Drag::event).cloned(),
+            calendar
+                .form
+                .as_ref()
+                .and_then(|form| form.event())
+                .map(EventKey::of),
+            solving.map(|solving| solving.moving.clone()),
+            solving.and_then(|solving| solving.keep.as_ref().map(|(keep, _)| keep.clone())),
+        ];
+        let mut in_hand = in_hand.into_iter().flatten();
+        in_hand.any(|key| calendar.sync.outbox.makes(serial, &key.id))
     }
 
     /// The Undo pill of the last change that can still be undone, for the time it has left:

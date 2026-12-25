@@ -197,6 +197,9 @@ calendar-plan = 待发送的更改
 calendar-free = 空闲
 calendar-plan-how = 点击空闲时间，或将会议拖到其他时间。
 calendar-plan-first = 请先发送或取消日历中的更改。
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = 与“{ $title }”冲突
+calendar-move-other = 移动另一个
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = 会收到你的邮件
 # The time they are asked for: they have not said yes yet.

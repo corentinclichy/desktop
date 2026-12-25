@@ -197,6 +197,9 @@ calendar-plan = 보낼 변경 사항
 calendar-free = 비어 있음
 calendar-plan-how = 비어 있는 시간을 클릭하거나 일정을 다른 시간으로 드래그하십시오.
 calendar-plan-first = 먼저 캘린더의 변경 사항을 보내거나 취소하십시오.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = “{ $title }” 일정과 충돌
+calendar-move-other = 다른 일정 옮기기
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = 이메일을 받습니다
 # The time they are asked for: they have not said yes yet.

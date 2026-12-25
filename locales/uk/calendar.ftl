@@ -227,6 +227,9 @@ calendar-plan = Зміни до надсилання
 calendar-free = Вільно
 calendar-plan-how = Натисніть вільний час або перетягніть зустріч.
 calendar-plan-first = Спершу надішліть або скасуйте зміни в календарі.
+# On the meeting being moved, when another is there, and the button that moves that one too.
+calendar-conflict = Конфлікт із «{ $title }»
+calendar-move-other = Перенести іншу
 # Under the changes, beside each person's name: what they get.
 calendar-gets-email = Отримає ваш лист
 # The time they are asked for: they have not said yes yet.

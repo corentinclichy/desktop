@@ -211,7 +211,7 @@ impl Drag {
         self.event().is_some_and(|key| key.is(event))
     }
 
-    fn event(&self) -> Option<&EventKey> {
+    pub fn event(&self) -> Option<&EventKey> {
         match &self.kind {
             Held::Free(..) | Held::Fixed => None,
             Held::Event(key, ..) | Held::End(key, _) | Held::Days(key, ..) => Some(key),
@@ -745,6 +745,7 @@ impl Nimbra {
             .iter()
             .filter(|event| !layout::is_long(event))
             .filter(|event| !dragged.is_some_and(|key| key.is(event)))
+            .filter(|event| !self.is_covered(look.place, event))
             .filter_map(|event| {
                 let minutes = minutes_in(day, event.start.moment(), event.end.moment())?;
                 Some((Some(event), minutes))
@@ -1055,12 +1056,17 @@ impl Nimbra {
         let moving = book.find(&solving.moving);
         let moving = moving.map(|moving| (moving, solving.picked()));
         let both = [(kept, false), (moving, true)];
+        let aimed = self.aimed();
         both.into_iter()
             .filter_map(|(goes, picked)| {
                 let (event, (start, end)) = goes?;
                 let (from, to) = minutes_in(day, start, end)?;
                 let drag = self.calendar.drag.as_ref().filter(|drag| drag.is_moving());
                 if drag.is_some_and(|drag| drag.holds(event)) {
+                    return None;
+                }
+                // The time under the pointer is shown in its place, not over it.
+                if picked && aimed.is_some_and(|aimed| overlap(aimed, (start, end))) {
                     return None;
                 }
                 let title = title_of(event);
@@ -1100,6 +1106,24 @@ impl Nimbra {
             || solving.kept_at().is_some() && kept.is_some_and(|kept| EventKey::of(kept).is(event))
     }
 
+    /// Where `event` was is under where a meeting being moved goes: it is not drawn there.
+    fn is_covered(&self, place: Where, event: &Event) -> bool {
+        let Some(solving) = self.plan_on(place).filter(|_| self.leaves(place, event)) else {
+            return false;
+        };
+        let was = (event.start.moment(), event.end.moment());
+        let drag = self.calendar.drag.as_ref().filter(|drag| drag.is_moving());
+        [
+            Some(solving.picked()),
+            solving.kept_at(),
+            self.aimed(),
+            drag.map(Drag::times),
+        ]
+        .into_iter()
+        .flatten()
+        .any(|goes| overlap(was, goes))
+    }
+
     /// The meetings being moved, when `place` is where they are.
     fn plan_on(&self, place: Where) -> Option<&Solving> {
         let is_there = place == Where::Page && self.calendar.is_planning();
@@ -1110,7 +1134,11 @@ impl Nimbra {
     /// meetings already placed, where it is now, in the past, and under what is open.
     fn aim_plan(&self, place: Where, at: Point<Pixels>) -> Option<DateTime<Local>> {
         let solving = self.plan_on(place)?;
-        if self.is_month(place) || self.calendar.card.is_some() || self.calendar.form.is_some() {
+        if self.is_month(place)
+            || self.calendar.card.is_some()
+            || self.calendar.form.is_some()
+            || self.calendar.drag.as_ref().is_some_and(Drag::is_moving)
+        {
             return None;
         }
         let (hours, hour) = self.hours_of(place);
@@ -1128,7 +1156,11 @@ impl Nimbra {
         let start = minute_of(days[column], (minute as u32).min(layout::DAY - 1) / 30 * 30);
         let moving = self.calendar.book.find(&solving.moving);
         let stays = moving.is_some_and(|moving| moving.start.moment() == start);
-        (start >= self.calendar.now() && !stays).then_some(start)
+        let (was, till) = solving.picked();
+        let there = (start, start + (till - was));
+        // The other meeting that moves is there: the two never share their time.
+        let on_kept = solving.kept_at().is_some_and(|kept| overlap(kept, there));
+        (start >= self.calendar.now() && !stays && !on_kept).then_some(start)
     }
 
     fn aim_at(&mut self, aimed: Option<DateTime<Local>>, cx: &mut Context<Self>) {
@@ -1138,19 +1170,23 @@ impl Nimbra {
         }
     }
 
+    /// The time under the pointer, while it shows.
+    fn aimed(&self) -> Option<Stretch> {
+        let solving = self.plan_on(Where::Page)?;
+        let start = self.calendar.aimed?;
+        let is_covered = self.calendar.card.is_some()
+            || self.calendar.form.is_some()
+            || self.calendar.drag.as_ref().is_some_and(Drag::is_moving);
+        let (was, till) = solving.picked();
+        (!is_covered).then(|| (start, start + (till - was)))
+    }
+
     /// Under the pointer, the time a click gives the meeting being moved, and whether it is
     /// free.
     fn aimed_block(&self, t: &Theme, day: NaiveDate, look: Look) -> Option<AnyElement> {
         let solving = self.plan_on(look.place)?;
-        let start = self.calendar.aimed?;
-        if self.calendar.drag.as_ref().is_some_and(Drag::is_moving)
-            || self.calendar.card.is_some()
-            || self.calendar.form.is_some()
-        {
-            return None;
-        }
-        let (was, till) = solving.picked();
-        let there = (start, start + (till - was));
+        let there = self.aimed()?;
+        let start = there.0;
         let (from, to) = minutes_in(day, there.0, there.1)?;
         let met = solving.met_at(&self.calendar.book, there);
         let said = match met {
@@ -1405,7 +1441,7 @@ impl Nimbra {
         let Some(event) = calendar.book.find(&key) else {
             return;
         };
-        if changes::is_on_its_way(event) {
+        if self.is_calendar_event_leaving(event) {
             return;
         }
         let solving = calendar.solving.as_ref();
@@ -1584,6 +1620,10 @@ impl Nimbra {
             self.move_event(event, times, cx);
         }
     }
+}
+
+fn overlap(one: Stretch, other: Stretch) -> bool {
+    one.0 < other.1 && other.0 < one.1
 }
 
 fn now_line(t: &Theme, y: f32) -> Div {
