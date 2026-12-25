@@ -134,14 +134,15 @@ calendar-delete-all = Të gjitha
 calendar-change-which = Cilat të ndryshohen?
 calendar-times-following = Këtë dhe të ardhshmet
 calendar-times-checking = Po kontrollohet seria…
+calendar-guest-gets-change = { $name } merr një email.
 calendar-guests-get-change = Të ftuarit marrin një email për ndryshimin.
 calendar-guests-get-split = Të ftuarit njoftohen se kjo seri përfundon dhe ftohen në një të re.
 calendar-times-lost =
     { $n ->
-        [one] { $n } herë e ndryshuar ose e anuluar veçmas do të bëhet përsëri si të tjerat.
-       *[other] { $n } herë të ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
+        [one] Nëse ndryshoni disa, hera e ndryshuar ose e anuluar veçmas do të bëhet përsëri si të tjerat.
+       *[other] Nëse ndryshoni disa, { $n } herët e ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
     }
-calendar-times-lost-some = Herët e ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
+calendar-times-lost-some = Nëse ndryshoni disa, herët e ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
 calendar-change-rule = Nuk është e sigurt si do të përsëritej atëherë kjo ngjarje. Asgjë nuk u ndryshua.
 calendar-change-moved = Kjo herë është zhvendosur veçmas. Për të zhvendosur gjithë serinë, nisuni nga një tjetër.
 calendar-change-guests = Kjo herë nuk ka të njëjtët të ftuar si të tjerat. Asgjë nuk u ndryshua.

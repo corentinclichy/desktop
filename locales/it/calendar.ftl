@@ -138,14 +138,15 @@ calendar-delete-all = Tutti
 calendar-change-which = Quali modificare?
 calendar-times-following = Questo e i successivi
 calendar-times-checking = Controllo della serie…
+calendar-guest-gets-change = { $name } riceverà un’email.
 calendar-guests-get-change = I suoi invitati riceveranno un’email con la modifica.
 calendar-guests-get-split = I suoi invitati sapranno che questa serie finisce e saranno invitati a una nuova.
 calendar-times-lost =
     { $n ->
-        [one] { $n } data modificata o annullata a parte tornerà come le altre.
-       *[other] { $n } date modificate o annullate a parte torneranno come le altre.
+        [one] Se ne modifichi più di una, la data modificata o annullata a parte tornerà come le altre.
+       *[other] Se ne modifichi più di una, le { $n } date modificate o annullate a parte torneranno come le altre.
     }
-calendar-times-lost-some = Le date modificate o annullate a parte torneranno come le altre.
+calendar-times-lost-some = Se ne modifichi più di una, le date modificate o annullate a parte torneranno come le altre.
 calendar-change-rule = Non è certo come si ripeterebbe poi questo evento. Non è stato modificato nulla.
 calendar-change-moved = Questa data è stata spostata a parte. Per spostare tutta la serie, parti da un’altra.
 calendar-change-guests = Questa data non ha gli stessi invitati delle altre. Non è stato modificato nulla.

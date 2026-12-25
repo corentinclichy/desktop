@@ -134,14 +134,15 @@ calendar-delete-all = Allemaal
 calendar-change-which = Welke wijzigen?
 calendar-times-following = Deze en de volgende
 calendar-times-checking = De reeks wordt gecontroleerd…
+calendar-guest-gets-change = { $name } krijgt een e-mail.
 calendar-guests-get-change = De gasten krijgen een e-mail over de wijziging.
 calendar-guests-get-split = De gasten horen dat deze reeks stopt en worden uitgenodigd voor een nieuwe.
 calendar-times-lost =
     { $n ->
-        [one] { $n } keer die apart is gewijzigd of afgezegd, wordt weer als de andere.
-       *[other] { $n } keren die apart zijn gewijzigd of afgezegd, worden weer als de andere.
+        [one] Als je er meer wijzigt, wordt de keer die apart is gewijzigd of afgezegd weer als de andere.
+       *[other] Als je er meer wijzigt, worden de { $n } keren die apart zijn gewijzigd of afgezegd weer als de andere.
     }
-calendar-times-lost-some = Keren die apart zijn gewijzigd of afgezegd, worden weer als de andere.
+calendar-times-lost-some = Als je er meer wijzigt, worden keren die apart zijn gewijzigd of afgezegd weer als de andere.
 calendar-change-rule = Het is niet zeker hoe deze afspraak dan zou worden herhaald. Er is niets gewijzigd.
 calendar-change-moved = Deze keer is apart verplaatst. Begin bij een andere om de hele reeks te verplaatsen.
 calendar-change-guests = Deze keer heeft niet dezelfde gasten als de andere. Er is niets gewijzigd.

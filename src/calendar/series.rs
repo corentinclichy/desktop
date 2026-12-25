@@ -46,11 +46,12 @@ impl Which {
     }
 }
 
-/// One of the answers, with what comes of it.
+/// One of the answers, with what comes of it for a screen reader: on screen it is said once,
+/// under all of them.
 struct Choice {
     times: Times,
     details: Vec<SharedString>,
-    /// What it tells the guests, for a screen reader: said once above all of them on screen.
+    /// What it tells the guests.
     told: Option<SharedString>,
     is_ready: bool,
 }
@@ -224,26 +225,34 @@ impl Nimbra {
     ) -> Option<Stateful<Div>> {
         let (which, event) = self.asked_in_form(cx)?;
         // The reminder is the user's own: nobody hears of it.
-        let has_guests = !which.draft.guests.is_empty() && remind::is_more(event, &which.draft);
-        let told = has_guests.then(|| t!("calendar-guests-get-change"));
+        let told = match which.draft.guests.as_slice() {
+            [] => None,
+            _ if !remind::is_more(event, &which.draft) => None,
+            [one] => Some(t!(
+                "calendar-guest-gets-change",
+                name = solve::first_name(one)
+            )),
+            _ => Some(t!("calendar-guests-get-change")),
+        };
+        let lost_by = |times| match which.lost(event, times) {
+            _ if which.is_checking(event, times) => Some(t!("calendar-times-checking")),
+            Some(0) => None,
+            Some(n) => Some(t!("calendar-times-lost", n = n)),
+            None => Some(t!("calendar-times-lost-some")),
+        };
         let choices = which.offered.iter().map(|&times| {
-            let is_ready = !which.is_checking(event, times);
-            let splits = has_guests && times == Times::Following;
-            let lost = match which.lost(event, times) {
-                _ if !is_ready => Some(t!("calendar-times-checking")),
-                Some(0) => None,
-                Some(n) => Some(t!("calendar-times-lost", n = n)),
-                None => Some(t!("calendar-times-lost-some")),
-            };
+            let splits = told.is_some() && times == Times::Following;
             let split = splits.then(|| t!("calendar-guests-get-split"));
             Choice {
                 times,
-                details: split.into_iter().chain(lost).collect(),
+                details: split.into_iter().chain(lost_by(times)).collect(),
                 told: told.clone(),
-                is_ready,
+                is_ready: !which.is_checking(event, times),
             }
         });
-        let said = gone.into_iter().chain(told.clone()).collect();
+        // The last one takes in the most times.
+        let lost = which.offered.last().and_then(|times| lost_by(*times));
+        let said = gone.into_iter().chain(told.clone()).chain(lost).collect();
         let asked = self.which_times(t, t!("calendar-change-which"), said, choices.collect(), cx);
         Some(
             asked
@@ -284,7 +293,8 @@ impl Nimbra {
         self.which_times(t, question, said, choices.collect(), cx)
     }
 
-    /// Which times of a repeating event are meant, and what comes of each.
+    /// Which times of a repeating event are meant: a row for each, and under them what comes
+    /// of it, `said` once.
     fn which_times(
         &self,
         t: &Theme,
@@ -301,9 +311,11 @@ impl Nimbra {
             let key = (i + 1).to_string();
             let hint = if has_keys { key.clone() } else { String::new() };
             let (times, is_ready) = (choice.times, choice.is_ready);
-            let answer = button(t, ButtonKind::Secondary, &label, None)
+            button(t, ButtonKind::Ghost, &label, None)
                 .id(choice.id())
-                .justify_center()
+                .h(dp(34.))
+                .px(dp(8.))
+                .font_weight(FontWeight::NORMAL)
                 .a11y_button(spoken.join(". ").replace("..", "."))
                 .when(has_keys, |d| d.aria_keyshortcuts(key))
                 .tab_index(0)
@@ -317,48 +329,57 @@ impl Nimbra {
                             cx.stop_propagation();
                             this.take_times(times, cx)
                         }))
-                });
-            div()
-                .flex()
-                .flex_col()
-                .gap(dp(4.))
-                .child(answer)
-                .children(choice.details.into_iter().map(|words| meta(words, t.text2)))
+                })
         });
-        let mut rows: Vec<Div> = rows.collect();
-        rows.push(
-            div().flex().flex_col().child(
-                button(t, ButtonKind::Ghost, &t!("calendar-cancel"), None)
-                    .id("calendar-times-cancel")
-                    .justify_center()
-                    .a11y_button(t!("calendar-cancel"))
-                    .tab_index(0)
-                    .press_soft()
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        cx.stop_propagation();
-                        if !this.take_back_times(cx) {
-                            this.calendar.deleting = false;
-                            cx.notify();
-                        }
-                    })),
-            ),
-        );
+        let cancel = button(t, ButtonKind::Ghost, &t!("calendar-cancel"), None)
+            .id("calendar-times-cancel")
+            .mr(dp(-8.))
+            .px(dp(8.))
+            .a11y_button(t!("calendar-cancel"))
+            .tab_index(0)
+            .press_soft()
+            .on_click(cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                if !this.take_back_times(cx) {
+                    this.calendar.deleting = false;
+                    cx.notify();
+                }
+            }));
+        let rows: Vec<_> = rows.collect();
         div()
             .id("calendar-which")
             .role(gpui::Role::Group)
             .aria_label(question.clone())
             .flex()
             .flex_col()
-            .gap(dp(8.))
+            .child(div().font_weight(FontWeight::SEMIBOLD).child(question))
+            // Their words in line with the question's, and the pointer's light around them.
             .child(
                 div()
                     .flex()
                     .flex_col()
-                    .gap(dp(2.))
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child(question))
-                    .children(said.into_iter().map(|words| meta(words, t.text2))),
+                    .mx(dp(-8.))
+                    .py(dp(6.))
+                    .children(rows),
             )
-            .children(rows)
+            .child(
+                div()
+                    .flex()
+                    .items_end()
+                    .gap(dp(14.))
+                    .pt(dp(10.))
+                    .border_t_1()
+                    .border_color(t.border)
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(dp(0.))
+                            // Its last line in line with the button's word.
+                            .pb(dp(6.))
+                            .children((!said.is_empty()).then(|| meta(said.join(" "), t.text2))),
+                    )
+                    .child(cancel),
+            )
     }
 }
 

@@ -140,15 +140,16 @@ calendar-delete-all = Toate
 calendar-change-which = Pe care le modificați?
 calendar-times-following = Acesta și următoarele
 calendar-times-checking = Se verifică seria…
+calendar-guest-gets-change = { $name } primește un e-mail.
 calendar-guests-get-change = Invitații primesc un e-mail despre modificare.
 calendar-guests-get-split = Invitații află că această serie se încheie și sunt invitați la una nouă.
 calendar-times-lost =
     { $n ->
-        [one] { $n } dată modificată sau anulată separat va fi din nou ca celelalte.
-        [few] { $n } date modificate sau anulate separat vor fi din nou ca celelalte.
-       *[other] { $n } de date modificate sau anulate separat vor fi din nou ca celelalte.
+        [one] Dacă modificați mai multe, data modificată sau anulată separat va fi din nou ca celelalte.
+        [few] Dacă modificați mai multe, cele { $n } date modificate sau anulate separat vor fi din nou ca celelalte.
+       *[other] Dacă modificați mai multe, cele { $n } de date modificate sau anulate separat vor fi din nou ca celelalte.
     }
-calendar-times-lost-some = Datele modificate sau anulate separat vor fi din nou ca celelalte.
+calendar-times-lost-some = Dacă modificați mai multe, datele modificate sau anulate separat vor fi din nou ca celelalte.
 calendar-change-rule = Nu este sigur cum s-ar repeta apoi acest eveniment. Nu s-a modificat nimic.
 calendar-change-moved = Această dată a fost mutată separat. Pentru a muta toată seria, porniți de la alta.
 calendar-change-guests = Această dată nu are aceiași invitați ca celelalte. Nu s-a modificat nimic.

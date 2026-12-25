@@ -134,14 +134,15 @@ calendar-delete-all = Kaikki
 calendar-change-which = Mitä muutetaan?
 calendar-times-following = Tämä ja seuraavat
 calendar-times-checking = Tarkistetaan sarjaa…
+calendar-guest-gets-change = { $name } saa sähköpostin.
 calendar-guests-get-change = Kutsutut saavat muutoksesta sähköpostin.
 calendar-guests-get-split = Kutsutut saavat tiedon tämän sarjan päättymisestä ja kutsun uuteen.
 calendar-times-lost =
     { $n ->
-        [one] { $n } erikseen muutettu tai peruttu kerta palaa muiden kaltaiseksi.
-       *[other] { $n } erikseen muutettua tai peruttua kertaa palaa muiden kaltaisiksi.
+        [one] Jos muutat useita, erikseen muutettu tai peruttu kerta palaa muiden kaltaiseksi.
+       *[other] Jos muutat useita, { $n } erikseen muutettua tai peruttua kertaa palaa muiden kaltaisiksi.
     }
-calendar-times-lost-some = Erikseen muutetut tai perutut kerrat palaavat muiden kaltaisiksi.
+calendar-times-lost-some = Jos muutat useita, erikseen muutetut tai perutut kerrat palaavat muiden kaltaisiksi.
 calendar-change-rule = Ei ole varmaa, miten tapahtuma silloin toistuisi. Mitään ei muutettu.
 calendar-change-moved = Tämä kerta on siirretty erikseen. Jos haluat siirtää koko sarjan, aloita toisesta kerrasta.
 calendar-change-guests = Tällä kerralla ei ole samoja kutsuttuja kuin muilla. Mitään ei muutettu.

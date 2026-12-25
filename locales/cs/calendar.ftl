@@ -146,16 +146,17 @@ calendar-delete-all = Všechny
 calendar-change-which = Které změnit?
 calendar-times-following = Tuto a následující
 calendar-times-checking = Kontroluje se série…
+calendar-guest-gets-change = { $name } dostane e-mail.
 calendar-guests-get-change = Účastníci dostanou e-mail o změně.
 calendar-guests-get-split = Účastníci se dozvědí, že tato série končí, a dostanou pozvánku na novou.
 calendar-times-lost =
     { $n ->
-        [one] { $n } samostatně změněný nebo zrušený termín bude zase jako ostatní.
-        [few] { $n } samostatně změněné nebo zrušené termíny budou zase jako ostatní.
-        [many] { $n } samostatně změněného nebo zrušeného termínu bude zase jako ostatní.
-       *[other] { $n } samostatně změněných nebo zrušených termínů bude zase jako ostatní.
+        [one] Když jich změníte víc, samostatně změněný nebo zrušený termín bude zase jako ostatní.
+        [few] Když jich změníte víc, { $n } samostatně změněné nebo zrušené termíny budou zase jako ostatní.
+        [many] Když jich změníte víc, { $n } samostatně změněného nebo zrušeného termínu bude zase jako ostatní.
+       *[other] Když jich změníte víc, { $n } samostatně změněných nebo zrušených termínů bude zase jako ostatní.
     }
-calendar-times-lost-some = Samostatně změněné nebo zrušené termíny budou zase jako ostatní.
+calendar-times-lost-some = Když jich změníte víc, samostatně změněné nebo zrušené termíny budou zase jako ostatní.
 calendar-change-rule = Není jisté, jak by se pak tato událost opakovala. Nic se nezměnilo.
 calendar-change-moved = Tento termín byl přesunut samostatně. Chceš-li přesunout celou sérii, začni od jiného.
 calendar-change-guests = Tento termín nemá stejné účastníky jako ostatní. Nic se nezměnilo.
