@@ -5,7 +5,7 @@
 use chrono::TimeZone as _;
 use gpui::FocusHandle;
 use nimbra_core::calendar::{
-    Draft, Times, When,
+    Draft, Repeats, Times, When, anew,
     series::{self, HalfDone, Loses, Refused},
 };
 
@@ -82,6 +82,13 @@ impl Nimbra {
         (which.draft == form.draft(cx) && !form.is_elsewhere()).then_some((which, form.event()?))
     }
 
+    /// The answers the form offers, while it asks.
+    #[cfg(test)]
+    pub(super) fn offered_in_form(&self, cx: &App) -> &'static [Times] {
+        self.asked_in_form(cx)
+            .map_or(&[], |(which, _)| which.offered)
+    }
+
     /// The times of the open event that can be deleted, while it is asked which.
     fn offered_to_delete(&self) -> &'static [Times] {
         let event = self.open_event().filter(|_| self.calendar.deleting);
@@ -114,7 +121,10 @@ impl Nimbra {
         let offered = service.map_or(&[][..], |service| {
             series::choices(service, &event, Some(&draft))
         });
-        if offered.len() < 2 {
+        // Another way to repeat is never for this time alone: even with one answer, what comes
+        // of it is said first.
+        let is_anew = matches!(draft.was, Some(Repeats::Series(_)));
+        if offered.is_empty() || (offered.len() < 2 && !is_anew) {
             return false;
         }
         if self.asked_in_form(cx).is_some() {
@@ -241,7 +251,8 @@ impl Nimbra {
             None => Some(t!("calendar-times-lost-some")),
         };
         let choices = which.offered.iter().map(|&times| {
-            let splits = told.is_some() && times == Times::Following;
+            let is_split = which.draft.was.is_none() || anew::is_split(event, &which.draft);
+            let splits = told.is_some() && times == Times::Following && is_split;
             let split = splits.then(|| t!("calendar-guests-get-split"));
             Choice {
                 times,
@@ -426,7 +437,7 @@ pub fn along(other: &Event, event: &Event, draft: &Draft) -> Event {
 
 /// The time at `from`, moved as the one at `was` is by `draft`: the same hour on the clock
 /// before and after it changes.
-fn shifted(from: When, was: When, draft: &Draft) -> Option<(When, When)> {
+pub fn shifted(from: When, was: When, draft: &Draft) -> Option<(When, When)> {
     match (from, was, draft.start, draft.end) {
         (When::Day(from), When::Day(was), When::Day(is), When::Day(end)) => {
             let start = from + (is - was);

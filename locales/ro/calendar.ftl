@@ -232,6 +232,10 @@ calendar-repeat-monthly = În fiecare lună
 calendar-repeat-yearly = În fiecare an
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = Personalizează…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = Altă regulă, păstrată așa cum este
+calendar-repeat-unread = Repetarea nu a putut fi citită
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

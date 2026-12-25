@@ -218,6 +218,10 @@ calendar-repeat-monthly = Her ay
 calendar-repeat-yearly = Her yıl
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = Özelleştir…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = Başka bir kural, olduğu gibi kalır
+calendar-repeat-unread = Yineleme okunamadı
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

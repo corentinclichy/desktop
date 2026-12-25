@@ -223,6 +223,10 @@ calendar-repeat-monthly = Çdo muaj
 calendar-repeat-yearly = Çdo vit
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = Personalizo…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = Një rregull tjetër, mbetet siç është
+calendar-repeat-unread = Përsëritja nuk u lexua dot
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

@@ -31,6 +31,9 @@ impl Breaks {
 }
 
 impl Provider for Breaks {
+    fn repeats(&self, event: &Event) -> anyhow::Result<nimbra_core::calendar::Repeats> {
+        self.sample.repeats(event)
+    }
     fn calendars(&self) -> anyhow::Result<Vec<Calendar>> {
         self.sample.calendars()
     }

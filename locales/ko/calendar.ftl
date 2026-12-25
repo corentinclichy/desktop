@@ -211,6 +211,10 @@ calendar-repeat-monthly = 매월
 calendar-repeat-yearly = 매년
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = 사용자화…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = 다른 규칙, 그대로 유지
+calendar-repeat-unread = 반복 설정을 읽을 수 없습니다
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

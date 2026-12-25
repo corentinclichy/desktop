@@ -25,6 +25,7 @@
 //! opens on every Space at once; one Space shows its own calendars, and the others' events
 //! only as Busy.
 
+mod anew;
 mod ask;
 mod book;
 mod card;
