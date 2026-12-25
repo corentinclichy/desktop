@@ -150,7 +150,11 @@ impl Solving {
 
     /// What is still in the way of the time picked: the kept meeting first, which stops it.
     pub fn in_the_way<'a>(&self, book: &'a Book) -> Option<&'a Event> {
-        let (start, end) = self.picked();
+        self.met_at(book, self.picked())
+    }
+
+    /// What the meeting to move would meet between `start` and `end`.
+    pub fn met_at<'a>(&self, book: &'a Book, (start, end): Stretch) -> Option<&'a Event> {
         let kept = self.kept(book).filter(|kept| {
             let (from, to) = self
                 .kept_at()
@@ -177,34 +181,6 @@ impl Solving {
             Some((_, Gets::Time(at))) => Some(at),
             _ => None,
         }
-    }
-
-    /// The free stretches between `from` and `to` that the meeting to move fits in, its own
-    /// time counted as free.
-    pub fn room(&self, book: &Book, from: DateTime<Local>, to: DateTime<Local>) -> Vec<Stretch> {
-        let keep = self
-            .keep
-            .as_ref()
-            .and_then(|(key, gets)| Some((book.find(key)?, *gets)));
-        let moving = book.find(&self.moving);
-        let mut taken: Vec<Stretch> = taken(book, keep)
-            .iter()
-            .filter(|event| moving.is_none_or(|moving| !event.is_copy_of(moving)))
-            .map(|event| (event.start.moment(), event.end.moment()))
-            .filter(|(start, end)| *start < to && from < *end)
-            .collect();
-        taken.sort();
-        taken.push((to, to));
-        let (start, end) = self.picked();
-        let mut free = Vec::new();
-        let mut at = from;
-        for (from, to) in taken {
-            if from - at >= end - start {
-                free.push((at, from));
-            }
-            at = at.max(to);
-        }
-        free
     }
 
     /// Neither can be done anymore: the meeting to move is gone, or the one put in its place.
@@ -415,23 +391,25 @@ mod tests {
     }
 
     #[test]
-    fn the_room_left_is_where_the_meeting_fits() {
-        let book = book();
-        // Pricing lasts half an hour, and its own time is free; Design crit has 14:00 to 15:00.
+    fn a_time_says_what_the_meeting_would_meet_there() {
+        let mut book = book();
+        // Its own time is free; Design crit, once accepted, has 14:00 to 15:00.
+        book.events[0].answer = Some(Answer::Yes);
         let at_nine = (at(24, 9, 0), at(24, 9, 30));
         let mut solving = Solving::placed(&book.events[1], at_nine, Shown::Page);
-        let room = |solving: &Solving| solving.room(&book, at(24, 13, 45), at(24, 18, 0));
-        assert_eq!(room(&solving), [(at(24, 15, 0), at(24, 18, 0))]);
-        // With the crit put elsewhere, its time is free too.
+        let met = |solving: &Solving, hour, minute| {
+            let start = at(24, hour, minute);
+            let met = solving.met_at(&book, (start, start + Duration::minutes(30)));
+            met.map(|event| event.title.clone())
+        };
+        let crit = Some(book.events[0].title.clone());
+        assert_eq!(met(&solving, 14, 0), crit);
+        assert_eq!(met(&solving, 15, 0), None);
+        // With the crit put elsewhere, its time is free, and the other is taken.
         let elsewhere = Gets::Time((at(24, 16, 0), at(24, 17, 0)));
         solving.keep = Some((EventKey::of(&book.events[0]), elsewhere));
-        assert_eq!(
-            room(&solving),
-            [
-                (at(24, 13, 45), at(24, 16, 0)),
-                (at(24, 17, 0), at(24, 18, 0))
-            ]
-        );
+        assert_eq!(met(&solving, 14, 0), None);
+        assert_eq!(met(&solving, 16, 30), crit);
     }
 
     #[test]

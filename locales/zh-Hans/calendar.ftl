@@ -192,11 +192,20 @@ calendar-goes-to = “{ $title }”将改到 { $time }。
 calendar-not-moved = “{ $title }”的时间没有更改。
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } 会收到更新。
-# Beside the calendar: the meetings being moved. The second is on each free time.
+# Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = 待发送的更改
 calendar-free = 空闲
 calendar-plan-how = 点击空闲时间，或将会议拖到其他时间。
 calendar-plan-first = 请先发送或取消日历中的更改。
+# Under the changes, beside each person's name: what they get.
+calendar-gets-email = 会收到你的邮件
+# The time they are asked for: they have not said yes yet.
+calendar-asked-time = { $time }？
+calendar-gets-new-time = 日历已更新
+calendar-gets-yes = 会收到你参加的回复
+calendar-only-you = 仅你自己
+calendar-plan-undo = 发送后可按 { $key } 撤销
+calendar-plan-drop = 放弃
 calendar-send = 发送
 calendar-move = 更改时间
 calendar-yes-and-move = 接受并更改时间

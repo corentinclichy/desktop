@@ -35,6 +35,8 @@ const CLICKED: i64 = 60;
 const ROOMY_COLUMN: f32 = 120.;
 /// Under this height an event is one line.
 const ONE_LINE: f32 = 38.;
+/// How much shows of the other events while a meeting is being moved.
+const BEHIND: f32 = 0.5;
 
 /// Which of the two grids: what is dragged stays in its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -390,6 +392,21 @@ impl Nimbra {
             .flex_1()
             .min_w(dp(0.))
             .h_full()
+            .id("calendar-lanes")
+            .when(self.plan_on(look.place).is_some(), |d| {
+                let place = look.place;
+                d.cursor_pointer()
+                    .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| {
+                        let aimed = this.aim_plan(place, event.position);
+                        this.aim_at(aimed, cx)
+                    }))
+                    .on_scroll(cx.listener(|this, _, _, cx| this.aim_at(None, cx)))
+                    .on_hover(cx.listener(|this, over: &bool, _, cx| {
+                        if !over {
+                            this.aim_at(None, cx)
+                        }
+                    }))
+            })
             .child(
                 gpui::canvas(
                     move |mut bounds, _, _| {
@@ -741,6 +758,7 @@ impl Nimbra {
             .collect();
         let places = layout::arrange(&minutes);
         let ended = |to: u32| minute_of(day, to) <= self.calendar.now();
+        let planning = self.plan_on(look.place).is_some();
         let mut blocks: Vec<AnyElement> = times
             .iter()
             .zip(places)
@@ -749,11 +767,19 @@ impl Nimbra {
                 Some(event) => self
                     .event_block(t, event, i, place, (column, day, shown), look, cx)
                     .into_any_element(),
-                None => busy_block(t, place, look.hour, ended(*to)).into_any_element(),
+                None => busy_block(t, place, look.hour, ended(*to))
+                    // The meetings being moved are what is looked at.
+                    .when(planning && !ended(*to), |d| d.opacity(BEHIND))
+                    // Not free time: a press on it starts nothing, but for a meeting being
+                    // moved, which may go there.
+                    .when(!planning, |d| {
+                        d.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    })
+                    .into_any_element(),
             })
             .collect();
-        blocks.splice(0..0, self.room_blocks(t, day, look));
         blocks.extend(self.plan_blocks(t, day, look, cx));
+        blocks.extend(self.aimed_block(t, day, look));
         blocks.extend(self.draft_block(t, day, column, look, cx));
         if let Some(drag) = drag
             && let Some(minutes) = minutes_in(day, drag.start, drag.end)
@@ -858,8 +884,9 @@ impl Nimbra {
         };
         block(at, look.hour)
             // Where a meeting being moved was: it is drawn where it goes too.
-            .when(self.leaves(look.place, event), |d| {
-                d.opacity(0.5).line_through()
+            .when(self.leaves(look.place, event), |d| d.line_through())
+            .when(!past && !open && self.plan_on(look.place).is_some(), |d| {
+                d.opacity(BEHIND)
             })
             .id((
                 match look.place {
@@ -883,7 +910,7 @@ impl Nimbra {
             .on_mouse_down(MouseButton::Left, grab(Part::Whole))
             .on_click(cx.listener({
                 let key = key.clone();
-                move |this, _, _, cx| this.click_event(key.clone(), cx)
+                move |this, click, _, cx| this.click_in_hours(look.place, key.clone(), click, cx)
             }))
             .child(
                 div()
@@ -1079,45 +1106,102 @@ impl Nimbra {
         self.calendar.solving.as_ref().filter(|_| is_there)
     }
 
-    /// The free hours of a day that the meeting being moved can go in, under its events. A
-    /// click there takes it.
-    fn room_blocks(&self, t: &Theme, day: NaiveDate, look: Look) -> Vec<AnyElement> {
-        let Some(solving) = self.plan_on(look.place) else {
-            return Vec::new();
-        };
-        if !self.knows_calendar_on(day) {
-            return Vec::new();
+    /// The half hour under a point of the window, for the meeting being moved. None over the
+    /// meetings already placed, where it is now, in the past, and under what is open.
+    fn aim_plan(&self, place: Where, at: Point<Pixels>) -> Option<DateTime<Local>> {
+        let solving = self.plan_on(place)?;
+        if self.is_month(place) || self.calendar.card.is_some() || self.calendar.form.is_some() {
+            return None;
         }
-        let (from, to) = (minute_of(day, 8 * 60), minute_of(day, 19 * 60));
-        // From the next half hour, today.
-        let now = self.calendar.now();
-        let passed = (now - midnight(day)).num_minutes().clamp(0, 1440) as u32;
-        let from = from.max(minute_of(day, passed.div_ceil(30) * 30));
-        let ink = readable_text_on(t.mint, t.surface, t.dark);
-        solving
-            .room(&self.calendar.book, from, to)
+        let (hours, hour) = self.hours_of(place);
+        let days = self.days_in(place);
+        let (column, minute) = hours.at(at, days.len(), hour)?;
+        let under = minute_of(days[column], (minute as u32).min(layout::DAY - 1));
+        let placed = [Some(solving.picked()), solving.kept_at()];
+        if placed
             .into_iter()
-            .filter_map(|(start, end)| {
-                let (from, to) = minutes_in(day, start, end)?;
-                Some(
-                    block(whole(from, to), look.hour)
+            .flatten()
+            .any(|(start, end)| start <= under && under < end)
+        {
+            return None;
+        }
+        let start = minute_of(days[column], (minute as u32).min(layout::DAY - 1) / 30 * 30);
+        let moving = self.calendar.book.find(&solving.moving);
+        let stays = moving.is_some_and(|moving| moving.start.moment() == start);
+        (start >= self.calendar.now() && !stays).then_some(start)
+    }
+
+    fn aim_at(&mut self, aimed: Option<DateTime<Local>>, cx: &mut Context<Self>) {
+        if self.calendar.aimed != aimed {
+            self.calendar.aimed = aimed;
+            cx.notify();
+        }
+    }
+
+    /// Under the pointer, the time a click gives the meeting being moved, and whether it is
+    /// free.
+    fn aimed_block(&self, t: &Theme, day: NaiveDate, look: Look) -> Option<AnyElement> {
+        let solving = self.plan_on(look.place)?;
+        let start = self.calendar.aimed?;
+        if self.calendar.drag.as_ref().is_some_and(Drag::is_moving)
+            || self.calendar.card.is_some()
+            || self.calendar.form.is_some()
+        {
+            return None;
+        }
+        let (was, till) = solving.picked();
+        let there = (start, start + (till - was));
+        let (from, to) = minutes_in(day, there.0, there.1)?;
+        let met = solving.met_at(&self.calendar.book, there);
+        let said = match met {
+            Some(met) if self.calendar_shows(met) && !met.private => {
+                format!("{} · {}", t!("calendar-busy"), title_of(met))
+            }
+            Some(_) => t!("calendar-busy").to_string(),
+            None if !self.knows_calendar_between(there) => String::new(),
+            None => t!("calendar-free").to_string(),
+        };
+        let tone = if met.is_some() { t.amber } else { t.violet };
+        let bg = mixed(t.surface, tone, 0.18);
+        let at = whole(from, to);
+        let one_line = height_of(at, look.hour) < ONE_LINE;
+        Some(
+            block(at, look.hour)
+                .debug_selector(|| "calendar-aimed".into())
+                .child(
+                    div()
+                        .flex()
+                        .map(|d| {
+                            if one_line {
+                                d.items_center().gap(dp(6.))
+                            } else {
+                                d.flex_col().py(dp(3.))
+                            }
+                        })
+                        .size_full()
+                        .px(dp(10.))
+                        .overflow_hidden()
+                        .rounded(dp(6.))
+                        .bg(bg)
+                        .border_1()
+                        .border_color(tone)
+                        .text_size(dp(12.5))
+                        .line_height(dp(17.))
+                        .text_color(t.text)
                         .child(
                             div()
-                                .size_full()
-                                .overflow_hidden()
-                                .px(dp(8.))
-                                .py(dp(3.))
-                                .rounded(dp(6.))
-                                .bg(mixed(t.surface, t.mint, 0.06))
-                                .border_1()
-                                .border_dashed()
-                                .border_color(mixed(t.surface, t.mint, 0.45))
-                                .child(meta(t!("calendar-free"), ink)),
+                                .flex_none()
+                                .font_weight(FontWeight::MEDIUM)
+                                .child(when::local(start, when::TIME)),
                         )
-                        .into_any_element(),
+                        .child(
+                            meta(said, readable_text_on(tone, bg, t.dark))
+                                .min_w(dp(0.))
+                                .truncate(),
+                        ),
                 )
-            })
-            .collect()
+                .into_any_element(),
+        )
     }
 
     /// The event being written, where it would be.
@@ -1179,8 +1263,10 @@ impl Nimbra {
         }
         let is_over = self.calendar.card.is_some() || self.calendar.form.is_some();
         if !is_over && self.plan_on(place).is_some() {
-            let half_hour = (minute / 30.).floor() as u32 * 30;
-            return self.place_at(minute_of(days[column], half_hour), cx);
+            if let Some(start) = self.aim_plan(place, at) {
+                self.place_at(start, cx);
+            }
+            return;
         }
         // A click beside what is open puts it away, and does nothing else.
         if self.calendar.card.is_some()
@@ -1246,6 +1332,28 @@ impl Nimbra {
     pub(super) fn click_event(&mut self, key: EventKey, cx: &mut Context<Self>) {
         if !self.calendar.drag.as_ref().is_some_and(Drag::is_moving) {
             self.toggle_event_card(key, cx)
+        }
+    }
+
+    /// A click on an event in the hours. While a meeting is being moved, the pointer puts it
+    /// there, and only the keyboard opens the card.
+    fn click_in_hours(
+        &mut self,
+        place: Where,
+        key: EventKey,
+        click: &gpui::ClickEvent,
+        cx: &mut Context<Self>,
+    ) {
+        let is_dragged = self.calendar.drag.as_ref().is_some_and(Drag::is_moving);
+        if is_dragged || !matches!(click, gpui::ClickEvent::Mouse(_)) {
+            return self.click_event(key, cx);
+        }
+        match self.aim_plan(place, click.position()) {
+            Some(start) => {
+                self.calendar.drag = None;
+                self.place_at(start, cx)
+            }
+            None => self.click_event(key, cx),
         }
     }
 
@@ -1593,36 +1701,32 @@ fn busy_bar(t: &Theme) -> Div {
 
 /// Time taken by what is not shown: hatched, and only "Busy".
 fn busy_block(t: &Theme, at: Place, hour: f32, past: bool) -> Div {
-    block(at, hour)
-        .when(past, |d| d.opacity(0.7))
-        // Not free time: a press on it starts nothing.
-        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .child(
-            div()
-                .relative()
-                .flex()
-                .size_full()
-                .overflow_hidden()
-                .rounded(dp(6.))
-                .bg(t.surface)
-                .border_1()
-                .border_color(t.border_strong)
-                .child(div().absolute().inset_0().bg(hatch(t)))
-                .child(
-                    div()
-                        .relative()
-                        .h(dp(17.))
-                        .m(dp(3.))
-                        .px(dp(5.))
-                        .rounded(dp(4.))
-                        .bg(t.surface)
-                        .child(
-                            meta(t!("calendar-busy"), t.text2)
-                                .line_height(dp(17.))
-                                .font_weight(FontWeight::MEDIUM),
-                        ),
-                ),
-        )
+    block(at, hour).when(past, |d| d.opacity(0.7)).child(
+        div()
+            .relative()
+            .flex()
+            .size_full()
+            .overflow_hidden()
+            .rounded(dp(6.))
+            .bg(t.surface)
+            .border_1()
+            .border_color(t.border_strong)
+            .child(div().absolute().inset_0().bg(hatch(t)))
+            .child(
+                div()
+                    .relative()
+                    .h(dp(17.))
+                    .m(dp(3.))
+                    .px(dp(5.))
+                    .rounded(dp(4.))
+                    .bg(t.surface)
+                    .child(
+                        meta(t!("calendar-busy"), t.text2)
+                            .line_height(dp(17.))
+                            .font_weight(FontWeight::MEDIUM),
+                    ),
+            ),
+    )
 }
 
 fn whole(from: u32, to: u32) -> Place {

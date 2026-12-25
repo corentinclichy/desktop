@@ -198,11 +198,20 @@ calendar-goes-to = { $title } passe à { $time }.
 calendar-not-moved = { $title } n’a pas été déplacé.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } reçoit la mise à jour.
-# Beside the calendar: the meetings being moved. The second is on each free time.
+# Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Changements à envoyer
 calendar-free = Libre
 calendar-plan-how = Cliquez sur une heure libre, ou glissez un rendez-vous ailleurs.
 calendar-plan-first = Envoyez ou annulez d’abord les changements du calendrier.
+# Under the changes, beside each person's name: what they get.
+calendar-gets-email = Reçoit votre e-mail
+# The time they are asked for: they have not said yes yet.
+calendar-asked-time = { $time } ?
+calendar-gets-new-time = Agenda mis à jour
+calendar-gets-yes = Reçoit votre oui
+calendar-only-you = Vous seulement
+calendar-plan-undo = Annulable juste après avec { $key }
+calendar-plan-drop = Abandonner
 calendar-send = Envoyer
 calendar-move = Déplacer
 calendar-yes-and-move = Accepter et déplacer

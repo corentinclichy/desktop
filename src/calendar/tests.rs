@@ -608,6 +608,53 @@ fn a_meeting_that_moves_goes_where_the_calendar_is_clicked_or_it_is_dragged() {
 }
 
 #[test]
+fn the_time_under_the_pointer_shows_and_a_click_takes_it_even_over_an_event() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    let point = |cx: &mut Cx, title| grip(cx, title) + gpui::point(gpui::px(0.), gpui::px(4.));
+    let over = |cx: &mut Cx, at| {
+        cx.simulate_mouse_move(at, None, Default::default());
+        cx.run_until_parked();
+        nimbra.read_with(cx, |n, _| n.calendar.aimed)
+    };
+    // Nothing follows the pointer until a meeting moves.
+    let contract = point(cx, "Contract v3 sign-off");
+    assert_eq!(over(cx, contract), None);
+    lunch_on_the_review(&nimbra, cx);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    let (day, hour) = {
+        let now = a_day_and_an_hour(&nimbra, cx);
+        assert!(now.0 < day && now.1 == hour, "the panel takes some room");
+        now
+    };
+    // Over a free hour, then over an event, which a click does not open.
+    let contract = point(cx, "Contract v3 sign-off");
+    assert_eq!(
+        over(cx, contract - gpui::point(gpui::px(0.), hour)),
+        Some(december(23, 14, 0))
+    );
+    assert!(cx.debug_bounds("calendar-aimed").is_some());
+    assert_eq!(over(cx, contract), Some(december(23, 15, 0)));
+    cx.simulate_click(contract, Default::default());
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        let solving = n.calendar.solving.as_ref().expect("kept");
+        assert_eq!(solving.picked().0, december(23, 15, 0));
+        assert!(n.calendar.card.is_none());
+    });
+    // Neither where it goes, nor in the past.
+    assert_eq!(over(cx, contract), None);
+    let past = contract - gpui::point(day * 2., gpui::px(0.));
+    assert_eq!(over(cx, past), None);
+    // Out of the week, nothing is left under it.
+    assert!(over(cx, contract + gpui::point(day, gpui::px(0.))).is_some());
+    let panel = cx.debug_bounds("calendar-plan").unwrap().center();
+    assert_eq!(over(cx, panel), None);
+}
+
+#[test]
 fn the_meeting_under_the_one_put_on_top_is_dragged_away() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);

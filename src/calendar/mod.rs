@@ -84,6 +84,8 @@ pub(super) struct CalendarState {
     deleting: bool,
     form: Option<form::Form>,
     solving: Option<Solving>,
+    /// Where a click would put the meeting being moved: the half hour under the pointer.
+    aimed: Option<DateTime<Local>>,
     /// Writing help is at work on the message of `solving`.
     writing: Option<Task<()>>,
     /// The field the message of `solving` is written in, while it is.
@@ -139,6 +141,7 @@ impl CalendarState {
             deleting: false,
             form: None,
             solving: None,
+            aimed: None,
             writing: None,
             message: None,
             drag: None,
@@ -204,6 +207,7 @@ impl CalendarState {
     /// Forgets the meetings being moved, and what was written about them.
     fn drop_plan(&mut self) {
         self.solving = None;
+        self.aimed = None;
         self.message = None;
         self.writing = None;
     }
