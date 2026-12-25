@@ -133,6 +133,10 @@ settings-sign-out = 退出登录
 # { $email } is the account's address.
 settings-sign-out-title = 要退出 { $email } 吗？
 settings-sign-out-detail = Nimbra 会退出该账户，并从这台{ -device }上删除其邮件和你为邮件添加的备注。服务器上的邮件以及你的其他账户将保持不变。
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent = 有 { $n } 封邮件尚未发送。退出后将被删除。
+settings-sign-out-changes = 有 { $n } 项更改尚未同步到服务器。退出后将丢失。
+settings-sign-out-scheduled = 有 { $n } 封定时邮件不会发送。它们会保留在草稿中。
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = 停用账户
@@ -167,8 +171,9 @@ settings-tray-detail =
         [macos] 通过菜单栏中的图标打开 Nimbra、收取邮件或退出。
        *[other] 关闭窗口后，Nimbra 会继续在系统托盘中运行，收取邮件并通知你。从托盘图标的菜单中退出。
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = 你的桌面没有可以保留 Nimbra 的系统托盘，因此关闭窗口会退出 Nimbra。
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = 让 Nimbra 在后台继续运行
+settings-tray-none-detail = 关闭窗口后，Nimbra 会继续运行，收取邮件并通知你。再次打开 Nimbra 可恢复窗口，在窗口中按 { -mod }Q 可退出。
 settings-auto-update = 自动更新
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -727,6 +732,7 @@ settings-important-only-important = 仅限重要。
 settings-mailbox-behaviors = 邮箱行为
 settings-mailbox-behavior = 邮箱行为
 settings-mailbox-archive = 归档
+settings-mailbox-archive-detail = 标记为完成的邮件会移到这里。它在侧边栏中显示为“已完成”，不在“文件夹”下。
 settings-mailbox-trash = 废纸篓
 settings-mailbox-spam = 垃圾邮件
 settings-mailbox-sent = 已发送

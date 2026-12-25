@@ -138,6 +138,10 @@ settings-sign-out = Kijelentkezés
 # { $email } is the account's address.
 settings-sign-out-title = Kijelentkezik ebből: { $email }?
 settings-sign-out-detail = A Nimbra kijelentkezik belőle, és törli a leveleit és a hozzájuk írt jegyzeteit ezen a { -device }. A szerveren lévő levelei és a többi fiókja változatlanok maradnak.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent = { $n } üzenet még nincs elküldve. Kijelentkezéskor törlődik.
+settings-sign-out-changes = { $n } módosítás még nem ért el a szerverre. Kijelentkezéskor elvész.
+settings-sign-out-scheduled = { $n } ütemezett üzenet nem lesz elküldve. A Piszkozatokban marad.
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Fiók kikapcsolása
@@ -172,8 +176,9 @@ settings-tray-detail =
         [macos] A menüsorban lévő ikonjáról megnyithatja a Nimbrát, ellenőrizheti a leveleket, vagy kiléphet belőle.
        *[other] Az ablak bezárása után a Nimbra tovább fut az értesítési területen, ellenőrzi a leveleket és értesíti Önt. Kilépni az ikon menüjéből lehet.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Az asztali környezetnek nincs értesítési területe, ahol a Nimbra maradhatna, ezért az ablak bezárásakor a Nimbra kilép.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = A Nimbra futtatása a háttérben
+settings-tray-none-detail = Az ablak bezárása után a Nimbra tovább fut, ellenőrzi a leveleket és értesíti Önt. Az ablak visszahozásához nyissa meg újra a Nimbrát, a kilépéshez pedig nyomja meg benne a { -mod }Q billentyűket.
 settings-auto-update = Automatikus frissítés
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +743,7 @@ settings-important-only-important = Csak Fontos.
 settings-mailbox-behaviors = Postafiók viselkedése
 settings-mailbox-behavior = Postafiók viselkedése
 settings-mailbox-archive = Archívum
+settings-mailbox-archive-detail = Ide kerülnek a késznek jelölt levelek. Az oldalsávon Kész néven látszik, nem a Mappák alatt.
 settings-mailbox-trash = Kuka
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Elküldött

@@ -156,6 +156,28 @@ settings-sign-out-detail = Nimbra se z něj odhlásí a smaže jeho poštu a va�
         [windows] tohoto PC
        *[linux] tohoto počítače
     }. Jeho pošta na serveru a tvé ostatní účty zůstanou, jak jsou.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } zpráva ještě nebyla odeslána. Odhlášením se smaže.
+        [few] { $n } zprávy ještě nebyly odeslány. Odhlášením se smažou.
+        [many] { $n } zprávy ještě nebylo odesláno. Odhlášením se smaže.
+       *[other] { $n } zpráv ještě nebylo odesláno. Odhlášením se smažou.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } změna se ještě nedostala na server. Odhlášením se ztratí.
+        [few] { $n } změny se ještě nedostaly na server. Odhlášením se ztratí.
+        [many] { $n } změny se ještě nedostalo na server. Odhlášením se ztratí.
+       *[other] { $n } změn se ještě nedostalo na server. Odhlášením se ztratí.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } naplánovaná zpráva se neodešle. Zůstane v konceptech.
+        [few] { $n } naplánované zprávy se neodešlou. Zůstanou v konceptech.
+        [many] { $n } naplánované zprávy se neodešle. Zůstane v konceptech.
+       *[other] { $n } naplánovaných zpráv se neodešle. Zůstanou v konceptech.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Vypnout účet
@@ -190,8 +212,9 @@ settings-tray-detail =
         [macos] Z ikony v řádku nabídek otevřeš Nimbru, zkontroluješ poštu nebo ji ukončíš.
        *[other] Po zavření okna Nimbra dál běží v oznamovací oblasti, kontroluje poštu a upozorní tě. Ukončit ji můžeš z nabídky její ikony.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Tvoje prostředí nemá oznamovací oblast, kde by Nimbra mohla zůstat, takže zavřením okna se Nimbra ukončí.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Nechávat Nimbru běžet na pozadí
+settings-tray-none-detail = Po zavření okna Nimbra běží dál, kontroluje poštu a upozorní tě. Okno vrátíš, když Nimbru znovu otevřeš, a ukončíš ji v něm klávesami { -mod }Q.
 settings-auto-update = Aktualizovat automaticky
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -810,6 +833,7 @@ settings-important-only-important = Jen Důležité.
 settings-mailbox-behaviors = Chování schránek
 settings-mailbox-behavior = Chování schránky
 settings-mailbox-archive = Archiv
+settings-mailbox-archive-detail = Sem se přesouvá pošta označená jako hotová. V postranním panelu se zobrazuje jako Hotovo, ne pod Složkami.
 settings-mailbox-trash = Koš
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Odeslané

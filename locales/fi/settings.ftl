@@ -138,6 +138,22 @@ settings-sign-out = Kirjaudu ulos
 # { $email } is the account's address.
 settings-sign-out-title = Kirjaudutaanko ulos tililtä { $email }?
 settings-sign-out-detail = Nimbra kirjautuu ulos tililtä ja poistaa sen viestit ja niihin liittyvät muistiinpanosi, joita säilytetään tässä { -device }. Sen viestit palvelimella ja muut tilisi pysyvät ennallaan.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } viestiä ei ole vielä lähetetty. Se poistetaan, kun kirjaudut ulos.
+       *[other] { $n } viestiä ei ole vielä lähetetty. Ne poistetaan, kun kirjaudut ulos.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } muutos ei ole vielä palvelimella. Se katoaa, kun kirjaudut ulos.
+       *[other] { $n } muutosta ei ole vielä palvelimella. Ne katoavat, kun kirjaudut ulos.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } ajastettua viestiä ei lähetetä. Se jää luonnoksiin.
+       *[other] { $n } ajastettua viestiä ei lähetetä. Ne jäävät luonnoksiin.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Laita tili pois päältä
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Avaa Nimbra, tarkista uudet viestit tai lopeta se valikkorivin kuvakkeesta.
        *[other] Kun suljet ikkunan, Nimbra jää käyntiin ilmaisinalueelle, tarkistaa uudet viestit ja ilmoittaa sinulle. Lopeta kuvakkeen valikosta.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Työpöydälläsi ei ole ilmaisinaluetta, jolle Nimbra voisi jäädä, joten ikkunan sulkeminen lopettaa Nimbran.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Pidä Nimbra käynnissä taustalla
+settings-tray-none-detail = Kun suljet ikkunan, Nimbra jää käyntiin, tarkistaa uudet viestit ja ilmoittaa sinulle. Tuo ikkuna takaisin avaamalla Nimbra uudelleen tai lopeta painamalla ikkunassa { -mod }Q.
 settings-auto-update = Päivitä automaattisesti
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +755,7 @@ settings-important-only-important = Vain Tärkeät.
 settings-mailbox-behaviors = Postilaatikon toiminnot
 settings-mailbox-behavior = Postilaatikon toiminto
 settings-mailbox-archive = Arkisto
+settings-mailbox-archive-detail = Tänne siirtyy valmiiksi merkitty posti. Se näkyy sivupalkissa nimellä Valmiit, ei kohdassa Kansiot.
 settings-mailbox-trash = Roskakori
 settings-mailbox-spam = Roskaposti
 settings-mailbox-sent = Lähetetyt

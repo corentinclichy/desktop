@@ -138,6 +138,22 @@ settings-sign-out = Dil
 # { $email } is the account's address.
 settings-sign-out-title = Të dilet nga { $email }?
 settings-sign-out-detail = Nimbra del nga llogaria dhe fshin postën e saj dhe shënimet tuaja për të nga ky { -device }. Posta e saj në server dhe llogaritë e tjera tuajat mbeten siç janë.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } mesazh nuk është dërguar ende. Me daljen fshihet.
+       *[other] { $n } mesazhe nuk janë dërguar ende. Me daljen fshihen.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } ndryshim nuk ka arritur ende në server. Me daljen humbet.
+       *[other] { $n } ndryshime nuk kanë arritur ende në server. Me daljen humbasin.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } mesazh i planifikuar nuk do të dërgohet. Mbetet te Skicat.
+       *[other] { $n } mesazhe të planifikuara nuk do të dërgohen. Mbeten te Skicat.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Çaktivizo llogarinë
@@ -175,8 +191,9 @@ settings-tray-detail =
         [macos] Hapni Nimbra-n, kontrolloni postën ose dilni prej saj nga ikona në shiritin e menyve.
        *[other] Kur mbyllni dritaren, Nimbra vazhdon të punojë në zonën e njoftimeve, kontrollon postën dhe ju njofton. Dilni prej saj nga menyja e ikonës.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Desktopi juaj nuk ka zonë njoftimesh ku të mbetet Nimbra, ndaj mbyllja e dritares e mbyll Nimbra-n.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Mbaje Nimbra-n në punë në sfond
+settings-tray-none-detail = Kur mbyllni dritaren, Nimbra vazhdon të punojë, kontrollon postën dhe ju njofton. Hapeni sërish Nimbra-n për ta rikthyer dritaren, ose shtypni { -mod }Q në të për të dalë.
 settings-auto-update = Përditëso automatikisht
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -741,6 +758,7 @@ settings-important-only-important = Vetëm Të rëndësishme.
 settings-mailbox-behaviors = Sjellja e kutive
 settings-mailbox-behavior = Sjellja e kutisë
 settings-mailbox-archive = Arkivi
+settings-mailbox-archive-detail = Këtu shkon posta që shënohet si e kryer. Në shiritin anësor shfaqet si Kryer, jo te Dosjet.
 settings-mailbox-trash = Koshi
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Të dërguarat

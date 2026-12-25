@@ -138,6 +138,22 @@ settings-sign-out = Log ud
 # { $email } is the account's address.
 settings-sign-out-title = Log ud af { $email }?
 settings-sign-out-detail = Nimbra logger ud af kontoen og sletter dens mail og dine noter til den fra denne { -device }. Dens mail på serveren og dine andre konti forbliver, som de er.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } besked er ikke sendt endnu. Den slettes, når du logger ud.
+       *[other] { $n } beskeder er ikke sendt endnu. De slettes, når du logger ud.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } ændring er ikke nået til serveren endnu. Den går tabt, når du logger ud.
+       *[other] { $n } ændringer er ikke nået til serveren endnu. De går tabt, når du logger ud.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } planlagt besked bliver ikke sendt. Den forbliver i Kladder.
+       *[other] { $n } planlagte beskeder bliver ikke sendt. De forbliver i Kladder.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Slå konto fra
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Åbn Nimbra, tjek for ny mail eller slut fra symbolet på menulinjen.
        *[other] Når du lukker vinduet, kører Nimbra videre i meddelelsesområdet, tjekker for ny mail og giver dig besked. Slut fra symbolets menu.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Dit skrivebord har intet meddelelsesområde, som Nimbra kan blive i, så Nimbra afsluttes, når du lukker vinduet.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Lad Nimbra køre i baggrunden
+settings-tray-none-detail = Når du lukker vinduet, kører Nimbra videre, tjekker for ny mail og giver dig besked. Åbn Nimbra igen for at få vinduet tilbage, eller tryk på { -mod }Q i det for at slutte.
 settings-auto-update = Opdater automatisk
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +755,7 @@ settings-important-only-important = Kun Vigtigt.
 settings-mailbox-behaviors = Postkasseadfærd
 settings-mailbox-behavior = Postkasseadfærd
 settings-mailbox-archive = Arkiv
+settings-mailbox-archive-detail = Her havner mail, du markerer som færdig. Den vises som Færdig i sidebjælken, ikke under Mapper.
 settings-mailbox-trash = Papirkurv
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Sendt

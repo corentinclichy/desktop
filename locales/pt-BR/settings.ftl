@@ -138,6 +138,22 @@ settings-sign-out = Sair
 # { $email } is the account's address.
 settings-sign-out-title = Sair de { $email }?
 settings-sign-out-detail = O Nimbra sai da conta e exclui os e-mails dela e suas notas sobre eles deste { -device }. Os e-mails no servidor e suas outras contas continuam como estão.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } mensagem ainda não foi enviada. Ao sair, ela é excluída.
+       *[other] { $n } mensagens ainda não foram enviadas. Ao sair, elas são excluídas.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } alteração ainda não chegou ao servidor. Ao sair, ela é perdida.
+       *[other] { $n } alterações ainda não chegaram ao servidor. Ao sair, elas são perdidas.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } mensagem programada não será enviada. Ela continua em Rascunhos.
+       *[other] { $n } mensagens programadas não serão enviadas. Elas continuam em Rascunhos.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Desativar conta
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Abra o Nimbra, verifique os e-mails ou encerre pelo ícone na barra de menus.
        *[other] Ao fechar a janela, o Nimbra continua rodando na área de notificação, verificando e-mails e avisando você. Encerre pelo menu do ícone.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Seu ambiente de trabalho não tem área de notificação para manter o Nimbra, então fechar a janela encerra o Nimbra.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Manter o Nimbra rodando em segundo plano
+settings-tray-none-detail = Ao fechar a janela, o Nimbra continua rodando, verificando e-mails e avisando você. Abra o Nimbra de novo para trazer a janela de volta ou pressione { -mod }Q nela para encerrar.
 settings-auto-update = Atualizar automaticamente
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -742,6 +759,7 @@ settings-important-only-important = Só Importantes.
 settings-mailbox-behaviors = Comportamento das caixas
 settings-mailbox-behavior = Comportamento da caixa
 settings-mailbox-archive = Arquivo
+settings-mailbox-archive-detail = É para onde vão os e-mails marcados como concluídos. Na barra lateral, aparece como Concluídos, não em Pastas.
 settings-mailbox-trash = Lixeira
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Enviados

@@ -46,7 +46,7 @@ pub(super) struct Composer {
     pub(super) bcc: Entity<TextInput>,
     /// The Cc and Bcc fields are shown (after "Cc Bcc" is pressed, or when they have text).
     pub(super) show_cc: bool,
-    /// The "Cc Bcc" button, which Tab stops on.
+    /// The "Cc Bcc" button.
     pub(super) cc_pill: FocusHandle,
     /// A reply's or forward's Reply / Reply all / Forward switch, which Tab stops on too.
     pub(super) answer_pill: FocusHandle,
@@ -79,6 +79,9 @@ pub(super) struct Composer {
     /// The account From is changing to (and the alias of it picked, if one was), while
     /// `kept` is read from the one it is leaving (see `Nimbra::set_compose_account`).
     pub(super) moving_to: Option<(String, Option<mail::Person>)>,
+    /// When it is to be sent, from a scheduled draft whose From changed: kept until it is
+    /// saved in its new account.
+    pub(super) moved_time: Option<i64>,
     /// Counts edits; the draft is saved a moment after the last one.
     pub(super) edits: u64,
     /// The edit count the saved draft has.
@@ -158,6 +161,8 @@ pub(super) struct Composer {
     pub(super) saved_messages: Vec<String>,
     /// The ids its draft had before its last save: IMAP gives it another at each one.
     pub(super) past_drafts: Vec<String>,
+    /// The threads its draft was in before its last save, likewise (`draft_thread`).
+    pub(super) past_threads: Vec<String>,
     /// When it was last known to be in Drafts, in milliseconds since 1970 (opened, or saved
     /// here): a draft gone since then that was sent at or after it went out elsewhere.
     pub(super) in_drafts_at: i64,
@@ -166,6 +171,10 @@ pub(super) struct Composer {
     /// The message under the composer is about a failed save, and goes with the next one
     /// that works.
     pub(super) save_failed: bool,
+    /// Sent, with its time to undo over: it goes once the save that is running ends.
+    pub(super) going: bool,
+    /// That it waits for the network was said.
+    pub(super) said_waiting: bool,
     /// The account it is written from, when not the one shown (a reply in All inboxes).
     pub(super) account: Option<String>,
     /// The alias of that account it is sent from, with its name (`settings::Alias`);
@@ -476,6 +485,21 @@ pub(super) fn made_up(id: &str) -> bool {
     id.starts_with(MADE_UP)
 }
 
+/// How the Message-ID of a draft's row in Drafts starts while it shows its composer's
+/// content instead of the server's (`show_in_drafts`): never a real one.
+const STANDS_IN: &str = "nimbra-stands-in:";
+
+/// Whether this message is a draft's row in Drafts showing what its composer had when it
+/// was closed or saved (`show_in_drafts`), not yet read from the server: read once its save
+/// is answered (`load_selected`), never kept as it is (`outgoing::kept_row`).
+pub(super) fn stands_in(header: &crate::data::Header) -> bool {
+    header.message_id.starts_with(STANDS_IN)
+}
+
+/// How many hand-overs of a view standing in are kept for the reader's next frame
+/// (`Nimbra::stood_in`).
+const STOOD_IN: usize = 8;
+
 /// Gmail gave a draft that was just saved a new message, so asking for it by what was
 /// listed can be answered "not found" for a moment.
 #[derive(Debug)]
@@ -582,6 +606,9 @@ pub(super) enum OnClose {
     Show,
     /// A draft from Drafts, its edits saved since it opened: its row there brought up to date.
     Update,
+    /// A draft saved before and erased since: discarded, with Undo. Saved empty, it would
+    /// stay in Drafts with nothing in it; not saved, with the text that was erased.
+    Discard,
     /// Nothing to keep: a message as it opened (a reply's or forward's filled-in fields, a
     /// draft as it is in Drafts), or one emptied again.
     Drop,
@@ -632,6 +659,14 @@ impl Composer {
             Field::Subject => Some(self.subject.clone()),
             Field::Line(index) => self.lines.get(index).cloned(),
         }
+    }
+
+    /// Whether Cc and Bcc are both empty, so that hiding them hides nobody.
+    fn cc_empty(&self, cx: &App) -> bool {
+        self.chips[1].is_empty()
+            && self.chips[2].is_empty()
+            && self.cc.read(cx).text().trim().is_empty()
+            && self.bcc.read(cx).text().trim().is_empty()
     }
 
     /// Where a recipient field keeps its pills.
@@ -838,7 +873,15 @@ impl Composer {
             || !self.kept.is_empty()
             || [&self.to, &self.cc, &self.bcc, &self.subject]
                 .iter()
-                .chain(self.lines.iter().collect::<Vec<_>>().iter())
+                // The plain lines only where they are what is written: beside the editor
+                // they keep the text a draft opened with (`edit_draft`), erased or not.
+                .chain(
+                    self.lines
+                        .iter()
+                        .filter(|_| !self.rich)
+                        .collect::<Vec<_>>()
+                        .iter(),
+                )
                 .any(|input| !input.read(cx).text().trim().is_empty())
     }
 
@@ -848,7 +891,10 @@ impl Composer {
 
     /// What Close does with it: the one rule for whether closing keeps it in Drafts.
     pub(super) fn on_close(&self, cx: &App) -> OnClose {
-        if self.saving || (self.dirty() && self.has_content(cx)) {
+        let erased = self.dirty() && !self.sending && !self.has_content(cx);
+        if erased && (self.draft_id.is_some() || self.saving) {
+            OnClose::Discard
+        } else if self.saving || (self.dirty() && self.has_content(cx)) {
             OnClose::Save
         } else if self.draft_id.is_some() && self.listed_as.is_none() {
             OnClose::Show
@@ -1065,7 +1111,8 @@ pub(super) enum Stop {
     To,
     /// The Reply / Reply all switch, on a reply that has one.
     Answer,
-    /// The "Cc Bcc" button, while the two fields are hidden.
+    /// The "Cc Bcc" button, while the two fields are hidden. Tab goes past it (it has its own
+    /// shortcut, `toggle-cc-bcc`), and on from it once a click has the keyboard there.
     ShowCc,
     Cc,
     Bcc,
@@ -1096,14 +1143,13 @@ pub(super) struct Places {
 }
 
 impl Stop {
-    /// Every place in order. `buttons` false leaves From, Reply / Reply all and "Cc Bcc"
-    /// out: Return and the arrows go field to field.
+    /// Every place in order. `buttons` false leaves From and Reply / Reply all out:
+    /// Return and the arrows go field to field.
     fn order(places: Places, buttons: bool) -> Vec<Stop> {
         [
             (Stop::From, buttons && places.from),
             (Stop::To, true),
             (Stop::Answer, buttons && places.answer),
-            (Stop::ShowCc, buttons && !places.cc),
             (Stop::Cc, places.cc),
             (Stop::Bcc, places.cc),
             (Stop::Subject, true),
@@ -1118,7 +1164,8 @@ impl Stop {
     }
 
     /// The place `by` steps from this one (1 next, -1 before), round from the end to the
-    /// start. A place not in the order (a button just hidden) counts from To.
+    /// start. A place not in the order (the "Cc Bcc" button) counts
+    /// from To.
     pub(super) fn step(self, places: Places, buttons: bool, by: isize) -> Stop {
         let order = Self::order(places, buttons);
         let at = order
@@ -1343,6 +1390,7 @@ impl Nimbra {
             files_fold: Default::default(),
             kept: Vec::new(),
             moving_to: None,
+            moved_time: None,
             edits: 0,
             saved_edits: 0,
             after_save: None,
@@ -1390,9 +1438,12 @@ impl Nimbra {
             saved_thread: None,
             saved_messages: Vec::new(),
             past_drafts: Vec::new(),
+            past_threads: Vec::new(),
             in_drafts_at: now_ms(),
             checked_at: 0,
             save_failed: false,
+            going: false,
+            said_waiting: false,
             // A new message is from the account shown; an answer from its message's
             // (preferring the copy's account directly addressed in To / delivered_to).
             account: if kind == ComposeKind::New {
@@ -1902,6 +1953,7 @@ impl Nimbra {
             EditorEvent::Overscroll(_) => {}
             EditorEvent::Send => self.send_mail(cx),
             EditorEvent::Attach => self.pick_files(cx),
+            EditorEvent::ToggleCcBcc => self.toggle_cc(None, cx),
             EditorEvent::Discard => self.discard_compose(cx),
             // The menu opens in the window, which this event does not come with.
             EditorEvent::SendLater => {
@@ -2254,6 +2306,11 @@ impl Nimbra {
                 .on_action(cx.listener(|this, _: &SendMail, _, cx| this.send_mail(cx)))
                 .on_action(cx.listener(|this, _: &SaveDraft, _, cx| this.save_draft(cx)))
                 .on_action(cx.listener(|this, _: &AttachFiles, _, cx| this.pick_files(cx)))
+                .on_action(
+                    cx.listener(|this, _: &ToggleCcBcc, window, cx| {
+                        this.toggle_cc(Some(window), cx)
+                    }),
+                )
                 // The Discard button's key (`keyboard_menus`).
                 .on_action(
                     cx.listener(|this, _: &super::keyboard_menus::DiscardDraft, _, cx| {
@@ -2609,7 +2666,15 @@ impl Nimbra {
         let Some(thread_id) = mail.id.clone() else {
             return;
         };
-        if self.compose.is_some() || self.draft_saving(mail) {
+        if self.compose.is_some() {
+            return;
+        }
+        if self.draft_saving(mail) {
+            // Closed on it, its last edits still on their way: that composer comes back,
+            // with them, its save going on (`composer_saved`). Any other waits for its save.
+            if let Some(serial) = self.closing_on(mail) {
+                self.bring_back(serial, in_window, cx);
+            }
             return;
         }
         // Already open in another window: that one comes forward, so two composers never
@@ -2771,6 +2836,30 @@ impl Nimbra {
                 serial
             }
         };
+        self.bring_back(serial, in_window, cx);
+    }
+
+    /// The composer closed on the draft in this row of Drafts whose last edits are still
+    /// being saved (`Parked::Closing`), by its serial: Edit draft brings it back
+    /// (`bring_back`) rather than wait for that save.
+    pub(super) fn closing_on(&self, mail: &Mail) -> Option<u64> {
+        let id = mail.id.as_deref()?;
+        let account = self.account_of(mail);
+        let shown = self.account_id.as_str();
+        self.parked
+            .iter()
+            .find(|(kind, c)| {
+                *kind == Parked::Closing
+                    && c.listed_as.as_deref() == Some(id)
+                    && c.account.as_deref().unwrap_or(shown) == account
+            })
+            .map(|(_, c)| c.serial)
+    }
+
+    /// Edit draft on a row whose composer was closed and is kept (parked, or set aside):
+    /// it comes back, `in_window` in a window of its own. A save it has on its way goes on,
+    /// answered to it on screen (`composer_saved`).
+    fn bring_back(&mut self, serial: u64, in_window: bool, cx: &mut Context<Self>) {
         self.unpark(serial, cx);
         // Its row in Drafts was opened: a draft the user kept.
         if let Some(composer) = &mut self.compose {
@@ -3015,6 +3104,11 @@ impl Nimbra {
     /// listed again (`composer_saved`).
     fn show_in_drafts(&mut self, serial: u64, cx: &mut Context<Self>) {
         let shown = self.account_id.clone();
+        // Its row stands in anew, under the same key (`STANDS_IN`): a hand-over of when it
+        // last did, not yet made, is not for this one.
+        let standing = format!("<{STANDS_IN}{serial}>");
+        self.stood_in
+            .retain(|(old, new)| !old.contains(&standing) && !new.contains(&standing));
         let Some(composer) = self.composer_mut(serial) else {
             return;
         };
@@ -3057,6 +3151,10 @@ impl Nimbra {
             return;
         };
         let new = composer.listed_new;
+        // A reply shown in its conversation is shown there (`show_on_its_way`), its row in
+        // Drafts read again as before.
+        let in_conversation = composer.answers.is_some() && composer.reply.is_some();
+        let kept = composer.kept.clone();
         let first = out.to.split(',').next().unwrap_or_default().trim();
         let (name, address) = match first.split_once('<') {
             Some((name, rest)) => (
@@ -3167,6 +3265,25 @@ impl Nimbra {
             mail.refresh_time();
             if new {
                 mail.header = row.header.clone();
+                mail.body = row.body.clone();
+                mail.html = row.html.clone();
+                mail.loaded = true;
+            } else if view.base() == View::Drafts
+                && !in_conversation
+                && mail.earlier.is_empty()
+                && mail.message_count <= 1
+            {
+                // The draft alone in its row in Drafts: shown as it was written at once, not
+                // once a slow server has saved it and been asked for it again (its row does
+                // not open meanwhile, `draft_saving`). Read then (`load_selected`), its
+                // copy taking this one's place where the reader shows it.
+                mail.subject = row.subject.clone();
+                mail.header.message_id = format!("{STANDS_IN}{serial}");
+                mail.header.to = row.header.to.clone();
+                mail.header.cc = row.header.cc.clone();
+                mail.header.bcc = people(&out.bcc);
+                mail.header.date_ms = row.header.date_ms;
+                mail.header.attachments = kept.clone();
                 mail.body = row.body.clone();
                 mail.html = row.html.clone();
                 mail.loaded = true;
@@ -3334,6 +3451,35 @@ impl Nimbra {
                 .any(|(kind, c)| its(c) && (c.saving || *kind == Parked::Closing))
     }
 
+    /// The key the reader's email shows under now (`mail_views::message_key`) when the open
+    /// row stands in for its draft (`stands_in`): before it changes (`stood_in_now`).
+    pub(super) fn standing_in_key(&self) -> Option<String> {
+        let mail = self.open_mail()?;
+        stands_in(&mail.header)
+            .then(|| crate::mail_views::message_key(&self.original_thread(&mail), &mail, 0))
+    }
+
+    /// The open row stood in for its draft, its email under `before` (`standing_in_key`),
+    /// and has changed since: moved to the draft's new thread, or the server's copy in its
+    /// place. Its view goes to its new key at the reader's next frame, so it goes on
+    /// showing until the new page has loaded in it, instead of a view that starts blank.
+    pub(super) fn stood_in_now(&mut self, before: Option<String>) {
+        let Some(before) = before else {
+            return;
+        };
+        let Some(now) = self
+            .open_mail()
+            .map(|mail| crate::mail_views::message_key(&self.original_thread(&mail), &mail, 0))
+        else {
+            return;
+        };
+        if now != before {
+            self.stood_in.push((before, now));
+            let old = self.stood_in.len().saturating_sub(STOOD_IN);
+            self.stood_in.drain(..old);
+        }
+    }
+
     /// Whether the draft `id` of `account` is `composer`'s.
     fn is_draft_of(&self, composer: &Composer, account: &str, id: &str) -> bool {
         composer.account.as_deref().unwrap_or(&self.account_id) == account && composer.has_draft(id)
@@ -3389,7 +3535,11 @@ impl Nimbra {
                 return false;
             }
             Some(DraftHolder::Sending) => {
-                self.tell(t!("scheduling-being-sent"));
+                self.tell(if self.goes_to_drafts(&whose, &draft.id) {
+                    t!("sending-called-back", n = 1)
+                } else {
+                    t!("scheduling-being-sent")
+                });
                 cx.notify();
                 return false;
             }
@@ -3435,7 +3585,7 @@ impl Nimbra {
             .update(cx, |input, cx| input.set(draft.subject, usize::MAX, cx));
         // One field per line of the part the user wrote.
         // (The plain fields have no signature apart: a draft's stays in its text there.)
-        for (n, text) in draft.body.lines().take(400).enumerate() {
+        for (n, text) in draft.body.lines().enumerate() {
             let text = text.to_string();
             if n == 0 {
                 composer.lines[0].update(cx, |input, cx| input.set(text, 0, cx));
@@ -3698,18 +3848,9 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) {
         let result = match result {
+            // The message being written goes with the account signed out, as its closed ones
+            // do, and is kept for its Drafts (`fail`).
             Err(error) if self.shown_signed_out(&error) => {
-                // The message being written goes with the account signed out, as its closed
-                // ones do (`fail`): not another account's, which the failed save need not be.
-                let shown = self.account_id.clone();
-                if self
-                    .compose
-                    .as_ref()
-                    .is_some_and(|c| c.account.as_deref().unwrap_or(&shown) == shown)
-                {
-                    self.compose = None;
-                    self.composer_gone(cx);
-                }
                 self.fail(error, cx);
                 return;
             }
@@ -3754,6 +3895,11 @@ impl Nimbra {
                 // Gmail may have put it in another thread (a draft that is not a reply gets
                 // a new one at every save): its row is listed under that one from now on.
                 if !saved.thread_id.is_empty() {
+                    if let Some(past) = composer.draft_thread()
+                        && past != saved.thread_id
+                    {
+                        composer.past_threads.push(past);
+                    }
                     composer.saved_thread = Some(saved.thread_id.clone());
                     if !composer.listed_new
                         && let Some(old) = composer.listed_as.clone()
@@ -3807,6 +3953,11 @@ impl Nimbra {
                 false
             }
         };
+        let moved_time = composer
+            .moved_time
+            .take_if(|_| resaved.is_some())
+            .filter(|_| composer.after_save.is_none())
+            .map(|at| (at, composer.subject.read(cx).text()));
         let known = composer
             .saved_thread
             .clone()
@@ -3818,13 +3969,24 @@ impl Nimbra {
             self.sent_drafts.remove(&(thread, now_from.clone()));
         }
         if let Some((old, new)) = &moved {
+            let before = self.standing_in_key();
             self.redraft_row(&now_from, old, new, cx);
+            self.stood_in_now(before);
         }
         if let Some((thread, draft_id)) = known {
             self.remember_saved_draft(&now_from, thread, draft_id);
         }
         if let Some(now) = &resaved {
             self.draft_resaved(&saved_in, previous.as_deref(), now, cx);
+        }
+        if let Some((now, (at_ms, subject))) = resaved.clone().zip(moved_time) {
+            let item = Scheduled {
+                draft_id: now,
+                at_ms,
+                subject,
+                account: None,
+            };
+            self.put_waiting(&saved_in, None, Some(item), cx);
         }
         let Some(composer) = self.composer_mut(serial) else {
             return;
@@ -4022,6 +4184,7 @@ impl Nimbra {
         }
         let (_, mut composer) = self.parked.remove(pos);
         composer.sending = false;
+        (composer.going, composer.said_waiting) = (false, false);
         if composer.rich {
             composer.focus_body = true;
             self.pending_focus = Some(self.editor_focus.clone());
@@ -4142,6 +4305,14 @@ impl Nimbra {
     pub(super) fn close_compose(&mut self, cx: &mut Context<Self>) {
         self.compose_ask = false;
         self.pending_focus = Some(self.focus.clone());
+        if self
+            .compose
+            .as_ref()
+            .is_some_and(|c| c.on_close(cx) == OnClose::Discard)
+        {
+            self.discard_compose(cx);
+            return;
+        }
         let Some(mut composer) = self.compose.take() else {
             return;
         };
@@ -4202,7 +4373,8 @@ impl Nimbra {
                 let account = account.unwrap_or_else(|| self.account_id.clone());
                 self.drafts_changed(&account, cx);
             }
-            OnClose::Drop => {}
+            // Discarded above, before it was taken.
+            OnClose::Discard | OnClose::Drop => {}
         }
         cx.notify();
     }
@@ -4431,7 +4603,8 @@ impl Nimbra {
         let serial = composer.serial;
         // "Draft saved" and Undo only for what Close keeps in Drafts: one it drops (a reply
         // or forward as it opened, a draft as it is in Drafts) has nothing to bring back.
-        let worth = composer.on_close(cx) != OnClose::Drop;
+        let does = composer.on_close(cx);
+        let worth = does != OnClose::Drop;
         // Known before it closes, so a composer that closing lets go is kept (`keep_replaced`).
         self.replaced = worth.then_some(Replaced {
             serial,
@@ -4442,7 +4615,12 @@ impl Nimbra {
         let Some(replaced) = self.replaced.take() else {
             return;
         };
-        self.offer_undo(t!("compose-draft-saved"), cx);
+        let said = if does == OnClose::Discard {
+            t!("compose-draft-discarded")
+        } else {
+            t!("compose-draft-saved")
+        };
+        self.offer_undo(said, cx);
         // The message opening in its place takes ⌘Z for its own text.
         if let Some(pill) = &self.undo_window {
             pill.update(cx, |pill, cx| {
@@ -4618,6 +4796,9 @@ impl Nimbra {
         };
         if self.parked[pos].1.saving {
             // Wait for the draft save that is running, so nothing is left behind.
+            if self.parked[pos].0 == Parked::Sending {
+                self.going_out_soon(pos, cx);
+            }
             self.finish_parked_later(serial, Duration::from_millis(400), cx);
             return;
         }
@@ -5120,8 +5301,8 @@ impl Nimbra {
     }
 
     /// From `from`, `by` places along the composer's Tab order (1 next, -1 before);
-    /// `buttons` false skips From and the Reply / Reply all and "Cc Bcc" buttons, for Return
-    /// and the arrows.
+    /// `buttons` false skips From and the Reply / Reply all button, for Return and the
+    /// arrows.
     pub(super) fn step_stop(
         &mut self,
         from: Stop,
@@ -5238,6 +5419,29 @@ impl Nimbra {
         }
     }
 
+    /// The shortcut for Cc and Bcc: shows them, or hides them again. With something in
+    /// either they stay, and the keyboard goes to Cc: nobody is written to unseen. Hidden,
+    /// the keyboard goes to To if it was in one of them, and stays where it was otherwise
+    /// (in the message's editor, which reports the key without a `window`).
+    pub(super) fn toggle_cc(&mut self, window: Option<&Window>, cx: &mut Context<Self>) {
+        let Some(composer) = &mut self.compose else {
+            return;
+        };
+        if !composer.show_cc || !composer.cc_empty(cx) {
+            return self.open_cc(cx);
+        }
+        let inside = window.is_some_and(|window| {
+            [&composer.cc, &composer.bcc]
+                .iter()
+                .any(|input| input.read(cx).focus_handle(cx).is_focused(window))
+        });
+        composer.show_cc = false;
+        if inside {
+            self.focus_field(Field::To, None, cx)
+        }
+        cx.notify();
+    }
+
     /// "Cc Bcc" pressed: the two fields show, with the keyboard in Cc.
     pub(super) fn open_cc(&mut self, cx: &mut Context<Self>) {
         let Some(composer) = &mut self.compose else {
@@ -5248,8 +5452,8 @@ impl Nimbra {
     }
 
     /// Enter, arrows, Tab and Backspace-at-start make the separate fields behave like one
-    /// form with a multi-line body. Tab and Shift-Tab walk every place in order (`Stop`),
-    /// the "Cc" and "Bcc" buttons too; Return and the arrows go field to field.
+    /// form with a multi-line body. Tab and Shift-Tab walk every place in order (`Stop`);
+    /// Return and the arrows go field to field.
     fn field_event(&mut self, field: Field, event: &InputEvent, cx: &mut Context<Self>) {
         let Some(line_count) = self.compose.as_ref().map(|c| c.lines.len()) else {
             return;
@@ -5657,6 +5861,15 @@ impl Nimbra {
         composer.saved_as = SavedAs::default();
         let serial = composer.serial;
         let moved = composer.draft_id.take();
+        // A scheduled one keeps its time, in the new account's list once it is saved there.
+        let from = old.as_deref().unwrap_or(&self.account_id);
+        let waiting = moved.as_ref().and_then(|id| self.waiting_for(from, id));
+        if let Some(w) = waiting {
+            if let Some(composer) = &mut self.compose {
+                composer.moved_time = Some(w.item.at_ms);
+            }
+            self.drop_schedule(&w, cx);
+        }
         if let (Some(draft), Some(client)) = (moved.clone(), old_client) {
             std::thread::spawn(move || {
                 if let Err(error) = client.delete_draft(&draft)
@@ -5666,6 +5879,9 @@ impl Nimbra {
                 }
             });
         }
+        let Some(composer) = &mut self.compose else {
+            return;
+        };
         if moved.is_some() || composer.saving {
             // Unsaved in the new account: it counts as an edit, so it is saved there.
             composer.edits += 1;
@@ -5962,8 +6178,8 @@ impl Nimbra {
                 })
                 .collect()
         };
-        // "Cc Bcc" opens the two extra recipient fields: a small pill the keyboard stops on
-        // (Tab), pressed with Space or Return; gone once they show.
+        // "Cc Bcc" opens the two extra recipient fields: a small pill with its own
+        // shortcut, which Tab goes past; gone once they show.
         let cc_toggle = (!composer.show_cc).then(|| {
             let (hover, ring, bright, held) = (t.hover, t.border_strong, t.text, t.selected);
             let accent = t.violet;
@@ -5984,7 +6200,11 @@ impl Nimbra {
                 .active(move |s| s.bg(held))
                 .focus(move |s| s.border_color(accent).text_color(bright))
                 .role(gpui::Role::Button)
-                .labelled_tip(t.dark, t!("compose-add-cc-bcc"), "")
+                .labelled_tip(
+                    t.dark,
+                    t!("compose-add-cc-bcc"),
+                    crate::shortcuts::label("toggle-cc-bcc"),
+                )
                 .aria_expanded(false)
                 .child(t!("compose-cc-bcc"))
                 .on_action(cx.listener(|this, _: &PillOpen, _, cx| this.open_cc(cx)))
@@ -6025,7 +6245,7 @@ impl Nimbra {
                         .ok();
                 })
                 .debug_selector(|| "reply-kind".into())
-                // A Tab stop, as "Cc Bcc" is: Space or Return opens its menu.
+                // A Tab stop: Space or Return opens its menu.
                 .key_context("ComposePill")
                 .track_focus(&composer.answer_pill)
                 .relative()
@@ -6112,11 +6332,7 @@ impl Nimbra {
         };
         // An arrow on the line between Cc and Bcc folds the two away again; only while both
         // are empty, so no recipient is ever hidden.
-        let cc_empty = composer.chips[1].is_empty()
-            && composer.chips[2].is_empty()
-            && composer.cc.read(cx).text().trim().is_empty()
-            && composer.bcc.read(cx).text().trim().is_empty();
-        let cc_fold = (composer.show_cc && cc_empty).then(|| {
+        let cc_fold = (composer.show_cc && composer.cc_empty(cx)).then(|| {
             let (hover, ring, bright) = (t.hover, t.border_strong, t.text);
             let card = t.raised;
             // Solid, so the line under it does not show through; the hover tint is a layer
@@ -6138,7 +6354,11 @@ impl Nimbra {
                 .justify_center()
                 .cursor_pointer()
                 .role(gpui::Role::Button)
-                .labelled_tip(t.dark, t!("compose-hide-cc-bcc"), "")
+                .labelled_tip(
+                    t.dark,
+                    t!("compose-hide-cc-bcc"),
+                    crate::shortcuts::label("toggle-cc-bcc"),
+                )
                 .child(
                     div()
                         .size(dp(22.))
@@ -8880,12 +9100,12 @@ mod tests {
     #[test]
     fn tab_walks_every_place_in_order() {
         use Stop::*;
-        assert_eq!(tab_walk(false, false, 1), [To, ShowCc, Subject, Body]);
+        assert_eq!(tab_walk(false, false, 1), [To, Subject, Body]);
         assert_eq!(tab_walk(false, true, 1), [To, Cc, Bcc, Subject, Body]);
-        assert_eq!(tab_walk(true, false, 1), [To, ShowCc, Subject, Body, From]);
+        assert_eq!(tab_walk(true, false, 1), [To, Subject, Body, From]);
         assert_eq!(tab_walk(true, true, 1), [To, Cc, Bcc, Subject, Body, From]);
         // Shift-Tab is the same order backwards: From before To, round to the body.
-        assert_eq!(tab_walk(true, false, -1), [To, From, Body, Subject, ShowCc]);
+        assert_eq!(tab_walk(true, false, -1), [To, From, Body, Subject]);
         let (one, several) = (
             Places {
                 from: false,
@@ -8902,13 +9122,13 @@ mod tests {
         );
         assert_eq!(To.step(one, true, -1), Body);
         assert_eq!(Body.step(several, true, -1), Subject);
-        assert_eq!(Subject.step(one, true, -1), ShowCc);
+        assert_eq!(Subject.step(one, true, -1), To);
         assert_eq!(Subject.step(several, true, -1), Bcc);
         assert_eq!(From.step(several, true, 1), To);
     }
 
     #[test]
-    fn tab_stops_on_a_replys_switch_between_to_and_cc_bcc() {
+    fn tab_stops_on_a_replys_switch_after_to() {
         use Stop::*;
         let reply = |cc| Places {
             from: false,
@@ -8916,18 +9136,12 @@ mod tests {
             answer: true,
             ..Default::default()
         };
-        assert_eq!(
-            tab_walk_with(reply(false), 1),
-            [To, Answer, ShowCc, Subject, Body]
-        );
+        assert_eq!(tab_walk_with(reply(false), 1), [To, Answer, Subject, Body]);
         assert_eq!(
             tab_walk_with(reply(true), 1),
             [To, Answer, Cc, Bcc, Subject, Body]
         );
-        assert_eq!(
-            tab_walk_with(reply(false), -1),
-            [To, Body, Subject, ShowCc, Answer]
-        );
+        assert_eq!(tab_walk_with(reply(false), -1), [To, Body, Subject, Answer]);
         // Return and the arrows go field to field, past it.
         assert_eq!(To.step(reply(false), false, 1), Subject);
     }
@@ -8951,8 +9165,9 @@ mod tests {
         assert_eq!(To.step(shown, false, 1), Cc);
         assert_eq!(Subject.step(shown, false, -1), Bcc);
         assert_eq!(Subject.step(hidden, false, -1), To);
-        // The button that just went away (the fields shown) counts from To.
+        // The "Cc Bcc" button, clicked, counts from To.
         assert_eq!(ShowCc.step(shown, true, 1), Cc);
+        assert_eq!(ShowCc.step(hidden, true, 1), Subject);
     }
 
     #[derive(Debug)]

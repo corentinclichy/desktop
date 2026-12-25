@@ -133,6 +133,10 @@ settings-sign-out = サインアウト
 # { $email } is the account's address.
 settings-sign-out-title = { $email }からサインアウトしますか？
 settings-sign-out-detail = Nimbraはこのアカウントからサインアウトし、そのメールとメールに付けたメモをこの{ -device }から削除します。サーバー上のメールとほかのアカウントはそのまま残ります。
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent = { $n }件のメッセージがまだ送信されていません。サインアウトすると削除されます。
+settings-sign-out-changes = { $n }件の変更がまだサーバーに反映されていません。サインアウトすると失われます。
+settings-sign-out-scheduled = 送信予定の{ $n }件のメッセージは送信されません。下書きに残ります。
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = アカウントをオフにする
@@ -167,8 +171,9 @@ settings-tray-detail =
         [macos] メニューバーのアイコンから、Nimbraを開いたり、新着メールを確認したり、終了したりできます。
        *[other] ウインドウを閉じてもNimbraは通知領域で動作を続け、新着メールを確認して通知します。終了するには、アイコンのメニューを使います。
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = お使いのデスクトップにはNimbraを常駐させる通知領域がないため、ウインドウを閉じるとNimbraは終了します。
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Nimbraをバックグラウンドで動作させ続ける
+settings-tray-none-detail = ウインドウを閉じてもNimbraは動作を続け、新着メールを確認して通知します。もう一度Nimbraを開くとウインドウが戻ります。終了するには、ウインドウで{ -mod }Qを押します。
 settings-auto-update = 自動的にアップデート
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -723,6 +728,7 @@ settings-important-only-important = 重要のみ。
 settings-mailbox-behaviors = メールボックスの動作
 settings-mailbox-behavior = メールボックスの動作
 settings-mailbox-archive = アーカイブ
+settings-mailbox-archive-detail = 完了にしたメールの移動先です。サイドバーでは「フォルダ」ではなく「完了」として表示されます。
 settings-mailbox-trash = ゴミ箱
 settings-mailbox-spam = 迷惑メール
 settings-mailbox-sent = 送信済み

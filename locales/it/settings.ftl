@@ -138,6 +138,22 @@ settings-sign-out = Esci
 # { $email } is the account's address.
 settings-sign-out-title = Uscire da { $email }?
 settings-sign-out-detail = Nimbra esce dall’account ed elimina la sua posta e le tue note da questo { -device }. La posta sul server e gli altri account restano come sono.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } messaggio non è ancora stato inviato. Uscendo viene eliminato.
+       *[other] { $n } messaggi non sono ancora stati inviati. Uscendo vengono eliminati.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } modifica non è ancora arrivata al server. Uscendo va persa.
+       *[other] { $n } modifiche non sono ancora arrivate al server. Uscendo vanno perse.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } messaggio programmato non verrà inviato. Resta in Bozze.
+       *[other] { $n } messaggi programmati non verranno inviati. Restano in Bozze.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Disattiva account
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Apri Nimbra, controlla la posta o esci dalla sua icona nella barra dei menu.
        *[other] Chiudendo la finestra, Nimbra resta attivo nell’area di notifica, controlla la posta e ti avvisa. Per uscire, usa il menu della sua icona.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Il tuo desktop non ha un’area di notifica in cui tenere Nimbra, quindi chiudere la finestra chiude Nimbra.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Tieni Nimbra attivo in background
+settings-tray-none-detail = Chiudendo la finestra, Nimbra resta attivo, controlla la posta e ti avvisa. Apri di nuovo Nimbra per far tornare la finestra, o premi { -mod }Q al suo interno per uscire.
 settings-auto-update = Aggiorna automaticamente
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -745,6 +762,7 @@ settings-important-only-important = Solo Importanti.
 settings-mailbox-behaviors = Comportamenti delle caselle
 settings-mailbox-behavior = Comportamento della casella
 settings-mailbox-archive = Archivio
+settings-mailbox-archive-detail = Qui va la posta segnata come fatta. Nella barra laterale appare come Fatti, non in Cartelle.
 settings-mailbox-trash = Cestino
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Inviati

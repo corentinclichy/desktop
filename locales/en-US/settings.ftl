@@ -138,6 +138,22 @@ settings-sign-out = Sign out
 # { $email } is the account's address.
 settings-sign-out-title = Sign out of { $email }?
 settings-sign-out-detail = Nimbra signs out of it and deletes its mail and your notes on it from this { -device }. Its mail on the server, and your other accounts, stay as they are.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } message hasn’t been sent yet. Signing out deletes it.
+       *[other] { $n } messages haven’t been sent yet. Signing out deletes them.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } change hasn’t reached the server yet. Signing out drops it.
+       *[other] { $n } changes haven’t reached the server yet. Signing out drops them.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } scheduled message won’t be sent. It stays in Drafts.
+       *[other] { $n } scheduled messages won’t be sent. They stay in Drafts.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Turn off account
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Open Nimbra, check for mail or quit from its icon in the menu bar.
        *[other] Closing the window leaves Nimbra running in the tray, checking for mail and notifying you. Quit from the tray icon's menu.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Your desktop has no tray to keep Nimbra in, so closing the window quits Nimbra.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Keep Nimbra running in the background
+settings-tray-none-detail = Closing the window leaves Nimbra running, checking for mail and notifying you. Open Nimbra again to bring the window back, or press { -mod }Q in it to quit.
 settings-auto-update = Update automatically
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -761,6 +778,7 @@ settings-important-only-important = Only Important.
 settings-mailbox-behaviors = Mailbox behaviors
 settings-mailbox-behavior = Mailbox behavior
 settings-mailbox-archive = Archive
+settings-mailbox-archive-detail = Where mail you mark done goes. It shows as Done in the sidebar, not under Folders.
 settings-mailbox-trash = Trash
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Sent

@@ -138,6 +138,22 @@ settings-sign-out = Abmelden
 # { $email } is the account's address.
 settings-sign-out-title = Von { $email } abmelden?
 settings-sign-out-detail = Nimbra meldet sich ab und löscht die E-Mails des Kontos und deine Notizen dazu von diesem { -device }. Die E-Mails auf dem Server und deine anderen Konten bleiben, wie sie sind.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } Nachricht wurde noch nicht gesendet. Beim Abmelden wird sie gelöscht.
+       *[other] { $n } Nachrichten wurden noch nicht gesendet. Beim Abmelden werden sie gelöscht.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } Änderung ist noch nicht auf dem Server. Beim Abmelden geht sie verloren.
+       *[other] { $n } Änderungen sind noch nicht auf dem Server. Beim Abmelden gehen sie verloren.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } geplante Nachricht wird nicht gesendet. Sie bleibt in den Entwürfen.
+       *[other] { $n } geplante Nachrichten werden nicht gesendet. Sie bleiben in den Entwürfen.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Konto ausschalten
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Öffne Nimbra, sieh nach neuen E-Mails oder beende Nimbra über das Symbol in der Menüleiste.
        *[other] Wenn du das Fenster schließt, läuft Nimbra im Infobereich weiter, sieht nach neuen E-Mails und benachrichtigt dich. Beenden kannst du es über das Menü des Symbols.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Dein Desktop hat keinen Infobereich, in dem Nimbra bleiben kann. Wenn du das Fenster schließt, wird Nimbra beendet.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Nimbra im Hintergrund weiterlaufen lassen
+settings-tray-none-detail = Wenn du das Fenster schließt, läuft Nimbra weiter, sieht nach neuen E-Mails und benachrichtigt dich. Öffne Nimbra erneut, um das Fenster zurückzuholen, oder drücke darin { -mod }Q, um Nimbra zu beenden.
 settings-auto-update = Automatisch aktualisieren
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +755,7 @@ settings-important-only-important = Nur Wichtig.
 settings-mailbox-behaviors = Postfachverhalten
 settings-mailbox-behavior = Postfachverhalten
 settings-mailbox-archive = Archiv
+settings-mailbox-archive-detail = Hierhin kommen als erledigt markierte E-Mails. In der Seitenleiste steht er als Erledigt, nicht unter Ordner.
 settings-mailbox-trash = Papierkorb
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Gesendet

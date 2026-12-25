@@ -507,6 +507,8 @@ pub(super) struct SettingsWindow {
     openpgp_passphrase: Entity<TextInput>,
     /// The account whose Remove asks for confirmation (id, address), in a dialog.
     confirm_remove: Option<(String, String)>,
+    /// What it still has waiting, for the dialog to say (`watch_unsent`).
+    unsent: super::unsent::Unsent,
     /// The dialog's keyboard focus, for Esc and Return.
     dialog_focus: FocusHandle,
     /// The dialog's Cancel and its confirming button, which Tab goes between while it is
@@ -889,6 +891,7 @@ impl SettingsWindow {
             assistants_loading: false,
             ai: settings_ai::AiPane::new(ai_base, ai_key),
             confirm_remove: asking,
+            unsent: Default::default(),
             dialog_focus,
             dialog_buttons: [cx.focus_handle(), cx.focus_handle()],
             dialog_return: None,
@@ -1377,9 +1380,39 @@ impl SettingsWindow {
 
     /// Remove: asks first, in a dialog.
     fn ask_remove(&mut self, id: String, email: String, cx: &mut Context<Self>) {
+        self.watch_unsent(id.clone(), cx);
         self.confirm_remove = Some((id, email));
         self.pending_focus = Some(self.dialog_focus.clone());
         cx.notify();
+    }
+
+    /// Counts what `account` has waiting, again each second while the dialog asks about it:
+    /// what goes out meanwhile is not said to be lost.
+    fn watch_unsent(&mut self, account: String, cx: &mut Context<Self>) {
+        self.unsent = self.owner.read(cx).unsent(&account).0;
+        cx.spawn(async move |this, cx| {
+            loop {
+                let count = |this: &mut Self, cx: &mut Context<Self>| {
+                    let asked = this
+                        .confirm_remove
+                        .as_ref()
+                        .is_some_and(|(id, _)| *id == account);
+                    asked.then(|| this.owner.read(cx).unsent(&account).1)
+                };
+                let Ok(Some(rest)) = this.update(cx, count) else {
+                    return;
+                };
+                let unsent = cx.background_spawn(async move { rest() }).await;
+                this.update(cx, |this, cx| {
+                    if std::mem::replace(&mut this.unsent, unsent) != unsent {
+                        cx.notify();
+                    }
+                })
+                .ok();
+                cx.background_executor().timer(Duration::from_secs(1)).await;
+            }
+        })
+        .detach();
     }
 
     fn cancel_remove(&mut self, cx: &mut Context<Self>) {
@@ -1416,6 +1449,9 @@ impl SettingsWindow {
     /// The dialog over the window: what goes and what stays, Cancel and Remove.
     fn remove_dialog(&self, t: &Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (_, email) = self.confirm_remove.as_ref()?;
+        let unsent = self.unsent.lines();
+        let mut detail = vec![t!("settings-sign-out-detail")];
+        detail.extend(unsent.iter().cloned());
         let danger = div()
             .id("confirm-remove")
             .a11y_button(t!("settings-sign-out"))
@@ -1466,7 +1502,7 @@ impl SettingsWindow {
                         // A question for a screen reader: what goes, Cancel or Sign out.
                         .role(Role::AlertDialog)
                         .aria_label(t!("settings-sign-out-title", email = email))
-                        .aria_description(t!("settings-sign-out-detail"))
+                        .aria_description(detail.join(" "))
                         .w(dp(400.))
                         .max_w(gpui::relative(0.9))
                         .flex()
@@ -1495,6 +1531,11 @@ impl SettingsWindow {
                             div()
                                 .text_color(t.text2)
                                 .child(t!("settings-sign-out-detail")),
+                        )
+                        .children(
+                            unsent
+                                .into_iter()
+                                .map(|line| div().text_color(t.rose).child(line)),
                         )
                         .child(
                             crate::ui::dialog_buttons(
@@ -2862,7 +2903,9 @@ impl SettingsWindow {
         };
         let named = if name.is_empty() { beside } else { name };
         if natural + label > self.room {
-            return self.choice_tree(t, id, named, disabled, options, None, selected, cx, pick);
+            return self.choice_tree(
+                t, id, named, "", disabled, options, None, selected, cx, pick,
+            );
         }
         let (name, detail) = choice_words(id, named);
         let pill = div()
@@ -2974,18 +3017,20 @@ impl SettingsWindow {
         cx: &mut Context<Self>,
         pick: impl Fn(&mut Self, usize, &mut Context<Self>) + Clone + 'static,
     ) -> AnyElement {
-        self.choice_tree(t, id, "", false, options, None, selected, cx, pick)
+        self.choice_tree(t, id, "", "", false, options, None, selected, cx, pick)
     }
 
     /// `choice_list` with the options laid out as a tree of folders (`tree`, one per
     /// option), each parent folding the folders inside it, as Move to's. `beside` is the
-    /// row's title, which names it for a screen reader ("" for its setting's).
+    /// row's title, which names it for a screen reader ("" for its setting's), and `detail`
+    /// the explanation shown under it, its description ("" for its setting's).
     #[allow(clippy::too_many_arguments)]
     fn choice_tree(
         &self,
         t: &Theme,
         id: &'static str,
         beside: &str,
+        detail: &str,
         disabled: bool,
         options: &[&str],
         tree: Option<Vec<OptionTree>>,
@@ -3002,7 +3047,12 @@ impl SettingsWindow {
         let labels: Vec<String> = options.iter().map(|o| o.to_string()).collect();
         let current = labels.get(selected).cloned().unwrap_or_default();
         let place = anchor.clone();
-        let (name, detail) = choice_words(id, beside);
+        let (name, own) = choice_words(id, beside);
+        let detail = if detail.is_empty() || !speaking() {
+            own
+        } else {
+            detail.to_string().into()
+        };
         let expanded = self.sig_picker.is_some() && self.list_from == Some(id);
         div()
             .id(id)
@@ -3189,24 +3239,35 @@ impl SettingsWindow {
         // Nimbra in the tray (the menu bar on a Mac): its own preference (`tray`), saved at
         // once, and the icon comes or goes with it.
         let kept = crate::tray::kept_in_tray();
-        let tray_detail = if crate::tray::available() {
-            t!("settings-tray-detail")
-        } else {
-            t!("settings-tray-none")
-        };
         let tray = setting!(
             General,
             "tray",
             "settings-tray",
             "settings-tray-detail",
-            keywords = ["menu bar", "background"]
+            keywords = ["menu bar", "background"],
+            available = |_| crate::tray::available()
         );
+        // Its words where the desktop has no tray (Linux).
+        let no_tray = setting!(
+            General,
+            "no-tray",
+            "settings-tray-none",
+            "settings-tray-none-detail",
+            keywords = ["tray"],
+            available = |_| !crate::tray::available()
+        );
+        let tray = if crate::tray::available() {
+            tray
+        } else {
+            no_tray
+        };
+        let (tray_label, tray_detail) = (tray.label(), tray.detail());
         let tray_row = row(
             t,
-            &tray.label(),
+            &tray_label,
             &tray_detail,
             switch(t, tray.id, kept)
-                .spoken(tray.label(), tray_detail.clone())
+                .spoken(tray_label.clone(), tray_detail.clone())
                 .stop(self.stops.get(tray.id, cx).round(10.5), t)
                 .on_click(cx.listener(move |_, _, _, cx| {
                     crate::tray::set_kept_in_tray(!kept);
@@ -6265,9 +6326,12 @@ impl SettingsWindow {
                 cx,
                 |n| {
                     n.settings.load_images = !n.settings.load_images;
-                    // The open conversation's follow, except in Spam and Trash.
+                    // The open conversation's follow, except where they always wait.
                     n.original_images = n.settings.load_images
-                        && !n.mails.get(n.selected).is_some_and(super::reading::in_bin);
+                        && !n
+                            .mails
+                            .get(n.selected)
+                            .is_some_and(super::reading::images_wait);
                 },
             ),
             self.toggle(
@@ -6636,6 +6700,7 @@ impl SettingsWindow {
                 t,
                 alias_signature_id(i),
                 &alias.address,
+                "",
                 false,
                 &options,
                 None,
@@ -7397,7 +7462,7 @@ impl SettingsWindow {
                         Accounts,
                         "mailbox-archive",
                         "settings-mailbox-archive",
-                        keywords = ["mailbox", "folder", "label"],
+                        keywords = ["mailbox", "folder", "label", "done"],
                         target_id = edit_account_target,
                         available = has_account
                     ),
@@ -7490,6 +7555,10 @@ impl SettingsWindow {
                     t!("settings-mailbox-emptied").to_string()
                 } else if gmail {
                     t!("settings-mailbox-gmail-detail").to_string()
+                } else if role == Role::Archive && account.kind() != AccountKind::Jmap {
+                    // The folder doing this job leaves the Folders list for Done (over JMAP,
+                    // Done is more than that folder).
+                    t!("settings-mailbox-archive-detail").to_string()
                 } else {
                     String::new()
                 };
@@ -7504,6 +7573,7 @@ impl SettingsWindow {
                         t,
                         id,
                         &label,
+                        &detail,
                         false,
                         &options,
                         Some(tree),

@@ -148,6 +148,28 @@ settings-sign-out = Вийти
 # { $email } is the account's address.
 settings-sign-out-title = Вийти з { $email }?
 settings-sign-out-detail = Nimbra вийде з нього й видалить його пошту й ваші нотатки до неї з цього { -device }. Його пошта на сервері та ваші інші облікові записи залишаться як є.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } лист ще не надіслано. Після виходу його буде видалено.
+        [few] { $n } листи ще не надіслано. Після виходу їх буде видалено.
+        [many] { $n } листів ще не надіслано. Після виходу їх буде видалено.
+       *[other] { $n } листа ще не надіслано. Після виходу їх буде видалено.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } зміна ще не дійшла до сервера. Після виходу її буде втрачено.
+        [few] { $n } зміни ще не дійшли до сервера. Після виходу їх буде втрачено.
+        [many] { $n } змін ще не дійшло до сервера. Після виходу їх буде втрачено.
+       *[other] { $n } зміни ще не дійшло до сервера. Після виходу їх буде втрачено.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } запланований лист не буде надіслано. Він залишиться в «Чернетках».
+        [few] { $n } заплановані листи не буде надіслано. Вони залишаться в «Чернетках».
+        [many] { $n } запланованих листів не буде надіслано. Вони залишаться в «Чернетках».
+       *[other] { $n } запланованого листа не буде надіслано. Вони залишаться в «Чернетках».
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Вимкнути обліковий запис
@@ -182,8 +204,9 @@ settings-tray-detail =
         [macos] Відкривайте Nimbra, перевіряйте пошту або виходьте з неї через значок на смузі меню.
        *[other] Після закриття вікна Nimbra працює далі в області сповіщень, перевіряє пошту й надсилає сповіщення. Вийти з неї можна через меню значка.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = На вашому робочому столі немає області сповіщень, де могла б залишитися Nimbra, тому після закриття вікна Nimbra закривається.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Залишати Nimbra працювати у фоні
+settings-tray-none-detail = Після закриття вікна Nimbra працює далі, перевіряє пошту й надсилає сповіщення. Щоб повернути вікно, відкрийте Nimbra знову, а щоб вийти з неї, натисніть у ньому { -mod }Q.
 settings-auto-update = Оновлювати автоматично
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -772,6 +795,7 @@ settings-important-only-important = Лише Важливі.
 settings-mailbox-behaviors = Поведінка скриньок
 settings-mailbox-behavior = Поведінка скриньки
 settings-mailbox-archive = Архів
+settings-mailbox-archive-detail = Сюди потрапляють листи, позначені як готові. На бічній панелі ця папка показана як «Готові», а не в розділі «Папки».
 settings-mailbox-trash = Кошик
 settings-mailbox-spam = Спам
 settings-mailbox-sent = Надіслані

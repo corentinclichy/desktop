@@ -138,6 +138,22 @@ settings-sign-out = Log uit
 # { $email } is the account's address.
 settings-sign-out-title = Uitloggen bij { $email }?
 settings-sign-out-detail = Nimbra logt uit en verwijdert de e-mail van dit account en je notities daarbij van deze { -device }. De e-mail op de server en je andere accounts blijven zoals ze zijn.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } bericht is nog niet verstuurd. Bij uitloggen wordt het verwijderd.
+       *[other] { $n } berichten zijn nog niet verstuurd. Bij uitloggen worden ze verwijderd.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } wijziging heeft de server nog niet bereikt. Bij uitloggen gaat die verloren.
+       *[other] { $n } wijzigingen hebben de server nog niet bereikt. Bij uitloggen gaan ze verloren.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } gepland bericht wordt niet verstuurd. Het blijft in Concepten.
+       *[other] { $n } geplande berichten worden niet verstuurd. Ze blijven in Concepten.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Account uitzetten
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Open Nimbra, haal e-mail op of stop via het symbool in de menubalk.
        *[other] Als je het venster sluit, blijft Nimbra actief in het systeemvak, haalt e-mail op en stuurt je meldingen. Stop via het menu van het symbool.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Je bureaublad heeft geen systeemvak om Nimbra in te houden, dus als je het venster sluit, stopt Nimbra.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Houd Nimbra actief op de achtergrond
+settings-tray-none-detail = Als je het venster sluit, blijft Nimbra actief, haalt e-mail op en stuurt je meldingen. Open Nimbra opnieuw om het venster terug te halen, of druk daarin op { -mod }Q om te stoppen.
 settings-auto-update = Werk automatisch bij
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +755,7 @@ settings-important-only-important = Alleen Belangrijk.
 settings-mailbox-behaviors = Gedrag van mailboxen
 settings-mailbox-behavior = Gedrag van mailbox
 settings-mailbox-archive = Archief
+settings-mailbox-archive-detail = Hier komt e-mail die je als klaar markeert. In de zijbalk staat deze map als Klaar, niet onder Mappen.
 settings-mailbox-trash = Prullenmand
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Verstuurd

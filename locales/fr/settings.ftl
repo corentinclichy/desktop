@@ -138,6 +138,22 @@ settings-sign-out = Se déconnecter
 # { $email } is the account's address.
 settings-sign-out-title = Se déconnecter de { $email } ?
 settings-sign-out-detail = Nimbra se déconnecte de ce compte et supprime ses messages et vos notes à leur sujet de votre { -device }. Ses messages sur le serveur, et vos autres comptes, restent tels quels.
+# Under it, when the account still has something waiting; { $n } is how many.
+settings-sign-out-unsent =
+    { $n ->
+        [one] { $n } message n’a pas encore été envoyé. La déconnexion le supprime.
+       *[other] { $n } messages n’ont pas encore été envoyés. La déconnexion les supprime.
+    }
+settings-sign-out-changes =
+    { $n ->
+        [one] { $n } modification n’est pas encore arrivée sur le serveur. Elle sera perdue à la déconnexion.
+       *[other] { $n } modifications ne sont pas encore arrivées sur le serveur. Elles seront perdues à la déconnexion.
+    }
+settings-sign-out-scheduled =
+    { $n ->
+        [one] { $n } message programmé ne sera pas envoyé. Il reste dans Brouillons.
+       *[other] { $n } messages programmés ne seront pas envoyés. Ils restent dans Brouillons.
+    }
 # The switch beside each account in Settings › Accounts: off, Nimbra stops checking the
 # account and leaves it out of the main window, keeping its sign-in and mail.
 settings-account-turn-off = Désactiver le compte
@@ -172,8 +188,9 @@ settings-tray-detail =
         [macos] Ouvrez Nimbra, relevez le courrier ou quittez depuis son icône dans la barre des menus.
        *[other] Fermer la fenêtre laisse Nimbra ouvert dans la zone de notification, où il relève le courrier et vous prévient. Quittez depuis le menu de son icône.
     }
-# Linux, on a desktop with no tray (GNOME without an extension).
-settings-tray-none = Votre bureau n’a pas de zone de notification où garder Nimbra, donc fermer la fenêtre quitte Nimbra.
+# Linux, on a desktop with no tray (GNOME without an extension): in place of the two above.
+settings-tray-none = Garder Nimbra ouvert en arrière-plan
+settings-tray-none-detail = Fermer la fenêtre laisse Nimbra ouvert : il relève le courrier et vous prévient. Ouvrez à nouveau Nimbra pour retrouver la fenêtre, ou appuyez sur { -mod }Q dans celle-ci pour quitter.
 settings-auto-update = Mettre à jour automatiquement
 # What the update check does: where it looks differs (the Mac's feed is on nimbra.me,
 # Windows' on Nimbra's GitHub releases, Linux's package source).
@@ -738,6 +755,7 @@ settings-important-only-important = Seulement Important.
 settings-mailbox-behaviors = Comportements des boîtes
 settings-mailbox-behavior = Comportement de la boîte
 settings-mailbox-archive = Archives
+settings-mailbox-archive-detail = C’est là que vont les e-mails marqués comme terminés. Dans la barre latérale, ce dossier s’affiche sous Terminés, pas dans Dossiers.
 settings-mailbox-trash = Corbeille
 settings-mailbox-spam = Spam
 settings-mailbox-sent = Envoyés
