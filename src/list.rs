@@ -215,7 +215,8 @@ impl Nimbra {
             } else {
                 word(&t!("list-select-all"))
             };
-        let narrow = width < super::reading::worded_bulk(extra, cx);
+        let drafts = self.mailbox.base() == View::Drafts;
+        let narrow = width < super::reading::worded_bulk(extra, drafts, cx);
         let words = |label: String, color: Hsla| {
             div()
                 .flex_none()
@@ -4323,6 +4324,9 @@ impl Nimbra {
                     RowButton::Trash if base == View::Trash => {
                         ("trash", t!("actions-menu-delete-forever"), key("trash"))
                     }
+                    RowButton::Trash if self.mailbox.base() == View::Drafts => {
+                        ("trash", t!("reading-discard-draft"), key("trash"))
+                    }
                     RowButton::Trash => ("trash", t!("actions-menu-move-to-trash"), key("trash")),
                     RowButton::Spam => {
                         if self.is_demo() || matches!(base, View::Spam | View::Trash) {
@@ -4357,6 +4361,7 @@ impl Nimbra {
             RowButton::Star if starred => RowAction::Unstar,
             RowButton::Star => RowAction::Star,
             RowButton::Trash if self.mailbox.base() == View::Trash => RowAction::DeleteForever,
+            RowButton::Trash if self.mailbox.base() == View::Drafts => RowAction::DiscardDraft,
             RowButton::Trash => RowAction::Trash,
             RowButton::Spam => RowAction::ReportSpam,
             RowButton::Snooze => {

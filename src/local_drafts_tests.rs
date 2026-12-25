@@ -618,3 +618,55 @@ fn the_cloud_of_a_draft_kept_here_stays_in_sight_under_the_pointer() {
     // Before: hidden there, the row's buttons in its place.
     assert_eq!(cx.debug_bounds("row-kept-cloud"), Some(cloud));
 }
+
+#[test]
+fn a_reply_kept_here_and_discarded_from_its_conversation_never_reaches_the_server() {
+    use super::menus::MessageAction;
+    for (undo, quit) in [(false, false), (true, false), (false, true)] {
+        let fake = server();
+        let at = super::composer::now_ms() - 3_600_000;
+        fake.add_message("t1", "m1", &["INBOX"], at);
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        nimbra.update(cx, |n, cx| {
+            let account = n.account_id.clone();
+            assert!(n.open_listed(&account, "t1", cx), "t1 is listed");
+        });
+        wait(cx, Duration::from_secs(1));
+        fake.offline.store(true, SeqCst);
+        nimbra.update(cx, |n, cx| n.open_compose(ComposeKind::Reply, cx));
+        cx.run_until_parked();
+        cx.simulate_input("Sounds good");
+        close_and_keep(&nimbra, cx);
+        wait(cx, Duration::from_secs(1));
+        let shown = |n: &Nimbra| n.mails[n.selected].header.draft;
+        nimbra.update(cx, |n, cx| {
+            assert!(shown(n), "in its conversation");
+            let last = n.message_menu(0).last().map(|(action, ..)| *action);
+            assert!(last == Some(MessageAction::DiscardDraft));
+            n.discard_message(0, cx);
+            assert_eq!(n.local_waiting(), 0, "not saved meanwhile");
+            assert!(!shown(n), "gone at once");
+            if undo {
+                n.undo(cx);
+                assert!(shown(n), "back");
+            }
+            if quit {
+                n.finish_before_quit(cx);
+            }
+        });
+        wait(cx, Duration::from_secs(1));
+        if !undo {
+            assert!(!nimbra.read_with(cx, |n, _| shown(n)));
+        }
+        if quit {
+            assert_eq!(kept_on_disk(&nimbra, cx), 0, "nor at the next launch");
+            continue;
+        }
+        fake.offline.store(false, SeqCst);
+        wait(cx, UNDO_DELAY + crate::outbox::RETRY_EVERY * 2);
+        // Before: only the server was asked to delete it, and this one was saved there later.
+        assert_eq!(drafts_on_server(&fake).len(), usize::from(undo));
+        assert_eq!(kept_on_disk(&nimbra, cx), 0);
+    }
+}

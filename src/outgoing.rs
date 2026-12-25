@@ -2095,6 +2095,11 @@ pub(super) struct OnItsWay {
 /// (Delete, View source, an assistant).
 const ON_ITS_WAY: &str = "on-its-way:";
 
+/// The composer whose draft or sent message `header` stands in for, if it does.
+pub(super) fn stand_in_for(header: &crate::data::Header) -> Option<u64> {
+    header.message_id.strip_prefix(ON_ITS_WAY)?.parse().ok()
+}
+
 /// How long a reply sent stays shown when its own copy is never listed in its
 /// conversation (a provider that files it elsewhere, or a slow Sent copy not read again).
 pub(super) const ON_ITS_WAY_FOR: Duration = Duration::from_secs(5 * 60);
@@ -2136,7 +2141,7 @@ pub(super) fn kept_row(row: &crate::data::Row) -> std::borrow::Cow<'_, crate::da
 
 /// A message as the engine gives it, from what a conversation holds of it: an open one as
 /// unread, which opens it again (`listing::Row::fill`).
-fn as_message(e: Earlier) -> mail::Message {
+pub(super) fn as_message(e: Earlier) -> mail::Message {
     let h = e.header;
     mail::Message {
         others: h
@@ -2509,10 +2514,14 @@ impl Nimbra {
         });
         let old = self.sent_copies.len().saturating_sub(SENT_COPIES);
         self.sent_copies.drain(..old);
+        // One discarded there, while Undo can still bring it back.
+        let key = (thread.to_string(), account.to_string());
+        let gone = self.discarded.get(&key).and_then(|d| d.serial());
         let ours = self
             .on_its_way
             .iter()
-            .filter(|w| w.account == account && w.thread == thread);
+            .filter(|w| w.account == account && w.thread == thread)
+            .filter(|w| gone != Some(w.serial));
         messages.extend(ours.map(|w| as_message(w.message.clone())));
         messages.sort_by_key(|m| m.timestamp_ms);
     }

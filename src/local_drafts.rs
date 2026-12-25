@@ -112,6 +112,23 @@ impl Nimbra {
         self.local_row(id, self.account_of(m))
     }
 
+    /// The closed draft kept here that composer `serial` left, not deleted.
+    pub(super) fn local_by(&self, serial: u64) -> Option<usize> {
+        let its = |d: &LocalDraft| !d.trashed && d.serial == serial;
+        self.local_drafts.iter().position(its)
+    }
+
+    /// Lets go of the closed draft kept here that composer `serial` left, deleted or about
+    /// to be. Whether there was one.
+    pub(super) fn drop_local_by(&mut self, serial: u64, cx: &mut Context<Self>) -> bool {
+        let Some(at) = self.local_drafts.iter().position(|d| d.serial == serial) else {
+            return false;
+        };
+        let (draft, _) = self.take_local(at);
+        self.drop_local(draft, cx);
+        true
+    }
+
     fn local_row(&self, id: &str, account: &str) -> Option<usize> {
         self.local_drafts
             .iter()
@@ -658,7 +675,7 @@ impl Nimbra {
             }
             mail::Change::Untrash => {
                 self.pending.forget(View::Drafts, &account, &row);
-                self.untrash_local(&mail, &account, cx);
+                self.untrash_local(&row, &account, Some(&mail), cx);
             }
             _ => {}
         }
@@ -666,16 +683,20 @@ impl Nimbra {
     }
 
     /// Undo of that: it waits again, `mail` its row in Drafts.
-    pub(super) fn untrash_local(&mut self, mail: &Mail, account: &str, cx: &mut Context<Self>) {
-        let trashed = |d: &&mut LocalDraft| {
-            d.trashed && Some(&d.row) == mail.id.as_ref() && d.job.account == account
-        };
+    pub(super) fn untrash_local(
+        &mut self,
+        row: &str,
+        account: &str,
+        listed: Option<&Mail>,
+        cx: &mut Context<Self>,
+    ) {
+        let trashed = |d: &&mut LocalDraft| d.trashed && d.row == row && d.job.account == account;
         let Some(draft) = self.local_drafts.iter_mut().find(trashed) else {
             return;
         };
         draft.trashed = false;
         let (job, waits) = (draft.job.clone(), draft.refused.is_none());
-        if draft.made_up {
+        if let Some(mail) = listed.filter(|_| draft.made_up) {
             self.pending.add(View::Drafts, account, mail);
             self.pending.hold(View::Drafts, account, &draft.row);
         }
@@ -752,11 +773,12 @@ impl Nimbra {
         while let Some(at) = self.local_drafts.iter().position(|d| d.trashed) {
             let draft = self.local_drafts.remove(at);
             let key = (draft.row.clone(), draft.job.account.clone());
-            if draft.made_up {
+            // The server's copy goes with `discard_listed_now` when it was deleted there.
+            if draft.made_up || !self.discarding.contains(&key) {
                 self.discarding.remove(&key);
                 self.drop_local(draft, cx);
             } else {
-                draft.job.forget(); // the server's copy goes with `discard_listed_now`
+                draft.job.forget();
             }
         }
     }
