@@ -990,6 +990,12 @@ impl Nimbra {
             .flatten()
             .chain(calendar.drag.iter_mut().filter_map(grid::Drag::event_mut))
             .chain(solving.flat_map(solve::Solving::keys_mut))
+            .chain(
+                calendar
+                    .coloring
+                    .iter_mut()
+                    .map(colors::Coloring::about_mut),
+            )
             .chain(calendar.message.iter_mut().map(ask::Message::about_mut))
             .chain(calendar.writing.iter_mut().map(ask::Writing::about_mut))
             .chain(notes.map(|(_, note)| &mut note.about));

@@ -79,6 +79,12 @@ pub struct Coloring {
     focus: FocusHandle,
 }
 
+impl Coloring {
+    pub fn about_mut(&mut self) -> &mut EventKey {
+        &mut self.of
+    }
+}
+
 /// The colours under the name being written of a calendar.
 pub struct Palette {
     at: usize,

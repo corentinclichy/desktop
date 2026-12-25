@@ -221,6 +221,31 @@ fn a_new_event_at_zoho_has_the_color_of_its_form_once_made() {
 }
 
 #[test]
+fn the_colors_stay_open_on_an_event_its_provider_makes_meanwhile() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let swim = |n: &Nimbra| {
+        let mut events = n.calendar.book.events.iter();
+        events.find(|event| event.title == "Swim").unwrap().clone()
+    };
+    nimbra.update(cx, |n, cx| {
+        n.new_event(cx);
+        n.calendar.form.as_mut().unwrap().fill("Swim", &[], cx);
+        n.save_form(cx);
+        let event = swim(n);
+        assert!(super::super::changes::is_not_made_yet(&event));
+        n.calendar.card = Some(EventKey::of(&event));
+        n.color_open_card(cx);
+    });
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        let event = swim(n);
+        assert!(!super::super::changes::is_not_made_yet(&event));
+        assert!(n.calendar.coloring.as_ref().unwrap().of.is(&event));
+    });
+}
+
+#[test]
 fn a_calendar_is_colored_under_its_name_and_escape_takes_it_back() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
