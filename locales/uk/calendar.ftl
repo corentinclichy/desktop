@@ -222,6 +222,11 @@ calendar-goes-to = «{ $title }»: новий час { $time }.
 calendar-not-moved = Подію «{ $title }» не перенесено.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } отримає оновлення.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Зміни до надсилання
+calendar-free = Вільно
+calendar-plan-how = Натисніть вільний час або перетягніть зустріч.
+calendar-plan-first = Спершу надішліть або скасуйте зміни в календарі.
 calendar-send = Надіслати
 calendar-move = Перенести
 calendar-yes-and-move = Прийняти й перенести

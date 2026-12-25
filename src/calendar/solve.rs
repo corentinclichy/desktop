@@ -68,17 +68,7 @@ impl Solving {
         if moving.start.is_day() {
             return None;
         }
-        // The kept meeting is not answered yet, and still holds its time.
-        let mut taken: Vec<Event> = book.taken().cloned().collect();
-        if let Some((kept, Gets::Time((start, end)))) = keep {
-            taken.retain(|event| !event.is_copy_of(kept));
-            taken.push(Event {
-                start: When::At(start.to_utc()),
-                end: When::At(end.to_utc()),
-                free: false,
-                ..kept.clone()
-            });
-        }
+        let taken = taken(book, keep);
         let times = planning::free_times(
             &taken,
             start,
@@ -143,10 +133,9 @@ impl Solving {
             .is_some_and(|words| words.trim().is_empty())
     }
 
-    /// What was written asks for the time picked now, in place of `was`. When it does not ask
+    /// What was written asks for `now`, in place of `was`. When it does not ask
     /// in the words made here, it is left as it is, and is `outdated`.
-    pub fn say_new_time(&mut self, moving: &Event, was: Stretch) {
-        let now = self.picked();
+    pub fn say_new_time(&mut self, moving: &Event, was: Stretch, now: Stretch) {
         let Some(words) = self.words.as_mut().filter(|_| now != was) else {
             return;
         };
@@ -190,6 +179,34 @@ impl Solving {
         }
     }
 
+    /// The free stretches between `from` and `to` that the meeting to move fits in, its own
+    /// time counted as free.
+    pub fn room(&self, book: &Book, from: DateTime<Local>, to: DateTime<Local>) -> Vec<Stretch> {
+        let keep = self
+            .keep
+            .as_ref()
+            .and_then(|(key, gets)| Some((book.find(key)?, *gets)));
+        let moving = book.find(&self.moving);
+        let mut taken: Vec<Stretch> = taken(book, keep)
+            .iter()
+            .filter(|event| moving.is_none_or(|moving| !event.is_copy_of(moving)))
+            .map(|event| (event.start.moment(), event.end.moment()))
+            .filter(|(start, end)| *start < to && from < *end)
+            .collect();
+        taken.sort();
+        taken.push((to, to));
+        let (start, end) = self.picked();
+        let mut free = Vec::new();
+        let mut at = from;
+        for (from, to) in taken {
+            if from - at >= end - start {
+                free.push((at, from));
+            }
+            at = at.max(to);
+        }
+        free
+    }
+
     /// Neither can be done anymore: the meeting to move is gone, or the one put in its place.
     pub fn is_over(&self, book: &Book) -> bool {
         book.find(&self.moving).is_none() || (self.kept_at().is_some() && self.kept(book).is_none())
@@ -202,6 +219,22 @@ impl Solving {
                 .in_the_way(book)
                 .is_some_and(|event| self.keep.as_ref().is_some_and(|(keep, _)| keep.is(event)))
     }
+}
+
+/// What takes the user's time with the meeting kept where it will be. One not answered yet
+/// still holds its time.
+fn taken(book: &Book, keep: Option<(&Event, Gets)>) -> Vec<Event> {
+    let mut taken: Vec<Event> = book.taken().cloned().collect();
+    if let Some((kept, Gets::Time((start, end)))) = keep {
+        taken.retain(|event| !event.is_copy_of(kept));
+        taken.push(Event {
+            start: When::At(start.to_utc()),
+            end: When::At(end.to_utc()),
+            free: false,
+            ..kept.clone()
+        });
+    }
+    taken
 }
 
 /// Someone's first name, or the start of their address.
@@ -382,6 +415,26 @@ mod tests {
     }
 
     #[test]
+    fn the_room_left_is_where_the_meeting_fits() {
+        let book = book();
+        // Pricing lasts half an hour, and its own time is free; Design crit has 14:00 to 15:00.
+        let at_nine = (at(24, 9, 0), at(24, 9, 30));
+        let mut solving = Solving::placed(&book.events[1], at_nine, Shown::Page);
+        let room = |solving: &Solving| solving.room(&book, at(24, 13, 45), at(24, 18, 0));
+        assert_eq!(room(&solving), [(at(24, 15, 0), at(24, 18, 0))]);
+        // With the crit put elsewhere, its time is free too.
+        let elsewhere = Gets::Time((at(24, 16, 0), at(24, 17, 0)));
+        solving.keep = Some((EventKey::of(&book.events[0]), elsewhere));
+        assert_eq!(
+            room(&solving),
+            [
+                (at(24, 13, 45), at(24, 16, 0)),
+                (at(24, 17, 0), at(24, 18, 0))
+            ]
+        );
+    }
+
+    #[test]
     fn what_the_user_wrote_stays_when_the_time_changes() {
         let book = book();
         let moving = &book.events[1];
@@ -392,7 +445,7 @@ mod tests {
             words(moving, at(16), false, "Mira")
         ));
         solving.place(at(17));
-        solving.say_new_time(moving, at(16));
+        solving.say_new_time(moving, at(16), at(17));
         let said = solving.words.clone().unwrap();
         assert_eq!(
             said,
@@ -402,7 +455,7 @@ mod tests {
         // In words of the user's own, the time is theirs to change.
         solving.write("Could we do 5 PM?".into());
         solving.place(at(15));
-        solving.say_new_time(moving, at(17));
+        solving.say_new_time(moving, at(17), at(15));
         assert_eq!(solving.words.as_deref(), Some("Could we do 5 PM?"));
         assert!(solving.outdated);
         solving.write(" \n".into());

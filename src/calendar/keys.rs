@@ -163,7 +163,7 @@ impl Nimbra {
     }
 
     fn answer_key(&mut self, answer: Answer, cx: &mut Context<Self>) -> bool {
-        if self.is_ask_on_screen() || self.window_covered() {
+        if (self.is_ask_on_screen() && self.calendar.card.is_none()) || self.window_covered() {
             return false;
         }
         self.answer_open_event(answer, cx)
@@ -191,7 +191,8 @@ impl Nimbra {
             return true;
         }
         let calendar = &mut self.calendar;
-        if calendar.solving.is_some() || calendar.card.is_some() {
+        let asks = calendar.solving.is_some() && !calendar.is_planning();
+        if asks || calendar.card.is_some() {
             calendar.close_over();
             cx.notify();
             return true;

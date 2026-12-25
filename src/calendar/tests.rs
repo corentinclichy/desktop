@@ -527,22 +527,99 @@ fn asking_on_the_page(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
 }
 
 #[test]
-fn a_request_out_of_sight_is_never_sent() {
+fn what_moves_is_kept_wherever_the_user_goes_and_only_sent_in_sight() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
-    for away in ["right", "left", "t", "d", "w", "ctrl-0"] {
-        asking_on_the_page(&nimbra, cx);
+    asking_on_the_page(&nimbra, cx);
+    nimbra.update(cx, |n, _| {
+        let solving = n.calendar.solving.as_mut().unwrap();
+        solving.write("Hello Jonah".into());
+    });
+    let plan = |cx: &mut Cx| nimbra.read_with(cx, |n, _| n.calendar.solving.clone());
+    let before = plan(cx);
+    // Other weeks, a day, the month, another Space, an event's card.
+    for away in ["right", "left", "t", "d", "m", "w"] {
         cx.simulate_keystrokes(away);
-        cx.simulate_keystrokes("cmd-enter");
         cx.run_until_parked();
-        nimbra.read_with(cx, |n, _| {
-            assert!(n.calendar.solving.is_none(), "{away}");
-            assert!(!n.calendar.sync.is_holding(), "{away}");
-        });
-        cx.simulate_keystrokes("t w");
-        cx.run_until_parked();
+        assert_eq!(plan(cx), before, "{away}");
+        assert!(cx.debug_bounds("calendar-plan").is_some(), "{away}");
     }
-    assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Waiting));
+    open_card(&nimbra, cx, LUNCH);
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.card.is_some()));
+    // Esc closes the card, then goes to the mail: nothing is sent from there.
+    cx.simulate_keystrokes("escape escape");
+    cx.run_until_parked();
+    assert!(!nimbra.read_with(cx, |n, _| n.on_calendar()));
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    assert_eq!(plan(cx), before);
+    assert!(!nimbra.read_with(cx, |n, _| n.calendar.sync.is_holding()));
+    // Back on the calendar it is there still, until it is cancelled.
+    nimbra.update(cx, |n, cx| n.open_calendar(cx));
+    cx.run_until_parked();
+    assert_eq!(plan(cx), before);
+    let cancel = cx.debug_bounds("calendar-plan-cancel").expect("the button");
+    cx.simulate_click(cancel.center(), Default::default());
+    cx.run_until_parked();
+    assert_eq!(plan(cx), None);
+}
+
+#[test]
+fn a_meeting_that_moves_goes_where_the_calendar_is_clicked_or_it_is_dragged() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    lunch_on_the_review(&nimbra, cx);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    let picked = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().expect("kept");
+            (solving.picked().0, solving.kept_at().unwrap().0)
+        })
+    };
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    let goes = |cx: &mut Cx, title: &'static str| {
+        let name: &'static str = Box::leak(format!("goes {title}").into_boxed_str());
+        let drawn = cx.debug_bounds(name).expect(title);
+        drawn.origin + gpui::point(gpui::px(20.), gpui::px(8.))
+    };
+    let lunch = goes(cx, "Lunch with Ana");
+    // Wednesday at 14:00, free: three hours under where lunch goes, and a day later.
+    cx.simulate_click(lunch + gpui::point(day, hour * 3.), Default::default());
+    cx.run_until_parked();
+    assert_eq!(picked(cx), (december(23, 14, 0), december(22, 11, 0)));
+    // Each is dragged from where it goes.
+    let review = goes(cx, "Q4 launch review");
+    drag(cx, review, review + gpui::point(day, -hour * 2.));
+    assert_eq!(picked(cx).0, december(24, 12, 0));
+    let lunch = goes(cx, "Lunch with Ana");
+    drag(cx, lunch, lunch + gpui::point(gpui::px(0.), hour));
+    assert_eq!(picked(cx), (december(24, 12, 0), december(22, 12, 0)));
+    // Another event with nobody to tell moves by itself; one with someone waits its turn.
+    let from = grip(cx, "Pick up Luka");
+    drag(cx, from, from + gpui::point(day, gpui::px(0.)));
+    assert_eq!(when_is(&nimbra, cx, "Pick up Luka").0, december(23, 17, 30));
+    let before = picked(cx);
+    let from = grip(cx, "Press embargo call");
+    drag(cx, from, from + gpui::point(day * 2., gpui::px(0.)));
+    assert_eq!(picked(cx), before);
+    let said = nimbra.read_with(cx, |n, _| n.notice.clone());
+    assert_eq!(said, Some(t!("calendar-plan-first")));
+}
+
+#[test]
+fn the_meeting_under_the_one_put_on_top_is_dragged_away() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let review = when_is(&nimbra, cx, "Q4 launch review").0;
+    lunch_on_the_review(&nimbra, cx);
+    let to = (december(23, 14, 0), december(23, 15, 0));
+    nimbra.update(cx, |n, cx| {
+        n.move_event(event(n, ("mira", "launch")).unwrap(), to, cx);
+        let solving = n.calendar.solving.as_ref().unwrap();
+        assert_eq!(solving.picked(), to);
+        assert_eq!(solving.kept_at().unwrap().0, review);
+    });
 }
 
 /// The request open under the invitation it makes room for, in the email.

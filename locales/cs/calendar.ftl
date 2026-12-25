@@ -222,6 +222,11 @@ calendar-goes-to = „{ $title }“: nový termín { $time }.
 calendar-not-moved = Událost „{ $title }“ se nepřesunula.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } dostane aktualizaci.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Změny k odeslání
+calendar-free = Volno
+calendar-plan-how = Klikni na volný čas nebo událost přetáhni jinam.
+calendar-plan-first = Nejdřív odešli nebo zruš změny v kalendáři.
 calendar-send = Odeslat
 calendar-move = Přesunout
 calendar-yes-and-move = Přijmout a přesunout

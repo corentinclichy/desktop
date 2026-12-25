@@ -305,7 +305,7 @@ impl Nimbra {
         };
         let calendar = &self.calendar;
         match &ask.shown {
-            Shown::Page => calendar.open && calendar.days().contains(&ask.picked().0.date_naive()),
+            Shown::Page => calendar.open,
             Shown::Panel => self.is_day_panel_shown(),
             Shown::Email(thread) => {
                 let invitations = self.mail_invitations();
@@ -330,7 +330,10 @@ impl Nimbra {
 
     /// A request left behind, in an email no longer open, is put away.
     pub(in crate::app) fn drop_unseen_ask(&mut self) {
-        if self.calendar.solving.is_some() && !self.is_ask_in_place() {
+        if self.calendar.solving.is_some()
+            && !self.calendar.is_planning()
+            && !self.is_ask_in_place()
+        {
             self.calendar.solving = None;
             self.calendar.message = None;
             self.calendar.writing = None;

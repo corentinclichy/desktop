@@ -200,6 +200,11 @@ calendar-goes-to = { $title } új időpontja: { $time }.
 calendar-not-moved = { $title } nem lett áthelyezve.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } megkapja a frissítést.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Elküldendő módosítások
+calendar-free = Szabad
+calendar-plan-how = Kattintson egy szabad időpontra, vagy húzzon át egy eseményt.
+calendar-plan-first = Előbb küldje el vagy vesse el a naptár módosításait.
 calendar-send = Küldés
 calendar-move = Áthelyezés
 calendar-yes-and-move = Igen, és áthelyezés

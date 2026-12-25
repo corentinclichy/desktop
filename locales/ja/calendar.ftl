@@ -192,6 +192,11 @@ calendar-goes-to = 「{ $title }」は{ $time }に変更されます。
 calendar-not-moved = 「{ $title }」の時間は変更されていません。
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name }さんに変更が通知されます。
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = 送信前の変更
+calendar-free = 空き
+calendar-plan-how = 空いている時間をクリックするか、予定をドラッグしてください。
+calendar-plan-first = 先にカレンダーの変更を送信するか、キャンセルしてください。
 calendar-send = 送信
 calendar-move = 時間を変更
 calendar-yes-and-move = 出席と回答して変更

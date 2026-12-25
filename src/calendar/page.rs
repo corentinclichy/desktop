@@ -32,6 +32,9 @@ impl Nimbra {
                 _ => self.hours_grid(&t, &days, look, cx).into_any_element(),
             }
         };
+        let narrow = self.calendar_room() < ask::PLAN + ROOMY / 2.;
+        let plan = self.calendar.is_planning();
+        let plan = plan.then(|| self.plan_side(&t, narrow, cx)).flatten();
         div()
             .id("calendar-page")
             .relative()
@@ -48,7 +51,15 @@ impl Nimbra {
             )
             .child(self.calendar_bar(&t, cx))
             .children(self.calendar_note(&t, cx))
-            .child(body)
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .flex_1()
+                    .min_h(dp(0.))
+                    .child(div().flex().flex_col().flex_1().min_w(dp(0.)).child(body))
+                    .children(plan),
+            )
             .children(self.form_alone(&t, cx))
             .into_any_element()
     }

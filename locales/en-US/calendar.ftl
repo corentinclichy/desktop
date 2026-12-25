@@ -200,6 +200,11 @@ calendar-goes-to = { $title } goes to { $time }.
 calendar-not-moved = { $title } has not moved.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } gets the update.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Changes to send
+calendar-free = Free
+calendar-plan-how = Click a free time, or drag a meeting to another one.
+calendar-plan-first = Send or cancel the changes on the calendar first.
 calendar-send = Send
 calendar-move = Move
 calendar-yes-and-move = Say yes and move

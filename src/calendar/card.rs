@@ -120,9 +120,6 @@ impl Nimbra {
         column: usize,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        if self.calendar.solving.is_some() {
-            return None;
-        }
         let event = self.open_event().filter(|event| key.is(event))?;
         let card = self.event_details(t, event, cx);
         Some(self.beside(t, (place, column), WIDTH, card))
@@ -137,17 +134,6 @@ impl Nimbra {
     ) -> AnyElement {
         let form = self.event_form(t, cx);
         self.beside(t, (Where::Page, column), WIDE, form)
-    }
-
-    /// The request to move a meeting, beside the time picked for it.
-    pub(super) fn ask_popover(
-        &self,
-        t: &Theme,
-        column: usize,
-        cx: &mut Context<Self>,
-    ) -> Option<AnyElement> {
-        let ask = self.ask_box(t, self.calendar.solving.as_ref()?, cx)?;
-        Some(self.beside(t, (Where::Page, column), WIDE, div().p(dp(16.)).child(ask)))
     }
 
     /// Opens an event's card, or puts it away.
@@ -171,7 +157,7 @@ impl Nimbra {
     /// none is open.
     pub(super) fn step_event(&mut self, by: isize, cx: &mut Context<Self>) {
         let events = self.shown_events(&self.calendar.days());
-        if events.is_empty() || self.calendar.form.is_some() || self.calendar.solving.is_some() {
+        if events.is_empty() || self.calendar.form.is_some() {
             return;
         }
         let open = self
@@ -514,7 +500,8 @@ impl Nimbra {
 
     /// Return on the open card, or on a meeting put on top of another: the way out it offers.
     pub(super) fn solve_open_event(&mut self, cx: &mut Context<Self>) {
-        let way = match &self.calendar.solving {
+        let card = &self.calendar.card;
+        let way = match self.calendar.solving.as_ref().filter(|_| card.is_none()) {
             Some(solving) => self.way_out_of_placed(solving),
             None => self
                 .open_event()

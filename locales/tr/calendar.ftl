@@ -200,6 +200,11 @@ calendar-goes-to = “{ $title }” için yeni zaman: { $time }.
 calendar-not-moved = “{ $title }” taşınmadı.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } güncellemeyi alır.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Gönderilecek değişiklikler
+calendar-free = Boş
+calendar-plan-how = Boş bir zamana tıklayın veya bir toplantıyı başka bir zamana sürükleyin.
+calendar-plan-first = Önce takvimdeki değişiklikleri gönderin veya iptal edin.
 calendar-send = Gönder
 calendar-move = Taşı
 calendar-yes-and-move = Evet de ve taşı

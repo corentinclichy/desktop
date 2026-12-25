@@ -200,6 +200,11 @@ calendar-goes-to = { $title }: uusi aika { $time }.
 calendar-not-moved = { $title } ei siirtynyt.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } saa päivityksen.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Lähetettävät muutokset
+calendar-free = Vapaa
+calendar-plan-how = Napsauta vapaata aikaa tai vedä tapaaminen toiseen aikaan.
+calendar-plan-first = Lähetä tai peru ensin kalenterin muutokset.
 calendar-send = Lähetä
 calendar-move = Siirrä
 calendar-yes-and-move = Vastaa kyllä ja siirrä

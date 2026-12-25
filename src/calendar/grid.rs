@@ -752,7 +752,8 @@ impl Nimbra {
                 None => busy_block(t, place, look.hour, ended(*to)).into_any_element(),
             })
             .collect();
-        blocks.extend(self.time_choices(t, day, column, look, cx));
+        blocks.splice(0..0, self.room_blocks(t, day, look));
+        blocks.extend(self.plan_blocks(t, day, look, cx));
         blocks.extend(self.draft_block(t, day, column, look, cx));
         if let Some(drag) = drag
             && let Some(minutes) = minutes_in(day, drag.start, drag.end)
@@ -856,6 +857,10 @@ impl Nimbra {
                 .child(super::super::spaces::space_glyph(space, 13., ink2))
         };
         block(at, look.hour)
+            // Where a meeting being moved was: it is drawn where it goes too.
+            .when(self.leaves(look.place, event), |d| {
+                d.opacity(0.5).line_through()
+            })
             .id((
                 match look.place {
                     Where::Page => "calendar-event",
@@ -1007,92 +1012,112 @@ impl Nimbra {
             .cloned()
     }
 
-    /// The free times offered for a meeting that moves, numbered: 1, 2 and 3 pick them.
-    fn time_choices(
+    /// The meetings being moved, where they go: each can be dragged from there.
+    fn plan_blocks(
         &self,
         t: &Theme,
         day: NaiveDate,
-        column: usize,
         look: Look,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
-        let Some(solving) = &self.calendar.solving else {
+        let Some(solving) = self.plan_on(look.place) else {
             return Vec::new();
         };
-        let several = solving.times.len() > 1;
-        let choices = solving.times.iter().enumerate();
-        self.kept_block(t, solving, day, look.hour)
-            .into_iter()
-            .chain(choices.filter_map(|(i, (start, end))| {
-                let (from, to) = minutes_in(day, *start, *end)?;
-                let picked = i == solving.pick;
-                let bg = if picked {
-                    accent()
-                } else {
-                    mixed(t.surface, t.violet, 0.09)
-                };
-                let ink = if picked {
-                    crate::theme::primary_words()
-                } else {
-                    readable_text_on(t.accent_text, bg, t.dark)
-                };
-                let time = when::local(*start, when::TIME);
+        let book = &self.calendar.book;
+        let kept = solving.kept(book).zip(solving.kept_at());
+        let moving = book.find(&solving.moving);
+        let moving = moving.map(|moving| (moving, solving.picked()));
+        let both = [(kept, false), (moving, true)];
+        both.into_iter()
+            .filter_map(|(goes, picked)| {
+                let (event, (start, end)) = goes?;
+                let (from, to) = minutes_in(day, start, end)?;
+                let drag = self.calendar.drag.as_ref().filter(|drag| drag.is_moving());
+                if drag.is_some_and(|drag| drag.holds(event)) {
+                    return None;
+                }
+                let title = title_of(event);
+                let at = whole(from, to);
+                let height = height_of(at, look.hour);
+                let tone = self.calendar_color(t, book.calendar_of(event));
+                let key = EventKey::of(event);
+                let (place, this) = (look.place, cx.weak_entity());
                 Some(
-                    block(whole(from, to), look.hour)
-                        .id(("calendar-choice", i))
-                        .a11y_button(times_said(*start, *end))
-                        .aria_selected(picked)
-                        .cursor_pointer()
-                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                        .on_click(cx.listener(move |this, _, _, cx| this.pick_time(i, cx)))
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(dp(6.))
-                                .size_full()
-                                .px(dp(8.))
-                                .overflow_hidden()
-                                .rounded(dp(6.))
-                                .bg(bg)
-                                .border_1()
-                                .border_color(t.violet)
-                                .when(!picked, |d| d.border_dashed())
-                                .text_color(ink)
-                                .text_size(dp(12.5))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .when(several, |d| d.child(mono((i + 1).to_string(), ink)))
-                                .child(div().min_w(dp(0.)).truncate().child(time)),
-                        )
-                        .children(self.ask_at(t, i, (look.place, column), cx))
+                    block(at, look.hour)
+                        .id(("calendar-goes", usize::from(picked)))
+                        .debug_selector(|| format!("goes {title}"))
+                        .cursor_grab()
+                        .on_mouse_down(MouseButton::Left, move |press, _, cx| {
+                            cx.stop_propagation();
+                            let (key, part) = (key.clone(), Part::Whole);
+                            let press = |this: &mut Self, cx: &mut Context<Self>| {
+                                let times = Some((start, end));
+                                this.press_event(place, key, part, times, press.position, cx)
+                            };
+                            this.update(cx, press).ok();
+                        })
+                        .child(being_placed(t, tone, picked, title, (start, end), height))
                         .into_any_element(),
                 )
-            }))
+            })
             .collect()
     }
 
-    /// The meeting put on top of the one that moves, where it will be.
-    fn kept_block(
-        &self,
-        t: &Theme,
-        solving: &Solving,
-        day: NaiveDate,
-        hour: f32,
-    ) -> Option<AnyElement> {
-        let (start, end) = solving.kept_at()?;
-        let (from, to) = minutes_in(day, start, end)?;
-        let event = solving.kept(&self.calendar.book)?;
-        let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
-        Some(
-            block(whole(from, to), hour)
-                .child(being_placed(
-                    t,
-                    tone,
-                    title_of(event),
-                    times_said(start, end),
-                ))
-                .into_any_element(),
-        )
+    /// `event` is one of the meetings being moved, which goes elsewhere.
+    fn leaves(&self, place: Where, event: &Event) -> bool {
+        let Some(solving) = self.plan_on(place) else {
+            return false;
+        };
+        let kept = solving.kept(&self.calendar.book);
+        solving.moving.is(event)
+            || solving.kept_at().is_some() && kept.is_some_and(|kept| EventKey::of(kept).is(event))
+    }
+
+    /// The meetings being moved, when `place` is where they are.
+    fn plan_on(&self, place: Where) -> Option<&Solving> {
+        let is_there = place == Where::Page && self.calendar.is_planning();
+        self.calendar.solving.as_ref().filter(|_| is_there)
+    }
+
+    /// The free hours of a day that the meeting being moved can go in, under its events. A
+    /// click there takes it.
+    fn room_blocks(&self, t: &Theme, day: NaiveDate, look: Look) -> Vec<AnyElement> {
+        let Some(solving) = self.plan_on(look.place) else {
+            return Vec::new();
+        };
+        if !self.knows_calendar_on(day) {
+            return Vec::new();
+        }
+        let (from, to) = (minute_of(day, 8 * 60), minute_of(day, 19 * 60));
+        // From the next half hour, today.
+        let now = self.calendar.now();
+        let passed = (now - midnight(day)).num_minutes().clamp(0, 1440) as u32;
+        let from = from.max(minute_of(day, passed.div_ceil(30) * 30));
+        let ink = readable_text_on(t.mint, t.surface, t.dark);
+        solving
+            .room(&self.calendar.book, from, to)
+            .into_iter()
+            .filter_map(|(start, end)| {
+                let (from, to) = minutes_in(day, start, end)?;
+                Some(
+                    block(whole(from, to), look.hour)
+                        .child(
+                            div()
+                                .size_full()
+                                .overflow_hidden()
+                                .px(dp(8.))
+                                .py(dp(3.))
+                                .rounded(dp(6.))
+                                .bg(mixed(t.surface, t.mint, 0.06))
+                                .border_1()
+                                .border_dashed()
+                                .border_color(mixed(t.surface, t.mint, 0.45))
+                                .child(meta(t!("calendar-free"), ink)),
+                        )
+                        .into_any_element(),
+                )
+            })
+            .collect()
     }
 
     /// The event being written, where it would be.
@@ -1112,11 +1137,12 @@ impl Nimbra {
         let title = form.title_or_new(cx);
         let host = (day == start.date_naive() && look.place == Where::Page)
             .then(|| self.form_popover(t, column, cx));
+        let height = height_of(whole(from, to), look.hour);
         Some(
             block(whole(from, to), look.hour)
                 .id("calendar-draft")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(being_placed(t, tone, title, times_said(start, end)))
+                .child(being_placed(t, tone, false, title, (start, end), height))
                 .children(host)
                 .into_any_element(),
         )
@@ -1134,9 +1160,10 @@ impl Nimbra {
         let calendar = event.and_then(|event| self.calendar.book.calendar_of(event));
         let tone = self.calendar_color(t, calendar);
         let title = event.map_or_else(|| t!("calendar-new-event"), title_of);
+        let height = height_of(whole(from, to), hour);
         block(whole(from, to), hour)
             .cursor_grabbing()
-            .child(being_placed(t, tone, title, times_said(start, end)))
+            .child(being_placed(t, tone, false, title, (start, end), height))
             .into_any_element()
     }
 
@@ -1147,12 +1174,17 @@ impl Nimbra {
             return;
         };
         // What was written is not lost to a click beside it.
-        if self.stop_editing_ask(cx) {
+        if place != Where::Page && self.stop_editing_ask(cx) {
             return;
+        }
+        let is_over = self.calendar.card.is_some() || self.calendar.form.is_some();
+        if !is_over && self.plan_on(place).is_some() {
+            let half_hour = (minute / 30.).floor() as u32 * 30;
+            return self.place_at(minute_of(days[column], half_hour), cx);
         }
         // A click beside what is open puts it away, and does nothing else.
         if self.calendar.card.is_some()
-            || self.calendar.solving.is_some()
+            || (self.calendar.solving.is_some() && !self.calendar.is_planning())
             || self.calendar.form.is_some()
         {
             if !self
@@ -1194,7 +1226,7 @@ impl Nimbra {
         move |press, _, cx| {
             cx.stop_propagation();
             let press = |this: &mut Self, cx: &mut Context<Self>| {
-                this.press_event(place, key.clone(), part, press.position, cx)
+                this.press_event(place, key.clone(), part, None, press.position, cx)
             };
             this.update(cx, press).ok();
         }
@@ -1252,6 +1284,8 @@ impl Nimbra {
         place: Where,
         key: EventKey,
         part: Part,
+        // Where it goes already, when that is what is pressed.
+        times: Option<Stretch>,
         at: Point<Pixels>,
         cx: &mut Context<Self>,
     ) {
@@ -1267,8 +1301,14 @@ impl Nimbra {
             return;
         }
         let solving = calendar.solving.as_ref();
-        let moving = solving.is_some_and(|solving| solving.moving == key);
-        let (start, end) = (event.start.moment(), event.end.moment());
+        let moving = solving.is_some_and(|solving| {
+            let kept = solving
+                .keep
+                .as_ref()
+                .filter(|_| solving.kept_at().is_some());
+            solving.moving == key || kept.is_some_and(|(kept, _)| *kept == key)
+        });
+        let (start, end) = times.unwrap_or((event.start.moment(), event.end.moment()));
         let days = self.days_in(place);
         let by_days = layout::is_long(event) || self.is_month(place);
         // Over a single day's hours there is no other day to go to.
@@ -1457,35 +1497,64 @@ fn now_line(t: &Theme, y: f32) -> Div {
         )
 }
 
-/// An event being drawn, dragged or written.
-fn being_placed(t: &Theme, tone: Hsla, title: SharedString, times: String) -> Div {
-    let bg = mixed(t.surface, tone, 0.26);
+/// An event being drawn, dragged or written, `height` tall. `lit` is the one whose time is
+/// being picked.
+fn being_placed(
+    t: &Theme,
+    tone: Hsla,
+    lit: bool,
+    title: SharedString,
+    (start, end): Stretch,
+    height: f32,
+) -> Div {
+    let (bg, edge, ink, ink2) = if lit {
+        let ink = crate::theme::primary_words();
+        (accent(), t.violet, ink, ink)
+    } else {
+        let bg = mixed(t.surface, tone, 0.26);
+        (bg, tone, t.text, readable_text_on(t.text2, bg, t.dark))
+    };
+    let one_line = height < ONE_LINE;
+    let times = if one_line {
+        when::local(start, when::TIME)
+    } else {
+        times_said(start, end)
+    };
     div()
         .flex()
-        .flex_col()
+        .map(|d| {
+            if one_line {
+                d.items_center().gap(dp(6.))
+            } else {
+                d.flex_col().py(dp(3.))
+            }
+        })
         .size_full()
         .px(dp(10.))
-        .py(dp(3.))
         .overflow_hidden()
         .rounded(dp(6.))
         .bg(bg)
         .border_1()
-        .border_color(tone)
+        .border_color(edge)
+        .text_color(ink)
         .shadow(vec![shadow(t.shadow, 6., 18., -4.)])
         .text_size(dp(12.5))
         .line_height(dp(17.))
         .child(
             div()
-                .w_full()
+                .min_w(dp(0.))
+                .when(!one_line, |d| d.w_full())
                 .truncate()
                 .font_weight(FontWeight::MEDIUM)
                 .child(title),
         )
-        .child(
-            meta(times, readable_text_on(t.text2, bg, t.dark))
-                .w_full()
-                .truncate(),
-        )
+        .child(meta(times, ink2).map(|d| {
+            if one_line {
+                d.flex_none()
+            } else {
+                d.w_full().truncate()
+            }
+        }))
 }
 
 /// The lines over time taken by what is not shown.

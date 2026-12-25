@@ -201,6 +201,11 @@ calendar-goes-to = Νέα ώρα για «{ $title }»: { $time }.
 calendar-not-moved = Το «{ $title }» δεν μεταφέρθηκε.
 # The only guest of a meeting that moves.
 calendar-gets-update = { $name } θα λάβει την ενημέρωση.
+# Beside the calendar: the meetings being moved. The second is on each free time.
+calendar-plan = Αλλαγές προς αποστολή
+calendar-free = Ελεύθερο
+calendar-plan-how = Κάντε κλικ σε μια ελεύθερη ώρα ή σύρετε μια συνάντηση εκεί.
+calendar-plan-first = Στείλτε ή ακυρώστε πρώτα τις αλλαγές στο ημερολόγιο.
 calendar-send = Αποστολή
 calendar-move = Μεταφορά
 calendar-yes-and-move = Αποδοχή και μεταφορά
