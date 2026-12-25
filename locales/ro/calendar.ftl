@@ -340,6 +340,32 @@ settings-calendar-notify-detail = La ora mementoului evenimentului sau, dacă nu
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = rezervat pentru pagina calendarului
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Căutați evenimente
+calendar-search-placeholder = Titlu, invitat, loc sau note
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = URMEAZĂ
+calendar-search-past = TRECUTE
+calendar-search-searching = Se caută în calendarele dvs.
+calendar-search-none = Niciun eveniment găsit.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] { $n } eveniment găsit
+        [few] { $n } evenimente găsite
+       *[other] { $n } de evenimente găsite
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Se repetă
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: evenimentele mai vechi sau mai îndepărtate se găsesc doar după titlu.
+calendar-search-between = { $service }: se caută doar în evenimentele dintre { $from } și { $to }.
+calendar-search-more = Sunt mai multe evenimente decât cele afișate. Scrieți încă un cuvânt pentru a restrânge căutarea.
+calendar-search-failed = Nu s-a putut căuta în { $service }. Sunt afișate doar evenimentele păstrate pe acest computer.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Echipă

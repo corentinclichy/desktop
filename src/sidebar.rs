@@ -1628,7 +1628,10 @@ impl Nimbra {
         // row: `cursor_on`), mint while a search is on and you are elsewhere. Neither while
         // the finder is open over it: that shows where you are.
         let shown = !self.finder_open;
-        let on = shown && self.mailbox.base() == View::Search;
+        // On the calendar it looks for events: the mail's own search is not on there.
+        let events = self.searches_calendar();
+        let query = if events { "" } else { &self.query };
+        let on = shown && !events && self.mailbox.base() == View::Search;
         let focused = shown && cursor == Some(&SidebarRow::Search);
         let key = crate::shortcuts::label("focus-search");
         crate::ui::search_frame(t, on, focused)
@@ -1637,12 +1640,16 @@ impl Nimbra {
             .debug_selector(|| "sidebar-search".into())
             // A button that opens the search, saying the search that is on.
             .role(gpui::Role::Button)
-            .aria_label(t!("sidebar-search"))
+            .aria_label(if events {
+                t!("calendar-search")
+            } else {
+                t!("sidebar-search")
+            })
             .accessibility_id("sidebar-search")
             .when(!key.is_empty(), |d| {
                 d.aria_keyshortcuts(crate::shortcuts::shown(&key))
             })
-            .when(!self.query.is_empty(), |d| d.aria_value(self.typed_query()))
+            .when(!query.is_empty(), |d| d.aria_value(self.typed_query()))
             .when_some(cursor.filter(|_| self.sidebar_claims_focus()), |d, row| {
                 d.when(*row == SidebarRow::Search, |d| d.aria_active_descendant())
             })
@@ -1667,19 +1674,15 @@ impl Nimbra {
                     .min_w(dp(0.))
                     .whitespace_nowrap()
                     .overflow_hidden()
-                    .text_color(if self.query.is_empty() {
-                        t.text3
-                    } else {
-                        t.text
-                    })
-                    .child(if self.query.is_empty() {
+                    .text_color(if query.is_empty() { t.text3 } else { t.text })
+                    .child(if query.is_empty() {
                         t!("sidebar-search")
                     } else {
                         short(&self.typed_query(), 24)
                     }),
             )
             // A search is on: ✕ ends it (back to where it started), in place of /.
-            .child(if self.query.is_empty() {
+            .child(if query.is_empty() {
                 div()
                     .when(!key.is_empty(), |d| d.child(kbd(t, &key)))
                     .into_any_element()

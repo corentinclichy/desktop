@@ -352,6 +352,33 @@ settings-calendar-notify-detail = O porze przypomnienia ustawionego w wydarzeniu
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = klawisz strony kalendarza
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Szukaj wydarzeń
+calendar-search-placeholder = Tytuł, gość, miejsce lub notatki
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = NADCHODZĄCE
+calendar-search-past = MINIONE
+calendar-search-searching = Przeszukiwanie kalendarzy
+calendar-search-none = Nie znaleziono wydarzeń.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] Znaleziono { $n } wydarzenie
+        [few] Znaleziono { $n } wydarzenia
+        [many] Znaleziono { $n } wydarzeń
+       *[other] Znaleziono { $n } wydarzenia
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Powtarza się
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: starsze i późniejsze wydarzenia są wyszukiwane tylko po tytule.
+calendar-search-between = { $service }: przeszukiwane są tylko wydarzenia od { $from } do { $to }.
+calendar-search-more = Wydarzeń jest więcej, niż widać na liście. Wpisz kolejne słowo, aby zawęzić wyszukiwanie.
+calendar-search-failed = Nie udało się przeszukać { $service }. Lista zawiera tylko wydarzenia zapisane na tym komputerze.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Zespół

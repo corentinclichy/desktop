@@ -324,6 +324,31 @@ settings-calendar-notify-detail = Az esemény saját emlékeztetőjekor, ennek h
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = a naptároldal billentyűje
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Események keresése
+calendar-search-placeholder = Cím, vendég, helyszín vagy jegyzet
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = KÖZELGŐ
+calendar-search-past = ELMÚLT
+calendar-search-searching = Keresés a naptáraiban
+calendar-search-none = Nincs találat.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] { $n } esemény található
+       *[other] { $n } esemény található
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Ismétlődik
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: a régebbi és a későbbi események csak a címük alapján találhatók meg.
+calendar-search-between = { $service }: a keresés csak a { $from } és { $to } közötti eseményekre terjed ki.
+calendar-search-more = Több esemény van, mint amennyi a listában látszik. Írjon be még egy szót a szűkítéshez.
+calendar-search-failed = Nem sikerült keresni itt: { $service }. Csak az ezen a számítógépen tárolt események láthatók.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Csapat

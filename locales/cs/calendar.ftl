@@ -352,6 +352,33 @@ settings-calendar-notify-detail = V čase připomenutí události, jinak 10 minu
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = klávesa stránky kalendáře
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Hledat události
+calendar-search-placeholder = Název, host, místo nebo poznámky
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = NADCHÁZEJÍCÍ
+calendar-search-past = MINULÉ
+calendar-search-searching = Prohledávají se tvé kalendáře
+calendar-search-none = Nenalezena žádná událost.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] Nalezena { $n } událost
+        [few] Nalezeny { $n } události
+        [many] Nalezeno { $n } události
+       *[other] Nalezeno { $n } událostí
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Opakuje se
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: starší a pozdější události se hledají jen podle názvu.
+calendar-search-between = { $service }: hledá se jen v událostech od { $from } do { $to }.
+calendar-search-more = Událostí je víc, než je v seznamu. Hledání upřesníš dalším slovem.
+calendar-search-failed = V { $service } se nepodařilo hledat. V seznamu jsou jen události uložené v tomto počítači.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Tým

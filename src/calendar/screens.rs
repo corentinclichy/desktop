@@ -35,6 +35,11 @@ impl Nimbra {
                 self.calendar.card = self.sample_key(CRIT);
                 self.solve_open_event(cx);
             }
+            "calendar-search" => {
+                self.open_calendar_search(cx);
+                let typed = std::env::var("NIMBRA_SEARCH").unwrap_or_else(|_| "ana".into());
+                self.type_in_calendar_search(&typed, cx);
+            }
             "calendar-form" => {
                 self.new_event(cx);
                 self.fill_sample_form(cx);

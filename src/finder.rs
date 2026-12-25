@@ -1001,6 +1001,9 @@ impl Nimbra {
     /// / or ⌘F: the search panel. None in a Space with no account yet: like its sidebar,
     /// which has no search field, it has nothing to search (never the Space left's account).
     pub(super) fn focus_search(&mut self, cx: &mut Context<Self>) {
+        if self.searches_calendar() && self.compose.is_none() && !self.modal_open() {
+            return self.open_calendar_search(cx);
+        }
         if self.compose.is_some()
             || self.modal_open()
             || self.in_empty_space()
@@ -1037,6 +1040,7 @@ impl Nimbra {
     /// search it runs (`run_search` lets go of them) and are let go when it opens again.
     pub(super) fn close_finder(&mut self, cx: &mut Context<Self>) {
         self.finder_open = false;
+        self.calendar.search = None;
         self.finder_index = None;
         self.reset_finder_search();
         self.finder_hits.clear();

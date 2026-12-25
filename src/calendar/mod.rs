@@ -11,6 +11,7 @@
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
 //! - `reminders`: the notification before each meeting.
+//! - `search`: finding an event, in what is kept and at the providers.
 //! - `sample`: the sample calendar.
 //!
 //! With Spaces, the switcher in the sidebar filters the calendar without leaving it. It
@@ -34,6 +35,7 @@ pub(in crate::app) mod prefs;
 mod reminders;
 mod sample;
 mod screens;
+mod search;
 mod side;
 mod solve;
 mod sync;
@@ -103,6 +105,10 @@ pub(super) struct CalendarState {
     /// The month the sidebar was turned to, when it is not the page's.
     side_month: Option<NaiveDate>,
     page_hours: grid::Hours,
+    /// The search panel, while it is open on the page.
+    pub(super) search: Option<search::Search>,
+    /// The result it opened, for Esc to go back from.
+    visit: Option<search::Visit>,
     /// Where a month's days were last drawn.
     month_cells: Rc<Cell<Option<gpui::Bounds<gpui::Pixels>>>>,
     /// The sample's clock, when it is held.
@@ -154,6 +160,8 @@ impl CalendarState {
             connect_failed: None,
             side_month: None,
             page_hours: grid::Hours::default(),
+            search: None,
+            visit: None,
             month_cells: Rc::default(),
             held_clock,
         }
@@ -194,6 +202,7 @@ impl CalendarState {
         self.deleting = false;
         self.form = None;
         self.drag = None;
+        self.visit = None;
     }
 
     /// Meetings are being moved, seen or not.
@@ -231,6 +240,11 @@ impl Nimbra {
     /// Whether the calendar's page is what the window shows.
     pub(super) fn on_calendar(&self) -> bool {
         self.calendar.open
+    }
+
+    /// The search field looks for events: on the page, once there is a calendar.
+    pub(super) fn searches_calendar(&self) -> bool {
+        self.calendar.open && self.calendar.is_connected()
     }
 
     /// The calendar's row in the sidebar, its key and the command bar.
@@ -374,6 +388,7 @@ impl Nimbra {
     pub(super) fn calendar_view_changed(&mut self, cx: &mut Context<Self>) {
         self.calendar.turn_page(cx);
         self.put_away_form_out_of_view(cx);
+        self.calendar_search_typed(cx);
         cx.notify();
     }
 

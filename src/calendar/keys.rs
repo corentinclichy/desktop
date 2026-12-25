@@ -190,6 +190,9 @@ impl Nimbra {
         if self.stop_editing_ask(cx) {
             return true;
         }
+        if self.leave_found_event(cx) {
+            return true;
+        }
         let calendar = &mut self.calendar;
         if calendar.card.is_some() {
             calendar.close_over();

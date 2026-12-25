@@ -313,6 +313,30 @@ settings-calendar-notify-detail = 일정에 설정된 알림 시간에, 없으�
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 캘린더 페이지
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = 일정 검색
+calendar-search-placeholder = 제목, 참석자, 장소 또는 메모
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = 예정
+calendar-search-past = 지난 일정
+calendar-search-searching = 캘린더 검색 중
+calendar-search-none = 일정을 찾을 수 없습니다.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+       *[other] 일정 { $n }개를 찾았습니다
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = 반복
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: 더 이전이나 이후의 일정은 제목으로만 검색됩니다.
+calendar-search-between = { $service }: { $from }부터 { $to }까지의 일정만 검색됩니다.
+calendar-search-more = 표시된 것보다 일정이 더 있습니다. 단어를 더 입력해 범위를 좁히십시오.
+calendar-search-failed = { $service }을(를) 검색할 수 없습니다. 이 컴퓨터에 보관된 일정만 표시됩니다.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = 팀

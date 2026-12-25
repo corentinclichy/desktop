@@ -324,6 +324,31 @@ settings-calendar-notify-detail = Vid händelsens egen påminnelse, annars 10 mi
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = en tangent på kalendersidan
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Sök händelser
+calendar-search-placeholder = Titel, gäst, plats eller anteckningar
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = KOMMANDE
+calendar-search-past = TIDIGARE
+calendar-search-searching = Söker i dina kalendrar
+calendar-search-none = Ingen händelse hittades.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] { $n } händelse hittades
+       *[other] { $n } händelser hittades
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Upprepas
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: äldre och senare händelser hittas bara på titeln.
+calendar-search-between = { $service }: bara händelser från { $from } till { $to } genomsöks.
+calendar-search-more = Det finns fler händelser än de som visas. Skriv ett ord till för att begränsa sökningen.
+calendar-search-failed = Det gick inte att söka i { $service }. Bara händelser som sparats på den här datorn visas.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Team
