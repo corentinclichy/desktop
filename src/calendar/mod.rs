@@ -61,6 +61,8 @@ mod together;
 mod zones;
 
 #[cfg(test)]
+mod available_tests;
+#[cfg(test)]
 mod manage_tests;
 #[cfg(test)]
 mod names_tests;

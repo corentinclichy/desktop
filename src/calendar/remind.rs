@@ -83,7 +83,8 @@ pub fn said(reminder: Option<u32>, all_day: bool) -> SharedString {
     }
 }
 
-/// Whether what `draft` changes in `event` is more than the user's own reminder and colour.
+/// Whether what `draft` changes in `event` is more than what is the user's own: its reminder,
+/// its colour, whether they stay available and whether it is private.
 pub fn is_more(event: &Event, draft: &Draft) -> bool {
     // A field gives its text without the spaces around it.
     let bare = |draft: &Draft| Draft {
@@ -93,6 +94,8 @@ pub fn is_more(event: &Event, draft: &Draft) -> bool {
         notes: draft.notes.trim().into(),
         reminder: None,
         color: None,
+        free: event.free,
+        marked_private: event.marked_private,
         ..draft.clone()
     };
     bare(draft) != bare(&Draft::of(event))

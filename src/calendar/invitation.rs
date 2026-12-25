@@ -405,6 +405,9 @@ fn as_event(invitation: &invite::Event) -> Option<Event> {
         answer: None,
         free: false,
         private: false,
+        marked_private: false,
+        can_set_free: false,
+        can_set_private: false,
         reminder: None,
         color: None,
     })

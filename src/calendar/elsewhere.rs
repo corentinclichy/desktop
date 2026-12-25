@@ -55,6 +55,12 @@ impl Nimbra {
         Some(moving::way(self.service_of(event)?, from, to))
     }
 
+    /// What keeps `event` out of `to`, of what its provider said. `None` when there is no way.
+    fn stays_out_of(&self, event: &Event, ways: Ways, to: &Calendar) -> Option<Option<Stays>> {
+        let way = self.way_elsewhere(event, to)?;
+        Some(ways.stays(way).or_else(|| moving::left_out(event, to)))
+    }
+
     /// The calendars the event being written can be in, its own among them.
     pub(super) fn form_calendars(&self) -> Vec<Calendar> {
         let mut calendars = self.writable_calendars();
@@ -67,7 +73,7 @@ impl Nimbra {
         calendars.retain(|to| {
             let stays = match form.elsewhere {
                 Elsewhere::Any => return true,
-                Elsewhere::Known(ways) => self.way_elsewhere(event, to).map(|way| ways.stays(way)),
+                Elsewhere::Known(ways) => self.stays_out_of(event, ways, to),
                 Elsewhere::Asking | Elsewhere::Stays(_) => None,
             };
             is_its_own(event, to) || stays == Some(None)
@@ -161,7 +167,7 @@ impl Nimbra {
                 let calendars = self.writable_calendars();
                 let mut others = calendars.iter().filter(|to| !is_its_own(event, to));
                 others
-                    .find_map(|to| ways.stays(self.way_elsewhere(event, to)?))
+                    .find_map(|to| self.stays_out_of(event, ways, to)?)
                     .map(|stays| Why::Event(stays).words())
             }
         }

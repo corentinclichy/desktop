@@ -290,6 +290,7 @@ mod tests {
             reminds: Default::default(),
             own_reminders: true,
             deletable: true,
+            keeps_private: true,
         }
     }
 

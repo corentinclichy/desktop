@@ -114,7 +114,8 @@ impl Nimbra {
         let offered = service.map_or(&[][..], |service| {
             series::choices(service, &event, Some(&draft))
         });
-        if offered.len() < 2 {
+        // All of them can be the only answer: it is still said before they all change.
+        if matches!(offered, [] | [Times::This]) {
             return false;
         }
         if self.asked_in_form(cx).is_some() {

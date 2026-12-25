@@ -786,6 +786,8 @@ fn a_new_event_shows_on_each_of_its_days_at_once() {
         video: false,
         agreed: 0,
         color: None,
+        free: false,
+        marked_private: false,
     };
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);

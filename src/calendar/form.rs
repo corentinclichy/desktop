@@ -114,6 +114,11 @@ pub struct Form {
     video: bool,
     /// Its own, or its calendar's without.
     pub color: Option<u32>,
+    /// What its two boxes say, where they show (`offers_free`, `offers_private`).
+    free: bool,
+    marked_private: bool,
+    /// Its calendar can have private events.
+    keeps_private: bool,
     /// The event a new one is a copy of.
     pub copied: Option<duplicate::Copied>,
     /// Which other calendars the event being changed can go to.
@@ -287,6 +292,38 @@ impl Form {
         }
     }
 
+    /// Its calendar lets the user choose whether it leaves them available.
+    fn offers_free(&self) -> bool {
+        self.event.as_ref().is_none_or(|event| event.can_set_free)
+    }
+
+    /// The same of whether it is private. A repeating event that goes to another calendar has
+    /// its other changes for one time of it, which can be no more private than the others.
+    fn offers_private(&self) -> bool {
+        let is_offered = |event: &Event| {
+            event.can_set_private && !(self.is_elsewhere() && event.series.is_some())
+        };
+        self.keeps_private && self.event.as_ref().is_none_or(is_offered)
+    }
+
+    /// It leaves the user available. What is not offered is as the event has it.
+    pub fn is_free(&self) -> bool {
+        match self.offers_free() {
+            true => self.free,
+            false => self.event.as_ref().is_some_and(|event| event.free),
+        }
+    }
+
+    fn is_marked_private(&self) -> bool {
+        match self.offers_private() {
+            true => self.marked_private,
+            false => self
+                .event
+                .as_ref()
+                .is_some_and(|event| event.marked_private),
+        }
+    }
+
     pub fn is_only_reminder(&self) -> bool {
         self.only_reminder
     }
@@ -325,6 +362,8 @@ impl Form {
             reminder: self.reminder(),
             video: self.video,
             color: self.color,
+            free: self.is_free(),
+            marked_private: self.is_marked_private(),
             agreed: 0,
         }
     }
@@ -608,6 +647,7 @@ impl Nimbra {
             service: self.service_at(&calendar.account),
             calendar: Some((calendar.account, calendar.id)),
             reminds: calendar.reminds,
+            keeps_private: calendar.keeps_private,
             ..form
         });
         self.focus_form_title(cx);
@@ -703,6 +743,9 @@ impl Nimbra {
             reminder_focus: cx.focus_handle(),
             video: false,
             color: None,
+            free: false,
+            marked_private: false,
+            keeps_private: false,
             copied: None,
             elsewhere: Elsewhere::Any,
             choosing: None,
@@ -792,6 +835,7 @@ impl Nimbra {
         }
         form.video = draft.video;
         form.color = draft.color;
+        (form.free, form.marked_private) = (draft.free, draft.marked_private);
         form.key = draft.key.clone();
         form.all_day = draft.start.is_day();
         if form.all_day {
@@ -808,6 +852,7 @@ impl Nimbra {
         let mut calendars = self.calendar.book.calendars.iter();
         if let Some(calendar) = calendars.find(|calendar| form.is_on(calendar)) {
             form.reminds = calendar.reminds;
+            form.keeps_private = calendar.keeps_private;
         }
         form.event = event;
         form.put_on_first();
@@ -1315,6 +1360,7 @@ impl Nimbra {
                 if let Some(calendar) = calendars.get(at) {
                     form.video &= calendar.video;
                     form.reminds = calendar.reminds;
+                    form.keeps_private = calendar.keeps_private;
                     form.calendar = Some((calendar.account.clone(), calendar.id.clone()));
                     if let Some(service) = service {
                         form.service = service;
@@ -1636,6 +1682,7 @@ impl Nimbra {
                     .child(self.color_chooser(t, form, cx))
             })
             .children(self.form_calendar_note(t, form))
+            .children(self.private_row(t, form, cx))
             .when(is_new && calendar.is_some_and(|c| c.video), |d| {
                 d.child(row("video").child(self.video_switch(t, form, cx)))
             })
@@ -1736,7 +1783,8 @@ impl Nimbra {
     /// Whether the time written is free, and what is there when it is not. Nothing of a day
     /// not read yet, nor of whole days.
     fn form_availability(&self, t: &Theme, draft: &Draft, event: Option<&Event>) -> Option<Div> {
-        if draft.start.is_day() {
+        // What takes no time is in the way of nothing.
+        if draft.start.is_day() || draft.free {
             return None;
         }
         let time = (draft.start.moment(), draft.end.moment());
@@ -1798,9 +1846,19 @@ impl Nimbra {
                         .child(end),
                 )
             })
-            .child(div().flex_1())
+            .child(self.day_switches(t, form, cx))
+    }
+
+    /// Under its time: whether it is of whole days, and leaves the user available.
+    fn day_switches(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {
+        let whole = t!("reading-event-all-day");
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .w_full()
             .child(
-                self.form_switch(t, "calendar-whole-day", t!("reading-event-all-day"), whole)
+                self.form_switch(t, "calendar-whole-day", whole, form.all_day)
                     .on_click(cx.listener(|this, _, _, cx| {
                         cx.stop_propagation();
                         if let Some(form) = &mut this.calendar.form {
@@ -1810,6 +1868,34 @@ impl Nimbra {
                         cx.notify();
                     })),
             )
+            .when(form.offers_free(), |d| {
+                let words = t!("calendar-stay-available");
+                let switch = self.form_switch(t, "calendar-stay-available", words, form.free);
+                d.child(switch.on_click(cx.listener(|this, _, _, cx| {
+                    cx.stop_propagation();
+                    if let Some(form) = &mut this.calendar.form {
+                        form.free = !form.free;
+                    }
+                    cx.notify();
+                })))
+            })
+    }
+
+    /// Under its calendar: whether the others who see that calendar are not told what it is.
+    fn private_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Option<Div> {
+        let words = t!("calendar-private");
+        let switch = form.offers_private().then(|| {
+            self.form_switch(t, "calendar-private", words, form.marked_private)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    cx.stop_propagation();
+                    if let Some(form) = &mut this.calendar.form {
+                        form.marked_private = !form.marked_private;
+                    }
+                    cx.notify();
+                }))
+        })?;
+        let row = div().flex().items_center().min_h(dp(34.)).pl(dp(25.));
+        Some(row.child(switch))
     }
 
     fn reminder_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {

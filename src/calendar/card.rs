@@ -488,6 +488,9 @@ impl Nimbra {
     /// What is already at an event's time, that it would clash with: one that nobody was asked
     /// to move first.
     pub(super) fn clash_with(&self, event: &Event) -> Option<&Event> {
+        if event.free {
+            return None;
+        }
         let book = &self.calendar.book;
         book.clashes(Some(event), event.start, event.end)
             .into_iter()
@@ -496,8 +499,11 @@ impl Nimbra {
 
     /// Whether the user is free at an event's time, and what is there when they are not. What
     /// this view hides is only said to take their time. Nothing is said of a time whose day
-    /// is not read yet.
+    /// is not read yet, nor of an event that takes none.
     pub(super) fn availability(&self, t: &Theme, event: &Event) -> Option<Div> {
+        if event.free {
+            return None;
+        }
         let met = self.clash_with(event);
         let time = (event.start.moment(), event.end.moment());
         if met.is_none() && !self.knows_calendar_between(time) {
