@@ -786,6 +786,7 @@ impl Nimbra {
             NoticeAction::ChooseSent(account) => self.open_sent_setting(account, cx),
             NoticeAction::RestoreNote(key, note) => self.restore_note(key, note),
             NoticeAction::WriteEvent => self.write_unsaved_event(cx),
+            NoticeAction::AllowCalendars(account) => self.allow_calendars(&account, cx),
             NoticeAction::CheckAgain => self.reload(cx),
             NoticeAction::SignInAgain(account) => self.sign_in_from_notice(account, cx),
         }

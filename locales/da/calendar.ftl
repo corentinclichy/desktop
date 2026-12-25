@@ -331,3 +331,37 @@ calendar-sample-launches = Lanceringer
 calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Helligdage
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Ny kalender
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Ny kalender…
+calendar-delete-calendar-menu = Slet…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalender
+calendar-new-calendar-name = Kalenderens navn
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = I { $account } hos { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Forbind en anden konto…
+calendar-name-too-long = { $service } tillader højst { $n } tegn.
+calendar-delete-calendar-title = Slet kalenderen “{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Den slettes fra { $account } hos { $service } med alle sine begivenheder, for altid og for alle, den er delt med.
+calendar-delete-calendar = Slet kalender
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalenderen “{ $name }” er tilføjet
+calendar-list-deleted = Kalenderen “{ $name }” er slettet
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalenderen “{ $name }” blev ikke tilføjet.
+calendar-not-deleted = Kalenderen “{ $name }” blev ikke slettet.
+calendar-name-taken = Kontoen har allerede en kalender med det navn.
+calendar-not-allowed = { $service } tillader det ikke.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Log ind på { $service } igen for at tillade det, og prøv så igen.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Dine kalendere
+settings-calendar-main = Kontoens hovedkalender: den kan ikke slettes.
+settings-calendar-not-yours = Kun ejeren kan slette den.

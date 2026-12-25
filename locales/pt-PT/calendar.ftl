@@ -331,3 +331,37 @@ calendar-sample-launches = Lançamentos
 calendar-sample-studio = Estúdio
 calendar-sample-personal = Pessoal
 calendar-sample-holidays = Feriados
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Novo calendário
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Novo calendário…
+calendar-delete-calendar-menu = Apagar…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Calendário
+calendar-new-calendar-name = Nome do calendário
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Em { $account }, no { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Ligar outra conta…
+calendar-name-too-long = O { $service } aceita no máximo { $n } caracteres.
+calendar-delete-calendar-title = Apagar o calendário “{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Será apagado de { $account } no { $service }, com todos os eventos, para sempre e para todas as pessoas com quem é partilhado.
+calendar-delete-calendar = Apagar calendário
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Calendário “{ $name }” adicionado
+calendar-list-deleted = Calendário “{ $name }” apagado
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = O calendário “{ $name }” não foi adicionado.
+calendar-not-deleted = O calendário “{ $name }” não foi apagado.
+calendar-name-taken = Essa conta já tem um calendário com esse nome.
+calendar-not-allowed = O { $service } não o permite.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Inicie sessão novamente no { $service } para o permitir e tente outra vez.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Os seus calendários
+settings-calendar-main = Calendário principal da conta: não pode ser apagado.
+settings-calendar-not-yours = Só o proprietário o pode apagar.

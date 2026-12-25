@@ -331,3 +331,37 @@ calendar-sample-launches = Lanseringer
 calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Helligdager
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Ny kalender
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Ny kalender…
+calendar-delete-calendar-menu = Slett…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalender
+calendar-new-calendar-name = Navn på kalenderen
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = I { $account } hos { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Koble til en annen konto…
+calendar-name-too-long = { $service } tillater høyst { $n } tegn.
+calendar-delete-calendar-title = Slette kalenderen «{ $name }»?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Den slettes fra { $account } hos { $service } med alle hendelsene, for godt og for alle den er delt med.
+calendar-delete-calendar = Slett kalender
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalenderen «{ $name }» er lagt til
+calendar-list-deleted = Kalenderen «{ $name }» er slettet
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalenderen «{ $name }» ble ikke lagt til.
+calendar-not-deleted = Kalenderen «{ $name }» ble ikke slettet.
+calendar-name-taken = Kontoen har allerede en kalender med det navnet.
+calendar-not-allowed = { $service } tillater det ikke.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Logg på { $service } igjen for å tillate det, og prøv så på nytt.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Kalenderne dine
+settings-calendar-main = Kontoens hovedkalender: den kan ikke slettes.
+settings-calendar-not-yours = Bare eieren kan slette den.

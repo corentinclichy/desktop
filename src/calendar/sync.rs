@@ -989,7 +989,12 @@ impl Nimbra {
         // Moved, its guests get the email written to them; deleted since, they do not.
         let moved = |about: &EventKey| {
             let mut done = told.done.iter().filter(|(change, _)| change.is_of(about));
-            done.any(|(change, _)| !matches!(change, Change::Delete { .. }))
+            done.any(|(change, _)| {
+                !matches!(
+                    change,
+                    Change::Delete { .. } | Change::DeleteCalendar { .. }
+                )
+            })
         };
         let notes = self.take_notes(|serial, about| serial <= told.serial && moved(about));
         for job in notes {
@@ -1011,6 +1016,12 @@ impl Nimbra {
         }) {
             self.forget_calendar_mail(&job);
         }
+        let managed: Vec<Change> = told
+            .done
+            .iter()
+            .filter(|(change, _)| matches!(change, Change::DeleteCalendar { .. }))
+            .map(|(change, _)| change.clone())
+            .collect();
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);
         let entry = calendar.sync.outbox.take(told.serial);
@@ -1026,6 +1037,8 @@ impl Nimbra {
             }
             change.settle(made, &mut calendar.agendas);
         }
+        self.calendars_managed(&managed, told.calendars);
+        let calendar = &mut self.calendar;
         let changes = entry.map(|entry| entry.changes).unwrap_or_default();
         for account in changes.iter().map(Change::account) {
             *calendar.sync.told.entry(account.to_string()).or_default() += 1;
@@ -1048,8 +1061,12 @@ impl Nimbra {
         left: &[Change],
         cx: &mut Context<Self>,
     ) {
+        if self.say_calendar_failed(&change, error, cx) {
+            return;
+        }
         let mut words = change_failed(error);
-        if let Some(unsaid) = MailEnd::Failed.unsaid(left) {
+        let unsaid = MailEnd::Failed.unsaid(left);
+        for unsaid in unsaid.into_iter().chain(manage::undeleted(left)) {
             words = format!("{words} {unsaid}").into();
         }
         self.calendar.unsaved = match change {
@@ -1447,6 +1464,8 @@ struct Told {
     /// Each with the event as its provider has it now.
     done: Vec<(Change, Option<Event>)>,
     failed: Option<Box<(Change, anyhow::Error)>>,
+    /// The calendars made, each after how it showed until then.
+    calendars: Vec<(Calendar, Calendar)>,
     /// Not told, as what came before was refused.
     left: Vec<Change>,
 }
@@ -1540,6 +1559,7 @@ fn tell(serial: u64, work: Vec<Telling>) -> Told {
         serial,
         done: Vec::new(),
         failed: None,
+        calendars: Vec::new(),
         left: Vec::new(),
     };
     for Telling { reach, change } in work {
@@ -1550,7 +1570,7 @@ fn tell(serial: u64, work: Vec<Telling>) -> Told {
         let made = reach
             .provider
             .map_or_else(|| connect(&reach.account), Ok)
-            .and_then(|provider| change.tell(&*provider));
+            .and_then(|provider| change.tell(&*provider, &mut told.calendars));
         match made {
             Ok(made) => told.done.push((change, made)),
             Err(error) => told.failed = Some(Box::new((change, error))),
@@ -1602,7 +1622,7 @@ fn read_whole(provider: &dyn Provider, months: &BTreeSet<Month>) -> anyhow::Resu
 }
 
 /// What is said of a change its provider did not take.
-fn change_failed(error: &anyhow::Error) -> SharedString {
+pub(super) fn change_failed(error: &anyhow::Error) -> SharedString {
     if error.is::<core::Gone>() {
         t!("calendar-change-gone")
     } else if error.is::<core::Changed>() {
@@ -1936,6 +1956,14 @@ mod tests {
         }
 
         fn answer(&self, _: &Event, _: Answer, _: Times) -> anyhow::Result<()> {
+            Ok(())
+        }
+
+        fn create_calendar(&self, _: &str) -> anyhow::Result<Calendar> {
+            anyhow::bail!("not asked for here")
+        }
+
+        fn delete_calendar(&self, _: &str) -> anyhow::Result<()> {
             Ok(())
         }
     }

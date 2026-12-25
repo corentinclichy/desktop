@@ -320,3 +320,37 @@ calendar-sample-launches = 출시
 calendar-sample-studio = 스튜디오
 calendar-sample-personal = 개인
 calendar-sample-holidays = 공휴일
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = 새로운 캘린더
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = 새로운 캘린더…
+calendar-delete-calendar-menu = 삭제…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = 캘린더
+calendar-new-calendar-name = 캘린더 이름
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = { $service }의 { $account }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = 다른 계정 연결…
+calendar-name-too-long = { $service }에서는 최대 { $n }자까지 사용할 수 있습니다.
+calendar-delete-calendar-title = “{ $name }” 캘린더를 삭제하겠습니까?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = { $service }의 { $account } 계정에서 모든 일정과 함께 영구적으로 삭제되며, 공유 중인 모든 사람에게서도 사라집니다.
+calendar-delete-calendar = 캘린더 삭제
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = “{ $name }” 캘린더 추가됨
+calendar-list-deleted = “{ $name }” 캘린더 삭제됨
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = “{ $name }” 캘린더가 추가되지 않았습니다.
+calendar-not-deleted = “{ $name }” 캘린더가 삭제되지 않았습니다.
+calendar-name-taken = 이 계정에 같은 이름의 캘린더가 이미 있습니다.
+calendar-not-allowed = { $service }에서 허용하지 않습니다.
+# The notice's button is “Sign in again”.
+calendar-allow-again = 허용하려면 { $service }에 다시 로그인한 다음 다시 시도하십시오.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = 내 캘린더
+settings-calendar-main = 계정의 기본 캘린더이므로 삭제할 수 없습니다.
+settings-calendar-not-yours = 소유자만 삭제할 수 있습니다.

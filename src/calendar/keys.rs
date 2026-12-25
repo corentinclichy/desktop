@@ -5,6 +5,7 @@
 use gpui::{KeyBinding, actions};
 use nimbra_core::calendar::{Answer, Times};
 
+use super::super::keyboard_menus::ContextMenu;
 use super::form::CONTEXT as FORM;
 use super::*;
 
@@ -121,6 +122,10 @@ pub fn bindings() -> Vec<KeyBinding> {
         keys.push(KeyBinding::new(enter, SendAsk, mail));
     }
     keys.push(KeyBinding::new(ALL_SPACES, EverySpace, Some("Calendar")));
+    // The menu of a calendar's row (`manage`).
+    for key in ["shift-f10", "menu"] {
+        keys.push(KeyBinding::new(key, ContextMenu, Some(SIDE)));
+    }
     keys
 }
 

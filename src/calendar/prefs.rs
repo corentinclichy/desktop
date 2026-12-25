@@ -80,6 +80,14 @@ impl CalendarPrefs {
             .insert(key_of(&calendar.account, &calendar.id), on);
     }
 
+    /// Forgets what was chosen about a calendar that is no more.
+    pub fn forget_calendar(&mut self, calendar: &Calendar) {
+        let key = key_of(&calendar.account, &calendar.id);
+        for chosen in self.shown.values_mut() {
+            chosen.remove(&key);
+        }
+    }
+
     /// Adds an account, or takes the place of the one with its id (signed in again).
     pub fn connect(&mut self, account: Account) {
         match self.accounts.iter_mut().find(|a| a.id == account.id) {
@@ -204,6 +212,7 @@ mod tests {
             video: false,
             own: true,
             answers: true,
+            deletable: true,
         }
     }
 

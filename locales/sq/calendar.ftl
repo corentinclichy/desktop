@@ -331,3 +331,37 @@ calendar-sample-launches = Lançimet
 calendar-sample-studio = Studio
 calendar-sample-personal = Personale
 calendar-sample-holidays = Festat
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Kalendar i ri
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Kalendar i ri…
+calendar-delete-calendar-menu = Fshi…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalendari
+calendar-new-calendar-name = Emri i kalendarit
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Te { $account }, në { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Lidh një llogari tjetër…
+calendar-name-too-long = { $service } pranon më së shumti { $n } shenja.
+calendar-delete-calendar-title = Të fshihet kalendari “{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Do të fshihet nga { $account } në { $service }, me të gjitha ngjarjet e tij, përgjithmonë dhe për këdo me të cilin ndahet.
+calendar-delete-calendar = Fshi kalendarin
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalendari “{ $name }” u shtua
+calendar-list-deleted = Kalendari “{ $name }” u fshi
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalendari “{ $name }” nuk u shtua.
+calendar-not-deleted = Kalendari “{ $name }” nuk u fshi.
+calendar-name-taken = Ajo llogari ka tashmë një kalendar me këtë emër.
+calendar-not-allowed = { $service } nuk e lejon.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Hyni përsëri në { $service } për ta lejuar, pastaj provoni sërish.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Kalendarët tuaj
+settings-calendar-main = Kalendari kryesor i llogarisë: nuk mund të fshihet.
+settings-calendar-not-yours = Vetëm pronari i tij mund ta fshijë.

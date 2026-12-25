@@ -359,3 +359,37 @@ calendar-sample-launches = Запуски
 calendar-sample-studio = Студія
 calendar-sample-personal = Особисте
 calendar-sample-holidays = Свята
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Новий календар
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Новий календар…
+calendar-delete-calendar-menu = Видалити…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Календар
+calendar-new-calendar-name = Назва календаря
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = В обліковому записі { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Підключити інший обліковий запис…
+calendar-name-too-long = { $service } дозволяє щонайбільше { $n } символів.
+calendar-delete-calendar-title = Видалити календар «{ $name }»?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Його буде видалено з облікового запису { $account } ({ $service }) з усіма подіями, назавжди й для всіх, кому він доступний.
+calendar-delete-calendar = Видалити календар
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Календар «{ $name }» додано
+calendar-list-deleted = Календар «{ $name }» видалено
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Календар «{ $name }» не додано.
+calendar-not-deleted = Календар «{ $name }» не видалено.
+calendar-name-taken = У цьому обліковому записі вже є календар із такою назвою.
+calendar-not-allowed = { $service } цього не дозволяє.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Увійдіть у { $service } знову, щоб дозволити це, і повторіть спробу.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Ваші календарі
+settings-calendar-main = Основний календар облікового запису: його не можна видалити.
+settings-calendar-not-yours = Видалити його може лише власник.

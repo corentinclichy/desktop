@@ -327,3 +327,37 @@ calendar-sample-launches = Lancements
 calendar-sample-studio = Studio
 calendar-sample-personal = Personnel
 calendar-sample-holidays = Jours fériés
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Nouveau calendrier
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Nouveau calendrier…
+calendar-delete-calendar-menu = Supprimer…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Calendrier
+calendar-new-calendar-name = Nom du calendrier
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Dans { $account }, chez { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Connecter un autre compte…
+calendar-name-too-long = { $service } accepte { $n } caractères au plus.
+calendar-delete-calendar-title = Supprimer le calendrier « { $name } » ?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Il sera supprimé de { $account } chez { $service }, avec tous ses événements, définitivement et pour toutes les personnes avec qui il est partagé.
+calendar-delete-calendar = Supprimer le calendrier
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Calendrier « { $name } » ajouté
+calendar-list-deleted = Calendrier « { $name } » supprimé
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Le calendrier « { $name } » n’a pas été ajouté.
+calendar-not-deleted = Le calendrier « { $name } » n’a pas été supprimé.
+calendar-name-taken = Ce compte a déjà un calendrier de ce nom.
+calendar-not-allowed = { $service } ne le permet pas.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Reconnectez-vous à { $service } pour l’autoriser, puis réessayez.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Vos calendriers
+settings-calendar-main = Calendrier principal du compte : il ne peut pas être supprimé.
+settings-calendar-not-yours = Seul son propriétaire peut le supprimer.

@@ -475,6 +475,8 @@ pub enum NoticeAction {
     RestoreNote(ThreadKey, crate::notes::Note),
     /// Opens the event that could not be saved again, as it was written (`calendar`).
     WriteEvent,
+    /// Signs in again to this calendar account, to allow what it was refused (`calendar`).
+    AllowCalendars(String),
     /// Checks for mail again (accounts whose servers did not answer).
     CheckAgain,
     /// Signs in again to this account, which is not the one shown.
@@ -486,7 +488,9 @@ impl NoticeAction {
     pub fn label(&self) -> SharedString {
         match self {
             NoticeAction::ViewScheduled => t!("app-notice-view"),
-            NoticeAction::SignInToSend(_) | NoticeAction::SignInAgain(_) => {
+            NoticeAction::SignInToSend(_)
+            | NoticeAction::SignInAgain(_)
+            | NoticeAction::AllowCalendars(_) => {
                 t!("settings-account-sign-in-again")
             }
             NoticeAction::CheckAgain => t!("app-status-try-again"),
@@ -530,6 +534,8 @@ enum Ask {
     SendForAssistant(Arc<AssistantSend>),
     /// Delete a Space, by id: its accounts move to the first Space left (`spaces.rs`).
     DeleteSpace(String),
+    /// Delete a whole calendar, with its events (`calendar`).
+    DeleteCalendar(Box<nimbra_core::calendar::Calendar>),
 }
 
 /// An assistant's name as people know it: MCP clients name themselves in lower case
@@ -3543,6 +3549,7 @@ impl Nimbra {
         self.account_sheet_over_main()
             || self.confirm.is_some()
             || self.new_label.is_some()
+            || self.calendar_sheet_open()
             || self.space_sheet_here()
             || self.news.is_some()
             || self.raw_source_over_main()
@@ -3688,6 +3695,7 @@ impl Nimbra {
                     t!("spaces-delete-confirm"),
                 )
             }
+            Some(Ask::DeleteCalendar(calendar)) => self.delete_calendar_words(calendar),
             Some(Ask::EmptyBin(bin, accounts)) => {
                 let bin = match bin {
                     mail::Bin::Spam => "spam",
@@ -3898,6 +3906,9 @@ impl Nimbra {
                                             }
                                             Some(Ask::DeleteSpace(id)) => {
                                                 this.delete_space(&id, cx)
+                                            }
+                                            Some(Ask::DeleteCalendar(calendar)) => {
+                                                this.delete_whole_calendar(*calendar, cx)
                                             }
                                             Some(Ask::EmptyBin(bin, accounts)) => {
                                                 this.empty_bin(bin, accounts, cx)
@@ -6591,6 +6602,7 @@ impl Nimbra {
                 } else if this.compose.is_none() && this.close_reader_ai_card(cx) {
                 } else if this.new_label.is_some() {
                     this.close_new_label(cx);
+                } else if this.close_calendar_sheet(cx) {
                 } else if this.space_menu.is_some() {
                     this.close_space_menu(cx);
                 } else if this.home_menu.is_some() {
@@ -6947,6 +6959,7 @@ impl Nimbra {
             .when(self.new_label.is_some(), |d| {
                 d.child(self.new_label_view(&t, cx))
             })
+            .children(self.calendar_sheet_view(&t, cx))
             .when(self.space_sheet_here(), |d| {
                 d.child(self.space_sheet_view(&t, cx))
             })

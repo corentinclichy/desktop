@@ -220,7 +220,7 @@ impl Nimbra {
             })
     }
 
-    /// Under the calendars: Settings › Calendar, where another account is connected.
+    /// Under the calendars: a new one, or another account (`manage`).
     fn add_calendar_row(
         &self,
         t: &Theme,
@@ -319,11 +319,20 @@ impl Nimbra {
                             .min_w(dp(0.))
                             .truncate(),
                     )
+                    .id(("calendar-account", n))
+                    .role(gpui::Role::Group)
+                    .aria_label(account.email.clone())
+                    .map(|d| {
+                        self.with_calendar_menu(d, About::Account(account.id.clone()), false, cx)
+                    })
                     .into_any_element(),
             );
             for calendar in listed {
                 let row = self.calendar_row(t, calendar, n, cx);
                 let place = row_of(calendar);
+                let about = About::Calendar(calendar.account.clone(), calendar.id.clone());
+                let keyed = cursor.as_ref() == Some(&place);
+                let row = self.with_calendar_menu(row, about, keyed, cx);
                 let row = self.keyed_row(row, cursor, &place);
                 let row = self.cursor_on(row, t, cursor, place, false, 8.);
                 rows.push(row.into_any_element());

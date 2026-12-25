@@ -331,3 +331,37 @@ calendar-sample-launches = Julkaisut
 calendar-sample-studio = Studio
 calendar-sample-personal = Henkilökohtainen
 calendar-sample-holidays = Pyhäpäivät
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Uusi kalenteri
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Uusi kalenteri…
+calendar-delete-calendar-menu = Poista…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalenteri
+calendar-new-calendar-name = Kalenterin nimi
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Tilillä { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Yhdistä toinen tili…
+calendar-name-too-long = { $service } sallii enintään { $n } merkkiä.
+calendar-delete-calendar-title = Poistetaanko kalenteri ”{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Se poistetaan tililtä { $account } ({ $service }) kaikkine tapahtumineen, pysyvästi ja kaikilta, joille se on jaettu.
+calendar-delete-calendar = Poista kalenteri
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalenteri ”{ $name }” lisätty
+calendar-list-deleted = Kalenteri ”{ $name }” poistettu
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalenteria ”{ $name }” ei lisätty.
+calendar-not-deleted = Kalenteria ”{ $name }” ei poistettu.
+calendar-name-taken = Tilillä on jo samanniminen kalenteri.
+calendar-not-allowed = { $service } ei salli tätä.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Salli tämä kirjautumalla uudelleen palveluun { $service } ja yritä sitten uudelleen.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Kalenterisi
+settings-calendar-main = Tilin pääkalenteri: sitä ei voi poistaa.
+settings-calendar-not-yours = Vain omistaja voi poistaa sen.

@@ -359,3 +359,37 @@ calendar-sample-launches = Запуски
 calendar-sample-studio = Студия
 calendar-sample-personal = Личное
 calendar-sample-holidays = Праздники
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Новый календарь
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Новый календарь…
+calendar-delete-calendar-menu = Удалить…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Календарь
+calendar-new-calendar-name = Название календаря
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = В аккаунте { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Подключить другой аккаунт…
+calendar-name-too-long = { $service } допускает не более { $n } символов.
+calendar-delete-calendar-title = Удалить календарь «{ $name }»?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Он будет удалён из аккаунта { $account } ({ $service }) со всеми событиями, навсегда и для всех, кому он доступен.
+calendar-delete-calendar = Удалить календарь
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Календарь «{ $name }» добавлен
+calendar-list-deleted = Календарь «{ $name }» удалён
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Календарь «{ $name }» не добавлен.
+calendar-not-deleted = Календарь «{ $name }» не удалён.
+calendar-name-taken = В этом аккаунте уже есть календарь с таким названием.
+calendar-not-allowed = { $service } этого не позволяет.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Войдите в { $service } снова, чтобы разрешить это, и повторите попытку.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Ваши календари
+settings-calendar-main = Основной календарь аккаунта: его нельзя удалить.
+settings-calendar-not-yours = Удалить его может только владелец.

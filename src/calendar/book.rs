@@ -277,6 +277,7 @@ pub mod tests {
             video: false,
             own: true,
             answers: true,
+            deletable: true,
         }
     }
 

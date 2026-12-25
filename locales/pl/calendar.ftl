@@ -359,3 +359,37 @@ calendar-sample-launches = Premiery
 calendar-sample-studio = Studio
 calendar-sample-personal = Prywatne
 calendar-sample-holidays = Święta
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Nowy kalendarz
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Nowy kalendarz…
+calendar-delete-calendar-menu = Usuń…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalendarz
+calendar-new-calendar-name = Nazwa kalendarza
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Na koncie { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Połącz inne konto…
+calendar-name-too-long = { $service } przyjmuje najwyżej { $n } znaków.
+calendar-delete-calendar-title = Usunąć kalendarz „{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Zostanie usunięty z konta { $account } ({ $service }) ze wszystkimi wydarzeniami, na zawsze i dla wszystkich, którym jest udostępniony.
+calendar-delete-calendar = Usuń kalendarz
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Dodano kalendarz „{ $name }”
+calendar-list-deleted = Usunięto kalendarz „{ $name }”
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalendarz „{ $name }” nie został dodany.
+calendar-not-deleted = Kalendarz „{ $name }” nie został usunięty.
+calendar-name-taken = To konto ma już kalendarz o tej nazwie.
+calendar-not-allowed = { $service } na to nie pozwala.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Zaloguj się ponownie do { $service }, aby na to pozwolić, i spróbuj jeszcze raz.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Twoje kalendarze
+settings-calendar-main = Główny kalendarz konta: nie można go usunąć.
+settings-calendar-not-yours = Usunąć go może tylko właściciel.

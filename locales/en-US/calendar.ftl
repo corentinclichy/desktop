@@ -331,3 +331,37 @@ calendar-sample-launches = Launches
 calendar-sample-studio = Studio
 calendar-sample-personal = Personal
 calendar-sample-holidays = Holidays
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = New calendar
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = New calendar…
+calendar-delete-calendar-menu = Delete…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Calendar
+calendar-new-calendar-name = Calendar name
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = In { $account }, at { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Connect another account…
+calendar-name-too-long = { $service } takes { $n } characters at most.
+calendar-delete-calendar-title = Delete the calendar “{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = It is deleted from { $account } at { $service }, with all its events, for good and for everyone it is shared with.
+calendar-delete-calendar = Delete calendar
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Calendar “{ $name }” added
+calendar-list-deleted = Calendar “{ $name }” deleted
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = The calendar “{ $name }” was not added.
+calendar-not-deleted = The calendar “{ $name }” was not deleted.
+calendar-name-taken = That account already has a calendar of that name.
+calendar-not-allowed = { $service } does not allow it.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Sign in to { $service } again to allow it, then try once more.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Your calendars
+settings-calendar-main = The account’s main calendar: it cannot be deleted.
+settings-calendar-not-yours = Only its owner can delete it.

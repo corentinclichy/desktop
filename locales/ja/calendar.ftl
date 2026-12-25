@@ -320,3 +320,37 @@ calendar-sample-launches = リリース
 calendar-sample-studio = スタジオ
 calendar-sample-personal = プライベート
 calendar-sample-holidays = 祝日
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = 新規カレンダー
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = 新規カレンダー…
+calendar-delete-calendar-menu = 削除…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = カレンダー
+calendar-new-calendar-name = カレンダーの名前
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = { $service }の{ $account }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = 別のアカウントを接続…
+calendar-name-too-long = { $service }で使えるのは{ $n }文字までです。
+calendar-delete-calendar-title = カレンダー「{ $name }」を削除しますか？
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = { $service }の{ $account }から、すべての予定とともに完全に削除されます。共有している全員のカレンダーからもなくなります。
+calendar-delete-calendar = カレンダーを削除
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = カレンダー「{ $name }」を追加しました
+calendar-list-deleted = カレンダー「{ $name }」を削除しました
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = カレンダー「{ $name }」は追加されませんでした。
+calendar-not-deleted = カレンダー「{ $name }」は削除されませんでした。
+calendar-name-taken = このアカウントには同じ名前のカレンダーがすでにあります。
+calendar-not-allowed = { $service }では許可されていません。
+# The notice's button is “Sign in again”.
+calendar-allow-again = 許可するには{ $service }にもう一度サインインしてから、やり直してください。
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = カレンダー一覧
+settings-calendar-main = アカウントのメインカレンダーのため、削除できません。
+settings-calendar-not-yours = 削除できるのは所有者だけです。

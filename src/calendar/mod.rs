@@ -10,6 +10,7 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `manage`: whole calendars, added to an account or deleted from it.
 //! - `reminders`: the notification before each meeting.
 //! - `sample`: the sample calendar.
 //!
@@ -27,6 +28,7 @@ mod grid;
 mod invitation;
 mod keys;
 mod layout;
+mod manage;
 mod outbox;
 mod page;
 mod panel;
@@ -38,6 +40,8 @@ mod side;
 mod solve;
 mod sync;
 
+#[cfg(test)]
+mod manage_tests;
 #[cfg(test)]
 mod tests;
 
@@ -62,6 +66,7 @@ use book::{Book, EventKey, View};
 pub(super) use connect::SERVICES;
 pub(crate) use keys::{bindings as key_bindings, *};
 use layout::days_away;
+pub(super) use manage::About;
 use prefs::{ALL_SPACES, CalendarPrefs, Span};
 use solve::Solving;
 pub(super) use sync::MailEnd;
@@ -97,6 +102,7 @@ pub(super) struct CalendarState {
     /// The last event that could not be saved, or was put away, to write it again.
     unsaved: Option<sync::Unsaved>,
     panel: panel::DayPanel,
+    managing: manage::Managing,
     connecting: Option<connect::Connecting>,
     /// The last sign-in that did not work, and why.
     connect_failed: Option<(nimbra_core::calendar::Service, SharedString)>,
@@ -150,6 +156,7 @@ impl CalendarState {
             asked: Vec::new(),
             unsaved: None,
             panel: panel::DayPanel::new(today),
+            managing: manage::Managing::default(),
             connecting: None,
             connect_failed: None,
             side_month: None,

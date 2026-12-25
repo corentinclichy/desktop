@@ -748,9 +748,7 @@ impl Nimbra {
             SidebarRow::OneCalendar { account, id } => {
                 self.toggle_calendar_shown(&account, &id, cx)
             }
-            SidebarRow::AddCalendar => {
-                self.open_settings_on(Some(settings_window::Tab::Calendar), None, cx)
-            }
+            SidebarRow::AddCalendar => self.open_new_calendar(None, cx),
             SidebarRow::AllInboxes => self.select_mailbox(View::ALL_INBOXES, cx),
             SidebarRow::Mailbox(view) => self.select_mailbox(view, cx),
             SidebarRow::Account(id) if id == self.account_id => {
@@ -864,6 +862,7 @@ impl Nimbra {
         self.palette
             || self.finder_open
             || self.new_label.is_some()
+            || self.calendar_sheet_open()
             || self.space_sheet_here()
             || self.space_menu.is_some()
             || self.home_menu.is_some()

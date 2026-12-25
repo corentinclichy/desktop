@@ -320,3 +320,37 @@ calendar-sample-launches = 產品上市
 calendar-sample-studio = 工作室
 calendar-sample-personal = 個人
 calendar-sample-holidays = 國定假日
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = 新增行事曆
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = 新增行事曆…
+calendar-delete-calendar-menu = 刪除…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = 行事曆
+calendar-new-calendar-name = 行事曆名稱
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = 位於 { $service } 的 { $account }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = 連接其他帳號…
+calendar-name-too-long = { $service } 最多允許 { $n } 個字元。
+calendar-delete-calendar-title = 要刪除行事曆「{ $name }」嗎？
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = 它會從 { $service } 的 { $account } 永久刪除，其中的所有行程也會一併刪除，共享此行事曆的所有人都無法再看到。
+calendar-delete-calendar = 刪除行事曆
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = 已新增行事曆「{ $name }」
+calendar-list-deleted = 已刪除行事曆「{ $name }」
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = 未新增行事曆「{ $name }」。
+calendar-not-deleted = 未刪除行事曆「{ $name }」。
+calendar-name-taken = 該帳號已有同名的行事曆。
+calendar-not-allowed = { $service } 不允許這樣做。
+# The notice's button is “Sign in again”.
+calendar-allow-again = 請重新登入 { $service } 以允許此操作，然後再試一次。
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = 你的行事曆
+settings-calendar-main = 帳號的主要行事曆，無法刪除。
+settings-calendar-not-yours = 只有擁有者才能刪除。

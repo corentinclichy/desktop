@@ -331,3 +331,37 @@ calendar-sample-launches = Lanceringen
 calendar-sample-studio = Studio
 calendar-sample-personal = Persoonlijk
 calendar-sample-holidays = Feestdagen
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Nieuwe agenda
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Nieuwe agenda…
+calendar-delete-calendar-menu = Verwijder…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Agenda
+calendar-new-calendar-name = Naam van de agenda
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = In { $account }, bij { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Verbind een ander account…
+calendar-name-too-long = { $service } staat hoogstens { $n } tekens toe.
+calendar-delete-calendar-title = De agenda ‘{ $name }’ verwijderen?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Hij wordt met alle activiteiten uit { $account } bij { $service } verwijderd, voorgoed en voor iedereen met wie hij is gedeeld.
+calendar-delete-calendar = Verwijder agenda
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Agenda ‘{ $name }’ toegevoegd
+calendar-list-deleted = Agenda ‘{ $name }’ verwijderd
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = De agenda ‘{ $name }’ is niet toegevoegd.
+calendar-not-deleted = De agenda ‘{ $name }’ is niet verwijderd.
+calendar-name-taken = Dat account heeft al een agenda met die naam.
+calendar-not-allowed = { $service } staat dit niet toe.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Log opnieuw in bij { $service } om dit toe te staan en probeer het dan nog eens.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Je agenda’s
+settings-calendar-main = Hoofdagenda van het account: kan niet worden verwijderd.
+settings-calendar-not-yours = Alleen de eigenaar kan hem verwijderen.
