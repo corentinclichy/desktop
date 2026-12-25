@@ -320,3 +320,24 @@ calendar-sample-launches = 发布
 calendar-sample-studio = 工作室
 calendar-sample-personal = 个人
 calendar-sample-holidays = 节假日
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = 有受邀者的日程只能留在原日历中。
+calendar-stays-repeats = 重复日程无法移到其他日历。
+calendar-stays-kind = 这类日程只能留在原日历中。
+calendar-stays-files = 移到其他日历会丢失附件。
+calendar-stays-color = 移到其他日历会丢失颜色。
+calendar-stays-video = 移到其他日历会丢失视频通话。
+calendar-stays-notes = 移到其他日历会丢失备注的格式。
+calendar-stays-details = 移到其他日历会丢失部分详细信息。
+calendar-stays-saving = 日程存储后即可更改日历。
+calendar-stays-unknown = 目前无法更改日历。
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = 所有重复日程都会移动。其他更改仅适用于这一次。
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = “{ $title }”已移到“{ $to }”，但其他更改未存储。
+calendar-move-both = “{ $title }”现在同时在“{ $from }”和“{ $to }”中：无法从“{ $from }”中删除。
+calendar-move-maybe-both = “{ $title }”已在“{ $to }”中，但可能仍在“{ $from }”中。请检查。
+calendar-move-unsure = “{ $to }”没有确认是否接受了“{ $title }”。“{ $from }”中未删除任何内容。

@@ -331,3 +331,24 @@ calendar-sample-launches = Launches
 calendar-sample-studio = Studio
 calendar-sample-personal = Personal
 calendar-sample-holidays = Holidays
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = An event with guests stays in its calendar.
+calendar-stays-repeats = A repeating event can’t go to the other calendars.
+calendar-stays-kind = This kind of event stays in its calendar.
+calendar-stays-files = Its attachments would be lost in the other calendars.
+calendar-stays-color = Its color would be lost in the other calendars.
+calendar-stays-video = Its video call would be lost in the other calendars.
+calendar-stays-notes = The formatting of its notes would be lost in the other calendars.
+calendar-stays-details = Some of its details would be lost in the other calendars.
+calendar-stays-saving = Its calendar can be changed once it is saved.
+calendar-stays-unknown = Its calendar can’t be changed right now.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Every repeat moves. Your other changes are for this one only.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } moved to { $to }, but your other changes were not saved.
+calendar-move-both = { $title } is now on both { $from } and { $to }: it could not be deleted from { $from }.
+calendar-move-maybe-both = { $title } is on { $to }. It may still be on { $from } too: check there.
+calendar-move-unsure = { $to } did not say whether it took { $title }. Nothing was deleted from { $from }.

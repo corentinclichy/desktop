@@ -347,3 +347,24 @@ calendar-sample-launches = Lansări
 calendar-sample-studio = Studio
 calendar-sample-personal = Personal
 calendar-sample-holidays = Sărbători
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Un eveniment cu invitați rămâne în calendarul său.
+calendar-stays-repeats = Un eveniment care se repetă nu poate trece în celelalte calendare.
+calendar-stays-kind = Acest tip de eveniment rămâne în calendarul său.
+calendar-stays-files = Atașamentele s-ar pierde în celelalte calendare.
+calendar-stays-color = Culoarea s-ar pierde în celelalte calendare.
+calendar-stays-video = Apelul video s-ar pierde în celelalte calendare.
+calendar-stays-notes = Formatarea notelor s-ar pierde în celelalte calendare.
+calendar-stays-details = Unele detalii s-ar pierde în celelalte calendare.
+calendar-stays-saving = Calendarul poate fi schimbat după ce evenimentul este salvat.
+calendar-stays-unknown = Calendarul nu poate fi schimbat acum.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Se mută toate repetările. Celelalte modificări sunt doar pentru aceasta.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } este acum în { $to }, dar celelalte modificări nu au fost salvate.
+calendar-move-both = { $title } este acum și în { $from }, și în { $to }: nu a putut fi șters din { $from }.
+calendar-move-maybe-both = { $title } este în { $to }. Poate că este încă și în { $from }: verificați.
+calendar-move-unsure = { $to } nu a confirmat dacă a acceptat { $title }. Nu s-a șters nimic din { $from }.

@@ -320,3 +320,24 @@ calendar-sample-launches = 출시
 calendar-sample-studio = 스튜디오
 calendar-sample-personal = 개인
 calendar-sample-holidays = 공휴일
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = 참석자가 있는 일정은 다른 캘린더로 옮길 수 없습니다.
+calendar-stays-repeats = 반복 일정은 다른 캘린더로 옮길 수 없습니다.
+calendar-stays-kind = 이 유형의 일정은 다른 캘린더로 옮길 수 없습니다.
+calendar-stays-files = 다른 캘린더로 옮기면 첨부 파일이 사라집니다.
+calendar-stays-color = 다른 캘린더로 옮기면 색상이 사라집니다.
+calendar-stays-video = 다른 캘린더로 옮기면 화상 통화가 사라집니다.
+calendar-stays-notes = 다른 캘린더로 옮기면 메모의 서식이 사라집니다.
+calendar-stays-details = 다른 캘린더로 옮기면 일부 세부 정보가 사라집니다.
+calendar-stays-saving = 일정이 저장되면 캘린더를 변경할 수 있습니다.
+calendar-stays-unknown = 지금은 캘린더를 변경할 수 없습니다.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = 모든 반복 일정이 옮겨집니다. 다른 변경 사항은 이 일정에만 적용됩니다.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = “{ $title }” 일정을 “{ $to }” 캘린더로 옮겼지만 다른 변경 사항은 저장되지 않았습니다.
+calendar-move-both = “{ $title }” 일정이 “{ $from }” 및 “{ $to }” 캘린더에 모두 있습니다. “{ $from }” 캘린더에서 삭제할 수 없었습니다.
+calendar-move-maybe-both = “{ $title }” 일정이 “{ $to }” 캘린더에 있습니다. “{ $from }” 캘린더에도 남아 있을 수 있으니 확인하십시오.
+calendar-move-unsure = “{ $to }” 캘린더에 “{ $title }” 일정이 추가되었는지 응답이 없었습니다. “{ $from }” 캘린더에서는 아무것도 삭제되지 않았습니다.

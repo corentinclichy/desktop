@@ -331,3 +331,24 @@ calendar-sample-launches = Lanseringer
 calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Helligdager
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = En hendelse med gjester blir i kalenderen sin.
+calendar-stays-repeats = En hendelse som gjentas, kan ikke flyttes til de andre kalenderne.
+calendar-stays-kind = Denne typen hendelse blir i kalenderen sin.
+calendar-stays-files = Vedleggene ville gått tapt i de andre kalenderne.
+calendar-stays-color = Fargen ville gått tapt i de andre kalenderne.
+calendar-stays-video = Videosamtalen ville gått tapt i de andre kalenderne.
+calendar-stays-notes = Formateringen av notatene ville gått tapt i de andre kalenderne.
+calendar-stays-details = Noen av detaljene ville gått tapt i de andre kalenderne.
+calendar-stays-saving = Kalenderen kan endres når hendelsen er lagret.
+calendar-stays-unknown = Kalenderen kan ikke endres akkurat nå.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Alle gjentakelser flyttes. De andre endringene dine gjelder bare denne.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } er flyttet til { $to }, men de andre endringene dine ble ikke lagret.
+calendar-move-both = { $title } er nå i både { $from } og { $to }: den kunne ikke slettes fra { $from }.
+calendar-move-maybe-both = { $title } er i { $to }. Den er kanskje fortsatt også i { $from }: sjekk der.
+calendar-move-unsure = { $to } sa ikke om den tok imot { $title }. Ingenting ble slettet fra { $from }.

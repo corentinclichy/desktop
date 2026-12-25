@@ -331,3 +331,24 @@ calendar-sample-launches = Lançimet
 calendar-sample-studio = Studio
 calendar-sample-personal = Personale
 calendar-sample-holidays = Festat
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Një ngjarje me të ftuar mbetet në kalendarin e saj.
+calendar-stays-repeats = Një ngjarje që përsëritet nuk mund të kalojë te kalendarët e tjerë.
+calendar-stays-kind = Kjo lloj ngjarjeje mbetet në kalendarin e saj.
+calendar-stays-files = Bashkëngjitjet e saj do të humbnin te kalendarët e tjerë.
+calendar-stays-color = Ngjyra e saj do të humbte te kalendarët e tjerë.
+calendar-stays-video = Videothirrja e saj do të humbte te kalendarët e tjerë.
+calendar-stays-notes = Formatimi i shënimeve të saj do të humbte te kalendarët e tjerë.
+calendar-stays-details = Disa hollësi të saj do të humbnin te kalendarët e tjerë.
+calendar-stays-saving = Kalendari mund të ndryshohet pasi të ruhet ngjarja.
+calendar-stays-unknown = Kalendari nuk mund të ndryshohet tani.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Zhvendosen të gjitha përsëritjet. Ndryshimet e tjera vlejnë vetëm për këtë.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = “{ $title }” tani është te { $to }, por ndryshimet e tjera nuk u ruajtën.
+calendar-move-both = “{ $title }” tani është edhe te { $from }, edhe te { $to }: nuk u fshi dot nga { $from }.
+calendar-move-maybe-both = “{ $title }” është te { $to }. Mund të jetë ende edhe te { $from }: kontrollojeni.
+calendar-move-unsure = { $to } nuk tregoi nëse e pranoi “{ $title }”. Nga { $from } nuk u fshi asgjë.

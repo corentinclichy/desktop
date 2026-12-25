@@ -7,6 +7,7 @@ use anyhow::Result;
 use nimbra_core::calendar::{
     Answer, Draft, Event, Provider, Times,
     kept::{Agenda, Month},
+    moving::{self, Way},
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -29,6 +30,13 @@ pub enum Change {
         answer: Answer,
         times: Times,
     },
+    /// Every time of the event goes to another account's or calendar's, this one as written.
+    Move {
+        event: Box<Event>,
+        to: (String, String),
+        way: Way,
+        draft: Draft,
+    },
 }
 
 const NOT_YET: &str = "nimbra-not-yet-";
@@ -44,8 +52,19 @@ impl Change {
             Change::Create { account, .. } => account,
             Change::Update { event, .. }
             | Change::Delete { event, .. }
-            | Change::Answer { event, .. } => &event.account,
+            | Change::Answer { event, .. }
+            | Change::Move { event, .. } => &event.account,
         }
+    }
+
+    /// The accounts it is told to: two for an event that goes from one to the other.
+    pub fn accounts(&self) -> impl Iterator<Item = &str> {
+        let other = match self {
+            Change::Move { to, .. } => Some(to.0.as_str()),
+            _ => None,
+        };
+        let own = self.account();
+        [own].into_iter().chain(other.filter(move |to| *to != own))
     }
 
     pub fn title(&self) -> &str {
@@ -53,7 +72,8 @@ impl Change {
             Change::Create { draft, .. } => &draft.title,
             Change::Update { event, .. }
             | Change::Delete { event, .. }
-            | Change::Answer { event, .. } => &event.title,
+            | Change::Answer { event, .. }
+            | Change::Move { event, .. } => &event.title,
         }
     }
 
@@ -72,6 +92,7 @@ impl Change {
         match self {
             Change::Create { .. } => None,
             Change::Update { event, .. } => Some((event, Times::This)),
+            Change::Move { event, .. } => Some((event, Times::All)),
             Change::Delete { event, times } | Change::Answer { event, times, .. } => {
                 Some((event, *times))
             }
@@ -83,9 +104,20 @@ impl Change {
             .is_some_and(|(event, times)| is_one_of(other, event, times))
     }
 
-    /// The event it makes, by the id that has here until its provider gives it one.
+    /// The event it makes, by the id that has here until its provider gives it one. One that
+    /// goes to another calendar is made there. When it repeats, nothing can be done to it
+    /// until it is.
     pub fn makes(&self, id: &str) -> bool {
-        matches!(self, Change::Create { draft, .. } if id == id_until_made(draft))
+        let is_whole = matches!(self, Change::Move { event, .. } if event.series.is_some());
+        !is_whole && self.shows_as(id)
+    }
+
+    /// The event it is written for has this id until its provider has it.
+    pub fn shows_as(&self, id: &str) -> bool {
+        match self {
+            Change::Create { draft, .. } | Change::Move { draft, .. } => id == id_until_made(draft),
+            _ => false,
+        }
     }
 
     /// Whether it is done to this event, or makes it.
@@ -120,6 +152,11 @@ impl Change {
                 draft,
             } => Some(made(account, calendar, draft)),
             Change::Update { event, draft } => Some(rewritten(event, draft)),
+            Change::Move { event, draft, .. } => {
+                let id = id_until_made(draft);
+                let one = rewritten(event, draft);
+                return self.put_elsewhere(Some(Event { id, ..one }), agendas);
+            }
             Change::Delete { .. } | Change::Answer { .. } => None,
         };
         self.settle(made, agendas);
@@ -127,11 +164,14 @@ impl Change {
 
     /// Puts what came of it in `agendas`: `made`, the event as its provider has it now.
     pub fn settle(&self, made: Option<Event>, agendas: &mut BTreeMap<String, Agenda>) {
+        if matches!(self, Change::Move { .. }) {
+            return self.put_elsewhere(made, agendas);
+        }
         let Some(agenda) = agendas.get_mut(self.account()) else {
             return;
         };
         match self {
-            Change::Create { .. } => {}
+            Change::Create { .. } | Change::Move { .. } => {}
             Change::Update { .. } | Change::Delete { .. } => {
                 for events in agenda.months.values_mut() {
                     events.retain(|event| !self.is_about(event));
@@ -152,9 +192,56 @@ impl Change {
         }
     }
 
-    /// Tells the provider, and gives the event as it has it now. Blocking (network).
-    pub fn tell(&self, provider: &dyn Provider) -> Result<Option<Event>> {
+    /// Takes a `Move`'s event out of its calendar, every time of it, and puts `one` and its
+    /// other times in the calendar they go to.
+    fn put_elsewhere(&self, one: Option<Event>, agendas: &mut BTreeMap<String, Agenda>) {
+        let (Change::Move { event, to, .. }, Some(one)) = (self, one) else {
+            return;
+        };
+        let mut gone: Vec<Event> = Vec::new();
+        for events in agendas
+            .get_mut(&event.account)
+            .into_iter()
+            .flat_map(|agenda| agenda.months.values_mut())
+        {
+            gone.extend(events.extract_if(.., |event| self.is_about(event)));
+        }
+        let Some(agenda) = agendas.get_mut(&to.0) else {
+            return;
+        };
+        gone.retain(|other| other.id != event.id);
+        let is_until_made = is_not_made_yet(&one);
+        let others = gone.into_iter().map(|other| Event {
+            // Its provider has not moved it: nothing can be done to it there.
+            id: match is_until_made {
+                true => format!("{NOT_YET}{}", other.id),
+                false => other.id.clone(),
+            },
+            ..other
+        });
+        for event in others.chain([one]) {
+            let start = event.start.moment().to_utc().date_naive();
+            let month = agenda.months.entry(Month::of(start)).or_default();
+            if !month.iter().any(|known| known.id == event.id) {
+                month.push(Event {
+                    account: to.0.clone(),
+                    calendar: to.1.clone(),
+                    ..event
+                });
+            }
+        }
+    }
+
+    /// Tells the provider, and gives the event as it has it now. `to` is the provider of the
+    /// account an event goes to, the same one for any other change. Blocking (network).
+    pub fn tell(&self, provider: &dyn Provider, to: &dyn Provider) -> Result<Option<Event>> {
         match self {
+            Change::Move {
+                event,
+                to: (_, calendar),
+                way,
+                draft,
+            } => moving::relocate(provider, to, *way, event, calendar, draft).map(Some),
             Change::Create {
                 calendar, draft, ..
             } => provider.create(calendar, draft).map(Some),
@@ -215,13 +302,21 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
         });
         if let Some(at) = maker {
             match (&mut left[at], change) {
-                (Change::Create { draft: made, .. }, Change::Update { draft, .. }) => {
+                (
+                    Change::Create { draft: made, .. } | Change::Move { draft: made, .. },
+                    Change::Update { draft, .. },
+                ) => {
                     *made = Draft {
                         key: std::mem::take(&mut made.key),
                         repeat: made.repeat,
                         video: made.video,
                         ..draft
                     };
+                }
+                // It was to go elsewhere: it is deleted where it is.
+                (Change::Move { event, .. }, Change::Delete { times, .. }) => {
+                    let event = event.clone();
+                    left[at] = Change::Delete { event, times };
                 }
                 (_, Change::Delete { .. }) => {
                     left.remove(at);
@@ -231,9 +326,10 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
             continue;
         }
         let same_kind = |before: &Change| match (&change, before) {
-            (Change::Update { event, .. }, Change::Update { event: first, .. }) => {
-                is_one_of(first, event, Times::This)
-            }
+            (
+                Change::Update { event, .. } | Change::Move { event, .. },
+                Change::Update { event: first, .. },
+            ) => is_one_of(first, event, Times::This),
             (
                 Change::Answer { event, times, .. },
                 Change::Answer {
@@ -248,7 +344,10 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
         if let Some(at) = left.iter().position(same_kind) {
             let first = left.remove(at);
             match (&mut change, first) {
-                (Change::Update { event, .. }, Change::Update { event: was, .. })
+                (
+                    Change::Update { event, .. } | Change::Move { event, .. },
+                    Change::Update { event: was, .. },
+                )
                 | (Change::Answer { event, .. }, Change::Answer { event: was, .. }) => *event = was,
                 _ => {}
             }
@@ -273,7 +372,7 @@ impl Change {
         match self {
             Change::Delete { .. } => covers,
             Change::Answer { .. } => covers && matches!(before, Change::Answer { .. }),
-            Change::Create { .. } | Change::Update { .. } => false,
+            Change::Create { .. } | Change::Update { .. } | Change::Move { .. } => false,
         }
     }
 
@@ -282,7 +381,7 @@ impl Change {
         match self {
             Change::Update { event, draft } => *draft == Draft::of(event),
             Change::Answer { event, answer, .. } => event.answer == Some(*answer),
-            Change::Create { .. } | Change::Delete { .. } => false,
+            Change::Create { .. } | Change::Delete { .. } | Change::Move { .. } => false,
         }
     }
 }

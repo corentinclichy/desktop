@@ -7,6 +7,7 @@ use std::sync::{Mutex, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::moving::{Stays, Ways};
 use nimbra_core::calendar::{
     Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Service, Times,
     When, midnight,
@@ -139,6 +140,45 @@ impl Provider for Sample {
                 }
             }
             Ok(())
+        })
+    }
+
+    fn ways(&self, event: &Event) -> Result<Ways> {
+        self.change(|events| {
+            let kept = events.iter().find(|e| e.id == event.id).ok_or(Gone)?;
+            Ok(Ways {
+                moved: (!kept.guests.is_empty()).then_some(Stays::Guests),
+                copied: match kept {
+                    _ if !kept.guests.is_empty() => Some(Stays::Guests),
+                    _ if kept.series.is_some() => Some(Stays::Repeats),
+                    _ => kept.join.as_ref().map(|_| Stays::Video),
+                },
+            })
+        })
+    }
+
+    fn move_to(&self, event: &Event, calendar: &str) -> Result<Event> {
+        self.change(|events| {
+            anyhow::ensure!(events.iter().any(|e| e.id == event.id), Gone);
+            for kept in events {
+                let is_time = event.series.is_some() && kept.series == event.series;
+                if kept.id == event.id || is_time {
+                    kept.calendar = calendar.into();
+                }
+            }
+            Ok(Event {
+                calendar: calendar.into(),
+                ..event.clone()
+            })
+        })
+    }
+
+    fn copy(&self, event: &Event, calendar: &str, draft: &Draft) -> Result<Event> {
+        let made = self.create(calendar, draft)?;
+        self.change(|events| {
+            let copy = events.iter_mut().find(|e| e.id == made.id).ok_or(Gone)?;
+            copy.free = event.free;
+            Ok(copy.clone())
         })
     }
 }

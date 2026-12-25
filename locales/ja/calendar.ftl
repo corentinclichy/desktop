@@ -320,3 +320,24 @@ calendar-sample-launches = リリース
 calendar-sample-studio = スタジオ
 calendar-sample-personal = プライベート
 calendar-sample-holidays = 祝日
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = ゲストがいる予定は、今のカレンダーから移動できません。
+calendar-stays-repeats = 繰り返しの予定は、ほかのカレンダーに移動できません。
+calendar-stays-kind = この種類の予定は、今のカレンダーから移動できません。
+calendar-stays-files = ほかのカレンダーに移すと、添付ファイルが失われます。
+calendar-stays-color = ほかのカレンダーに移すと、色が失われます。
+calendar-stays-video = ほかのカレンダーに移すと、ビデオ通話が失われます。
+calendar-stays-notes = ほかのカレンダーに移すと、メモの書式が失われます。
+calendar-stays-details = ほかのカレンダーに移すと、一部の詳細が失われます。
+calendar-stays-saving = カレンダーは、予定が保存されると変更できます。
+calendar-stays-unknown = カレンダーは今は変更できません。
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = 繰り返しはすべて移動します。ほかの変更はこの回だけに反映されます。
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = 「{ $title }」は「{ $to }」に移動しましたが、ほかの変更は保存されませんでした。
+calendar-move-both = 「{ $title }」は「{ $from }」と「{ $to }」の両方にあります。「{ $from }」から削除できませんでした。
+calendar-move-maybe-both = 「{ $title }」は「{ $to }」にあります。「{ $from }」にも残っている可能性があるため、確認してください。
+calendar-move-unsure = 「{ $title }」が「{ $to }」に追加されたかどうか、返答がありませんでした。「{ $from }」からは何も削除されていません。

@@ -320,3 +320,24 @@ calendar-sample-launches = 產品上市
 calendar-sample-studio = 工作室
 calendar-sample-personal = 個人
 calendar-sample-holidays = 國定假日
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = 有受邀者的行程只能留在原行事曆中。
+calendar-stays-repeats = 重複行程無法移到其他行事曆。
+calendar-stays-kind = 這類行程只能留在原行事曆中。
+calendar-stays-files = 移到其他行事曆會遺失附件。
+calendar-stays-color = 移到其他行事曆會遺失顏色。
+calendar-stays-video = 移到其他行事曆會遺失視訊通話。
+calendar-stays-notes = 移到其他行事曆會遺失備註的格式。
+calendar-stays-details = 移到其他行事曆會遺失部分詳細資訊。
+calendar-stays-saving = 行程儲存後即可更改行事曆。
+calendar-stays-unknown = 目前無法更改行事曆。
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = 所有重複行程都會移動。其他更改只適用於這一次。
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = 「{ $title }」已移到「{ $to }」，但其他更改未儲存。
+calendar-move-both = 「{ $title }」現在同時在「{ $from }」和「{ $to }」中：無法從「{ $from }」中刪除。
+calendar-move-maybe-both = 「{ $title }」已在「{ $to }」中，但可能仍在「{ $from }」中。請檢查。
+calendar-move-unsure = 「{ $to }」沒有確認是否接受了「{ $title }」。「{ $from }」中未刪除任何內容。

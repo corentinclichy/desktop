@@ -331,3 +331,24 @@ calendar-sample-launches = Bevezetések
 calendar-sample-studio = Stúdió
 calendar-sample-personal = Személyes
 calendar-sample-holidays = Ünnepnapok
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = A meghívottakkal rendelkező esemény a naptárában marad.
+calendar-stays-repeats = Az ismétlődő esemény nem kerülhet át a többi naptárba.
+calendar-stays-kind = Az ilyen esemény a naptárában marad.
+calendar-stays-files = A mellékletei elvesznének a többi naptárban.
+calendar-stays-color = A színe elveszne a többi naptárban.
+calendar-stays-video = A videohívása elveszne a többi naptárban.
+calendar-stays-notes = A jegyzeteinek formázása elveszne a többi naptárban.
+calendar-stays-details = Néhány részlete elveszne a többi naptárban.
+calendar-stays-saving = A naptára az esemény mentése után módosítható.
+calendar-stays-unknown = A naptára most nem módosítható.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Minden ismétlődés átkerül. A többi módosítása csak erre vonatkozik.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = Átkerült ide: { $to }, de a többi módosítása nem lett mentve: { $title }.
+calendar-move-both = Most mindkét naptárban szerepel ({ $from } és { $to }), mert innen nem sikerült törölni: { $from }. Esemény: { $title }.
+calendar-move-maybe-both = Átkerült ide: { $to }, de lehet, hogy itt is megvan még: { $from }. Ellenőrizze: { $title }.
+calendar-move-unsure = Nem érkezett válasz arról, hogy bekerült-e ide: { $to }. Innen semmi sem lett törölve: { $from }. Esemény: { $title }.

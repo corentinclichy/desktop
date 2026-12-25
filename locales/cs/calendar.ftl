@@ -359,3 +359,24 @@ calendar-sample-launches = Premiéry
 calendar-sample-studio = Studio
 calendar-sample-personal = Osobní
 calendar-sample-holidays = Svátky
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Událost s účastníky zůstává ve svém kalendáři.
+calendar-stays-repeats = Opakovanou událost nelze přesunout do ostatních kalendářů.
+calendar-stays-kind = Tento druh události zůstává ve svém kalendáři.
+calendar-stays-files = V ostatních kalendářích by se ztratily její přílohy.
+calendar-stays-color = V ostatních kalendářích by se ztratila její barva.
+calendar-stays-video = V ostatních kalendářích by se ztratil její videohovor.
+calendar-stays-notes = V ostatních kalendářích by se ztratilo formátování poznámek.
+calendar-stays-details = V ostatních kalendářích by se ztratily některé podrobnosti.
+calendar-stays-saving = Kalendář půjde změnit, až se událost uloží.
+calendar-stays-unknown = Kalendář teď nejde změnit.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Přesunou se všechna opakování. Ostatní změny platí jen pro toto.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = Událost „{ $title }“ je teď v kalendáři { $to }, ale ostatní změny se neuložily.
+calendar-move-both = Událost „{ $title }“ je teď v kalendářích { $from } i { $to }: z kalendáře { $from } ji nešlo smazat.
+calendar-move-maybe-both = Událost „{ $title }“ je v kalendáři { $to }. Možná je pořád i v kalendáři { $from }: zkontroluj to.
+calendar-move-unsure = Kalendář { $to } nepotvrdil, jestli událost „{ $title }“ přijal. Z kalendáře { $from } se nic nesmazalo.
