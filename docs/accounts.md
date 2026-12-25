@@ -90,9 +90,9 @@ What each sign-in asks for:
 
 | Provider | Permission | For |
 | --- | --- | --- |
-| Google | `calendar.events`, `calendar.calendarlist.readonly`, `calendar.calendars` | Reading and changing events; the list of your calendars and their colors; adding and deleting whole calendars |
+| Google | `calendar.events`, `calendar.calendarlist.readonly`, `calendar.calendars`, `calendar.events.freebusy` | Reading and changing events; the list of your calendars and their colors; adding and deleting whole calendars; when your guests are busy, not what they do |
 | Microsoft | `Calendars.ReadWrite`, `offline_access`, `openid`, `email`, `profile` | The same; staying signed in; and your address there |
-| Zoho | `ZohoCalendar.calendar.READ`, `ZohoCalendar.calendar.CREATE`, `ZohoCalendar.calendar.DELETE`, `ZohoCalendar.event.ALL`, `AaaServer.profile.READ` | The same, and your address there |
+| Zoho | `ZohoCalendar.calendar.READ`, `ZohoCalendar.calendar.CREATE`, `ZohoCalendar.calendar.DELETE`, `ZohoCalendar.event.ALL`, `ZohoCalendar.freebusy.READ`, `AaaServer.profile.READ` | The same, and your address there |
 
 A Google or Zoho account connected before Nimbra could add and delete calendars has not allowed that yet. Everything else keeps working; the first time you add or delete a calendar there, Nimbra offers to sign in again to allow it. On Google's page you can also leave that box unticked.
 
