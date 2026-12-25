@@ -297,12 +297,12 @@ impl Nimbra {
         }
     }
 
-    /// A new event on its way to its provider: until it has an id there, nothing can be done
-    /// to it. Before it leaves, what is done to it goes with it. Nor to a time of a series
-    /// being changed, which can have another id and another place in it once that is done.
+    /// An event on its way to another calendar: until it has an id there, nothing can be done
+    /// to it. To a new one something can: it goes with it, or follows it. Nor to a time of a
+    /// series being changed, which can have another id and another place in it once that is done.
     pub(super) fn is_calendar_event_leaving(&self, event: &Event) -> bool {
         let outbox = &self.calendar.sync.outbox;
-        (changes::is_not_made_yet(event) && !outbox.holds_new(&event.id))
+        (changes::is_not_made_yet(event) && !outbox.takes_changes(&event.id))
             || outbox
                 .changes()
                 .any(|change| change.changes_series_of(event))
