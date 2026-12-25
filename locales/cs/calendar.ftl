@@ -339,6 +339,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Účet Zoho Mail nebo Zoho Workplace
 settings-calendar-space = Prostor každého účtu
 settings-calendar-space-detail = Jeho události se zobrazují v tomto prostoru. V ostatních jsou vidět jen jako „Obsazeno“.
+settings-calendar-notify = Upozorňovat na schůzky
+settings-calendar-notify-detail = V čase připomenutí události, jinak 10 minut před začátkem.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = klávesa stránky kalendáře

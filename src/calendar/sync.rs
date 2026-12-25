@@ -12,7 +12,9 @@ use nimbra_core::store::Store;
 
 use super::changes::{Change, merged};
 use super::outbox::{Entry, Outbox, Ready, Stage};
+use super::reminders::{self, Reminded};
 use super::*;
+use crate::integration::MeetingAction;
 
 /// How old what is on screen may get before it is read again, while it is looked at.
 const FRESH: Duration = Duration::from_secs(5 * 60);
@@ -97,6 +99,14 @@ pub struct Sync {
     /// Emails to the guests of an event that moves, until its provider has moved it.
     notes: Vec<(u64, Note)>,
     watching: bool,
+    /// The accounts that answered, or could not, since launch or since the computer woke:
+    /// before that, what is known of them may be of days ago.
+    heard: HashSet<String>,
+    reminded: Reminded,
+    /// When `reminded` was last saved.
+    reminded_saved: Option<Instant>,
+    /// A meeting's notification that was answered before its calendar was read.
+    note_answered: Option<(Instant, String, MeetingAction)>,
 }
 
 /// An email that goes once the event it is about has moved, and not if it does not.
@@ -152,6 +162,12 @@ pub struct Unsaved {
 const ASKED: &str = "asked";
 /// What was changed and not told when Nimbra quit, there too.
 const LEFT: &str = "left";
+/// Which meetings were told of, there too.
+const REMINDED: &str = "reminded";
+/// How often that is saved while there is nothing new in it.
+const REMINDED_SAVED: Duration = Duration::from_secs(5 * 60);
+/// How long an answer to a meeting's notification waits for its calendar.
+const NOTE_WAIT: Duration = Duration::from_secs(120);
 /// How long quitting still waits for the calendar once the mail has gone.
 const LAST_WORDS: Duration = Duration::from_secs(5);
 
@@ -394,6 +410,7 @@ impl Nimbra {
             }
         }
         self.rebuild_calendar_book();
+        self.follow_meeting_note(cx);
         cx.notify();
     }
 
@@ -403,7 +420,9 @@ impl Nimbra {
         let Before {
             mut asked,
             mut left,
+            reminded,
         } = before;
+        self.calendar.sync.reminded = reminded;
         if let Some(store) = self
             .calendar
             .sync
@@ -450,6 +469,7 @@ impl Nimbra {
             return;
         }
         let sync = &mut self.calendar.sync;
+        sync.heard.insert(id.clone());
         if let Some(provider) = provider {
             sync.providers.insert(id.clone(), provider);
         }
@@ -492,6 +512,7 @@ impl Nimbra {
         if let Some(months) = again {
             self.read_calendar_account(account, months, cx);
         }
+        self.follow_meeting_note(cx);
         cx.notify();
     }
 
@@ -548,7 +569,120 @@ impl Nimbra {
         }
     }
 
-    /// Moves the line of the time now, and reads again what got old.
+    /// The computer woke, or is back online: nobody is reminded of a meeting before what
+    /// changed meanwhile is read.
+    pub(in crate::app) fn catch_up_calendars(&mut self, cx: &mut Context<Self>) {
+        if self.calendar.is_connected() && !self.is_demo() {
+            self.calendar.sync.heard.clear();
+            self.reload_calendars(cx);
+        }
+    }
+
+    /// The notifications of the meetings that are near, and those not true anymore taken back,
+    /// once every account was heard of.
+    fn remind_of_meetings(&mut self) {
+        let round = self.meetings_to_tell();
+        for id in &round.withdraw {
+            crate::notify::withdraw_meeting(id);
+        }
+        let now = self.calendar.now();
+        for (id, event) in &round.show {
+            crate::notify::show_meeting(
+                id,
+                &grid::title_of(event),
+                &reminders::said(event, now),
+                self.settings.notify_sound,
+                event.join.is_some(),
+            );
+        }
+    }
+
+    pub(super) fn meetings_to_tell(&mut self) -> reminders::Round {
+        let now = self.calendar.now();
+        let calendar = &mut self.calendar;
+        let sync = &mut calendar.sync;
+        let mut accounts = calendar.prefs.accounts.iter();
+        if self.status == Status::Demo || !accounts.all(|a| sync.heard.contains(&a.id)) {
+            return reminders::Round::default();
+        }
+        let round = sync.reminded.round(&calendar.book, &calendar.prefs, now);
+        let is_old = |at: Instant| at.elapsed() >= REMINDED_SAVED;
+        if let Some(store) = &sync.store
+            && (!round.is_empty() || sync.reminded_saved.is_none_or(is_old))
+        {
+            store.save_soon(REMINDED, sync.reminded.clone());
+            sync.reminded_saved = Some(Instant::now());
+        }
+        round
+    }
+
+    /// A meeting's notification was clicked, or its Join.
+    pub(in crate::app) fn answer_meeting(
+        &mut self,
+        id: String,
+        action: MeetingAction,
+        cx: &mut Context<Self>,
+    ) {
+        self.calendar.sync.note_answered = Some((Instant::now(), id, action));
+        self.follow_meeting_note(cx);
+    }
+
+    /// Does what a notification was asked, once its meeting is known: it may have started
+    /// Nimbra. The link is the calendar's own, never one that came back with the click.
+    fn follow_meeting_note(&mut self, cx: &mut Context<Self>) {
+        let calendar = &mut self.calendar;
+        let Some((since, id, action)) = calendar.sync.note_answered.take() else {
+            return;
+        };
+        let now = calendar.now();
+        if let Some(event) = reminders::find(&calendar.book, &calendar.prefs, &id, now).cloned() {
+            return match (action, &event.join) {
+                (MeetingAction::Join, Some(link)) => cx.open_url(link),
+                (MeetingAction::Join, None) => {}
+                (MeetingAction::Open, _) => self.show_meeting(&event, cx),
+            };
+        }
+        let heard = &calendar.sync.heard;
+        let is_all_heard = calendar
+            .prefs
+            .accounts
+            .iter()
+            .all(|a| heard.contains(&a.id));
+        if !is_all_heard && since.elapsed() < NOTE_WAIT {
+            calendar.sync.note_answered = Some((since, id, action));
+        } else if is_all_heard {
+            self.tell_failure(t!("calendar-change-gone"));
+            cx.notify();
+        }
+    }
+
+    /// The card of a meeting on the calendar's page, on every Space at once if need be.
+    fn show_meeting(&mut self, event: &Event, cx: &mut Context<Self>) {
+        // A message being written is left alone, as by a mail's notification.
+        if self.compose.is_some() {
+            return;
+        }
+        self.put_away_form(cx);
+        self.open_calendar(cx);
+        self.calendar.close_over();
+        if !self.calendar_shows(event) {
+            self.calendar.together = true;
+        }
+        let (start, end) = (event.start.moment(), event.end.moment());
+        self.show_day(start.date_naive(), cx);
+        self.calendar.card = Some(EventKey::of(event));
+        self.reveal_on_page(start, end);
+    }
+
+    /// Settings › Calendar: a notification before each meeting.
+    pub(in crate::app) fn set_calendar_notifies(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.calendar.prefs.notifies = on;
+        self.save_calendar_prefs();
+        cx.notify();
+    }
+
+    /// Moves the line of the time now, reads again what got old, and tells of the meetings
+    /// that are near.
     fn watch_calendars(&mut self, cx: &mut Context<Self>) {
         if std::mem::replace(&mut self.calendar.sync.watching, true) {
             return;
@@ -559,6 +693,7 @@ impl Nimbra {
                 let going = this.update(cx, |this, cx| {
                     let looked_at = this.calendar.open || this.is_day_panel_shown();
                     this.read_calendars_older(if looked_at { FRESH } else { BEHIND }, cx);
+                    this.remind_of_meetings();
                     if looked_at {
                         cx.notify();
                     }
@@ -1011,6 +1146,7 @@ impl Nimbra {
         sync.providers.remove(id);
         sync.trouble.remove(id);
         sync.again.remove(id);
+        sync.heard.remove(id);
         sync.read_at.retain(|(account, _), _| account != id);
         self.forget_parting_calendars(cx);
         self.rebuild_calendar_book();
@@ -1142,6 +1278,7 @@ impl MailEnd {
 struct Before {
     asked: Vec<Asked>,
     left: Vec<Left>,
+    reminded: Reminded,
 }
 
 /// A change that was not told, to say so at the next launch.
@@ -1165,6 +1302,7 @@ impl Before {
         Before {
             asked: store.load(ASKED).unwrap_or_default(),
             left: store.load(LEFT).unwrap_or_default(),
+            reminded: store.load(REMINDED).unwrap_or_default(),
         }
     }
 }

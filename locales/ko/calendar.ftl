@@ -300,6 +300,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail 또는 Zoho Workplace 계정
 settings-calendar-space = 각 계정의 스페이스
 settings-calendar-space-detail = 일정은 해당 스페이스에 표시됩니다. 다른 스페이스에서는 ‘바쁨’으로만 표시됩니다.
+settings-calendar-notify = 회의 전에 알림 받기
+settings-calendar-notify-detail = 일정에 설정된 알림 시간에, 없으면 시작 10분 전에 알립니다.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 캘린더 페이지

@@ -3150,6 +3150,17 @@ fn a_calendar_account_goes_to_another_space_from_settings() {
 }
 
 #[test]
+fn the_notifications_before_meetings_are_turned_off_from_settings() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx, settings) = calendar_page(&mut app);
+    for on in [true, false] {
+        assert_eq!(nimbra.read_with(cx, |n, _| n.calendar_prefs().notifies), on);
+        press(settings, cx, "calendar-notify", "enter");
+    }
+    assert!(nimbra.read_with(cx, |n, _| n.calendar_prefs().notifies));
+}
+
+#[test]
 fn the_sample_connects_no_calendar_and_says_so() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx, settings) = calendar_page(&mut app);

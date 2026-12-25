@@ -311,6 +311,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail- tai Zoho Workplace -tili
 settings-calendar-space = Kunkin tilin tila
 settings-calendar-space-detail = Tilin tapahtumat näkyvät siinä. Muissa tiloissa niistä näkyy vain ”Varattu”.
+settings-calendar-notify = Ilmoita ennen kokouksia
+settings-calendar-notify-detail = Tapahtuman oman muistutuksen aikaan tai 10 minuuttia ennen alkua.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = kalenterisivun näppäin

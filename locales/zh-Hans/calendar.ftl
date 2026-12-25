@@ -300,6 +300,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail 或 Zoho Workplace 账户
 settings-calendar-space = 每个账户所属的空间
 settings-calendar-space-detail = 其日程会显示在该空间中。在其他空间中只显示为“忙碌”。
+settings-calendar-notify = 会议前通知我
+settings-calendar-notify-detail = 在日程自带的提醒时间通知；如果没有，则在开始前 10 分钟通知。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 日历页面操作

@@ -2027,3 +2027,65 @@ fn an_invitations_answers_stay_on_one_line_beside_the_day() {
     // The keys give way, not the line.
     assert!(beside[0] < alone[0], "{beside:?} {alone:?}");
 }
+
+#[test]
+fn a_meetings_notification_opens_its_card_or_its_call() {
+    use crate::app::app_tests::signed_in;
+    use crate::integration::{Event as Told, MeetingAction};
+    use nimbra_core::testing::Fake;
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+    nimbra.update(cx, |n, cx| {
+        n.connect_sample_calendars(sample::accounts(), cx)
+    });
+    wait(cx, Duration::from_secs(1));
+    // Nobody opened the calendar, and its meetings are known.
+    let tell = |cx: &mut Cx| {
+        let round = nimbra.update(cx, |n, _| n.meetings_to_tell());
+        let told = round.show.into_iter().map(|(id, event)| (id, event.title));
+        told.collect::<Vec<_>>()
+    };
+    assert!(tell(cx).is_empty());
+    at_time(&nimbra, cx, 10, 50);
+    let told = tell(cx);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].1, "Q4 launch review");
+    assert!(tell(cx).is_empty());
+    let answer = |cx: &mut Cx, id: &str, action| {
+        let id = id.to_string();
+        nimbra.update(cx, |n, cx| {
+            n.on_system_event(Told::Meeting { id, action }, cx)
+        });
+        cx.run_until_parked();
+    };
+    answer(cx, &told[0].0, MeetingAction::Join);
+    let link = nimbra.read_with(cx, |n, _| event(n, ("mira", "launch")).unwrap().join);
+    assert_eq!(cx.opened_url(), link);
+    assert!(!nimbra.read_with(cx, |n, _| n.on_calendar()));
+    // From another day of the calendar too.
+    for days in [0, 7] {
+        nimbra.update(cx, |n, cx| {
+            let day = days_away(n.calendar.today(), days);
+            n.show_day(day, cx)
+        });
+        answer(cx, &told[0].0, MeetingAction::Open);
+        nimbra.read_with(cx, |n, _| {
+            assert!(n.on_calendar());
+            assert_eq!(n.open_event().unwrap().title, "Q4 launch review");
+        });
+    }
+    // One that is gone says so.
+    answer(cx, &"0".repeat(32), MeetingAction::Open);
+    let said = nimbra.read_with(cx, |n, _| n.notice.clone());
+    assert_eq!(said, Some(t!("calendar-change-gone")));
+    // After sleep, nothing is told before the calendars are read again.
+    at_time(&nimbra, cx, 12, 50);
+    nimbra.update(cx, |n, cx| {
+        n.catch_up_calendars(cx);
+        assert!(n.meetings_to_tell().show.is_empty());
+    });
+    wait(cx, Duration::from_secs(1));
+    let told = tell(cx);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].1, "Lunch with Ana");
+}

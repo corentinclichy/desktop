@@ -311,6 +311,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail- vagy Zoho Workplace-fiók
 settings-calendar-space = Az egyes fiókok tere
 settings-calendar-space-detail = A fiók eseményei ebben a térben látszanak. A többi térben csak „Foglalt” jelzéssel jelennek meg.
+settings-calendar-notify = Értesítés a megbeszélések előtt
+settings-calendar-notify-detail = Az esemény saját emlékeztetőjekor, ennek hiányában 10 perccel a kezdés előtt.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = a naptároldal billentyűje

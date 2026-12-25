@@ -311,6 +311,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Një llogari Zoho Mail ose Zoho Workplace
 settings-calendar-space = Hapësira e çdo llogarie
 settings-calendar-space-detail = Ngjarjet e saj shfaqen atje. Në hapësirat e tjera shfaqen vetëm si “I zënë”.
+settings-calendar-notify = Më njofto para takimeve
+settings-calendar-notify-detail = Në kohën e kujtesës së ngjarjes, përndryshe 10 minuta para fillimit.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = një tast i faqes së kalendarit

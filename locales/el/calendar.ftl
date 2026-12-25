@@ -312,6 +312,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Λογαριασμός Zoho Mail ή Zoho Workplace
 settings-calendar-space = Χώρος κάθε λογαριασμού
 settings-calendar-space-detail = Τα συμβάντα του εμφανίζονται εκεί. Στους άλλους χώρους εμφανίζονται μόνο ως «Δεσμευμένο».
+settings-calendar-notify = Ειδοποίηση για τις συναντήσεις
+settings-calendar-notify-detail = Την ώρα της υπενθύμισης του συμβάντος, αλλιώς 10 λεπτά πριν από την έναρξη.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = πλήκτρο της σελίδας του ημερολογίου

@@ -327,6 +327,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Un cont Zoho Mail sau Zoho Workplace
 settings-calendar-space = Spațiul fiecărui cont
 settings-calendar-space-detail = Evenimentele lui apar acolo. În celelalte spații apar doar ca „Ocupat”.
+settings-calendar-notify = Anunță-mă înainte de întâlniri
+settings-calendar-notify-detail = La ora mementoului evenimentului sau, dacă nu are, cu 10 minute înainte de început.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = rezervat pentru pagina calendarului

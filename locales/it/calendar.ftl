@@ -315,6 +315,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Un account Zoho Mail o Zoho Workplace
 settings-calendar-space = Spazio di ogni account
 settings-calendar-space-detail = I suoi eventi appaiono lì. Negli altri spazi risultano solo come «Occupato».
+settings-calendar-notify = Avvisami prima delle riunioni
+settings-calendar-notify-detail = All’ora del promemoria dell’evento, altrimenti 10 minuti prima dell’inizio.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = un tasto della pagina del calendario

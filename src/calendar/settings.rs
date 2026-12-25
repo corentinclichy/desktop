@@ -1,5 +1,5 @@
 //! Settings › Calendar: the accounts connected (`connect.rs`), one to connect at each
-//! provider, and with Spaces the one each account is in.
+//! provider, the notification before each meeting, and with Spaces the one each account is in.
 
 use gpui::Role;
 use nimbra_core::calendar::{Account, Service};
@@ -107,10 +107,48 @@ impl SettingsWindow {
             ),
             rows,
         ));
+        if !accounts.is_empty() {
+            let row = self.calendar_notify_row(t, cx);
+            page.push(group(t, None, vec![row]));
+        }
         if self.owner.read(cx).settings.spaces_on() && !accounts.is_empty() {
             page.push(self.calendar_spaces_group(t, &accounts, cx));
         }
         page
+    }
+
+    fn calendar_notify_row(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let setting = setting!(
+            Calendar,
+            "calendar-notify",
+            "settings-calendar-notify",
+            "settings-calendar-notify-detail",
+            keywords = ["notifications", "reminder", "alerts", "meeting", "join"],
+            available = |n| !n.calendar_prefs().accounts.is_empty(),
+        );
+        let on = self.owner.read(cx).calendar_prefs().notifies;
+        // The system can block alerts even when this is on.
+        let detail = if on && crate::notify::is_blocked() {
+            t!("settings-notifications-blocked")
+        } else {
+            setting.detail()
+        };
+        row(
+            t,
+            &setting.label(),
+            &detail,
+            switch(t, setting.id, on)
+                .described(detail.clone())
+                .stop(self.stops.get(setting.id, cx).round(10.5), t)
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.owner.update(cx, |n, cx| {
+                        let on = n.calendar_prefs().notifies;
+                        n.set_calendar_notifies(!on, cx)
+                    });
+                    crate::notify::refresh_settings();
+                    cx.notify();
+                })),
+        )
     }
 
     fn calendar_account_row(

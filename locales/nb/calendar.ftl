@@ -311,6 +311,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = En konto fra Zoho Mail eller Zoho Workplace
 settings-calendar-space = Område for hver konto
 settings-calendar-space-detail = Hendelsene vises der. I de andre områdene vises de bare som «Opptatt».
+settings-calendar-notify = Varsle meg før møter
+settings-calendar-notify-detail = På tidspunktet for hendelsens egen påminnelse, ellers 10 minutter før start.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = en tast på kalendersiden

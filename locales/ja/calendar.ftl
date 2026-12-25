@@ -300,6 +300,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho MailまたはZoho Workplaceのアカウント
 settings-calendar-space = 各アカウントのスペース
 settings-calendar-space-detail = 予定はそのスペースに表示されます。ほかのスペースでは「予定あり」とだけ表示されます。
+settings-calendar-notify = 会議の前に通知
+settings-calendar-notify-detail = 予定に設定された通知の時刻、なければ開始の10分前に通知します。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = カレンダー画面のキー操作

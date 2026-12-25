@@ -21,7 +21,7 @@ impl Span {
     pub const ALL: [Span; 3] = [Span::Day, Span::Week, Span::Month];
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CalendarPrefs {
     #[serde(deserialize_with = "understood")]
@@ -33,6 +33,20 @@ pub struct CalendarPrefs {
     /// `key_of`. One that is not here is shown as it is at its provider.
     pub shown: BTreeMap<String, BTreeMap<String, bool>>,
     pub span: Span,
+    /// A notification before each meeting (`reminders`).
+    pub notifies: bool,
+}
+
+impl Default for CalendarPrefs {
+    fn default() -> Self {
+        CalendarPrefs {
+            accounts: Vec::new(),
+            spaces: BTreeMap::new(),
+            shown: BTreeMap::new(),
+            span: Span::default(),
+            notifies: true,
+        }
+    }
 }
 
 /// The accounts this version understands: one it does not is left out, and the others stay.
@@ -92,6 +106,7 @@ impl CalendarPrefs {
     pub fn restored_over(self, here: &CalendarPrefs) -> CalendarPrefs {
         let mut restored = CalendarPrefs {
             span: self.span,
+            notifies: self.notifies,
             ..here.clone()
         };
         let mut ids = BTreeMap::new();
@@ -267,6 +282,9 @@ mod tests {
     fn a_file_that_is_not_understood_is_no_preferences() {
         assert_eq!(parse(b"not json"), CalendarPrefs::default());
         assert_eq!(parse(br#"{"span":"month"}"#).span, Span::Month);
+        // Saved before there were notifications: they are on.
+        assert!(parse(br#"{"span":"month"}"#).notifies);
+        assert!(!parse(br#"{"notifies":false}"#).notifies);
         let mut prefs = CalendarPrefs::default();
         prefs.connect(account("a", "mira@example.com"));
         assert_eq!(parse(&serde_json::to_vec(&prefs).unwrap()), prefs);

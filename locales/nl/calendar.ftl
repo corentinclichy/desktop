@@ -311,6 +311,8 @@ settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Een account van Zoho Mail of Zoho Workplace
 settings-calendar-space = Ruimte van elk account
 settings-calendar-space-detail = De afspraken ervan zie je daar. In de andere ruimtes zie je ze alleen als “Bezet”.
+settings-calendar-notify = Melding vóór vergaderingen
+settings-calendar-notify-detail = Op het moment van de herinnering van de afspraak, anders 10 minuten voor het begin.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = een toets van de agendapagina
