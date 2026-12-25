@@ -1436,7 +1436,9 @@ impl Nimbra {
             .compose
             .as_ref()
             .filter(|_| self.compose_host.is_none() && !self.compose_docked())
-            .and_then(|c| c.position.map(|(x, y)| (x, y, c.size.0, c.size.1)));
+            .and_then(|c| c.position.map(|(x, y)| (x, y, c.size.0, c.size.1)))
+            // Or the card of an event, from the day beside the mail.
+            .or_else(|| self.card_over_mail());
         let cover = match floating {
             Some(card) => Some(crate::mail_views::Cover::Hole(card)),
             None => self
@@ -2644,6 +2646,7 @@ impl Nimbra {
                                     k.to_string().into(),
                                 ),
                                 label.into(),
+                                None,
                                 range.clone(),
                                 layout.clone(),
                                 std::rc::Rc::new(move |window, cx| {

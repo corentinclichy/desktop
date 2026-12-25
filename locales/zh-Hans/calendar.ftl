@@ -202,6 +202,7 @@ calendar-put-at = 改到这个时间：{ $time }
 calendar-place = 地点或链接
 calendar-add-video = 添加视频会议链接
 calendar-notes = 备注
+calendar-notes-whole = 显示全部备注
 calendar-repeat = 重复
 calendar-repeat-never = 不重复
 calendar-repeat-daily = 每天

@@ -214,6 +214,8 @@ calendar-put-at = Put it on { $time }
 calendar-place = Place or link
 calendar-add-video = Add a video link
 calendar-notes = Notes
+# On an event’s card, under the start of long notes: shows the rest of them.
+calendar-notes-whole = Show all notes
 calendar-repeat = Repeat
 calendar-repeat-never = Does not repeat
 calendar-repeat-daily = Every day

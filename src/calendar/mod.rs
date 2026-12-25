@@ -12,6 +12,7 @@
 //!   they can no longer be undone (`outbox`).
 //! - `colors`: the colours the user picks, for a calendar or an event.
 //! - `elsewhere`: an event put on another calendar from its form.
+//! - `links`: the web links in an event's place and notes, on its card.
 //! - `manage`: whole calendars, added to an account or deleted from it.
 //! - `names`: the names the user gives, and each provider's logo.
 //! - `reminders`: the notification before each meeting.
@@ -38,6 +39,7 @@ mod grid;
 mod invitation;
 mod keys;
 mod layout;
+mod links;
 mod manage;
 mod names;
 mod optional;
@@ -61,13 +63,15 @@ mod together;
 mod zones;
 
 #[cfg(test)]
+mod links_tests;
+#[cfg(test)]
 mod manage_tests;
 #[cfg(test)]
 mod names_tests;
 #[cfg(test)]
 mod tests;
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -111,6 +115,9 @@ pub(super) struct CalendarState {
     sync: sync::Sync,
     /// The event whose card is open.
     card: Option<EventKey>,
+    on_card: RefCell<links::OnCard>,
+    /// Its links, for the keyboard.
+    card_stops: super::reader_keys::Scope,
     /// The card asks before it deletes its event: which times, or that its guests are told.
     deleting: bool,
     /// The colours open on the card.
@@ -182,6 +189,8 @@ impl CalendarState {
             agendas: BTreeMap::new(),
             sync: sync::Sync::default(),
             card: None,
+            on_card: RefCell::default(),
+            card_stops: Default::default(),
             deleting: false,
             coloring: None,
             zone_picking: None,
@@ -240,6 +249,7 @@ impl CalendarState {
     /// user drops those (`drop_plan`).
     fn close_over(&mut self) {
         self.card = None;
+        self.on_card.take();
         self.deleting = false;
         self.coloring = None;
         self.zone_picking = None;

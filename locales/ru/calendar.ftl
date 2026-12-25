@@ -229,6 +229,7 @@ calendar-put-at = Поставить на это время: { $time }
 calendar-place = Место или ссылка
 calendar-add-video = Добавить ссылку на видеозвонок
 calendar-notes = Заметки
+calendar-notes-whole = Показать заметки полностью
 calendar-repeat = Повтор
 calendar-repeat-never = Не повторяется
 calendar-repeat-daily = Каждый день

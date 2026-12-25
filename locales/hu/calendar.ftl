@@ -210,6 +210,7 @@ calendar-put-at = Áthelyezés erre az időpontra: { $time }
 calendar-place = Hely vagy hivatkozás
 calendar-add-video = Videóhivatkozás hozzáadása
 calendar-notes = Jegyzetek
+calendar-notes-whole = Teljes jegyzet megjelenítése
 calendar-repeat = Ismétlődés
 calendar-repeat-never = Nem ismétlődik
 calendar-repeat-daily = Minden nap

@@ -214,6 +214,7 @@ calendar-put-at = Vendose në këtë orë: { $time }
 calendar-place = Vendi ose lidhja
 calendar-add-video = Shto një lidhje video
 calendar-notes = Shënime
+calendar-notes-whole = Shfaq të gjitha shënimet
 calendar-repeat = Përsëritja
 calendar-repeat-never = Nuk përsëritet
 calendar-repeat-daily = Çdo ditë

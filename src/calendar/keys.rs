@@ -356,7 +356,13 @@ impl Nimbra {
             }
         }))
         .on_action(cx.listener(|this, _: &EverySpace, _, cx| this.filter_calendar(None, cx)))
-        .on_action(cx.listener(|this, _: &ToTheSidebar, _, cx| this.focus_sidebar(cx)))
+        .on_action(cx.listener(|this, _: &ToTheSidebar, window, cx| {
+            if this.enter_card_links(window, cx) {
+                cx.notify();
+            } else {
+                this.focus_sidebar(cx)
+            }
+        }))
         .on_action(cx.listener(|this, _: &ToThePage, _, cx| this.leave_sidebar(cx)))
         .on_action(cx.listener(|this, _: &CalendarFold, _, cx| this.fold_at_cursor(cx)))
         .on_action(cx.listener(|this, _: &CalendarUnfold, _, cx| this.unfold_at_cursor(cx)))

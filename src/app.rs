@@ -5910,10 +5910,11 @@ impl Nimbra {
         self.bring_plan_along();
         if self._stop_lost.is_none() {
             self._stop_lost = Some(cx.on_focus_lost(window, |this, window, cx| {
-                if window
-                    .focused(cx)
-                    .is_some_and(|f| this.reader_stops.owns(&f) || this.owns_note_field(&f, cx))
-                {
+                if window.focused(cx).is_some_and(|f| {
+                    this.reader_stops.owns(&f)
+                        || this.owns_note_field(&f, cx)
+                        || this.is_card_link(&f)
+                }) {
                     window.focus(&this.focus, cx);
                 }
             }));
@@ -6318,7 +6319,9 @@ impl Nimbra {
             // The reading pane is drawn again for its ring (it is a cached view).
             .on_action(
                 cx.listener(|this, _: &reader_keys::IntoReader, window, cx| {
-                    if this.reader_stops.enter(true, window, cx) {
+                    if this.enter_card_links(window, cx) {
+                        cx.notify();
+                    } else if this.reader_stops.enter(true, window, cx) {
                         this.notify_reader(cx);
                     }
                 }),
@@ -6331,12 +6334,18 @@ impl Nimbra {
                 }),
             )
             .on_action(cx.listener(|this, _: &reader_keys::StopNext, window, cx| {
+                if this.step_card_links(true, window, cx) {
+                    return;
+                }
                 if !this.reader_stops.step(true, window, cx) {
                     window.focus(&this.focus, cx);
                 }
                 this.notify_reader(cx);
             }))
             .on_action(cx.listener(|this, _: &reader_keys::StopPrev, window, cx| {
+                if this.step_card_links(false, window, cx) {
+                    return;
+                }
                 if !this.reader_stops.step(false, window, cx) {
                     window.focus(&this.focus, cx);
                 }

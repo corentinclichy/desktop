@@ -232,6 +232,7 @@ calendar-put-at = Ustaw na ten termin: { $time }
 calendar-place = Miejsce lub link
 calendar-add-video = Dodaj link do wideorozmowy
 calendar-notes = Notatki
+calendar-notes-whole = Pokaż całe notatki
 calendar-repeat = Powtarzanie
 calendar-repeat-never = Nie powtarza się
 calendar-repeat-daily = Codziennie

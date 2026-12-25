@@ -97,20 +97,13 @@ impl Nimbra {
             .child(content)
     }
 
-    /// Puts `content` beside the event it is a child of, whole in the window.
-    fn beside(
-        &self,
-        t: &Theme,
-        (place, column): (Where, usize),
-        width: f32,
-        content: impl IntoElement,
-    ) -> AnyElement {
+    /// Puts `sheet` beside the event it is a child of, whole in the window.
+    fn beside(&self, (place, column): (Where, usize), sheet: impl IntoElement) -> AnyElement {
         let columns = match place {
             Where::Panel => 1,
             Where::Page => self.calendar.days().len().min(7),
         };
         let side = side_of(place, column, columns);
-        let sheet = self.sheet_over(t, width, content);
         let (anchor, away) = match side {
             Side::Right => (gpui::Anchor::TopLeft, GAP),
             Side::Left => (gpui::Anchor::TopRight, -GAP),
@@ -147,8 +140,15 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let event = self.open_event().filter(|event| key.is(event))?;
+        let scroll = {
+            let mut card = self.calendar.on_card.borrow_mut();
+            card.show(key);
+            card.scroll.clone()
+        };
+        self.calendar.card_stops.begin(&format!("{key:?}"), &scroll);
         let card = self.event_details(t, event, cx);
-        Some(self.beside(t, (place, column), WIDTH, card))
+        let sheet = self.sheet_over(t, WIDTH, card).track_scroll(&scroll);
+        Some(self.beside((place, column), self.noting_place(sheet).relative()))
     }
 
     /// The side of the week the form of an event with guests is on. `None` where it opens
@@ -205,7 +205,7 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let form = self.event_form(t, cx);
-        self.beside(t, (Where::Page, column), WIDE, form)
+        self.beside((Where::Page, column), self.sheet_over(t, WIDE, form))
     }
 
     /// Opens an event's card, or puts it away.
@@ -804,7 +804,6 @@ impl Nimbra {
             let time = when::local(to, when::WEEKDAY_TIME);
             words(t!("calendar-asked-to-move", time = time).to_string())
         });
-        let notes = plain_notes(&event.notes);
         let waiting = event.answer == Some(Answer::Waiting);
         let body = div()
             .flex()
@@ -822,9 +821,12 @@ impl Nimbra {
             .children(of_calendar.map(|content| fact("calendar", content)))
             .children(asked.map(|content| fact("clock", content)))
             .when(!event.place.is_empty(), |d| {
-                d.child(fact("map-pin", words(event.place.clone())))
+                d.child(fact("map-pin", self.card_place(t, &event.place, cx)))
             })
-            .children((!notes.is_empty()).then(|| fact("pencil", words(notes))))
+            .children(
+                self.card_notes(t, &event.notes, cx)
+                    .map(|notes| fact("pencil", notes)),
+            )
             .children(
                 event
                     .reminder
@@ -1063,36 +1065,6 @@ fn reminder_said(minutes: u32) -> String {
     .to_string()
 }
 
-/// An event's notes as plain text, shortened: providers keep them as HTML.
-pub fn plain_notes(notes: &str) -> String {
-    const LONGEST: usize = 400;
-    let notes = notes.replace("<br>", "\n").replace("</p>", "\n");
-    let mut text = String::new();
-    let mut in_tag = false;
-    let mut chars = notes.chars().peekable();
-    while let Some(ch) = chars.next() {
-        let opens = |next: &char| next.is_ascii_alphabetic() || matches!(next, '/' | '!');
-        match ch {
-            '<' if chars.peek().is_some_and(opens) => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            _ if !in_tag => text.push(ch),
-            _ => {}
-        }
-    }
-    let text = text
-        .replace("&nbsp;", " ")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&");
-    let text = text.trim();
-    match text.char_indices().nth(LONGEST) {
-        Some((cut, _)) => format!("{}…", text[..cut].trim_end()),
-        None => text.to_string(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1118,15 +1090,5 @@ mod tests {
         let days = |gutter| apart(2, 7, 880., gutter);
         assert_eq!(days(GUTTER), Some(Apart::Right));
         assert_eq!(days(GUTTER + super::super::zones::WIDTH), None);
-    }
-
-    #[test]
-    fn notes_read_as_text() {
-        assert_eq!(
-            plain_notes("<p>Bring <b>two</b> ideas &amp; a pen</p><br>"),
-            "Bring two ideas & a pen"
-        );
-        assert_eq!(plain_notes("5 < 6"), "5 < 6");
-        assert!(plain_notes(&"é".repeat(500)).ends_with('…'));
     }
 }

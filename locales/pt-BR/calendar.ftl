@@ -214,6 +214,7 @@ calendar-put-at = Colocar neste horário: { $time }
 calendar-place = Local ou link
 calendar-add-video = Adicionar um link de vídeo
 calendar-notes = Notas
+calendar-notes-whole = Mostrar todas as notas
 calendar-repeat = Repetir
 calendar-repeat-never = Não se repete
 calendar-repeat-daily = Todos os dias

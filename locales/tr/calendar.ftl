@@ -209,6 +209,7 @@ calendar-put-at = Bu saate al: { $time }
 calendar-place = Yer veya bağlantı
 calendar-add-video = Görüntülü görüşme bağlantısı ekle
 calendar-notes = Notlar
+calendar-notes-whole = Notların tümünü göster
 calendar-repeat = Tekrar
 calendar-repeat-never = Tekrarlanmaz
 calendar-repeat-daily = Her gün

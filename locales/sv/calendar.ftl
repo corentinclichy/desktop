@@ -214,6 +214,7 @@ calendar-put-at = Lägg på den här tiden: { $time }
 calendar-place = Plats eller länk
 calendar-add-video = Lägg till en videolänk
 calendar-notes = Anteckningar
+calendar-notes-whole = Visa alla anteckningar
 calendar-repeat = Upprepa
 calendar-repeat-never = Upprepas inte
 calendar-repeat-daily = Varje dag
