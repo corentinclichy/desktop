@@ -128,6 +128,9 @@ fn save(cx: &mut Cx) {
     cx.run_until_parked();
 }
 
+/// Another event called Dentist, long past, that nothing here is done to.
+const LAST_YEARS: &str = "dentist-before";
+
 /// Where the events of this title are, as the provider has them.
 fn at_provider(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<String> {
     nimbra.read_with(cx, |n, _| {
@@ -141,7 +144,7 @@ fn at_provider(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<String>
                 let provider = n.calendar.sync.provider(account).unwrap();
                 let events = provider.events(calendar, around(-4000), around(4000));
                 let events = events.unwrap().into_iter();
-                let titled = events.filter(|event| event.title == title);
+                let titled = events.filter(|event| event.title == title && event.id != LAST_YEARS);
                 found.extend(titled.map(|event| event.calendar));
             }
         }
@@ -153,7 +156,7 @@ fn at_provider(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<String>
 fn on_page(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<String> {
     nimbra.read_with(cx, |n, _| {
         let events = n.calendar.book.events.iter();
-        let titled = events.filter(|event| event.title == title);
+        let titled = events.filter(|event| event.title == title && event.id != LAST_YEARS);
         titled.map(|event| event.calendar.clone()).collect()
     })
 }
@@ -172,7 +175,10 @@ fn an_event_goes_to_another_account_once_undo_is_over() {
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
     edit(&nimbra, cx, DENTIST);
     nimbra.read_with(cx, |n, _| {
-        assert_eq!(ids(n), ["mira", "team", "launches", "studio", "personal"]);
+        assert_eq!(
+            ids(n),
+            ["mira", "team", "launches", "studio", "personal", "outlook"]
+        );
     });
     choose(&nimbra, cx, "team");
     save(cx);

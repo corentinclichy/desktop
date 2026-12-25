@@ -338,13 +338,18 @@ fn calendars() -> Vec<Calendar> {
             0x8b7cff,
             true,
         ),
-        calendar(
-            OUTLOOK,
-            "birthdays",
-            t!("calendar-sample-birthdays").to_string(),
-            0x3aa0c9,
-            false,
-        ),
+        // Outlook writes it from the contacts.
+        Calendar {
+            writable: false,
+            deletable: false,
+            ..calendar(
+                OUTLOOK,
+                "birthdays",
+                t!("calendar-sample-birthdays").to_string(),
+                0x3aa0c9,
+                false,
+            )
+        },
     ]
 }
 
