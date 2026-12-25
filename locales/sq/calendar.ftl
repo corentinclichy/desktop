@@ -160,6 +160,138 @@ calendar-repeat-weekdays = Çdo ditë pune
 calendar-repeat-weekly = Çdo javë
 calendar-repeat-monthly = Çdo muaj
 calendar-repeat-yearly = Çdo vit
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Personalizo…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Çdo
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] ditë
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] javë
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] muaj
+       *[other] muaj
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] vit
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] të hënën
+        [1] të martën
+        [2] të mërkurën
+        [3] të enjten
+        [4] të premten
+        [5] të shtunën
+       *[6] të dielën
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] ditën e fundit
+       *[other] më { $date }
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] e parë
+                [2] e dytë
+                [3] e tretë
+                [4] e katërt
+               *[5] e fundit
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] të hënën { $weeks }
+        [1] të martën { $weeks }
+        [2] të mërkurën { $weeks }
+        [3] të enjten { $weeks }
+        [4] të premten { $weeks }
+        [5] të shtunën { $weeks }
+       *[6] të dielën { $weeks }
+    }
+# Every year, on this date.
+calendar-repeat-year-date = më { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] në janar
+        [2] në shkurt
+        [3] në mars
+        [4] në prill
+        [5] në maj
+        [6] në qershor
+        [7] në korrik
+        [8] në gusht
+        [9] në shtator
+        [10] në tetor
+        [11] në nëntor
+       *[12] në dhjetor
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } dhe { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }, { $n } herë
+calendar-repeat-until = { $repeat }, deri më { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Datat
+calendar-repeat-by-weekday = Ditët e javës
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] e fundit
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = fundit
+calendar-repeat-last-a11y = Dita e fundit e muajit
+# When it ends.
+calendar-repeat-end = Mbaron
+calendar-repeat-end-never = Kurrë
+calendar-repeat-end-date = Në një datë
+calendar-repeat-end-times = Pas një numri herësh
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] herë
+    }
+# The days it will be on.
+calendar-repeat-next = Herët e ardhshme: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } pranon vetëm një ditë në muaj.
+calendar-repeat-one-day-choose = { $service } pranon vetëm një ditë në muaj. Mbani një ose zgjidhni një kalendar tjetër.
+calendar-repeat-no-last-day = { $service } nuk mund të përsërisë ditën e fundit të muajit. Zgjidhni një datë ose një kalendar tjetër.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Muajt pa datën { $n } kapërcehen.
+calendar-repeat-falls-back = Në muajt më të shkurtër do të jetë dita e fundit.
+calendar-repeat-number-a11y = Largësia mes dy herëve
+calendar-repeat-times-a11y = Numri i herëve
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Kujtesë
 calendar-edit-reminder = Ndrysho kujtesën

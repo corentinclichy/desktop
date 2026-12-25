@@ -161,6 +161,153 @@ calendar-repeat-weekdays = Κάθε εργάσιμη ημέρα
 calendar-repeat-weekly = Κάθε εβδομάδα
 calendar-repeat-monthly = Κάθε μήνα
 calendar-repeat-yearly = Κάθε χρόνο
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Προσαρμογή…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Κάθε
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] ημέρα
+       *[other] ημέρες
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] εβδομάδα
+       *[other] εβδομάδες
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] μήνα
+       *[other] μήνες
+    }
+calendar-repeat-unit-years =
+    { $n ->
+        [one] χρόνο
+       *[other] χρόνια
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] τη Δευτέρα
+        [1] την Τρίτη
+        [2] την Τετάρτη
+        [3] την Πέμπτη
+        [4] την Παρασκευή
+        [5] το Σάββατο
+       *[6] την Κυριακή
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] την τελευταία ημέρα
+       *[other] την { $date }η
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+        [5] { $week ->
+                [1] το πρώτο
+                [2] το δεύτερο
+                [3] το τρίτο
+                [4] το τέταρτο
+               *[5] το τελευταίο
+            }
+       *[other] { $week ->
+                [1] την πρώτη
+                [2] τη δεύτερη
+                [3] την τρίτη
+                [4] την τέταρτη
+               *[5] την τελευταία
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } Δευτέρα
+        [1] { $weeks } Τρίτη
+        [2] { $weeks } Τετάρτη
+        [3] { $weeks } Πέμπτη
+        [4] { $weeks } Παρασκευή
+        [5] { $weeks } Σάββατο
+       *[6] { $weeks } Κυριακή
+    }
+# Every year, on this date.
+calendar-repeat-year-date = στις { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] του Ιανουαρίου
+        [2] του Φεβρουαρίου
+        [3] του Μαρτίου
+        [4] του Απριλίου
+        [5] του Μαΐου
+        [6] του Ιουνίου
+        [7] του Ιουλίου
+        [8] του Αυγούστου
+        [9] του Σεπτεμβρίου
+        [10] του Οκτωβρίου
+        [11] του Νοεμβρίου
+       *[12] του Δεκεμβρίου
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } και { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, { $n } φορά
+       *[other] { $repeat }, { $n } φορές
+    }
+calendar-repeat-until = { $repeat }, έως { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Ημερομηνίες
+calendar-repeat-by-weekday = Ημέρες της εβδομάδας
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1η
+        [2] 2η
+        [3] 3η
+        [4] 4η
+       *[5] τελευταία
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = τελ.
+calendar-repeat-last-a11y = Τελευταία ημέρα του μήνα
+# When it ends.
+calendar-repeat-end = Λήξη
+calendar-repeat-end-never = Ποτέ
+calendar-repeat-end-date = Σε ημερομηνία
+calendar-repeat-end-times = Μετά από αριθμό φορών
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] φορά
+       *[other] φορές
+    }
+# The days it will be on.
+calendar-repeat-next = Επόμενες φορές: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = Το { $service } δέχεται μόνο μία ημέρα τον μήνα.
+calendar-repeat-one-day-choose = Το { $service } δέχεται μόνο μία ημέρα τον μήνα. Κρατήστε μία ή επιλέξτε άλλο ημερολόγιο.
+calendar-repeat-no-last-day = Το { $service } δεν μπορεί να επαναλάβει την τελευταία ημέρα του μήνα. Επιλέξτε ημερομηνία ή άλλο ημερολόγιο.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Οι μήνες χωρίς { $n } παραλείπονται.
+calendar-repeat-falls-back = Στους μικρότερους μήνες θα είναι η τελευταία ημέρα.
+calendar-repeat-number-a11y = Διάστημα μεταξύ δύο φορών
+calendar-repeat-times-a11y = Αριθμός φορών
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Υπενθύμιση
 calendar-edit-reminder = Αλλαγή υπενθύμισης

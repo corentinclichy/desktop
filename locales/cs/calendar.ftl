@@ -172,6 +172,173 @@ calendar-repeat-weekdays = Každý pracovní den
 calendar-repeat-weekly = Každý týden
 calendar-repeat-monthly = Každý měsíc
 calendar-repeat-yearly = Každý rok
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Přizpůsobit…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Jednou za
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] den
+        [few] dny
+       *[other] dní
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] týden
+        [few] týdny
+       *[other] týdnů
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] měsíc
+        [few] měsíce
+       *[other] měsíců
+    }
+calendar-repeat-unit-years =
+    { $n ->
+        [one] rok
+        [few] roky
+       *[other] let
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] v pondělí
+        [1] v úterý
+        [2] ve středu
+        [3] ve čtvrtek
+        [4] v pátek
+        [5] v sobotu
+       *[6] v neděli
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] poslední
+       *[other] { $date }.
+    }
+calendar-repeat-on-dates = { $dates } den
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+        [0] { $week ->
+                [1] první
+                [2] druhé
+                [3] třetí
+                [4] čtvrté
+               *[5] poslední
+            }
+        [1] { $week ->
+                [1] první
+                [2] druhé
+                [3] třetí
+                [4] čtvrté
+               *[5] poslední
+            }
+        [3] { $week ->
+                [1] první
+                [2] druhý
+                [3] třetí
+                [4] čtvrtý
+               *[5] poslední
+            }
+        [4] { $week ->
+                [1] první
+                [2] druhý
+                [3] třetí
+                [4] čtvrtý
+               *[5] poslední
+            }
+       *[other] { $week ->
+                [1] první
+                [2] druhou
+                [3] třetí
+                [4] čtvrtou
+               *[5] poslední
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } pondělí
+        [1] { $weeks } úterý
+        [2] { $weeks } středu
+        [3] { $weeks } čtvrtek
+        [4] { $weeks } pátek
+        [5] { $weeks } sobotu
+       *[6] { $weeks } neděli
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] v lednu
+        [2] v únoru
+        [3] v březnu
+        [4] v dubnu
+        [5] v květnu
+        [6] v červnu
+        [7] v červenci
+        [8] v srpnu
+        [9] v září
+        [10] v říjnu
+        [11] v listopadu
+       *[12] v prosinci
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } a { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }, { $n }×
+calendar-repeat-until = { $repeat }, do { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Data
+calendar-repeat-by-weekday = Dny v týdnu
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] poslední
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = posl.
+calendar-repeat-last-a11y = Poslední den v měsíci
+# When it ends.
+calendar-repeat-end = Konec
+calendar-repeat-end-never = Nikdy
+calendar-repeat-end-date = K datu
+calendar-repeat-end-times = Po určitém počtu
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] ×
+    }
+# The days it will be on.
+calendar-repeat-next = Další termíny: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } umožňuje jen jeden den v měsíci.
+calendar-repeat-one-day-choose = { $service } umožňuje jen jeden den v měsíci. Ponechte jeden, nebo vyberte jiný kalendář.
+calendar-repeat-no-last-day = { $service } neumí opakovat poslední den v měsíci. Vyberte datum, nebo jiný kalendář.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Měsíce bez { $n }. dne se přeskočí.
+calendar-repeat-falls-back = V kratších měsících to bude poslední den.
+calendar-repeat-number-a11y = Odstup dvou termínů
+calendar-repeat-times-a11y = Počet opakování
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Připomenutí
 calendar-edit-reminder = Změnit připomenutí

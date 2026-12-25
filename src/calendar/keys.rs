@@ -54,6 +54,8 @@ actions!(
         ChoiceNext,
         ChoicePrev,
         ChoiceTake,
+        DateBefore,
+        DateAfter,
     ]
 );
 
@@ -101,6 +103,8 @@ pub fn page_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("up", ChoicePrev, form),
         KeyBinding::new("down", ChoiceNext, form),
         KeyBinding::new("enter", ChoiceTake, form),
+        KeyBinding::new("left", DateBefore, form),
+        KeyBinding::new("right", DateAfter, form),
     ]
 }
 

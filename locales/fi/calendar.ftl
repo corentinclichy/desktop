@@ -160,6 +160,145 @@ calendar-repeat-weekdays = Joka arkipäivä
 calendar-repeat-weekly = Joka viikko
 calendar-repeat-monthly = Joka kuukausi
 calendar-repeat-yearly = Joka vuosi
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Mukauta…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Toistuu
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] päivän välein
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] viikon välein
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] kuukauden välein
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] vuoden välein
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every =
+    { $before ->
+       *[other] { $n } { $unit }
+    }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] maanantaisin
+        [1] tiistaisin
+        [2] keskiviikkoisin
+        [3] torstaisin
+        [4] perjantaisin
+        [5] lauantaisin
+       *[6] sunnuntaisin
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] viimeisenä
+       *[other] { $date }.
+    }
+calendar-repeat-on-dates = { $dates } päivänä
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] ensimmäisenä
+                [2] toisena
+                [3] kolmantena
+                [4] neljäntenä
+               *[5] viimeisenä
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } maanantaina
+        [1] { $weeks } tiistaina
+        [2] { $weeks } keskiviikkona
+        [3] { $weeks } torstaina
+        [4] { $weeks } perjantaina
+        [5] { $weeks } lauantaina
+       *[6] { $weeks } sunnuntaina
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] tammikuun
+        [2] helmikuun
+        [3] maaliskuun
+        [4] huhtikuun
+        [5] toukokuun
+        [6] kesäkuun
+        [7] heinäkuun
+        [8] elokuun
+        [9] syyskuun
+        [10] lokakuun
+        [11] marraskuun
+       *[12] joulukuun
+    }
+calendar-repeat-year-weekday = { $month } { $weekday }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } ja { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, { $n } kerran
+       *[other] { $repeat }, { $n } kertaa
+    }
+calendar-repeat-until = { $repeat }, viimeistään { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Päivämäärät
+calendar-repeat-by-weekday = Viikonpäivät
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] viimeinen
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = viim.
+calendar-repeat-last-a11y = Kuukauden viimeinen päivä
+# When it ends.
+calendar-repeat-end = Päättyy
+calendar-repeat-end-never = Ei koskaan
+calendar-repeat-end-date = Tiettynä päivänä
+calendar-repeat-end-times = Tietyn kertamäärän jälkeen
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] kerta
+       *[other] kertaa
+    }
+# The days it will be on.
+calendar-repeat-next = Seuraavat kerrat: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } sallii vain yhden päivän kuukaudessa.
+calendar-repeat-one-day-choose = { $service } sallii vain yhden päivän kuukaudessa. Jätä yksi tai valitse toinen kalenteri.
+calendar-repeat-no-last-day = { $service } ei voi toistaa kuukauden viimeisenä päivänä. Valitse päivämäärä tai toinen kalenteri.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Kuukaudet, joissa ei ole { $n }. päivää, ohitetaan.
+calendar-repeat-falls-back = Lyhyemmissä kuukausissa se on viimeisenä päivänä.
+calendar-repeat-number-a11y = Kahden kerran väli
+calendar-repeat-times-a11y = Kertojen määrä
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Muistutus
 calendar-edit-reminder = Vaihda muistutusta

@@ -154,6 +154,137 @@ calendar-repeat-weekdays = 每個工作日
 calendar-repeat-weekly = 每週
 calendar-repeat-monthly = 每月
 calendar-repeat-yearly = 每年
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = 自訂…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] 每
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] 天
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] 週
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] 個月
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] 年
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] 週一
+        [1] 週二
+        [2] 週三
+        [3] 週四
+        [4] 週五
+        [5] 週六
+       *[6] 週日
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] 最後一天
+       *[other] { $date } 日
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] 第一個
+                [2] 第二個
+                [3] 第三個
+                [4] 第四個
+               *[5] 最後一個
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks }週一
+        [1] { $weeks }週二
+        [2] { $weeks }週三
+        [3] { $weeks }週四
+        [4] { $weeks }週五
+        [5] { $weeks }週六
+       *[6] { $weeks }週日
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] 1 月的
+        [2] 2 月的
+        [3] 3 月的
+        [4] 4 月的
+        [5] 5 月的
+        [6] 6 月的
+        [7] 7 月的
+        [8] 8 月的
+        [9] 9 月的
+        [10] 10 月的
+        [11] 11 月的
+       *[12] 12 月的
+    }
+calendar-repeat-year-weekday = { $month }{ $weekday }
+# How often, then when.
+calendar-repeat-on = { $every }，{ $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a }和{ $b }
+calendar-repeat-more = { $a }、{ $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }，共 { $n } 次
+calendar-repeat-until = { $repeat }，直到 { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = 日期
+calendar-repeat-by-weekday = 星期
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 第一
+        [2] 第二
+        [3] 第三
+        [4] 第四
+       *[5] 最後
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = 最後
+calendar-repeat-last-a11y = 每月最後一天
+# When it ends.
+calendar-repeat-end = 結束
+calendar-repeat-end-never = 永不
+calendar-repeat-end-date = 指定日期
+calendar-repeat-end-times = 指定次數後
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] 次
+    }
+# The days it will be on.
+calendar-repeat-next = 接下來：{ $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } 每月只能選一天。
+calendar-repeat-one-day-choose = { $service } 每月只能選一天。請只保留一天，或選擇其他行事曆。
+calendar-repeat-no-last-day = { $service } 無法在每月最後一天重複。請選擇一個日期或其他行事曆。
+# $n is 29, 30 or 31.
+calendar-repeat-skips = 沒有 { $n } 日的月份會略過。
+calendar-repeat-falls-back = 較短的月份會改在最後一天。
+calendar-repeat-number-a11y = 重複間隔
+calendar-repeat-times-a11y = 次數
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = 提醒
 calendar-edit-reminder = 更改提醒

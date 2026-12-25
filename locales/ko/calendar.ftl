@@ -154,6 +154,140 @@ calendar-repeat-weekdays = 평일마다
 calendar-repeat-weekly = 매주
 calendar-repeat-monthly = 매월
 calendar-repeat-yearly = 매년
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = 사용자화…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] 반복
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] 일마다
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] 주마다
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] 개월마다
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] 년마다
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every =
+    { $before ->
+       *[other] { $n }{ $unit }
+    }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] 월요일
+        [1] 화요일
+        [2] 수요일
+        [3] 목요일
+        [4] 금요일
+        [5] 토요일
+       *[6] 일요일
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] 마지막 날
+       *[other] { $date }일
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] 첫째
+                [2] 둘째
+                [3] 셋째
+                [4] 넷째
+               *[5] 마지막
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } 월요일
+        [1] { $weeks } 화요일
+        [2] { $weeks } 수요일
+        [3] { $weeks } 목요일
+        [4] { $weeks } 금요일
+        [5] { $weeks } 토요일
+       *[6] { $weeks } 일요일
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] 1월
+        [2] 2월
+        [3] 3월
+        [4] 4월
+        [5] 5월
+        [6] 6월
+        [7] 7월
+        [8] 8월
+        [9] 9월
+        [10] 10월
+        [11] 11월
+       *[12] 12월
+    }
+calendar-repeat-year-weekday = { $month } { $weekday }
+# How often, then when.
+calendar-repeat-on = { $every } { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a }, { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }, { $n }회
+calendar-repeat-until = { $repeat }, { $date }까지
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = 날짜
+calendar-repeat-by-weekday = 요일
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 첫째
+        [2] 둘째
+        [3] 셋째
+        [4] 넷째
+       *[5] 마지막
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = 마지막
+calendar-repeat-last-a11y = 매월 마지막 날
+# When it ends.
+calendar-repeat-end = 종료
+calendar-repeat-end-never = 안 함
+calendar-repeat-end-date = 날짜 지정
+calendar-repeat-end-times = 횟수 지정
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] 회
+    }
+# The days it will be on.
+calendar-repeat-next = 다음 일정: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service }에서는 한 달에 하루만 지정할 수 있습니다.
+calendar-repeat-one-day-choose = { $service }에서는 한 달에 하루만 지정할 수 있습니다. 하루만 남기거나 다른 캘린더를 선택하세요.
+calendar-repeat-no-last-day = { $service }에서는 매월 마지막 날에 반복할 수 없습니다. 날짜나 다른 캘린더를 선택하세요.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = { $n }일이 없는 달은 건너뜁니다.
+calendar-repeat-falls-back = 더 짧은 달에는 마지막 날이 됩니다.
+calendar-repeat-number-a11y = 반복 간격
+calendar-repeat-times-a11y = 반복 횟수
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = 알림
 calendar-edit-reminder = 알림 변경

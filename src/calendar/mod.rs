@@ -12,6 +12,7 @@
 //!   they can no longer be undone (`outbox`).
 //! - `names`: the names the user gives, and each provider's logo.
 //! - `reminders`: the notification before each meeting.
+//! - `repeat`: how a new event comes back, in its form.
 //! - `sample`: the sample calendar.
 //!
 //! With Spaces, the switcher in the sidebar filters the calendar without leaving it. It
@@ -35,6 +36,7 @@ mod panel;
 pub(in crate::app) mod prefs;
 mod remind;
 mod reminders;
+mod repeat;
 mod sample;
 mod screens;
 mod side;

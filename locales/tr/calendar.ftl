@@ -160,6 +160,137 @@ calendar-repeat-weekdays = Hafta içi her gün
 calendar-repeat-weekly = Her hafta
 calendar-repeat-monthly = Her ay
 calendar-repeat-yearly = Her yıl
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Özelleştir…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Her
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] günde bir
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] haftada bir
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] ayda bir
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] yılda bir
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] Pazartesi
+        [1] Salı
+        [2] Çarşamba
+        [3] Perşembe
+        [4] Cuma
+        [5] Cumartesi
+       *[6] Pazar
+    }
+calendar-repeat-on-weekdays = { $days } günü
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] son
+       *[other] { $date }.
+    }
+calendar-repeat-on-dates = ayın { $dates } günü
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] birinci
+                [2] ikinci
+                [3] üçüncü
+                [4] dördüncü
+               *[5] son
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } Pazartesi günü
+        [1] { $weeks } Salı günü
+        [2] { $weeks } Çarşamba günü
+        [3] { $weeks } Perşembe günü
+        [4] { $weeks } Cuma günü
+        [5] { $weeks } Cumartesi günü
+       *[6] { $weeks } Pazar günü
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] Ocak ayının
+        [2] Şubat ayının
+        [3] Mart ayının
+        [4] Nisan ayının
+        [5] Mayıs ayının
+        [6] Haziran ayının
+        [7] Temmuz ayının
+        [8] Ağustos ayının
+        [9] Eylül ayının
+        [10] Ekim ayının
+        [11] Kasım ayının
+       *[12] Aralık ayının
+    }
+calendar-repeat-year-weekday = { $month } { $weekday }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } ve { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }, { $n } kez
+calendar-repeat-until = { $repeat }, son tarih { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Tarihler
+calendar-repeat-by-weekday = Haftanın günleri
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] son
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = son
+calendar-repeat-last-a11y = Ayın son günü
+# When it ends.
+calendar-repeat-end = Bitiş
+calendar-repeat-end-never = Hiçbir zaman
+calendar-repeat-end-date = Belirli bir tarihte
+calendar-repeat-end-times = Belirli sayıda tekrardan sonra
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] kez
+    }
+# The days it will be on.
+calendar-repeat-next = Sonraki tarihler: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } ayda yalnızca bir güne izin verir.
+calendar-repeat-one-day-choose = { $service } ayda yalnızca bir güne izin verir. Birini bırakın ya da başka bir takvim seçin.
+calendar-repeat-no-last-day = { $service } ayın son gününde tekrarlayamaz. Bir tarih ya da başka bir takvim seçin.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = { $n }. günü olmayan aylar atlanır.
+calendar-repeat-falls-back = Daha kısa aylarda son gün olur.
+calendar-repeat-number-a11y = İki tekrar arasındaki süre
+calendar-repeat-times-a11y = Tekrar sayısı
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Anımsatma
 calendar-edit-reminder = Anımsatmayı değiştir

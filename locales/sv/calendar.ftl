@@ -160,6 +160,148 @@ calendar-repeat-weekdays = Varje vardag
 calendar-repeat-weekly = Varje vecka
 calendar-repeat-monthly = Varje månad
 calendar-repeat-yearly = Varje år
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Anpassa…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] En gång på
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] dag
+       *[other] dagar
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] vecka
+       *[other] veckor
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] månad
+       *[other] månader
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] år
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every =
+    { $before ->
+       *[other] En gång på { $n } { $unit }
+    }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] måndagar
+        [1] tisdagar
+        [2] onsdagar
+        [3] torsdagar
+        [4] fredagar
+        [5] lördagar
+       *[6] söndagar
+    }
+calendar-repeat-on-weekdays = på { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] sista dagen
+       *[other] { $date }
+    }
+calendar-repeat-on-dates = den { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] första
+                [2] andra
+                [3] tredje
+                [4] fjärde
+               *[5] sista
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] den { $weeks } måndagen
+        [1] den { $weeks } tisdagen
+        [2] den { $weeks } onsdagen
+        [3] den { $weeks } torsdagen
+        [4] den { $weeks } fredagen
+        [5] den { $weeks } lördagen
+       *[6] den { $weeks } söndagen
+    }
+# Every year, on this date.
+calendar-repeat-year-date = den { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] i januari
+        [2] i februari
+        [3] i mars
+        [4] i april
+        [5] i maj
+        [6] i juni
+        [7] i juli
+        [8] i augusti
+        [9] i september
+        [10] i oktober
+        [11] i november
+       *[12] i december
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } och { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, { $n } gång
+       *[other] { $repeat }, { $n } gånger
+    }
+calendar-repeat-until = { $repeat }, till och med { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Datum
+calendar-repeat-by-weekday = Veckodagar
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1:a
+        [2] 2:a
+        [3] 3:e
+        [4] 4:e
+       *[5] sista
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = sista
+calendar-repeat-last-a11y = Sista dagen i månaden
+# When it ends.
+calendar-repeat-end = Slutar
+calendar-repeat-end-never = Aldrig
+calendar-repeat-end-date = Ett visst datum
+calendar-repeat-end-times = Efter ett antal gånger
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] gång
+       *[other] gånger
+    }
+# The days it will be on.
+calendar-repeat-next = Nästa gånger: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } tillåter bara en dag i månaden.
+calendar-repeat-one-day-choose = { $service } tillåter bara en dag i månaden. Behåll en eller välj en annan kalender.
+calendar-repeat-no-last-day = { $service } kan inte upprepa på månadens sista dag. Välj ett datum eller en annan kalender.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Månader utan den { $n } hoppas över.
+calendar-repeat-falls-back = I kortare månader blir det den sista dagen.
+calendar-repeat-number-a11y = Antal mellan två gånger
+calendar-repeat-times-a11y = Antal gånger
 # When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
 calendar-reminder = Påminnelse
 calendar-edit-reminder = Ändra påminnelsen
