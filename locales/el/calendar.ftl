@@ -180,6 +180,8 @@ calendar-optional = Προαιρετικοί
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Ορισμός ως προαιρετικού
 calendar-make-required = Ορισμός ως απαραίτητου
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Πρόσκληση: { $name };
 calendar-remove-guest = Αφαίρεση: { $name }
 calendar-nobody-by-that-name = Πληκτρολογήστε μια ολόκληρη διεύθυνση για να προσκαλέσετε ένα νέο άτομο.
 # Something was typed that is no address, with people it could mean listed under it.

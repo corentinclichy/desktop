@@ -193,6 +193,8 @@ calendar-optional = Nepovinní
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Nastavit jako nepovinné
 calendar-make-required = Nastavit jako povinné
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Pozvat: { $name }?
 calendar-remove-guest = Odebrat: { $name }
 calendar-nobody-by-that-name = Chceš-li pozvat někoho nového, zadej celou adresu.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -175,6 +175,8 @@ calendar-optional = İsteğe bağlı
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = İsteğe bağlı yap
 calendar-make-required = Gerekli yap
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = { $name } davet edilsin mi?
 calendar-remove-guest = { $name } kişisini çıkar
 calendar-nobody-by-that-name = Yeni birini davet etmek için adresin tamamını yazın.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -179,6 +179,8 @@ calendar-optional = Valgfri
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Gør valgfri
 calendar-make-required = Gør påkrævet
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Invitér { $name }?
 calendar-remove-guest = Fjern { $name }
 calendar-nobody-by-that-name = Skriv hele adressen for at invitere en ny person.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -179,6 +179,8 @@ calendar-optional = Valinnaiset
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Muuta valinnaiseksi
 calendar-make-required = Muuta pakolliseksi
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Kutsutaanko { $name }?
 calendar-remove-guest = Poista { $name }
 calendar-nobody-by-that-name = Kutsu uusi henkilö kirjoittamalla koko osoite.
 # Something was typed that is no address, with people it could mean listed under it.

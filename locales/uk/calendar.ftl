@@ -193,6 +193,8 @@ calendar-optional = Необов’язкові
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Зробити необов’язковим
 calendar-make-required = Зробити обов’язковим
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Запросити: { $name }?
 calendar-remove-guest = Вилучити: { $name }
 calendar-nobody-by-that-name = Щоб запросити когось нового, введіть адресу повністю.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -169,6 +169,8 @@ calendar-optional = 任意
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = 任意参加にする
 calendar-make-required = 必須参加にする
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = { $name }さんを招待しますか？
 calendar-remove-guest = { $name }さんを外す
 calendar-nobody-by-that-name = 新しい人を招待するには、メールアドレス全体を入力してください。
 # Something was typed that is no address, with people it could mean listed under it.

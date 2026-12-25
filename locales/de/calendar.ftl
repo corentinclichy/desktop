@@ -179,6 +179,8 @@ calendar-optional = Optional
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Als optional einladen
 calendar-make-required = Als erforderlich einladen
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = { $name } einladen?
 calendar-remove-guest = { $name } entfernen
 calendar-nobody-by-that-name = Gib eine vollständige Adresse ein, um jemand Neues einzuladen.
 # Something was typed that is no address, with people it could mean listed under it.

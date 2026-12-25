@@ -56,6 +56,11 @@ impl Nimbra {
                 self.calendar.card = self.sample_key(("mira", "launch"));
                 self.duplicate_open_event(cx);
             }
+            // A sentence as its title, and what was understood of it; then taken.
+            "calendar-sentence" | "calendar-sentence-taken" => {
+                self.new_event(cx);
+                self.write_sample_sentence(screen == "calendar-sentence-taken", cx);
+            }
             // One of its guests may come or not.
             "calendar-form-optional" => {
                 self.new_event(cx);
@@ -209,6 +214,18 @@ impl Nimbra {
             form.put_off(30);
         }
         self.save_form(cx);
+    }
+
+    fn write_sample_sentence(&mut self, is_taken: bool, cx: &mut Context<Self>) {
+        let typed = std::env::var("NIMBRA_SENTENCE");
+        let typed = typed.unwrap_or_else(|_| "lunch with Ana Thursday 1pm".into());
+        if let Some(form) = &mut self.calendar.form {
+            form.fill(&typed, &[], cx);
+        }
+        self.title_typed(cx);
+        if is_taken {
+            self.title_entered(cx);
+        }
     }
 
     fn fill_sample_form(&mut self, cx: &mut Context<Self>) {

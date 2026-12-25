@@ -179,6 +179,8 @@ calendar-optional = Opsionalë
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Bëje opsional
 calendar-make-required = Bëje të domosdoshëm
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Të ftohet { $name }?
 calendar-remove-guest = Hiq { $name }
 calendar-nobody-by-that-name = Shkruani një adresë të plotë për të ftuar dikë të ri.
 # Something was typed that is no address, with people it could mean listed under it.

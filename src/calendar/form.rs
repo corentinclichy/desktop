@@ -13,6 +13,7 @@ use super::changes::Change;
 use super::elsewhere::Elsewhere;
 use super::grid::{Where, minute_of, whens};
 use super::repeat::{self, Ending, Number, Rule, Unit};
+use super::sentence::Understood;
 use super::sync::{Done, Unsaved};
 use super::*;
 use crate::input::{InputEvent, TextInput};
@@ -75,6 +76,8 @@ pub struct Form {
     /// asked for.
     optional_person: Entity<TextInput>,
     pub optional_line: bool,
+    /// What its title says, written as a sentence.
+    pub quick: quick::Quick,
     /// Which of the two was typed in last: who is suggested goes on its line.
     types_optional: bool,
     room: Entity<TextInput>,
@@ -229,6 +232,25 @@ impl Form {
                     || self.notes.as_ref().is_some_and(written)
                     || !self.guests.is_empty()
             }
+        }
+    }
+
+    /// From when to when it is, as if it had hours.
+    pub fn span(&self) -> Stretch {
+        (self.start, self.end)
+    }
+
+    /// Puts what a sentence says in it.
+    pub fn write(&mut self, said: &Understood, cx: &mut App) {
+        let title = said.title.clone();
+        self.title
+            .update(cx, |field, cx| field.set(title, usize::MAX, cx));
+        let (start, end) = said.times;
+        self.move_to(start.date_naive());
+        self.all_day = said.all_day;
+        self.days = 1;
+        if self.start.date_naive() == start.date_naive() {
+            (self.start, self.end) = (start, end);
         }
     }
 
@@ -579,8 +601,8 @@ impl Nimbra {
                 this.repeat_number(Number::Times, event, cx)
             }),
             cx.subscribe(&title_field, |this, _, event, cx| match event {
-                InputEvent::Enter => this.save_form_without_guests(cx),
-                InputEvent::Changed => cx.notify(),
+                InputEvent::Enter => this.title_entered(cx),
+                InputEvent::Changed => this.title_typed(cx),
                 _ => {}
             }),
             cx.subscribe(&person, |this, _, event, cx| {
@@ -608,6 +630,7 @@ impl Nimbra {
             person,
             optional_person,
             optional_line: false,
+            quick: Default::default(),
             types_optional: false,
             room,
             notes: Some(notes),
@@ -946,7 +969,7 @@ impl Nimbra {
     }
 
     /// People the user writes to whose name or address has what was typed.
-    fn people_like(&self, typed: &str) -> Vec<Guest> {
+    pub(super) fn people_like(&self, typed: &str) -> Vec<Guest> {
         let typed = typed.trim();
         let Some(form) = &self.calendar.form else {
             return Vec::new();
@@ -981,7 +1004,7 @@ impl Nimbra {
     }
 
     /// Return in a field: enough for an event of one's own. Guests take the button, or ⌘↩.
-    fn save_form_without_guests(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn save_form_without_guests(&mut self, cx: &mut Context<Self>) {
         let alone = self.calendar.form.as_ref().is_some_and(|form| {
             form.invited(cx).is_empty() && form.event.as_ref().is_none_or(|e| e.guests.is_empty())
         });
@@ -1098,6 +1121,10 @@ impl Nimbra {
     /// Esc: which times it is for is no longer asked, the open list closes, then the form.
     pub(super) fn close_form(&mut self, cx: &mut Context<Self>) {
         if self.take_back_times(cx) {
+            return;
+        }
+        let is_choosing = |form: &Form| form.choosing.is_some();
+        if !self.calendar.form.as_ref().is_some_and(is_choosing) && self.leave_sentence(cx) {
             return;
         }
         let Some(form) = &mut self.calendar.form else {
@@ -1497,6 +1524,7 @@ impl Nimbra {
                     .border_color(t.border)
                     .child(form.title.clone()),
             )
+            .children(self.sentence_row(t, form, cx))
             .child(tall_row("clock").child(self.time_fields(t, form, cx)))
             .when(is_new, |d| {
                 d.child(tall_row("repeat").child(self.chooser(
@@ -1516,6 +1544,7 @@ impl Nimbra {
             )
             .children(self.guest_suggestions(t, form, cx))
             .children(self.put_back_row(t, form, cx))
+            .children(self.who_rows(t, form, cx))
             .child({
                 let name = calendar.map_or_else(SharedString::default, |calendar| {
                     let name = self.calendar.prefs.calendar_name(calendar);

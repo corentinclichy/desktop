@@ -169,6 +169,8 @@ calendar-optional = 可选
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = 设为可选
 calendar-make-required = 设为必需
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = 邀请{ $name }？
 calendar-remove-guest = 移除 { $name }
 calendar-nobody-by-that-name = 要邀请新的人，请输入完整的邮件地址。
 # Something was typed that is no address, with people it could mean listed under it.

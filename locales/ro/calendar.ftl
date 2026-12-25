@@ -186,6 +186,8 @@ calendar-optional = Opționali
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Fă opțional
 calendar-make-required = Fă obligatoriu
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Inviți pe { $name }?
 calendar-remove-guest = Elimină { $name }
 calendar-nobody-by-that-name = Scrieți o adresă completă pentru a invita altă persoană.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -169,6 +169,8 @@ calendar-optional = 선택
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = 선택 참석으로 변경
 calendar-make-required = 필수 참석으로 변경
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = { $name }님을 초대할까요?
 calendar-remove-guest = { $name }님 제외
 calendar-nobody-by-that-name = 새로운 사람을 초대하려면 이메일 주소 전체를 입력하십시오.
 # Something was typed that is no address, with people it could mean listed under it.

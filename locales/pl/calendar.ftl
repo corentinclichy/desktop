@@ -193,6 +193,8 @@ calendar-optional = Opcjonalni
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Oznacz jako opcjonalne
 calendar-make-required = Oznacz jako wymagane
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Zaprosić: { $name }?
 calendar-remove-guest = Usuń: { $name }
 calendar-nobody-by-that-name = Aby zaprosić kogoś nowego, wpisz pełny adres.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -179,6 +179,8 @@ calendar-optional = Valfria
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Gör valfri
 calendar-make-required = Gör obligatorisk
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Bjuda in { $name }?
 calendar-remove-guest = Ta bort { $name }
 calendar-nobody-by-that-name = Skriv hela adressen för att bjuda in någon ny.
 # Something was typed that is no address, with people it could mean listed under it.

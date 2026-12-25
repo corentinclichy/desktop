@@ -175,6 +175,8 @@ calendar-optional = Nem kötelező
 # Pressing a guest does it: it goes to the other line.
 calendar-make-optional = Legyen nem kötelező
 calendar-make-required = Legyen kötelező
+# Under the guests of an event written as one sentence such as “lunch with Ana Thursday 1pm”. The people by that name follow.
+calendar-invite-who = Meghívod: { $name }?
 calendar-remove-guest = { $name } eltávolítása
 calendar-nobody-by-that-name = Új személy meghívásához írjon be egy teljes e-mail-címet.
 # Something was typed that is no address, with people it could mean listed under it.
