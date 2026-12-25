@@ -779,10 +779,12 @@ fn a_new_event_shows_on_each_of_its_days_at_once() {
         start: When::At(december(22, 9, 0).to_utc()),
         end: When::At(december(22, 9, 30).to_utc()),
         repeat: Some(Repeat::new(1, On::Weeks([1, 3].into_iter().collect()))),
+        was: None,
         place: String::new(),
         notes: String::new(),
         guests: Vec::new(),
         reminder: None,
+        color: None,
         video: false,
         agreed: 0,
     };

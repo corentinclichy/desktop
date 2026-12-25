@@ -211,6 +211,10 @@ calendar-repeat-monthly = 每月
 calendar-repeat-yearly = 每年
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = 自定义…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = 其他规则，保持不变
+calendar-repeat-unread = 无法读取重复方式
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

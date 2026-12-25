@@ -999,6 +999,7 @@ impl Nimbra {
         let form = calendar.form.as_mut();
         if form.is_some_and(|form| form.follow(change, shown)) {
             self.look_elsewhere(cx);
+            self.look_repeat(cx);
         }
     }
 
@@ -2188,6 +2189,9 @@ mod tests {
     struct Slow(Mutex<Vec<String>>);
 
     impl Provider for Slow {
+        fn repeats(&self, _: &Event) -> anyhow::Result<nimbra_core::calendar::Repeats> {
+            anyhow::bail!("not asked for here")
+        }
         fn calendars(&self) -> anyhow::Result<Vec<Calendar>> {
             Ok(Vec::new())
         }

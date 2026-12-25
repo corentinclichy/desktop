@@ -142,6 +142,12 @@ impl Nimbra {
                     self.delete_open_event(None, cx);
                 }
             }
+            // How a series repeats, being changed: once its provider has said how it does.
+            screen if screen.starts_with("calendar-edit-repeat") => {
+                self.calendar.card = self.sample_key(("mira", "weekly-1"));
+                self.edit_open_event(cx);
+                self.change_sample_repeat(screen.to_string(), cx);
+            }
             // An event that can go to any calendar, and one that its guests keep in its own.
             "calendar-move" | "calendar-move-guests" => {
                 let is_open = screen == "calendar-move";
@@ -241,6 +247,29 @@ impl Nimbra {
             form.put_off(30);
         }
         self.save_form(cx);
+    }
+
+    fn change_sample_repeat(&mut self, screen: String, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let pause = std::time::Duration::from_millis(500);
+            cx.background_executor().timer(pause).await;
+            this.update(cx, |this, cx| {
+                if screen == "calendar-edit-repeat-kept" {
+                    this.keep_sample_repeat(cx);
+                }
+                this.choose(form::Choosing::Repeat, cx);
+                match screen.as_str() {
+                    "calendar-edit-repeat" => this.take_choice(repeat::CUSTOM, cx),
+                    "calendar-edit-repeat-which" => {
+                        this.take_choice(4, cx);
+                        this.save_form(cx);
+                    }
+                    _ => {}
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     fn write_sample_sentence(&mut self, is_taken: bool, cx: &mut Context<Self>) {

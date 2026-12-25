@@ -223,6 +223,10 @@ calendar-repeat-monthly = Elke maand
 calendar-repeat-yearly = Elk jaar
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = Aanpassen…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = Een andere regel, blijft zoals die is
+calendar-repeat-unread = De herhaling kon niet worden gelezen
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

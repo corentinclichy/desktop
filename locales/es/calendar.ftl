@@ -223,6 +223,10 @@ calendar-repeat-monthly = Todos los meses
 calendar-repeat-yearly = Todos los años
 # The last of the ways an event repeats: opens its settings.
 calendar-repeat-custom = Personalizar…
+# In place of how an event repeats: a way that has no words here and stays as it is, and one
+# its calendar could not say.
+calendar-repeat-kept = Otra regla, se mantiene como está
+calendar-repeat-unread = No se pudo leer cómo se repite
 # In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
 # Where "every" goes after the number, a word that opens the line, such as "Repeats".
 calendar-repeat-before =

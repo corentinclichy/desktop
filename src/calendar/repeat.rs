@@ -1,10 +1,10 @@
-//! How a new event comes back, as the form asks it: usual ways that follow from its day, and
+//! How an event comes back, as the form asks it: usual ways that follow from its day, and
 //! its own settings under them. What it comes to (`Repeat`) and which days that is are the
 //! engine's (`nimbra_core::calendar::repeat`), so the days read here are the provider's.
 
 use std::collections::BTreeSet;
 
-use chrono::Datelike as _;
+use chrono::{Datelike as _, Weekday};
 use gpui::FocusHandle;
 use nimbra_core::calendar::Service;
 use nimbra_core::calendar::repeat::{
@@ -19,6 +19,8 @@ use crate::when;
 /// The rows of the list, the last one opening the settings.
 pub const ROWS: usize = 9;
 pub const CUSTOM: usize = ROWS - 1;
+/// After them, for an event that repeats in a way that has no words here: it stays as it is.
+pub const KEPT: usize = ROWS;
 /// The dates of a row of the month, and the squares: 1 to 31, then the last day.
 pub const DATES_A_ROW: usize = 11;
 pub const DATES: usize = LAST_DATE as usize;
@@ -122,6 +124,8 @@ pub struct Rule {
     pub ending: Ending,
     pub until: NaiveDate,
     pub times: u32,
+    /// The day weeks start on: the user's, or the one it had already.
+    week_start: Weekday,
 }
 
 impl Rule {
@@ -139,7 +143,17 @@ impl Rule {
             ending: Ending::Never,
             until: days_away(picked, 182),
             times: 10,
+            week_start: when::week_start(),
         }
+    }
+
+    /// A way that has no words here, for an event on `picked`.
+    pub fn kept(picked: NaiveDate) -> Self {
+        Self::usual(KEPT, picked)
+    }
+
+    pub fn picked(&self) -> NaiveDate {
+        self.picked
     }
 
     /// The usual way of row `row` for an event chosen on `picked`.
@@ -170,13 +184,14 @@ impl Rule {
         let usual = (1..CUSTOM).map(|row| Self::usual(row, picked));
         if let Some(rule) = usual
             .into_iter()
-            .find(|rule| rule.repeat().as_ref() == Some(repeat))
+            .find(|rule| rule.repeat().is_some_and(|usual| usual.is_like(repeat)))
         {
             return rule;
         }
         let mut rule = Rule {
             row: CUSTOM,
             every: repeat.every,
+            week_start: repeat.week_start,
             ..Self::once(picked)
         };
         match &repeat.on {
@@ -226,7 +241,7 @@ impl Rule {
     }
 
     pub fn repeat(&self) -> Option<Repeat> {
-        if self.row == 0 {
+        if matches!(self.row, 0 | KEPT) {
             return None;
         }
         let on = match (self.unit, self.by_date) {
@@ -246,7 +261,7 @@ impl Rule {
                 Ending::On => Ends::On(self.until),
                 Ending::After => Ends::After(self.times),
             },
-            week_start: when::week_start(),
+            week_start: self.week_start,
             ..Repeat::new(self.every, on)
         })
     }
@@ -332,8 +347,10 @@ impl Rule {
 
     /// "Every month, on the first and third Tuesday, 10 times".
     pub fn said(&self) -> SharedString {
-        if self.row == 0 {
-            return t!("calendar-repeat-never");
+        match self.row {
+            0 => return t!("calendar-repeat-never"),
+            KEPT => return t!("calendar-repeat-kept"),
+            _ => {}
         }
         let every = self.unit.every(self.every);
         let every = every.as_ref();
@@ -428,11 +445,8 @@ impl Rule {
         })
     }
 
-    /// "Next times: Jan 5, Jan 19, …".
-    fn next_said(&self, service: Service) -> Option<SharedString> {
-        let repeat = self.repeat()?;
-        let days = repeat.days(self.picked, service);
-        let mut days: Vec<NaiveDate> = days.take(NEXT + 1).collect();
+    /// "Next times: Jan 5, Jan 19, …", of the next `days` and one more.
+    fn next_said(mut days: Vec<NaiveDate>) -> Option<SharedString> {
         let is_more = days.len() > NEXT;
         days.truncate(NEXT);
         let is_far = (*days.last()? - *days.first()?).num_days() > 365;
@@ -507,10 +521,12 @@ fn service_name(service: Service) -> &'static str {
     }
 }
 
-/// The rows of the list, for the day the event was chosen on.
-pub fn rows(rule: &Rule) -> Vec<SharedString> {
-    let usual = (0..CUSTOM).map(|row| Rule::usual(row, rule.picked).said());
-    usual.chain([t!("calendar-repeat-custom")]).collect()
+/// The rows of the list, for an event on `day`, and one more for a way that is kept.
+pub fn rows(day: NaiveDate, is_kept: bool) -> Vec<SharedString> {
+    let usual = (0..CUSTOM).map(|row| Rule::usual(row, day).said());
+    let kept = is_kept.then(|| t!("calendar-repeat-kept"));
+    let rows = usual.chain([t!("calendar-repeat-custom")]);
+    rows.chain(kept).collect()
 }
 
 /// The number typed, or `None` for what is none.
@@ -623,8 +639,8 @@ impl Nimbra {
         true
     }
 
-    /// How a new event repeats, and its settings under it when it is not one of the usual
-    /// ways.
+    /// The settings of how it repeats, under it, when it is not one of the usual ways. Those
+    /// of an event that exists open once the user picks them.
     pub(super) fn repeat_settings(
         &self,
         t: &Theme,
@@ -632,7 +648,8 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         let rule = &form.repeat;
-        if !rule.is_custom() {
+        let is_open = form.event().is_none() || (form.anew && !form.is_elsewhere());
+        if !rule.is_custom() || !is_open {
             return None;
         }
         let service = form.service;
@@ -688,7 +705,7 @@ impl Nimbra {
             .map(|words| note(words, t.text2, "calendar-repeat-short"));
         let next = match refused {
             Some(_) => None,
-            None => rule.next_said(service),
+            None => form.next_days(cx, NEXT + 1).and_then(Rule::next_said),
         };
         let ends = line()
             .child(t!("calendar-repeat-end"))
@@ -995,7 +1012,7 @@ mod tests {
     #[test]
     fn the_usual_ways_follow_from_the_day() {
         let picked = day("2026-12-22");
-        let said: Vec<_> = rows(&Rule::once(picked));
+        let said: Vec<_> = rows(picked, false);
         assert_eq!(said.len(), ROWS);
         assert_eq!(said[3].as_ref(), "Every week on Tuesday");
         assert_eq!(said[4].as_ref(), "Every 2 weeks on Tuesday");
@@ -1188,6 +1205,35 @@ mod tests {
         cx.run_until_parked();
         form(&nimbra, cx, |form| {
             assert_eq!(form.repeat.dates, set(&[1, 23]))
+        });
+    }
+
+    #[test]
+    fn other_days_take_an_event_that_exists_to_the_first_of_them() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        nimbra.update(cx, |n, cx| {
+            let mut events = n.calendar.book.events.iter();
+            let event = events.find(|event| event.id == "weekly-1").unwrap();
+            let key = EventKey::of(event);
+            n.toggle_event_card(key, cx);
+            n.edit_open_event(cx);
+        });
+        cx.run_until_parked();
+        nimbra.update(cx, |n, cx| {
+            n.choose(Choosing::Repeat, cx);
+            n.take_choice(CUSTOM, cx);
+            n.pick_repeat(Pick::Weekday(3), cx);
+            n.pick_repeat(Pick::Weekday(2), cx);
+        });
+        cx.run_until_parked();
+        form(&nimbra, cx, |form| {
+            assert_eq!(form.starts().date_naive(), day("2026-12-24"));
+        });
+        // And back on its own day, once that is one of them again.
+        nimbra.update(cx, |n, cx| n.pick_repeat(Pick::Weekday(2), cx));
+        form(&nimbra, cx, |form| {
+            assert_eq!(form.starts().date_naive(), day("2026-12-23"));
         });
     }
 

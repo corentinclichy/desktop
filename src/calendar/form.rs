@@ -8,6 +8,7 @@ use nimbra_core::calendar::{
     Account, Answer, Draft, Guest, Reminds, Service, Times, When, planning,
 };
 
+use super::anew::Present;
 use super::book::Stretch;
 use super::changes::Change;
 use super::elsewhere::Elsewhere;
@@ -98,8 +99,10 @@ pub struct Form {
     all_day: bool,
     /// How many of them.
     days: i64,
-    /// Only of a new event.
     pub repeat: Rule,
+    /// How the event being changed repeats, and whether the user picks another way.
+    pub present: Present,
+    pub anew: bool,
     every: Entity<TextInput>,
     times: Entity<TextInput>,
     pub date_focus: Vec<gpui::FocusHandle>,
@@ -310,6 +313,12 @@ impl Form {
         } else {
             (When::At(self.start.to_utc()), When::At(self.end.to_utc()))
         };
+        let (repeat, was) = match self.event {
+            Some(_) => self
+                .other_repeat()
+                .map_or((None, None), |(repeat, was)| (repeat, Some(was))),
+            None => (self.repeat.repeat(), None),
+        };
         Draft {
             key: self.key.clone(),
             title: text(&self.title),
@@ -321,7 +330,8 @@ impl Form {
                 None => self.kept_notes.clone(),
             },
             guests: self.guests.clone(),
-            repeat: self.repeat.repeat(),
+            repeat,
+            was,
             reminder: self.reminder(),
             video: self.video,
             color: self.color,
@@ -379,8 +389,10 @@ impl Form {
 
     /// Puts it on another day, at the same hours. What it repeats on follows.
     fn move_to(&mut self, day: NaiveDate) {
-        self.repeat
-            .move_to(self.start.date_naive(), day, self.service);
+        if self.follows_repeat() {
+            self.repeat
+                .move_to(self.start.date_naive(), day, self.service);
+        }
         self.put_on(day);
         self.put_on_first();
     }
@@ -397,7 +409,7 @@ impl Form {
 
     /// Puts it on the first day it repeats on. Whether that is another one.
     pub fn put_on_first(&mut self) -> bool {
-        if self.event.is_some() {
+        if !self.follows_repeat() {
             return false;
         }
         let first = self.repeat.first(self.service);
@@ -417,7 +429,8 @@ impl Form {
 
     /// Its calendar's provider can keep how it repeats.
     fn can_repeat(&self) -> bool {
-        self.repeat.fits(self.service)
+        let is_kept = self.event.is_some() && self.other_repeat().is_none();
+        is_kept || self.repeat.fits(self.service)
     }
 
     fn start_at(&mut self, minute: u32) {
@@ -442,10 +455,10 @@ pub(super) fn on_form_keys<E: InteractiveElement>(element: E, cx: &mut Context<N
         }))
 }
 
-/// How much of a list shows at once: all the ways to repeat, to compare them.
-fn list_height(what: Option<Choosing>) -> f32 {
+/// How much of a list of `rows` shows at once: all the ways to repeat, to compare them.
+fn list_height(what: Option<Choosing>, rows: usize) -> f32 {
     match what {
-        Some(Choosing::Repeat) => repeat::ROWS as f32 * ROW,
+        Some(Choosing::Repeat) => rows as f32 * ROW,
         _ => LIST,
     }
 }
@@ -693,6 +706,8 @@ impl Nimbra {
             all_day: false,
             days: 1,
             repeat: Rule::once(start.date_naive()),
+            present: Present::Unsaid,
+            anew: false,
             every,
             times,
             date_focus: repeat::date_focus(cx),
@@ -783,12 +798,11 @@ impl Nimbra {
         }
         form.guests = draft.guests.clone();
         form.repeat = Rule::of(draft.repeat.as_ref(), times.0.date_naive());
-        let numbers = [
-            (Number::Every, form.repeat.every),
-            (Number::Times, form.repeat.times),
-        ];
-        for (which, n) in numbers {
-            fill(form.number_field(which), &n.to_string(), cx);
+        form.show_numbers(cx);
+        // Written before, and opened again.
+        if let Some(was) = draft.was.clone().filter(|_| event.is_some()) {
+            form.present = Present::Known(was);
+            form.anew = true;
         }
         form.video = draft.video;
         form.color = draft.color;
@@ -810,10 +824,13 @@ impl Nimbra {
             form.reminds = calendar.reminds;
         }
         form.event = event;
-        form.put_on_first();
+        if form.event.is_none() {
+            form.put_on_first();
+        }
         self.calendar.close_over();
         self.calendar.form = Some(form);
         self.look_elsewhere(cx);
+        self.look_repeat(cx);
         self.focus_form_title(cx);
         cx.notify();
     }
@@ -1281,7 +1298,8 @@ impl Nimbra {
                 })
                 .collect(),
             Some(Choosing::Repeat) => {
-                let rows = repeat::rows(&form.repeat).into_iter();
+                let day = form.start.date_naive();
+                let rows = repeat::rows(day, form.present.is_kept()).into_iter();
                 rows.map(|row| (row, None)).collect()
             }
             Some(Choosing::Unit) => Unit::ALL
@@ -1319,14 +1337,17 @@ impl Nimbra {
                     if let Some(service) = service {
                         form.service = service;
                     }
+                    // There it goes as it repeats: another way is not kept in silence.
+                    if form.is_elsewhere() {
+                        form.show_present(cx);
+                    }
                     form.put_on_first();
                 }
             }
             Some(Choosing::Repeat) => {
+                form.repeat_anew();
                 form.repeat.choose(at);
-                let every = form.repeat.every.to_string();
-                form.every
-                    .update(cx, |field, cx| field.set(every, usize::MAX, cx));
+                form.show_numbers(cx);
                 form.put_on_first();
             }
             Some(Choosing::Unit) => {
@@ -1375,8 +1396,8 @@ impl Nimbra {
         if form.choosing == Some(Choosing::Color) {
             return self.step_form_color(0, by, cx);
         }
-        let list = list_height(form.choosing);
         let count = self.choices(form).len();
+        let list = list_height(form.choosing, count);
         let heads = (form.choosing == Some(Choosing::Calendar))
             .then(|| starts_account(&self.form_calendars()));
         let Some(form) = self.calendar.form.as_mut().filter(|_| count > 0) else {
@@ -1580,16 +1601,11 @@ impl Nimbra {
             )
             .children(self.sentence_row(t, form, cx))
             .child(tall_row("clock").child(self.time_fields(t, form, cx)))
-            .when(is_new, |d| {
-                d.child(tall_row("repeat").child(self.chooser(
-                    t,
-                    form,
-                    Choosing::Repeat,
-                    form.repeat.said(),
-                    cx,
-                )))
-                .children(self.repeat_settings(t, form, cx))
-            })
+            .children(
+                self.repeat_row(t, form, cx)
+                    .map(|row| tall_row("repeat").child(row)),
+            )
+            .children(self.repeat_settings(t, form, cx))
             .child(self.reminder_row(t, form, cx))
             .child(
                 tall_row("users")
@@ -2114,7 +2130,7 @@ impl Nimbra {
             div()
                 .id("calendar-choices")
                 .role(gpui::Role::ListBox)
-                .max_h(dp(list_height(Some(what)) + 8.))
+                .max_h(dp(list_height(Some(what), rows.len()) + 8.))
                 .overflow_y_scroll()
                 .track_scroll(&form.scroll)
                 .p(dp(4.))

@@ -36,6 +36,9 @@ impl Asked {
 }
 
 impl Provider for Asked {
+    fn repeats(&self, event: &Event) -> anyhow::Result<nimbra_core::calendar::Repeats> {
+        self.sample.repeats(event)
+    }
     fn calendars(&self) -> anyhow::Result<Vec<Calendar>> {
         self.sample.calendars()
     }

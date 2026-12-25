@@ -4,22 +4,26 @@
 //! kept in memory, so everything done to it goes the way it does with a real one. Nothing is
 //! sent to anyone.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::anew::{Repeats, Series};
 use nimbra_core::calendar::busy::Seen;
 use nimbra_core::calendar::colors::COLORS;
 use nimbra_core::calendar::moving::{Stays, Ways};
+use nimbra_core::calendar::repeat::{Ends, On, Repeat};
 use nimbra_core::calendar::search::{Asked, Found, Limits};
 use nimbra_core::calendar::{
-    Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Reminds, Service,
-    Times, When, midnight,
+    Account, Answer, Calendar, Changed, Draft, Event, Gone, Guest, NotAllowed, Provider, Reminds,
+    Service, Times, When, midnight,
     series::{self, Loses},
 };
 
+use super::anew;
 use super::changes::is_one_of;
-use super::series::{along, given};
+use super::series::{along, given, shifted};
 
 pub const WORK: &str = "sample-work";
 pub const HELLO: &str = "sample-hello";
@@ -59,7 +63,12 @@ pub struct Sample {
     today: NaiveDate,
     events: Mutex<Vec<Event>>,
     calendars: Mutex<Vec<Calendar>>,
+    /// How each series repeats, and its first time.
+    rules: Mutex<BTreeMap<String, (Repeat, When)>>,
 }
+
+/// How long the sample has the times of a series that is made or changed.
+const AHEAD: Duration = Duration::days(120);
 
 impl Sample {
     pub fn new(account: &str, now: DateTime<Local>) -> Self {
@@ -78,7 +87,123 @@ impl Sample {
                     .filter(|calendar| calendar.account == account)
                     .collect(),
             ),
+            rules: Mutex::new(rules(now)),
         }
+    }
+
+    fn rules(&self) -> MutexGuard<'_, BTreeMap<String, (Repeat, When)>> {
+        self.rules.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// A series put at another time, or from one of its times on, repeats on its new days.
+    fn rule_follows(&self, event: &Event, draft: &Draft, times: Times) {
+        let mut rules = self.rules();
+        let series = event.series.as_ref().filter(|_| times != Times::This);
+        let Some((series, (repeat, first))) =
+            series.and_then(|series| Some((series, rules.get(series)?.clone())))
+        else {
+            return;
+        };
+        let day = |when: When| when.moment().date_naive();
+        let repeat = super::repeat::moved(&repeat, day(event.start), day(draft.start));
+        let Some(repeat) = repeat else { return };
+        match times {
+            Times::Following => {
+                rules.insert(format!("{}-new", event.id), (repeat, draft.start));
+            }
+            _ => {
+                let first = shifted(first, event.start, draft).map_or(first, |(start, _)| start);
+                rules.insert(series.clone(), (repeat, first));
+            }
+        }
+    }
+
+    fn service(&self) -> Service {
+        let mut accounts = accounts().into_iter();
+        let own = accounts.find(|account| account.id == self.account);
+        own.map_or(Service::Google, |account| account.service)
+    }
+
+    fn series(&self, (repeat, first): &(Repeat, When)) -> Repeats {
+        let written = format!("{repeat:?}");
+        let repeat = Some(repeat.clone());
+        Repeats::Series(Series::new(repeat, *first, written, self.service()))
+    }
+
+    /// `event` repeats as `draft` says from then on: the times that were there are not anymore,
+    /// and those that come are, for some months.
+    fn repeat_anew(&self, event: &Event, draft: &Draft, times: Times) -> Result<Event> {
+        let service = self.service();
+        let is_meant = series::choices(service, event, Some(draft)).contains(&times);
+        anyhow::ensure!(is_meant && event.mine, NotAllowed);
+        anyhow::ensure!(draft.was == Some(self.repeats(event)?), Changed);
+        let first = match &draft.was {
+            Some(Repeats::Series(series)) => series.first,
+            _ => event.start,
+        };
+        let is_first = event.original.is_none_or(|at| at == first);
+        let given = given(event, draft, times);
+        self.change(|events| {
+            anyhow::ensure!(events.iter().any(|e| e.id == event.id), Gone);
+            events.retain(|e| !is_one_of(e, event, times));
+            let within = (NaiveDate::MIN, self.today + AHEAD);
+            let Some(all) = anew::times(event, draft, times, service, within) else {
+                // This one is the last, or an event of its own.
+                let is_alone = is_first || nimbra_core::calendar::anew::is_split(event, draft);
+                let one = Event {
+                    series: given.series.clone().filter(|_| !is_alone),
+                    original: given.original.filter(|_| !is_alone),
+                    ..given
+                };
+                if let Some((repeat, _)) =
+                    self.rules().get_mut(event.series.as_deref().unwrap_or(""))
+                {
+                    repeat.ends = Ends::On(event.start.moment().date_naive());
+                }
+                events.push(one.clone());
+                return Ok(one);
+            };
+            let planned = nimbra_core::calendar::anew::planned(event, draft, times, service);
+            let ((repeat, _), (start, _)) = planned.zip(all.first().copied()).ok_or(NotAllowed)?;
+            let known = event.series.clone().unwrap_or_else(|| event.id.clone());
+            // Its end alone changes: it stays the same series, whatever times that is for.
+            let is_same = event.series.is_none()
+                || times == Times::All
+                || is_first
+                || !nimbra_core::calendar::anew::is_split(event, draft);
+            let series = if is_same {
+                known
+            } else {
+                format!("{}-new", event.id)
+            };
+            self.rules().insert(series.clone(), (repeat, start));
+            let own = given.start.moment().date_naive();
+            let there: BTreeSet<When> = events
+                .iter()
+                .filter(|e| e.series.as_ref() == Some(&series))
+                .filter_map(|e| e.original)
+                .collect();
+            let of = |(start, end): (When, When)| {
+                let day = start.moment().date_naive();
+                Event {
+                    id: match day == own {
+                        true => event.id.clone(),
+                        false => format!("{series}-{day}"),
+                    },
+                    series: Some(series.clone()),
+                    original: Some(start),
+                    start,
+                    end,
+                    ..given.clone()
+                }
+            };
+            let new = all.into_iter().filter(|(start, _)| !there.contains(start));
+            let new: Vec<Event> = new.map(of).collect();
+            let one = new.iter().find(|e| e.id == event.id).or(new.first());
+            let one = one.cloned().unwrap_or(given);
+            events.extend(new);
+            Ok(one)
+        })
     }
 
     fn change<T>(&self, change: impl FnOnce(&mut Vec<Event>) -> Result<T>) -> Result<T> {
@@ -150,12 +275,33 @@ impl Provider for Sample {
             events.push(event.clone());
             Ok(event)
         })
+        .and_then(|event| {
+            // One that repeats has all its times at once, as at a provider.
+            let was = draft.repeat.as_ref().map(|_| Repeats::Once);
+            let Some(was) = was else { return Ok(event) };
+            let draft = Draft {
+                was: Some(was),
+                ..draft.clone()
+            };
+            self.repeat_anew(&event, &draft, Times::This)
+        })
+    }
+
+    fn repeats(&self, event: &Event) -> Result<Repeats> {
+        let Some(series) = &event.series else {
+            return Ok(Repeats::Once);
+        };
+        let rules = self.rules();
+        Ok(self.series(rules.get(series).ok_or(Gone)?))
     }
 
     fn update(&self, event: &Event, draft: &Draft, times: Times) -> Result<Event> {
         let alone = self.changed_alone(event)?;
         let lost = series::lost(alone.as_deref(), event, draft, times);
         anyhow::ensure!(lost.is_some_and(|lost| lost <= draft.agreed), Loses(lost));
+        if draft.was.is_some() {
+            return self.repeat_anew(event, draft, times);
+        }
         self.change(|events| {
             let kept = events.iter().find(|e| e.id == event.id).ok_or(Gone)?;
             let is_own = kept.account != HOME && !super::remind::is_more(kept, draft);
@@ -171,6 +317,7 @@ impl Provider for Sample {
                     other.series = Some(format!("{}-new", event.id));
                 }
             }
+            self.rule_follows(event, draft, times);
             Ok(events
                 .iter()
                 .find(|e| e.id == event.id)
@@ -525,6 +672,24 @@ impl Sketch {
         self.event.uid = uid.into();
         self
     }
+}
+
+/// How the sample's series repeat, and when each first is.
+fn rules(now: DateTime<Local>) -> BTreeMap<String, (Repeat, When)> {
+    let today = now.date_naive();
+    let days = |days: &[u8]| Repeat::new(1, On::Weeks(days.iter().copied().collect()));
+    let first = today - Duration::days(6);
+    let weekly = days(&[first.weekday().num_days_from_monday() as u8]);
+    let standup = (-8..)
+        .map(|day| today + Duration::days(day))
+        .find(|day| day.weekday().num_days_from_monday() < 5)
+        .unwrap_or(today);
+    [
+        ("weekly", weekly, moment(first, 16.5)),
+        ("standup", days(&[0, 1, 2, 3, 4]), moment(standup, 9.5)),
+    ]
+    .map(|(series, repeat, first)| (series.to_string(), (repeat, When::At(first))))
+    .into()
 }
 
 fn events(now: DateTime<Local>) -> Vec<Event> {

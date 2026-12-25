@@ -11,7 +11,7 @@ use nimbra_core::calendar::{
     moving::{self, Way},
 };
 
-use super::series;
+use super::{anew, series};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Change {
@@ -125,7 +125,8 @@ impl Change {
 
     /// Whether it changes the series `event` is one of, and that time with it.
     pub fn changes_series_of(&self, event: &Event) -> bool {
-        matches!(self, Change::Update { times, .. } if *times != Times::This)
+        matches!(self, Change::Update { times, draft, .. }
+            if *times != Times::This || draft.was.is_some())
             && self.is_about(event)
     }
 
@@ -304,7 +305,19 @@ impl Change {
         let Some(agenda) = agendas.get_mut(self.account()) else {
             return;
         };
-        let mut others = series::others(self, agenda);
+        let mut made = made;
+        let mut others = match self {
+            Change::Update {
+                event,
+                draft,
+                times,
+            } if draft.was.is_some() => {
+                let (others, is_there) = anew_times(event, draft, *times, made.as_ref(), agenda);
+                made = made.filter(|_| is_there);
+                others
+            }
+            _ => series::others(self, agenda),
+        };
         match self {
             Change::Create { draft, .. } => {
                 others.extend(made.iter().flat_map(|one| repeated(one, draft, agenda)));
@@ -448,6 +461,8 @@ pub fn written_over(draft: &Draft, before: &Event, now: &Event) -> Draft {
         guests: pick(&draft.guests, &was.guests, &is.guests),
         reminder: pick(&draft.reminder, &was.reminder, &is.reminder),
         color: pick(&draft.color, &was.color, &is.color),
+        repeat: draft.repeat.clone(),
+        was: draft.was.clone(),
         ..is
     }
 }
@@ -665,6 +680,45 @@ fn repeated(one: &Event, draft: &Draft, agenda: &Agenda) -> Vec<Event> {
             })
         })
         .collect()
+}
+
+/// The other times of `event` once it repeats in another way, in the months known, and whether
+/// `one`, the event itself, is still one of them. Nothing can be done to the others before
+/// their provider gives them.
+fn anew_times(
+    event: &Event,
+    draft: &Draft,
+    times: Times,
+    one: Option<&Event>,
+    agenda: &Agenda,
+) -> (Vec<Event>, bool) {
+    let months = agenda.months.keys();
+    let around = months.clone().next().zip(months.last());
+    let Some((one, (first, last))) = one.zip(around) else {
+        return (Vec::new(), true);
+    };
+    let within = (first.first_day(), last.next().first_day());
+    // What differs from one provider to the other shows as soon as this one gives it.
+    let Some(all) = anew::times(event, draft, times, Service::Google, within) else {
+        // It repeats no more: this time is the last.
+        return (Vec::new(), true);
+    };
+    let day = |when: When| when.moment().date_naive();
+    let is_there = all.iter().any(|(start, _)| day(*start) == day(one.start));
+    let others = all
+        .into_iter()
+        .filter(|(start, _)| day(*start) != day(one.start))
+        .take(MOST_OTHERS)
+        .enumerate()
+        .map(|(n, (start, end))| Event {
+            id: format!("{NOT_YET}{}{OTHER}{n}", event.id),
+            series: None,
+            original: None,
+            start,
+            end,
+            ..one.clone()
+        });
+    (others.collect(), is_there)
 }
 
 pub fn rewritten(event: &Event, draft: &Draft) -> Event {
