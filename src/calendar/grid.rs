@@ -231,6 +231,13 @@ impl Drag {
         }
     }
 
+    pub fn event_mut(&mut self) -> Option<&mut EventKey> {
+        match &mut self.kind {
+            Held::Free(..) | Held::Fixed => None,
+            Held::Event(key, ..) | Held::End(key, _) | Held::Days(key, ..) => Some(key),
+        }
+    }
+
     fn is_by_days(&self) -> bool {
         matches!(self.kind, Held::Days(..))
     }
@@ -1534,6 +1541,11 @@ impl Nimbra {
             return;
         };
         if self.is_calendar_event_leaving(event) {
+            // It can be in a moment: what is in the way does not wait for its Undo.
+            let waits = calendar.sync.outbox.held_in_the_way(event);
+            if let Some(serial) = waits {
+                self.send_calendar_now(serial, cx);
+            }
             return;
         }
         let solving = calendar.solving.as_ref();

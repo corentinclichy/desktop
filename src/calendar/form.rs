@@ -127,6 +127,14 @@ impl Form {
         self.event.as_ref()
     }
 
+    /// `change` made the event being changed: it goes on with that one, as it shows `now`.
+    /// Whether it did.
+    pub fn follow(&mut self, change: &Change, now: Event) -> bool {
+        let event = self.event.as_mut();
+        let is_its = event.filter(|event| change.makes(&event.id));
+        is_its.map(|event| *event = now).is_some()
+    }
+
     pub fn fill(&mut self, title: &str, guests: &[Guest], cx: &mut App) {
         let title = title.to_string();
         self.title

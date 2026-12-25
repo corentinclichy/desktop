@@ -72,6 +72,18 @@ pub struct Message {
     _typed: gpui::Subscription,
 }
 
+impl Message {
+    pub fn about_mut(&mut self) -> &mut EventKey {
+        &mut self.about
+    }
+}
+
+impl Writing {
+    pub fn about_mut(&mut self) -> &mut EventKey {
+        &mut self.about
+    }
+}
+
 /// Writing help at work on a letter.
 pub struct Writing {
     about: EventKey,
