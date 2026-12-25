@@ -213,7 +213,7 @@ calendar-no-time-for-all = Asnjë orë nuk u përshtatet të gjithëve në dy ja
 calendar-put-at = Vendose në këtë orë: { $time }
 calendar-place = Vendi ose lidhja
 calendar-add-video = Shto një lidhje video
-calendar-notes = Shënime
+calendar-description = Përshkrimi
 calendar-repeat = Përsëritja
 calendar-repeat-never = Nuk përsëritet
 calendar-repeat-daily = Çdo ditë
@@ -553,7 +553,7 @@ shortcuts-fixed-calendar = një tast i faqes së kalendarit
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Kërko ngjarje
-calendar-search-placeholder = Titulli, i ftuari, vendi ose shënimet
+calendar-search-placeholder = Titulli, i ftuari, vendi ose përshkrimi
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = TË ARDHSHME
 calendar-search-past = TË KALUARA
@@ -592,7 +592,7 @@ calendar-stays-kind = Kjo lloj ngjarjeje mbetet në kalendarin e saj.
 calendar-stays-files = Bashkëngjitjet e saj do të humbnin te kalendarët e tjerë.
 calendar-stays-color = Ngjyra e saj do të humbte te kalendarët e tjerë.
 calendar-stays-video = Videothirrja e saj do të humbte te kalendarët e tjerë.
-calendar-stays-notes = Formatimi i shënimeve të saj do të humbte te kalendarët e tjerë.
+calendar-stays-description = Formatimi i përshkrimit të saj do të humbte te kalendarët e tjerë.
 calendar-stays-details = Disa hollësi të saj do të humbnin te kalendarët e tjerë.
 calendar-stays-saving = Kalendari mund të ndryshohet pasi të ruhet ngjarja.
 calendar-stays-unknown = Kalendari nuk mund të ndryshohet tani.

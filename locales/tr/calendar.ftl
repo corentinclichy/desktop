@@ -208,7 +208,7 @@ calendar-no-time-for-all = Önümüzdeki iki haftada herkese uyan bir saat yok.
 calendar-put-at = Bu saate al: { $time }
 calendar-place = Yer veya bağlantı
 calendar-add-video = Görüntülü görüşme bağlantısı ekle
-calendar-notes = Notlar
+calendar-description = Açıklama
 calendar-repeat = Tekrar
 calendar-repeat-never = Tekrarlanmaz
 calendar-repeat-daily = Her gün
@@ -547,7 +547,7 @@ shortcuts-fixed-calendar = takvim sayfası
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Etkinlik ara
-calendar-search-placeholder = Başlık, davetli, yer veya notlar
+calendar-search-placeholder = Başlık, davetli, yer veya açıklama
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = YAKLAŞAN
 calendar-search-past = GEÇMİŞ
@@ -586,7 +586,7 @@ calendar-stays-kind = Bu tür bir etkinlik kendi takviminde kalır.
 calendar-stays-files = Diğer takvimlerde ekleri kaybolurdu.
 calendar-stays-color = Diğer takvimlerde rengi kaybolurdu.
 calendar-stays-video = Diğer takvimlerde görüntülü görüşmesi kaybolurdu.
-calendar-stays-notes = Diğer takvimlerde notlarının biçimi kaybolurdu.
+calendar-stays-description = Diğer takvimlerde açıklamasının biçimi kaybolurdu.
 calendar-stays-details = Diğer takvimlerde bazı ayrıntıları kaybolurdu.
 calendar-stays-saving = Takvimi, etkinlik kaydedildikten sonra değiştirilebilir.
 calendar-stays-unknown = Takvimi şu anda değiştirilemiyor.

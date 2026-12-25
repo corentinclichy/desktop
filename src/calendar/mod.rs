@@ -31,6 +31,7 @@ mod card;
 mod changes;
 mod colors;
 mod connect;
+mod description;
 mod duplicate;
 mod elsewhere;
 mod form;

@@ -201,7 +201,7 @@ calendar-no-time-for-all = 未来两周没有大家都合适的时间。
 calendar-put-at = 改到这个时间：{ $time }
 calendar-place = 地点或链接
 calendar-add-video = 添加视频会议链接
-calendar-notes = 备注
+calendar-description = 说明
 calendar-repeat = 重复
 calendar-repeat-never = 不重复
 calendar-repeat-daily = 每天
@@ -534,7 +534,7 @@ shortcuts-fixed-calendar = 日历页面操作
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = 搜索日程
-calendar-search-placeholder = 标题、宾客、地点或备注
+calendar-search-placeholder = 标题、宾客、地点或说明
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = 即将到来
 calendar-search-past = 已过去
@@ -572,7 +572,7 @@ calendar-stays-kind = 这类日程只能留在原日历中。
 calendar-stays-files = 移到其他日历会丢失附件。
 calendar-stays-color = 移到其他日历会丢失颜色。
 calendar-stays-video = 移到其他日历会丢失视频通话。
-calendar-stays-notes = 移到其他日历会丢失备注的格式。
+calendar-stays-description = 移到其他日历会丢失说明的格式。
 calendar-stays-details = 移到其他日历会丢失部分详细信息。
 calendar-stays-saving = 日程存储后即可更改日历。
 calendar-stays-unknown = 目前无法更改日历。

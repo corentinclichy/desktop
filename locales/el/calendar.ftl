@@ -214,7 +214,7 @@ calendar-no-time-for-all = Καμία ώρα δεν βολεύει όλους τ
 calendar-put-at = Μεταφορά σε αυτή την ώρα: { $time }
 calendar-place = Τοποθεσία ή σύνδεσμος
 calendar-add-video = Προσθήκη συνδέσμου βίντεο
-calendar-notes = Σημειώσεις
+calendar-description = Περιγραφή
 calendar-repeat = Επανάληψη
 calendar-repeat-never = Δεν επαναλαμβάνεται
 calendar-repeat-daily = Κάθε ημέρα
@@ -569,7 +569,7 @@ shortcuts-fixed-calendar = πλήκτρο της σελίδας του ημερ�
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Αναζήτηση συμβάντων
-calendar-search-placeholder = Τίτλος, καλεσμένος, τοποθεσία ή σημειώσεις
+calendar-search-placeholder = Τίτλος, καλεσμένος, τοποθεσία ή περιγραφή
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = ΠΡΟΣΕΧΗ
 calendar-search-past = ΠΑΛΑΙΟΤΕΡΑ
@@ -608,7 +608,7 @@ calendar-stays-kind = Αυτό το είδος συμβάντος μένει σ�
 calendar-stays-files = Τα συνημμένα του θα χάνονταν στα άλλα ημερολόγια.
 calendar-stays-color = Το χρώμα του θα χανόταν στα άλλα ημερολόγια.
 calendar-stays-video = Η βιντεοκλήση του θα χανόταν στα άλλα ημερολόγια.
-calendar-stays-notes = Η μορφοποίηση των σημειώσεών του θα χανόταν στα άλλα ημερολόγια.
+calendar-stays-description = Η μορφοποίηση της περιγραφής του θα χανόταν στα άλλα ημερολόγια.
 calendar-stays-details = Κάποιες λεπτομέρειές του θα χάνονταν στα άλλα ημερολόγια.
 calendar-stays-saving = Το ημερολόγιό του αλλάζει μόλις αποθηκευτεί το συμβάν.
 calendar-stays-unknown = Το ημερολόγιό του δεν μπορεί να αλλάξει αυτή τη στιγμή.

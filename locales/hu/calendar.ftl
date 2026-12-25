@@ -209,7 +209,7 @@ calendar-no-time-for-all = A következő két hétben nincs mindenkinek megfelel
 calendar-put-at = Áthelyezés erre az időpontra: { $time }
 calendar-place = Hely vagy hivatkozás
 calendar-add-video = Videóhivatkozás hozzáadása
-calendar-notes = Jegyzetek
+calendar-description = Leírás
 calendar-repeat = Ismétlődés
 calendar-repeat-never = Nem ismétlődik
 calendar-repeat-daily = Minden nap
@@ -581,7 +581,7 @@ shortcuts-fixed-calendar = a naptároldal billentyűje
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = Események keresése
-calendar-search-placeholder = Cím, vendég, helyszín vagy jegyzet
+calendar-search-placeholder = Cím, vendég, helyszín vagy leírás
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = KÖZELGŐ
 calendar-search-past = ELMÚLT
@@ -620,7 +620,7 @@ calendar-stays-kind = Az ilyen esemény a naptárában marad.
 calendar-stays-files = A mellékletei elvesznének a többi naptárban.
 calendar-stays-color = A színe elveszne a többi naptárban.
 calendar-stays-video = A videohívása elveszne a többi naptárban.
-calendar-stays-notes = A jegyzeteinek formázása elveszne a többi naptárban.
+calendar-stays-description = A leírásának formázása elveszne a többi naptárban.
 calendar-stays-details = Néhány részlete elveszne a többi naptárban.
 calendar-stays-saving = A naptára az esemény mentése után módosítható.
 calendar-stays-unknown = A naptára most nem módosítható.

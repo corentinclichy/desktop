@@ -201,7 +201,7 @@ calendar-no-time-for-all = 앞으로 2주 안에 모두 비는 시간이 없습�
 calendar-put-at = 이 시간으로 정하기: { $time }
 calendar-place = 장소 또는 링크
 calendar-add-video = 화상 회의 링크 추가
-calendar-notes = 메모
+calendar-description = 설명
 calendar-repeat = 반복
 calendar-repeat-never = 반복 안 함
 calendar-repeat-daily = 매일
@@ -537,7 +537,7 @@ shortcuts-fixed-calendar = 캘린더 페이지
 
 # The search field on the calendar's page, for screen readers, and what it says while empty.
 calendar-search = 일정 검색
-calendar-search-placeholder = 제목, 참석자, 장소 또는 메모
+calendar-search-placeholder = 제목, 참석자, 장소 또는 설명
 # Headings of the results, drawn in capitals.
 calendar-search-upcoming = 예정
 calendar-search-past = 지난 일정
@@ -575,7 +575,7 @@ calendar-stays-kind = 이 유형의 일정은 다른 캘린더로 옮길 수 없
 calendar-stays-files = 다른 캘린더로 옮기면 첨부 파일이 사라집니다.
 calendar-stays-color = 다른 캘린더로 옮기면 색상이 사라집니다.
 calendar-stays-video = 다른 캘린더로 옮기면 화상 통화가 사라집니다.
-calendar-stays-notes = 다른 캘린더로 옮기면 메모의 서식이 사라집니다.
+calendar-stays-description = 다른 캘린더로 옮기면 설명의 서식이 사라집니다.
 calendar-stays-details = 다른 캘린더로 옮기면 일부 세부 정보가 사라집니다.
 calendar-stays-saving = 일정이 저장되면 캘린더를 변경할 수 있습니다.
 calendar-stays-unknown = 지금은 캘린더를 변경할 수 없습니다.
