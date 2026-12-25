@@ -6201,20 +6201,19 @@ impl Nimbra {
                                 .gap(dp(8.))
                                 .pt(dp(4.))
                                 .children(event.link.clone().map(|link| {
-                                    button(
-                                        t,
-                                        ButtonKind::Secondary,
-                                        &follow,
-                                        None,
-                                    )
-                                    .id(("event-join", i))
-                                    .reader_stop(self.key_stop(("event-join", i), cx), 9., t.violet)
-                                    .a11y_button(follow.clone())
-                                    .aria_description(link.clone())
-                                    .press_soft()
-                                    // Where it goes, before it is followed.
-                                    .tooltip(tip(t.dark, link.clone(), ""))
-                                    .on_click(move |_, _, cx| cx.open_url(&link))
+                                    button(t, ButtonKind::Secondary, &follow, None)
+                                        .id(("event-join", i))
+                                        .reader_stop(
+                                            self.key_stop(("event-join", i), cx),
+                                            9.,
+                                            t.violet,
+                                        )
+                                        .a11y_button(follow.clone())
+                                        .aria_description(link.clone())
+                                        .press_soft()
+                                        // Where it goes, before it is followed.
+                                        .tooltip(tip(t.dark, link.clone(), ""))
+                                        .on_click(move |_, _, cx| cx.open_url(&link))
                                 }))
                                 .children(addable.then(|| {
                                     button(

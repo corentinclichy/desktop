@@ -787,7 +787,6 @@ fn a_new_event_shows_on_each_of_its_days_at_once() {
         color: None,
         video: false,
         agreed: 0,
-        color: None,
         free: false,
         marked_private: false,
     };
