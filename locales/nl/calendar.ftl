@@ -123,6 +123,27 @@ calendar-delete-which = Welke?
 calendar-delete-this = Deze
 calendar-delete-all = Allemaal
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Welke wijzigen?
+calendar-times-following = Deze en de volgende
+calendar-times-checking = De reeks wordt gecontroleerd…
+calendar-guests-get-change = De gasten krijgen een e-mail over de wijziging.
+calendar-guests-get-split = De gasten horen dat deze reeks stopt en worden uitgenodigd voor een nieuwe.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } keer die apart is gewijzigd of afgezegd, wordt weer als de andere.
+       *[other] { $n } keren die apart zijn gewijzigd of afgezegd, worden weer als de andere.
+    }
+calendar-times-lost-some = Keren die apart zijn gewijzigd of afgezegd, worden weer als de andere.
+calendar-change-rule = Het is niet zeker hoe deze afspraak dan zou worden herhaald. Er is niets gewijzigd.
+calendar-change-moved = Deze keer is apart verplaatst. Begin bij een andere om de hele reeks te verplaatsen.
+calendar-change-guests = Deze keer heeft niet dezelfde gasten als de andere. Er is niets gewijzigd.
+calendar-change-extras = Een nieuwe reeks zou de bestanden of het videogesprek van deze verliezen. Er is niets gewijzigd.
+calendar-change-loses = Andere keren van deze afspraak zijn intussen apart gewijzigd. Er is niets gewijzigd: bewaar opnieuw om te zien hoeveel.
+calendar-change-twice = De wijziging is misschien maar half gedaan: de afspraak kan er vanaf die dag twee keer staan. Kijk in de agenda en verwijder de overtollige.
+calendar-change-taken-back = De reeks kon niet worden gesplitst en is zoals hij was. De gasten hebben misschien een uitnodiging en daarna een afzegging gekregen.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = In je agenda

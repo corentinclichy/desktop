@@ -117,6 +117,23 @@ calendar-delete-which = 要刪除哪些？
 calendar-delete-this = 僅這一次
 calendar-delete-all = 全部
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = 要更改哪些？
+calendar-times-following = 這一次及以後
+calendar-times-checking = 正在檢查重複行程…
+calendar-guests-get-change = 受邀者會收到一封有關此更改的郵件。
+calendar-guests-get-split = 受邀者會得知這組重複行程已結束，並收到新一組的邀請。
+calendar-times-lost = 個別更改或取消過的 { $n } 次會恢復為與其他各次相同。
+calendar-times-lost-some = 個別更改或取消過的各次會恢復為與其他各次相同。
+calendar-change-rule = 無法確定此行程之後會如何重複。沒有進行任何更改。
+calendar-change-moved = 這一次是個別移動過的。要移動整組，請從另一次開始。
+calendar-change-guests = 這一次的受邀者與其他各次不同。沒有進行任何更改。
+calendar-change-extras = 新的一組會遺失這一組的檔案或視訊通話。沒有進行任何更改。
+calendar-change-loses = 在這段期間，此行程的其他幾次被個別更改過。沒有進行任何更改：再次儲存即可查看有幾次。
+calendar-change-twice = 更改可能只完成了一半：從那天起，此行程可能會出現兩次。請查看行事曆，並刪除多餘的那個。
+calendar-change-taken-back = 無法拆分這組重複行程，它保持原樣。受邀者可能先收到了邀請，隨後又收到了取消通知。
+
 ## An invitation in an email
 
 calendar-on-your-calendar = 已在你的行事曆中

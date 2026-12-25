@@ -39,6 +39,15 @@ impl Nimbra {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
             }
+            "calendar-series" | "calendar-series-delete" => {
+                self.calendar.card = self.sample_key(("mira", "weekly-1"));
+                if screen == "calendar-series" {
+                    self.edit_open_event(cx);
+                    self.move_sample_form(cx);
+                } else {
+                    self.delete_open_event(None, cx);
+                }
+            }
             _ => {}
         }
         cx.notify();
@@ -88,6 +97,14 @@ impl Nimbra {
             .iter()
             .find(|event| event.calendar == calendar && event.id == id)?;
         Some(EventKey::of(event))
+    }
+
+    /// Its event half an hour later, and which of its times that is for being asked.
+    fn move_sample_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(form) = &mut self.calendar.form {
+            form.put_off(30);
+        }
+        self.save_form(cx);
     }
 
     fn fill_sample_form(&mut self, cx: &mut Context<Self>) {

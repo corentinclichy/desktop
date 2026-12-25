@@ -1183,8 +1183,8 @@ fn a_button_that_tells_people_says_so_to_a_screen_reader() {
     cx.simulate_keystrokes("backspace");
     cx.run_until_parked();
     for (id, told) in [
-        ("delete-this", t!("calendar-get-cancellations", n = guests)),
-        ("delete-all", t!("calendar-all-get-cancellation")),
+        ("times-this", t!("calendar-get-cancellations", n = guests)),
+        ("times-all", t!("calendar-all-get-cancellation")),
     ] {
         let said = label(id, cx);
         assert!(said.contains(told.as_ref()), "{said}");

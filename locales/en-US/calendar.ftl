@@ -123,6 +123,27 @@ calendar-delete-which = Which ones?
 calendar-delete-this = This one
 calendar-delete-all = All of them
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Change which ones?
+calendar-times-following = This one and the following
+calendar-times-checking = Checking the series…
+calendar-guests-get-change = Its guests get an email about the change.
+calendar-guests-get-split = Its guests are told this series ends, and invited to a new one.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } time changed or cancelled by itself will be like the others again.
+       *[other] { $n } times changed or cancelled by themselves will be like the others again.
+    }
+calendar-times-lost-some = Times changed or cancelled by themselves will be like the others again.
+calendar-change-rule = How this event would repeat then is not certain. Nothing was changed.
+calendar-change-moved = This time was moved by itself. To move the whole series, start from another one.
+calendar-change-guests = This time does not have the same guests as the others. Nothing was changed.
+calendar-change-extras = A new series would lose the files or the video call of this one. Nothing was changed.
+calendar-change-loses = Other times of this event were changed by themselves in the meantime. Nothing was changed: save again to see how many.
+calendar-change-twice = The change may be only half done: this event may be there twice from that day on. Look at the calendar, and delete the one too many.
+calendar-change-taken-back = The series could not be split, and is as it was. Its guests may have been invited, then told it is cancelled.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = On your calendar

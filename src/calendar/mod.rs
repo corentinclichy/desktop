@@ -34,6 +34,7 @@ pub(in crate::app) mod prefs;
 mod reminders;
 mod sample;
 mod screens;
+mod series;
 mod side;
 mod solve;
 mod sync;

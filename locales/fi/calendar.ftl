@@ -123,6 +123,27 @@ calendar-delete-which = Mitkä niistä?
 calendar-delete-this = Vain tämä
 calendar-delete-all = Kaikki
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Mitä muutetaan?
+calendar-times-following = Tämä ja seuraavat
+calendar-times-checking = Tarkistetaan sarjaa…
+calendar-guests-get-change = Kutsutut saavat muutoksesta sähköpostin.
+calendar-guests-get-split = Kutsutut saavat tiedon tämän sarjan päättymisestä ja kutsun uuteen.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } erikseen muutettu tai peruttu kerta palaa muiden kaltaiseksi.
+       *[other] { $n } erikseen muutettua tai peruttua kertaa palaa muiden kaltaisiksi.
+    }
+calendar-times-lost-some = Erikseen muutetut tai perutut kerrat palaavat muiden kaltaisiksi.
+calendar-change-rule = Ei ole varmaa, miten tapahtuma silloin toistuisi. Mitään ei muutettu.
+calendar-change-moved = Tämä kerta on siirretty erikseen. Jos haluat siirtää koko sarjan, aloita toisesta kerrasta.
+calendar-change-guests = Tällä kerralla ei ole samoja kutsuttuja kuin muilla. Mitään ei muutettu.
+calendar-change-extras = Uusi sarja menettäisi tämän sarjan tiedostot tai videopuhelun. Mitään ei muutettu.
+calendar-change-loses = Tapahtuman muita kertoja muutettiin sillä välin erikseen. Mitään ei muutettu: tallenna uudelleen, niin näet montako.
+calendar-change-twice = Muutos saattoi jäädä puolitiehen: tapahtuma voi olla kalenterissa kahdesti siitä päivästä alkaen. Katso kalenteria ja poista ylimääräinen.
+calendar-change-taken-back = Sarjaa ei voitu jakaa, ja se on ennallaan. Kutsutut ovat voineet saada kutsun ja sitten sen perumisen.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Kalenterissasi

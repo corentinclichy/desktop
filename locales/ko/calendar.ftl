@@ -117,6 +117,23 @@ calendar-delete-which = 어떤 회차를 삭제하겠습니까?
 calendar-delete-this = 이 회차만
 calendar-delete-all = 모든 회차
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = 어떤 회차를 변경하겠습니까?
+calendar-times-following = 이 회차와 이후 회차
+calendar-times-checking = 반복 일정 확인 중…
+calendar-guests-get-change = 참석자는 변경을 알리는 이메일을 받습니다.
+calendar-guests-get-split = 참석자는 이 반복 일정이 끝난다는 알림과 새 반복 일정 초대를 받습니다.
+calendar-times-lost = 따로 변경하거나 취소한 회차 { $n }개가 다시 다른 회차와 같아집니다.
+calendar-times-lost-some = 따로 변경하거나 취소한 회차가 다시 다른 회차와 같아집니다.
+calendar-change-rule = 변경 후 이 일정이 어떻게 반복될지 확실하지 않습니다. 아무것도 변경하지 않았습니다.
+calendar-change-moved = 이 회차는 따로 옮긴 것입니다. 전체를 옮기려면 다른 회차에서 시작하십시오.
+calendar-change-guests = 이 회차는 다른 회차와 참석자가 다릅니다. 아무것도 변경하지 않았습니다.
+calendar-change-extras = 새 반복 일정에는 지금의 파일이나 영상 통화가 남지 않습니다. 아무것도 변경하지 않았습니다.
+calendar-change-loses = 그사이 이 일정의 다른 회차가 따로 변경되었습니다. 아무것도 변경하지 않았습니다. 다시 저장하면 몇 개인지 볼 수 있습니다.
+calendar-change-twice = 변경이 절반만 완료되었을 수 있습니다. 그날부터 이 일정이 두 번 표시될 수 있습니다. 캘린더를 확인하고 남는 일정을 삭제하십시오.
+calendar-change-taken-back = 반복 일정을 나누지 못해 그대로 두었습니다. 참석자가 초대와 취소 알림을 받았을 수 있습니다.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = 내 캘린더에 있음

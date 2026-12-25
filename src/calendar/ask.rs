@@ -2,7 +2,7 @@
 //! that asks its organizer for one of them. Nothing goes out before Send, and Undo takes it
 //! back as it does a message.
 
-use nimbra_core::calendar::{Answer, Draft, Guest};
+use nimbra_core::calendar::{Answer, Draft, Guest, Times};
 
 use super::book::Stretch;
 use super::card::said_times;
@@ -282,6 +282,15 @@ impl Nimbra {
             return;
         }
         let mine = self.is_editable(&event);
+        // Which of its times is asked in its form, as when it is changed there.
+        if mine && event.series.is_some() {
+            if self.is_plan_waiting(cx) {
+                return;
+            }
+            self.edit_event_at(event, to, cx);
+            self.ask_times(cx);
+            return;
+        }
         // Of whole days, that is said in its form, which has them.
         if mine && event.start.is_day() && !event.guests.is_empty() {
             if self.is_plan_waiting(cx) {
@@ -1875,6 +1884,7 @@ fn moved(event: &Event, to: Stretch) -> Change {
             ..Draft::of(event)
         },
         event: Box::new(event.clone()),
+        times: Times::This,
     }
 }
 

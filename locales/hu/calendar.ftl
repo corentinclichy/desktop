@@ -123,6 +123,23 @@ calendar-delete-which = Melyiket?
 calendar-delete-this = Csak ezt
 calendar-delete-all = Az összeset
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Melyiket módosítja?
+calendar-times-following = Ezt és a következőket
+calendar-times-checking = A sorozat ellenőrzése…
+calendar-guests-get-change = A meghívottak e-mailt kapnak a módosításról.
+calendar-guests-get-split = A meghívottak értesülnek arról, hogy ez a sorozat véget ér, és meghívót kapnak egy újra.
+calendar-times-lost = { $n } külön módosított vagy lemondott alkalom újra olyan lesz, mint a többi.
+calendar-times-lost-some = A külön módosított vagy lemondott alkalmak újra olyanok lesznek, mint a többi.
+calendar-change-rule = Nem biztos, hogyan ismétlődne ezután az esemény. Semmi sem módosult.
+calendar-change-moved = Ezt az alkalmat külön helyezték át. A teljes sorozat áthelyezéséhez induljon ki egy másikból.
+calendar-change-guests = Ennek az alkalomnak nem ugyanazok a meghívottai, mint a többinek. Semmi sem módosult.
+calendar-change-extras = Egy új sorozatból hiányoznának ennek a fájljai vagy a videohívása. Semmi sem módosult.
+calendar-change-loses = Az esemény más alkalmai időközben külön módosultak. Semmi sem módosult: mentse újra, hogy lássa, hány.
+calendar-change-twice = Lehet, hogy a módosítás csak félig készült el: az esemény attól a naptól kétszer szerepelhet. Nézze meg a naptárat, és törölje a feleslegeset.
+calendar-change-taken-back = A sorozatot nem sikerült kettéosztani, és olyan maradt, amilyen volt. A meghívottak meghívót, majd lemondást kaphattak.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = A naptárában

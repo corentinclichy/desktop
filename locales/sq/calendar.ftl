@@ -123,6 +123,27 @@ calendar-delete-which = Cilat?
 calendar-delete-this = Vetëm këtë
 calendar-delete-all = Të gjitha
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Cilat të ndryshohen?
+calendar-times-following = Këtë dhe të ardhshmet
+calendar-times-checking = Po kontrollohet seria…
+calendar-guests-get-change = Të ftuarit marrin një email për ndryshimin.
+calendar-guests-get-split = Të ftuarit njoftohen se kjo seri përfundon dhe ftohen në një të re.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } herë e ndryshuar ose e anuluar veçmas do të bëhet përsëri si të tjerat.
+       *[other] { $n } herë të ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
+    }
+calendar-times-lost-some = Herët e ndryshuara ose të anuluara veçmas do të bëhen përsëri si të tjerat.
+calendar-change-rule = Nuk është e sigurt si do të përsëritej atëherë kjo ngjarje. Asgjë nuk u ndryshua.
+calendar-change-moved = Kjo herë është zhvendosur veçmas. Për të zhvendosur gjithë serinë, nisuni nga një tjetër.
+calendar-change-guests = Kjo herë nuk ka të njëjtët të ftuar si të tjerat. Asgjë nuk u ndryshua.
+calendar-change-extras = Një seri e re do të humbte skedarët ose videothirrjen e kësaj. Asgjë nuk u ndryshua.
+calendar-change-loses = Ndërkohë, herë të tjera të kësaj ngjarjeje u ndryshuan veçmas. Asgjë nuk u ndryshua: ruajeni përsëri për të parë sa.
+calendar-change-twice = Ndryshimi mund të jetë bërë vetëm përgjysmë: ngjarja mund të jetë dy herë që nga ajo ditë. Shikoni kalendarin dhe fshini atë të tepërt.
+calendar-change-taken-back = Seria nuk u nda dot dhe është si më parë. Të ftuarit mund të kenë marrë një ftesë dhe pastaj anulimin e saj.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Në kalendarin tuaj

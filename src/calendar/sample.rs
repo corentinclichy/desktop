@@ -10,7 +10,11 @@ use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _,
 use nimbra_core::calendar::{
     Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Service, Times,
     When, midnight,
+    series::{self, Loses},
 };
+
+use super::changes::is_one_of;
+use super::series::{along, given};
 
 pub const WORK: &str = "sample-work";
 pub const HELLO: &str = "sample-hello";
@@ -110,21 +114,43 @@ impl Provider for Sample {
         })
     }
 
-    fn update(&self, event: &Event, draft: &Draft) -> Result<Event> {
+    fn update(&self, event: &Event, draft: &Draft, times: Times) -> Result<Event> {
+        let alone = self.changed_alone(event)?;
+        let lost = series::lost(alone.as_deref(), event, draft, times);
+        anyhow::ensure!(lost.is_some_and(|lost| lost <= draft.agreed), Loses(lost));
         self.change(|events| {
-            let kept = events.iter_mut().find(|e| e.id == event.id).ok_or(Gone)?;
+            let kept = events.iter().find(|e| e.id == event.id).ok_or(Gone)?;
             anyhow::ensure!(kept.can_change, NotAllowed);
-            *kept = written(kept.clone(), draft);
-            Ok(kept.clone())
+            let made = given(kept, draft, times);
+            let meant = events.iter_mut().filter(|e| is_one_of(e, event, times));
+            for other in meant {
+                *other = match other.id == event.id {
+                    true => made.clone(),
+                    false => along(other, event, draft),
+                };
+                if times == Times::Following {
+                    other.series = Some(format!("{}-new", event.id));
+                }
+            }
+            Ok(events
+                .iter()
+                .find(|e| e.id == event.id)
+                .ok_or(Gone)?
+                .clone())
+        })
+    }
+
+    fn changed_alone(&self, event: &Event) -> Result<Option<Vec<When>>> {
+        self.change(|events| {
+            let times = events.iter().filter(|e| is_one_of(e, event, Times::All));
+            let alone = times.filter_map(|e| e.original.filter(|original| *original != e.start));
+            Ok(Some(alone.collect()))
         })
     }
 
     fn delete(&self, event: &Event, times: Times) -> Result<()> {
         self.change(|events| {
-            events.retain(|e| match times {
-                Times::This => e.id != event.id,
-                Times::All => e.id != event.id && (e.series.is_none() || e.series != event.series),
-            });
+            events.retain(|e| !is_one_of(e, event, times));
             Ok(())
         })
     }
@@ -399,6 +425,19 @@ fn events(now: DateTime<Local>) -> Vec<Event> {
         standup.event.original = Some(standup.event.start);
         sketches.push(standup);
     }
+    // The user's own that repeats: one of its times was moved by itself.
+    for day in [-6, 1, 8, 15] {
+        let mut weekly = sketch(WORK, "mira", &format!("weekly-{day}"), "Weekly with Jonah")
+            .at(day, 16.5, 17.25)
+            .guests(&[(JONAH, Yes)])
+            .uid("weekly@sample.nimbra.me");
+        weekly.event.series = Some("weekly".into());
+        weekly.event.original = Some(weekly.event.start);
+        if day == 8 {
+            weekly = weekly.at(9, 10., 10.75);
+        }
+        sketches.push(weekly);
+    }
     let year = today.year();
     for (id, month, day, name) in [
         ("christmas", 12, 25, "Christmas Day"),
@@ -438,7 +477,7 @@ mod tests {
                 .any(|e| e.id == crit.id && e.answer == Some(Answer::Yes))
         );
         // Someone else's meeting is not the user's to move.
-        assert!(sample.update(crit, &Draft::of(crit)).is_err());
+        assert!(sample.update(crit, &Draft::of(crit), Times::This).is_err());
         let made = sample.create("studio", &Draft::of(crit)).unwrap();
         assert!(made.mine && made.id != crit.id);
         sample.delete(&made, Times::This).unwrap();

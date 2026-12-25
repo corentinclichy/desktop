@@ -135,6 +135,29 @@ calendar-delete-which = Které smazat?
 calendar-delete-this = Jen tuto
 calendar-delete-all = Všechny
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Které změnit?
+calendar-times-following = Tuto a následující
+calendar-times-checking = Kontroluje se série…
+calendar-guests-get-change = Účastníci dostanou e-mail o změně.
+calendar-guests-get-split = Účastníci se dozvědí, že tato série končí, a dostanou pozvánku na novou.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } samostatně změněný nebo zrušený termín bude zase jako ostatní.
+        [few] { $n } samostatně změněné nebo zrušené termíny budou zase jako ostatní.
+        [many] { $n } samostatně změněného nebo zrušeného termínu bude zase jako ostatní.
+       *[other] { $n } samostatně změněných nebo zrušených termínů bude zase jako ostatní.
+    }
+calendar-times-lost-some = Samostatně změněné nebo zrušené termíny budou zase jako ostatní.
+calendar-change-rule = Není jisté, jak by se pak tato událost opakovala. Nic se nezměnilo.
+calendar-change-moved = Tento termín byl přesunut samostatně. Chceš-li přesunout celou sérii, začni od jiného.
+calendar-change-guests = Tento termín nemá stejné účastníky jako ostatní. Nic se nezměnilo.
+calendar-change-extras = Nová série by přišla o soubory nebo videohovor té stávající. Nic se nezměnilo.
+calendar-change-loses = Další termíny této události se mezitím samostatně změnily. Nic se nezměnilo: ulož ji znovu a uvidíš kolik.
+calendar-change-twice = Změna možná proběhla jen napůl: událost může být od toho dne v kalendáři dvakrát. Podívej se do kalendáře a tu navíc smaž.
+calendar-change-taken-back = Sérii se nepodařilo rozdělit a zůstala jako předtím. Účastníci možná dostali pozvánku a potom její zrušení.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Ve tvém kalendáři

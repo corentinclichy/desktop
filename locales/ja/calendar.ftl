@@ -117,6 +117,23 @@ calendar-delete-which = どれを削除しますか？
 calendar-delete-this = この回のみ
 calendar-delete-all = すべての回
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = どれを変更しますか？
+calendar-times-following = この回以降
+calendar-times-checking = 繰り返しを確認しています…
+calendar-guests-get-change = ゲストに変更のメールが届きます。
+calendar-guests-get-split = ゲストには、この繰り返しの終了のお知らせと、新しい繰り返しへの招待が届きます。
+calendar-times-lost = 個別に変更またはキャンセルした{ $n }回分は、ほかの回と同じに戻ります。
+calendar-times-lost-some = 個別に変更またはキャンセルした回は、ほかの回と同じに戻ります。
+calendar-change-rule = 変更後にこの予定がどう繰り返されるか、確実にはわかりません。何も変更されていません。
+calendar-change-moved = この回は個別に移動されています。全体を移動するには、別の回から操作してください。
+calendar-change-guests = この回は、ほかの回とゲストが異なります。何も変更されていません。
+calendar-change-extras = 新しい繰り返しにすると、ファイルまたはビデオ通話が失われます。何も変更されていません。
+calendar-change-loses = その間に、この予定のほかの回が個別に変更されました。何も変更されていません。もう一度保存すると、その回数を確認できます。
+calendar-change-twice = 変更が途中までしか行われていない可能性があります。その日以降、この予定が二重になっているかもしれません。カレンダーを確認し、余分なほうを削除してください。
+calendar-change-taken-back = 繰り返しを分けられず、元のままです。ゲストには招待と、その取り消しが届いた可能性があります。
+
 ## An invitation in an email
 
 calendar-on-your-calendar = カレンダーに登録済み

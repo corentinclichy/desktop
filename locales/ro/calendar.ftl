@@ -129,6 +129,28 @@ calendar-delete-which = Care dintre ele?
 calendar-delete-this = Doar acesta
 calendar-delete-all = Toate
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Pe care le modificați?
+calendar-times-following = Acesta și următoarele
+calendar-times-checking = Se verifică seria…
+calendar-guests-get-change = Invitații primesc un e-mail despre modificare.
+calendar-guests-get-split = Invitații află că această serie se încheie și sunt invitați la una nouă.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } dată modificată sau anulată separat va fi din nou ca celelalte.
+        [few] { $n } date modificate sau anulate separat vor fi din nou ca celelalte.
+       *[other] { $n } de date modificate sau anulate separat vor fi din nou ca celelalte.
+    }
+calendar-times-lost-some = Datele modificate sau anulate separat vor fi din nou ca celelalte.
+calendar-change-rule = Nu este sigur cum s-ar repeta apoi acest eveniment. Nu s-a modificat nimic.
+calendar-change-moved = Această dată a fost mutată separat. Pentru a muta toată seria, porniți de la alta.
+calendar-change-guests = Această dată nu are aceiași invitați ca celelalte. Nu s-a modificat nimic.
+calendar-change-extras = O serie nouă ar pierde fișierele sau apelul video ale acesteia. Nu s-a modificat nimic.
+calendar-change-loses = Între timp, alte date ale acestui eveniment au fost modificate separat. Nu s-a modificat nimic: salvați din nou pentru a vedea câte.
+calendar-change-twice = Modificarea poate fi făcută doar pe jumătate: evenimentul poate apărea de două ori din acea zi. Uitați-vă în calendar și ștergeți-l pe cel în plus.
+calendar-change-taken-back = Seria nu a putut fi împărțită și este ca înainte. Invitații au putut primi o invitație, apoi anularea ei.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = În calendarul dvs.

@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use nimbra_core::calendar::{self as core, Account, Config, Draft, Service, Tokens, kept};
+use nimbra_core::calendar::{self as core, Account, Config, Draft, Service, Times, Tokens, kept};
 use nimbra_core::sending;
 use nimbra_core::store::Store;
 
@@ -136,7 +136,6 @@ impl Sync {
         self.notes.is_empty()
     }
 
-    #[cfg(test)]
     pub fn provider(&self, account: &str) -> Option<&Arc<dyn Provider>> {
         self.providers.get(account)
     }
@@ -1041,7 +1040,7 @@ impl Nimbra {
 
     /// A change its provider did not take. One written in the form is not lost: the notice
     /// opens it again. `left`: what was to go with it, and was not done either.
-    fn say_change_failed(
+    pub(super) fn say_change_failed(
         &mut self,
         change: Change,
         error: &anyhow::Error,
@@ -1054,7 +1053,7 @@ impl Nimbra {
         }
         self.calendar.unsaved = match change {
             // Made or not, it is not to be written twice.
-            _ if error.is::<core::Unsure>() => None,
+            _ if error.is::<core::Unsure>() || error.is::<core::series::HalfDone>() => None,
             Change::Create {
                 account,
                 calendar,
@@ -1065,7 +1064,11 @@ impl Nimbra {
                 draft,
                 typed: String::new(),
             }),
-            Change::Update { event, draft } if is_written(&event, &draft) => Some(Unsaved {
+            Change::Update {
+                event,
+                draft,
+                times,
+            } if times != Times::This || is_written(&event, &draft) => Some(Unsaved {
                 calendar: (event.account.clone(), event.calendar.clone()),
                 event: Some(*event),
                 draft,
@@ -1263,7 +1266,7 @@ impl MailEnd {
             });
         }
         undone.iter().find_map(|change| match change {
-            Change::Update { event, draft }
+            Change::Update { event, draft, .. }
                 if (event.start, event.end) != (draft.start, draft.end) =>
             {
                 let title = grid::title_of(event);
@@ -1609,6 +1612,8 @@ fn change_failed(error: &anyhow::Error) -> SharedString {
         t!("calendar-change-outdated")
     } else if error.is::<core::NotAllowed>() {
         t!("calendar-change-refused")
+    } else if let Some(words) = series::failed(error) {
+        words
     } else if error.is::<core::Unsure>() {
         t!("calendar-change-unsure")
     } else if error.is::<crate::mail::Offline>() {
@@ -1786,6 +1791,7 @@ mod tests {
             let renamed = Change::Update {
                 event: Box::new(lunch),
                 draft: renamed,
+                times: Times::This,
             };
             n.change_calendar(
                 Done {
@@ -1923,7 +1929,7 @@ mod tests {
             anyhow::bail!("not asked for here")
         }
 
-        fn update(&self, event: &Event, draft: &Draft) -> anyhow::Result<Event> {
+        fn update(&self, event: &Event, draft: &Draft, _: Times) -> anyhow::Result<Event> {
             if draft.title == "first" {
                 std::thread::sleep(Duration::from_millis(60));
             }
@@ -1959,6 +1965,7 @@ mod tests {
                         ..Draft::of(&event)
                     },
                     event: Box::new(event.clone()),
+                    times: Times::This,
                 },
             };
             line.join(Work::Tell(1, vec![telling]));
