@@ -20,6 +20,12 @@ calendar-month-after = Nächster Monat
 calendar-hidden-show-busy = Ausgeblendete Kalender erscheinen als „Beschäftigt“.
 # Opens Settings › Calendar.
 calendar-add = Kalender hinzufügen
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = { $name } umbenennen
+calendar-new-name = Neuer Name
+calendar-rename-account-note = Nur in Nimbra. Leer lassen, um zu { $address } zurückzukehren.
+calendar-rename-note = Nur in Nimbra. Leer lassen, um zu „{ $name }“ zurückzukehren.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Produktstarts
 calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Feiertage
+calendar-sample-birthdays = Geburtstage

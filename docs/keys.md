@@ -165,7 +165,9 @@ On the calendar, besides `B` (new event), `/` (search), `Z` (undo), `C` (new mes
 | `1` / `2` / `3` | While you move a meeting, on the calendar or in an email: pick one of the times. While you delete an event that repeats: `1` for this time, `2` for all of them |
 | `⌘↵` | Send the request, or save the event being written |
 | `E` / `⌫` | Edit / delete the open event |
-| `Tab` | Move the keys to the sidebar and back; `↵` there shows or hides a calendar |
+| `Tab` | Move the keys to the sidebar and back; `↵` there shows or hides a calendar, and folds an account's calendars or unfolds them |
+| `←` / `→` | In the sidebar: fold / unfold an account's calendars |
+| `E` or `F2` | In the sidebar: rename the account or calendar |
 | `⌃0` | Every Space's calendars at once (`Alt+0` on Windows and Linux) |
 | `⌃1` … `⌃9` | The calendars of the Space at that place |
 

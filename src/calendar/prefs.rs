@@ -1,8 +1,9 @@
 //! What the calendar remembers on this computer, in `calendar.json` in the data folder: the
-//! accounts connected, which calendars each view shows, and the last span looked at. Nothing
+//! accounts connected, which calendars each view shows, the names the user gave them, and the
+//! last span looked at. Nothing
 //! in it is secret: the sign-ins are in the keychain (`nimbra_core::calendar::signin`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use nimbra_core::calendar::{Account, Calendar};
 use serde::{Deserialize, Serialize};
@@ -32,6 +33,10 @@ pub struct CalendarPrefs {
     /// The calendars turned on or off in each view (`ALL_SPACES` or a Space's id), by
     /// `key_of`. One that is not here is shown as it is at its provider.
     pub shown: BTreeMap<String, BTreeMap<String, bool>>,
+    /// The names given in Nimbra alone: an account's by its id, a calendar's by `key_of`.
+    pub names: BTreeMap<String, String>,
+    /// The accounts whose calendars are folded away in the sidebar, by id.
+    pub folded: BTreeSet<String>,
     pub span: Span,
     /// A notification before each meeting (`reminders`).
     pub notifies: bool,
@@ -43,6 +48,8 @@ impl Default for CalendarPrefs {
             accounts: Vec::new(),
             spaces: BTreeMap::new(),
             shown: BTreeMap::new(),
+            names: BTreeMap::new(),
+            folded: BTreeSet::new(),
             span: Span::default(),
             notifies: true,
         }
@@ -97,6 +104,31 @@ impl CalendarPrefs {
             chosen.retain(|key, _| !key.starts_with(&of_account));
         }
         self.shown.retain(|_, chosen| !chosen.is_empty());
+        self.names
+            .retain(|key, _| key != id && !key.starts_with(&of_account));
+        self.folded.remove(id);
+    }
+
+    /// What the account is called: the name given to it, else its address.
+    pub fn account_name<'a>(&'a self, account: &'a Account) -> &'a str {
+        self.names.get(&account.id).unwrap_or(&account.email)
+    }
+
+    /// What the calendar is called: the name given to it, else its provider's.
+    pub fn calendar_name<'a>(&'a self, calendar: &'a Calendar) -> &'a str {
+        self.names
+            .get(&key_of(&calendar.account, &calendar.id))
+            .unwrap_or(&calendar.name)
+    }
+
+    /// Names an account or a calendar, by its key in `names`. Nothing, or the name it has at
+    /// its provider, gives it that one back.
+    pub fn rename(&mut self, key: String, name: &str, own: &str) {
+        match name.trim() {
+            "" => self.names.remove(&key),
+            name if name == own => self.names.remove(&key),
+            name => self.names.insert(key, name.to_string()),
+        };
     }
 }
 
@@ -139,6 +171,18 @@ impl CalendarPrefs {
                 }
             }
         }
+        for (key, name) in self.names {
+            let (account, calendar) = match key.split_once('/') {
+                Some((account, calendar)) => (account, Some(calendar)),
+                None => (key.as_str(), None),
+            };
+            if let Some(id) = ids.get(account) {
+                let key = calendar.map_or_else(|| id.clone(), |calendar| key_of(id, calendar));
+                restored.names.insert(key, name);
+            }
+        }
+        let folded = self.folded.iter().filter_map(|id| ids.get(id).cloned());
+        restored.folded.extend(folded);
         restored
     }
 }
@@ -276,6 +320,57 @@ mod tests {
         let mut kept = CalendarPrefs::default();
         kept.connect(zoho);
         assert_eq!(kept.restored_over(&here).accounts.len(), 2);
+    }
+
+    #[test]
+    fn a_name_is_given_taken_back_and_goes_with_its_account() {
+        let mut prefs = CalendarPrefs::default();
+        let (mira, team) = (
+            account("a", "mira@example.com"),
+            calendar("a", "team", true),
+        );
+        prefs.connect(mira.clone());
+        prefs.connect(account("ab", "other@example.com"));
+        assert_eq!(prefs.account_name(&mira), "mira@example.com");
+        prefs.rename("a".into(), "  Northwind ", &mira.email);
+        prefs.rename(key_of("a", "team"), "Studio", &team.name);
+        prefs.rename("ab".into(), "Other", "other@example.com");
+        assert_eq!(prefs.account_name(&mira), "Northwind");
+        assert_eq!(prefs.calendar_name(&team), "Studio");
+        // The same id in another account is another calendar.
+        assert_eq!(prefs.calendar_name(&calendar("ab", "team", true)), "team");
+        // An empty name, or the one it had, is its own again.
+        for own in [" ", "team"] {
+            prefs.rename(key_of("a", "team"), "Studio", &team.name);
+            prefs.rename(key_of("a", "team"), own, &team.name);
+            assert_eq!(prefs.calendar_name(&team), "team");
+        }
+        prefs.rename(key_of("a", "team"), "Studio", &team.name);
+        prefs.folded.insert("a".into());
+        assert_eq!(parse(&serde_json::to_vec(&prefs).unwrap()), prefs);
+        prefs.disconnect("a");
+        assert_eq!(prefs.names.keys().collect::<Vec<_>>(), ["ab"]);
+        assert!(prefs.folded.is_empty());
+    }
+
+    #[test]
+    fn a_backup_gives_its_names_to_the_accounts_connected_here() {
+        let mut here = CalendarPrefs::default();
+        here.connect(account("new", "mira@example.com"));
+        here.rename("new".into(), "Here", "");
+        let mut kept = CalendarPrefs::default();
+        kept.connect(account("old", "mira@example.com"));
+        kept.rename("old".into(), "Mira", "");
+        kept.rename(key_of("old", "team/one"), "Studio", "");
+        kept.folded.insert("old".into());
+        let both = kept.restored_over(&here);
+        assert_eq!(both.account_name(&here.accounts[0]), "Mira");
+        assert_eq!(
+            both.calendar_name(&calendar("new", "team/one", true)),
+            "Studio"
+        );
+        assert_eq!(both.names.len(), 2);
+        assert!(both.folded.contains("new"));
     }
 
     #[test]

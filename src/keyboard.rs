@@ -22,6 +22,8 @@ pub enum Row {
         account: String,
         id: String,
     },
+    /// The account over its calendars, by its id: Return folds them away, or back.
+    CalendarAccount(String),
     /// Under them, the way to connect another account.
     AddCalendar,
     AllInboxes,

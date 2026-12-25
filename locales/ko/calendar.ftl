@@ -19,6 +19,12 @@ calendar-month-after = 다음 달
 calendar-hidden-show-busy = 숨긴 캘린더는 ‘바쁨’으로 표시됩니다.
 # Opens Settings › Calendar.
 calendar-add = 캘린더 추가
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = { $name } 이름 변경
+calendar-new-name = 새 이름
+calendar-rename-account-note = Nimbra에서만 쓰는 이름입니다. 비워 두면 원래 이름({ $address })으로 돌아갑니다.
+calendar-rename-note = Nimbra에서만 쓰는 이름입니다. 비워 두면 원래 이름(‘{ $name }’)으로 돌아갑니다.
 
 ## The page
 
@@ -320,3 +326,4 @@ calendar-sample-launches = 출시
 calendar-sample-studio = 스튜디오
 calendar-sample-personal = 개인
 calendar-sample-holidays = 공휴일
+calendar-sample-birthdays = 생일

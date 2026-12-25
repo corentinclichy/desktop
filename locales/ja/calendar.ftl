@@ -19,6 +19,12 @@ calendar-month-after = 次の月
 calendar-hidden-show-busy = 非表示のカレンダーは「予定あり」とだけ表示されます。
 # Opens Settings › Calendar.
 calendar-add = カレンダーを追加
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = { $name }の名前を変更
+calendar-new-name = 新しい名前
+calendar-rename-account-note = Nimbraの中だけの名前です。空にすると{ $address }に戻ります。
+calendar-rename-note = Nimbraの中だけの名前です。空にすると「{ $name }」に戻ります。
 
 ## The page
 
@@ -320,3 +326,4 @@ calendar-sample-launches = リリース
 calendar-sample-studio = スタジオ
 calendar-sample-personal = プライベート
 calendar-sample-holidays = 祝日
+calendar-sample-birthdays = 誕生日

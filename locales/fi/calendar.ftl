@@ -20,6 +20,12 @@ calendar-month-after = Seuraava kuukausi
 calendar-hidden-show-busy = Piilotetuista kalentereista näkyy vain ”Varattu”.
 # Opens Settings › Calendar.
 calendar-add = Lisää kalenteri
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Nimeä uudelleen: { $name }
+calendar-new-name = Uusi nimi
+calendar-rename-account-note = Vain Nimbrassa. Jätä tyhjäksi, niin alkuperäinen nimi palaa: { $address }.
+calendar-rename-note = Vain Nimbrassa. Jätä tyhjäksi, niin alkuperäinen nimi ”{ $name }” palaa.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Julkaisut
 calendar-sample-studio = Studio
 calendar-sample-personal = Henkilökohtainen
 calendar-sample-holidays = Pyhäpäivät
+calendar-sample-birthdays = Syntymäpäivät

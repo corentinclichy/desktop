@@ -432,7 +432,8 @@ impl Nimbra {
                 let mut under = when_met(met, event.start);
                 if self.calendar_shows(met) {
                     if let Some(calendar) = self.calendar.book.calendar_of(met) {
-                        under = format!("{under} · {}", calendar.name);
+                        under =
+                            format!("{under} · {}", self.calendar.prefs.calendar_name(calendar));
                     }
                     if let Some(to) = self.calendar.asked_of(met) {
                         let time = when::local(to, when::WEEKDAY_TIME);
@@ -695,13 +696,10 @@ impl Nimbra {
             div()
                 .flex()
                 .flex_wrap()
-                .gap(dp(5.))
-                .child(calendar.name.clone())
-                .children(
-                    account
-                        .filter(|account| account.email != calendar.name)
-                        .map(|account| div().text_color(t.text2).child(account.email.clone())),
-                )
+                .items_center()
+                .gap(dp(6.))
+                .child(self.calendar.prefs.calendar_name(calendar).to_string())
+                .children(account.map(|account| self.account_named(t, account, calendar)))
                 .into_any_element()
         });
         let asked = self.calendar.asked_of(event).map(|to| {

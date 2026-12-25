@@ -550,6 +550,11 @@ impl Nimbra {
         let agendas = with_changes.as_ref().unwrap_or(&calendar.agendas);
         let accounts = calendar.prefs.accounts.iter();
         calendar.book = Book::of(accounts.filter_map(|account| agendas.get(&account.id)));
+        // A calendar that went takes the name being written for it.
+        calendar.renaming.take_if(|renaming| {
+            let (prefs, book) = (&calendar.prefs, &calendar.book);
+            names::own_name(prefs, book, &renaming.of).is_none()
+        });
         // An event that went takes its card with it.
         if calendar
             .card

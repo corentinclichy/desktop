@@ -22,6 +22,12 @@ calendar-month-after = Další měsíc
 calendar-hidden-show-busy = Skryté kalendáře se zobrazují jako „Obsazeno“.
 # Opens Settings › Calendar.
 calendar-add = Přidat kalendář
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Přejmenovat { $name }
+calendar-new-name = Nový název
+calendar-rename-account-note = Jen v Nimbře. Prázdné pole vrátí původní název: { $address }.
+calendar-rename-note = Jen v Nimbře. Prázdné pole vrátí původní název „{ $name }“.
 
 ## The page
 
@@ -359,3 +365,4 @@ calendar-sample-launches = Premiéry
 calendar-sample-studio = Studio
 calendar-sample-personal = Osobní
 calendar-sample-holidays = Svátky
+calendar-sample-birthdays = Narozeniny

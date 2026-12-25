@@ -36,20 +36,13 @@ fn service_row(service: Service) -> &'static SettingMeta {
 }
 
 fn logo(t: &Theme, service: Service) -> AnyElement {
-    let mark = match service {
-        Service::Google => gpui::img(add_account::GOOGLE_LOGO.clone())
-            .size(dp(17.))
-            .into_any_element(),
-        Service::Microsoft => provider_logo(t, Provider::Microsoft, 16.),
-        Service::Zoho => icon("calendar", 17., t.text2).into_any_element(),
-    };
     div()
         .flex()
         .flex_none()
         .items_center()
         .justify_center()
         .size(dp(22.))
-        .child(mark)
+        .child(super::super::calendar::service_logo(t, service, 17.))
         .into_any_element()
 }
 
@@ -162,15 +155,22 @@ impl SettingsWindow {
         let trouble = owner.calendar_trouble_of(&account.id);
         let count = owner.calendars_in(&account.id);
         let service = account.service.name();
+        let name = owner.calendar_prefs().account_name(account).to_string();
+        // Its provider, and its address once it has another name.
+        let of = if name == account.email {
+            service.to_string()
+        } else {
+            format!("{service} · {}", account.email)
+        };
         let asking = self.removing_calendar.as_deref() == Some(account.id.as_str());
         let detail = if asking {
             t!("settings-calendar-remove-detail", service = service).to_string()
         } else if let Some((words, _)) = &trouble {
             words.to_string()
         } else if count == 0 {
-            service.to_string()
+            of
         } else {
-            format!("{service} · {}", t!("settings-calendar-count", n = count))
+            format!("{of} · {}", t!("settings-calendar-count", n = count))
         };
         let signed_out = trouble.is_some_and(|(_, signed_out)| signed_out);
         let press =
@@ -178,7 +178,7 @@ impl SettingsWindow {
                 button(t, kind, &label, None)
                     .id(id)
                     .a11y_button(label)
-                    .in_row(&account.email, &detail)
+                    .in_row(&name, &detail)
                     .stop(self.stops.get(id, cx), t)
                     .press_soft()
             };
@@ -254,7 +254,7 @@ impl SettingsWindow {
                 div()
                     .truncate()
                     .font_weight(FontWeight::MEDIUM)
-                    .child(account.email.clone()),
+                    .child(name.clone()),
             )
             .child(meta(detail.clone(), t.text3));
         row_with(t, with_logo(t, account.service, words), "", buttons)
@@ -355,19 +355,21 @@ impl SettingsWindow {
             div(),
         )];
         for (i, account) in accounts.iter().enumerate() {
-            let now = self.owner.read(cx).calendar_space_of(&account.id);
+            let owner = self.owner.read(cx);
+            let now = owner.calendar_space_of(&account.id);
+            let name = owner.calendar_prefs().account_name(account).to_string();
             let id = account.id.clone();
             let field = self.space_field(
                 t,
                 format!("calendar-space/{i}").into(),
-                (t!("settings-calendar-space"), account.email.clone().into()),
+                (t!("settings-calendar-space"), name.clone().into()),
                 &now,
                 std::rc::Rc::new(move |n, space, cx| n.set_calendar_space(&id, space, cx)),
                 cx,
             );
-            let email = div().min_w(dp(0.)).truncate().child(account.email.clone());
+            let name = div().min_w(dp(0.)).truncate().child(name);
             rows.extend(
-                field.map(|field| row_with(t, with_logo(t, account.service, email), "", field)),
+                field.map(|field| row_with(t, with_logo(t, account.service, name), "", field)),
             );
         }
         group(t, None, rows)

@@ -10,6 +10,7 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `names`: the names the user gives, and each provider's logo.
 //! - `reminders`: the notification before each meeting.
 //! - `sample`: the sample calendar.
 //!
@@ -27,6 +28,7 @@ mod grid;
 mod invitation;
 mod keys;
 mod layout;
+mod names;
 mod outbox;
 mod page;
 mod panel;
@@ -38,6 +40,8 @@ mod side;
 mod solve;
 mod sync;
 
+#[cfg(test)]
+mod names_tests;
 #[cfg(test)]
 mod tests;
 
@@ -62,6 +66,7 @@ use book::{Book, EventKey, View};
 pub(super) use connect::SERVICES;
 pub(crate) use keys::{bindings as key_bindings, *};
 use layout::days_away;
+pub(super) use names::service_logo;
 use prefs::{ALL_SPACES, CalendarPrefs, Span};
 use solve::Solving;
 pub(super) use sync::MailEnd;
@@ -102,6 +107,10 @@ pub(super) struct CalendarState {
     connect_failed: Option<(nimbra_core::calendar::Service, SharedString)>,
     /// The month the sidebar was turned to, when it is not the page's.
     side_month: Option<NaiveDate>,
+    /// The account or calendar being given a name in the sidebar (`names`).
+    renaming: Option<names::Renaming>,
+    /// The sidebar's row under the pointer: it shows its pencil.
+    pointed: Option<SidebarRow>,
     page_hours: grid::Hours,
     /// Where a month's days were last drawn.
     month_cells: Rc<Cell<Option<gpui::Bounds<gpui::Pixels>>>>,
@@ -153,6 +162,8 @@ impl CalendarState {
             connecting: None,
             connect_failed: None,
             side_month: None,
+            renaming: None,
+            pointed: None,
             page_hours: grid::Hours::default(),
             month_cells: Rc::default(),
             held_clock,
@@ -254,6 +265,7 @@ impl Nimbra {
         if !self.calendar.open {
             return;
         }
+        self.stop_renaming(true, cx);
         self.calendar.open = false;
         self.calendar.message = None;
         self.calendar.close_over();
@@ -372,6 +384,7 @@ impl Nimbra {
     /// Other calendars show now. What was open may be of one that is hidden: it is put away,
     /// as nothing is done to an event that is not on screen.
     pub(super) fn calendar_view_changed(&mut self, cx: &mut Context<Self>) {
+        self.stop_renaming(true, cx);
         self.calendar.turn_page(cx);
         self.put_away_form_out_of_view(cx);
         cx.notify();

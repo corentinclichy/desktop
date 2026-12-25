@@ -21,6 +21,12 @@ calendar-month-after = Luna următoare
 calendar-hidden-show-busy = Calendarele ascunse apar ca „Ocupat”.
 # Opens Settings › Calendar.
 calendar-add = Adaugă un calendar
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Redenumește { $name }
+calendar-new-name = Nume nou
+calendar-rename-account-note = Doar în Nimbra. Lasă gol pentru a reveni la { $address }.
+calendar-rename-note = Doar în Nimbra. Lasă gol pentru a reveni la „{ $name }”.
 
 ## The page
 
@@ -347,3 +353,4 @@ calendar-sample-launches = Lansări
 calendar-sample-studio = Studio
 calendar-sample-personal = Personal
 calendar-sample-holidays = Sărbători
+calendar-sample-birthdays = Zile de naștere

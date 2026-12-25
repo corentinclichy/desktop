@@ -879,7 +879,7 @@ impl Nimbra {
                 Some(times),
                 (!event.place.is_empty()).then(|| event.place.clone()),
                 waiting.then(|| t!("calendar-not-answered").to_string()),
-                calendar.map(|calendar| calendar.name.clone()),
+                calendar.map(|calendar| self.calendar.prefs.calendar_name(calendar).to_string()),
             ]
             .into_iter()
             .flatten(),

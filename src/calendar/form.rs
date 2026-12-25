@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use gpui::ScrollHandle;
-use nimbra_core::calendar::{Answer, Draft, Guest, Repeat, When, planning};
+use nimbra_core::calendar::{Account, Answer, Draft, Guest, Repeat, When, planning};
 
 use super::book::Stretch;
 use super::changes::Change;
@@ -23,6 +23,24 @@ const LIST: f32 = 236.;
 const SUGGESTED: usize = 4;
 /// What a new event lasts.
 const HOUR: i64 = 60;
+
+/// Over an account's calendars in their list: its name, and the room between two accounts.
+const HEAD: f32 = 28.;
+const HEAD_GAP: f32 = 6.;
+
+/// Where each row of the calendars' list starts, by whether an account's name is over it.
+fn tops(heads: &[bool]) -> Vec<f32> {
+    let mut top = 0.;
+    let start = |(i, head): (usize, &bool)| {
+        if *head {
+            top += HEAD + if i > 0 { HEAD_GAP } else { 0. };
+        }
+        let at = top;
+        top += ROW;
+        at
+    };
+    heads.iter().enumerate().map(start).collect()
+}
 
 /// What a list of the form chooses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -850,6 +868,11 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// Opens the list of calendars.
+    pub(super) fn choose_calendar(&mut self, cx: &mut Context<Self>) {
+        self.choose(Choosing::Calendar, cx);
+    }
+
     fn choose(&mut self, what: Choosing, cx: &mut Context<Self>) {
         let calendars = self.writable_calendars();
         let Some(form) = &mut self.calendar.form else {
@@ -874,7 +897,11 @@ impl Nimbra {
             Choosing::Repeat => REPEATS.iter().position(|r| *r == form.repeat).unwrap_or(0),
         };
         form.month = layout::first_of_month(form.start.date_naive());
-        let above = (form.at as f32 - 2.).max(0.) * ROW;
+        let mut above = (form.at as f32 - 2.).max(0.) * ROW;
+        if what == Choosing::Calendar {
+            let top = tops(&starts_account(&calendars)).get(form.at).copied();
+            above = (top.unwrap_or(0.) - 2. * ROW).max(0.);
+        }
         form.scroll
             .set_offset(gpui::point(px(0.), -crate::ui::to_screen(above)));
         cx.notify();
@@ -901,12 +928,8 @@ impl Nimbra {
                 .writable_calendars()
                 .into_iter()
                 .map(|calendar| {
-                    let accounts = &self.calendar.prefs.accounts;
-                    let account = accounts.iter().find(|a| a.id == calendar.account);
-                    let of = account
-                        .map(|account| account.email.clone())
-                        .filter(|email| *email != calendar.name);
-                    (calendar.name.into(), of)
+                    let name = self.calendar.prefs.calendar_name(&calendar).to_string();
+                    (name.into(), None)
                 })
                 .collect(),
             Some(Choosing::Repeat) => REPEATS
@@ -964,14 +987,22 @@ impl Nimbra {
             return false;
         };
         let count = self.choices(form).len();
+        let heads = (form.choosing == Some(Choosing::Calendar))
+            .then(|| starts_account(&self.writable_calendars()));
         let Some(form) = self.calendar.form.as_mut().filter(|_| count > 0) else {
             return false;
         };
         form.at = form.at.saturating_add_signed(by).min(count - 1);
         let top = -from_screen(form.scroll.offset().y);
-        let row = form.at as f32 * ROW;
-        let to = if row < top {
-            Some(row)
+        let mut row = form.at as f32 * ROW;
+        // The account's name comes with its first calendar.
+        let mut over = 0.;
+        if let Some(heads) = heads {
+            row = tops(&heads)[form.at];
+            over = if heads[form.at] { HEAD } else { 0. };
+        }
+        let to = if row - over < top {
+            Some(row - over)
         } else if row + ROW > top + LIST {
             Some(row + ROW - LIST)
         } else {
@@ -1148,7 +1179,10 @@ impl Nimbra {
             )
             .children(self.guest_suggestions(t, form, cx))
             .child({
-                let name = calendar.map_or_else(SharedString::default, |c| c.name.clone().into());
+                let name = calendar.map_or_else(SharedString::default, |calendar| {
+                    let name = self.calendar.prefs.calendar_name(calendar);
+                    name.to_string().into()
+                });
                 let tone = self.calendar_color(t, calendar);
                 let dot = div()
                     .flex()
@@ -1167,7 +1201,11 @@ impl Nimbra {
                             d.child(self.chooser(t, form, Choosing::Calendar, name, cx))
                         } else {
                             // Moving an event between calendars is its provider's to do.
-                            d.child(div().text_color(t.text2).child(name))
+                            d.child(div().text_color(t.text2).child(name)).children(
+                                self.account_with(calendar).zip(calendar).map(
+                                    |(account, calendar)| self.account_named(t, account, calendar),
+                                ),
+                            )
                         }
                     })
             })
@@ -1382,12 +1420,20 @@ impl Nimbra {
             Choosing::Calendar => t!("calendar-calendar"),
             Choosing::Repeat => t!("calendar-repeat"),
         };
+        let account = (what == Choosing::Calendar)
+            .then_some(form.calendar.as_ref())
+            .flatten()
+            .and_then(|(id, _)| self.calendar.prefs.accounts.iter().find(|a| a.id == *id));
         let (hover, focus) = (t.hover, t.focus);
         div()
             .id(("calendar-chooser", what as usize))
             .role(gpui::Role::ComboBox)
             .aria_label(name)
             .aria_value(value.clone())
+            .when_some(account, |d, account| {
+                let name = self.calendar.prefs.account_name(account);
+                d.aria_description(format!("{name}, {}", self.account_said(account)))
+            })
             .aria_expanded(open)
             .tab_index(0)
             .relative()
@@ -1405,6 +1451,9 @@ impl Nimbra {
             .own_press()
             .when(open, |d| d.bg(t.selected))
             .when(!open, |d| d.hover(move |s| s.bg(hover)))
+            .children(
+                account.map(|account| names::service_logo(t, account.service, 14.).mr(dp(4.))),
+            )
             .child(div().min_w(dp(0.)).truncate().child(value))
             .when(!matches!(what, Choosing::Start | Choosing::End), |d| {
                 d.child(icon("down", 12., t.text3))
@@ -1414,6 +1463,84 @@ impl Nimbra {
                 this.choose(what, cx)
             }))
             .when(open, |d| d.child(self.chooser_list(t, form, what, cx)))
+    }
+
+    fn account_with(&self, calendar: Option<&Calendar>) -> Option<&Account> {
+        let id = &calendar?.account;
+        self.calendar.prefs.accounts.iter().find(|a| a.id == *id)
+    }
+
+    /// The calendars an event can go in, under the account each is in.
+    fn calendars_to_choose(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> AnyElement {
+        let hover = t.hover;
+        let calendars = self.writable_calendars();
+        let heads = starts_account(&calendars);
+        let mut rows = Vec::new();
+        for (i, calendar) in calendars.iter().enumerate() {
+            let account = self.account_with(Some(calendar));
+            let of = account.map(|account| self.calendar.prefs.account_name(account).to_string());
+            if let Some((account, name)) = account.zip(of.clone()).filter(|_| heads[i]) {
+                let head = div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap(dp(9.))
+                    .h(dp(HEAD))
+                    .px(dp(8.))
+                    .when(i > 0, |d| d.mt(dp(HEAD_GAP)))
+                    .text_color(t.text2)
+                    .child(names::service_logo(t, account.service, 16.))
+                    .child(div().min_w(dp(0.)).truncate().child(name));
+                rows.push(head.into_any_element());
+            }
+            let name = self.calendar.prefs.calendar_name(calendar).to_string();
+            let said = account.zip(of);
+            let tone = self.calendar_color(t, Some(calendar));
+            let row = div()
+                .id(("calendar-option", i))
+                .role(gpui::Role::ListBoxOption)
+                .aria_label(name.clone())
+                .when_some(said, |d, (account, of)| {
+                    d.aria_description(format!("{of}, {}", self.account_said(account)))
+                })
+                .aria_selected(i == form.at)
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap(dp(9.))
+                .h(dp(ROW))
+                .px(dp(8.))
+                .rounded(dp(7.))
+                .cursor_pointer()
+                .when(i == form.at, |d| d.bg(t.selected))
+                .when(i != form.at, |d| d.hover(move |s| s.bg(hover)))
+                .child(
+                    div()
+                        .flex_none()
+                        .mx(dp(3.))
+                        .size(dp(10.))
+                        .rounded(dp(3.))
+                        .bg(tone),
+                )
+                .child(div().flex_1().min_w(dp(0.)).truncate().child(name))
+                .when(form.is_on(calendar), |d| {
+                    d.child(icon("check", 14., t.text))
+                })
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.take_choice(i, cx)
+                }));
+            rows.push(row.into_any_element());
+        }
+        div()
+            .id("calendar-choices")
+            .role(gpui::Role::ListBox)
+            .max_h(dp(LIST + 8.))
+            .overflow_y_scroll()
+            .track_scroll(&form.scroll)
+            .p(dp(4.))
+            .children(rows)
+            .into_any_element()
     }
 
     /// The list under a value, over what is below it.
@@ -1457,6 +1584,8 @@ impl Nimbra {
                 .p(dp(8.))
                 .child(self.mini_month(t, month, cx))
                 .into_any_element()
+        } else if what == Choosing::Calendar {
+            self.calendars_to_choose(t, form, cx)
         } else {
             let rows = self.choices(form);
             let at = form.at;
@@ -1686,6 +1815,13 @@ impl Nimbra {
     }
 }
 
+/// Which of these calendars are the first of their account.
+fn starts_account(calendars: &[Calendar]) -> Vec<bool> {
+    let first =
+        |(i, calendar): (usize, &Calendar)| i == 0 || calendars[i - 1].account != calendar.account;
+    calendars.iter().enumerate().map(first).collect()
+}
+
 fn invited(email: &str, name: &str) -> Guest {
     Guest {
         email: email.trim().to_string(),
@@ -1714,6 +1850,13 @@ fn is_automatic(address: &str) -> bool {
 mod tests {
     use super::super::tests::on_the_calendar;
     use super::*;
+
+    #[test]
+    fn an_accounts_name_is_over_its_first_calendar() {
+        let heads = [true, false, true];
+        assert_eq!(tops(&heads), [28., 58., 122.]);
+        assert!(tops(&[]).is_empty());
+    }
 
     #[test]
     fn a_newsletter_is_not_a_guest() {

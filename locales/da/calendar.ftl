@@ -20,6 +20,12 @@ calendar-month-after = Næste måned
 calendar-hidden-show-busy = Skjulte kalendere vises som “Optaget”.
 # Opens Settings › Calendar.
 calendar-add = Tilføj en kalender
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Omdøb { $name }
+calendar-new-name = Nyt navn
+calendar-rename-account-note = Kun i Nimbra. Lad feltet stå tomt for at vende tilbage til { $address }.
+calendar-rename-note = Kun i Nimbra. Lad feltet stå tomt for at vende tilbage til “{ $name }”.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Lanceringer
 calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Helligdage
+calendar-sample-birthdays = Fødselsdage

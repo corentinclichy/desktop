@@ -1,5 +1,5 @@
-//! The sample calendar (`NIMBRA_DEMO=1`), for trying it and for screenshots: three accounts,
-//! one at each provider, whose events are around today. It is a `Provider` like the others,
+//! The sample calendar (`NIMBRA_DEMO=1`), for trying it and for screenshots: an account
+//! at each provider, and a second at Microsoft with the address of another, whose events are around today. It is a `Provider` like the others,
 //! kept in memory, so everything done to it goes the way it does with a real one. Nothing is
 //! sent to anyone.
 
@@ -15,6 +15,7 @@ use nimbra_core::calendar::{
 pub const WORK: &str = "sample-work";
 pub const HELLO: &str = "sample-hello";
 pub const HOME: &str = "sample-home";
+pub const OUTLOOK: &str = "sample-outlook";
 
 /// The sample accounts, at the addresses the sample mail has (`data::sample_accounts`).
 pub fn accounts() -> Vec<Account> {
@@ -22,6 +23,7 @@ pub fn accounts() -> Vec<Account> {
         (WORK, Service::Google, "mira@northwind.studio"),
         (HELLO, Service::Microsoft, "hello@northwind.studio"),
         (HOME, Service::Zoho, "mira.kovac@gmail.com"),
+        (OUTLOOK, Service::Microsoft, "mira.kovac@gmail.com"),
     ]
     .map(|(id, service, email)| Account {
         id: id.into(),
@@ -199,6 +201,20 @@ fn calendars() -> Vec<Calendar> {
             true,
         ),
         holidays,
+        calendar(
+            OUTLOOK,
+            "outlook",
+            t!("calendar-calendar").to_string(),
+            0x8b7cff,
+            true,
+        ),
+        calendar(
+            OUTLOOK,
+            "birthdays",
+            t!("calendar-sample-birthdays").to_string(),
+            0x3aa0c9,
+            false,
+        ),
     ]
 }
 

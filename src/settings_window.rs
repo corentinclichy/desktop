@@ -12751,7 +12751,7 @@ fn lifted_row(
 
 /// Where an account's mail comes from, for the logo at the end of its row.
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Provider {
+pub(super) enum Provider {
     Gmail,
     Microsoft,
     Other,
@@ -12794,7 +12794,7 @@ static GMAIL_LOGO: std::sync::LazyLock<std::sync::Arc<gpui::Image>> =
     std::sync::LazyLock::new(|| crate::ui::png(include_bytes!("../assets/gmail.png")));
 
 /// The provider's logo, about `size` wide.
-fn provider_logo(t: &Theme, kind: Provider, size: f32) -> AnyElement {
+pub(super) fn provider_logo(t: &Theme, kind: Provider, size: f32) -> AnyElement {
     match kind {
         Provider::Gmail => gpui::img(GMAIL_LOGO.clone())
             .w(dp(size))

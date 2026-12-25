@@ -46,6 +46,9 @@ actions!(
         EverySpace,
         ToTheSidebar,
         ToThePage,
+        CalendarFold,
+        CalendarUnfold,
+        CalendarRename,
         SaveEvent,
         CloseForm,
         ChoiceNext,
@@ -85,7 +88,10 @@ pub fn page_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("delete", EventDelete, page),
         KeyBinding::new("tab", ToTheSidebar, page),
         KeyBinding::new("tab", ToThePage, side),
-        KeyBinding::new("right", ToThePage, side),
+        KeyBinding::new("right", CalendarUnfold, side),
+        KeyBinding::new("left", CalendarFold, side),
+        KeyBinding::new("e", CalendarRename, side),
+        KeyBinding::new("f2", CalendarRename, side),
         KeyBinding::new("j", Next, side),
         KeyBinding::new("down", Next, side),
         KeyBinding::new("k", Prev, side),
@@ -173,6 +179,9 @@ impl Nimbra {
     /// Esc: what is open over the calendar, then the day panel's, then the page itself.
     /// Whether there was something to close.
     pub(in crate::app) fn dismiss_calendar(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.stop_renaming(false, cx) {
+            return true;
+        }
         let calendar = &mut self.calendar;
         if calendar.drag.take().is_some_and(|drag| drag.is_moving()) {
             cx.notify();
@@ -306,5 +315,8 @@ impl Nimbra {
         .on_action(cx.listener(|this, _: &EverySpace, _, cx| this.filter_calendar(None, cx)))
         .on_action(cx.listener(|this, _: &ToTheSidebar, _, cx| this.focus_sidebar(cx)))
         .on_action(cx.listener(|this, _: &ToThePage, _, cx| this.leave_sidebar(cx)))
+        .on_action(cx.listener(|this, _: &CalendarFold, _, cx| this.fold_at_cursor(cx)))
+        .on_action(cx.listener(|this, _: &CalendarUnfold, _, cx| this.unfold_at_cursor(cx)))
+        .on_action(cx.listener(|this, _: &CalendarRename, _, cx| this.rename_at_cursor(cx)))
     }
 }

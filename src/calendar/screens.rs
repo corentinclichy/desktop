@@ -30,6 +30,20 @@ impl Nimbra {
                 let space = self.settings.active_space_id().to_string();
                 self.filter_calendar(Some(&space), cx);
             }
+            "calendar-folded" => {
+                for account in sample::accounts() {
+                    self.fold_calendar_account(&account.id, Some(true), cx);
+                }
+            }
+            "calendar-rename" => {
+                let account = SidebarRow::CalendarAccount(sample::OUTLOOK.into());
+                self.start_renaming(account, cx);
+            }
+            "calendar-form-calendars" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                self.choose_calendar(cx);
+            }
             "calendar-event" => self.calendar.card = self.sample_key(CRIT),
             "calendar-ask" => {
                 self.calendar.card = self.sample_key(CRIT);

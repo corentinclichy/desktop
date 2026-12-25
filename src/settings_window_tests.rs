@@ -3093,7 +3093,7 @@ fn a_list_stays_on_the_screen() {
     assert_eq!(list_left(-40., 280., (0., 900.)), -40.);
 }
 
-/// Settings › Calendar on the sample's three accounts, in its Spaces.
+/// Settings › Calendar on the sample's accounts, in its Spaces.
 fn calendar_page(
     app: &mut gpui::TestAppContext,
 ) -> (
@@ -3126,14 +3126,14 @@ fn a_calendar_account_is_removed_only_after_a_second_press() {
         })
     };
     let before = accounts(cx);
-    assert_eq!(before.len(), 3);
+    assert_eq!(before.len(), 4);
     press(settings, cx, ("calendar-remove", 1usize), "enter");
     assert_eq!(accounts(cx), before);
     press(settings, cx, ("calendar-keep", 1usize), "enter");
     assert_eq!(accounts(cx), before);
     press(settings, cx, ("calendar-remove", 1usize), "enter");
     press(settings, cx, ("calendar-remove-now", 1usize), "enter");
-    assert_eq!(accounts(cx), [before[0].clone(), before[2].clone()]);
+    assert_eq!(accounts(cx), [&before[..1], &before[2..]].concat());
     assert_eq!(nimbra.read_with(cx, |n, _| n.calendars_in(&before[1])), 0);
 }
 
@@ -3182,7 +3182,7 @@ fn the_sample_connects_no_calendar_and_says_so() {
         nimbra.read_with(cx, |n, _| {
             assert!(n.connecting_calendar().is_none(), "{id}");
             assert!(n.calendar_connect_failed().is_some(), "{id}");
-            assert_eq!(n.calendar_prefs().accounts.len(), 3, "{id}");
+            assert_eq!(n.calendar_prefs().accounts.len(), 4, "{id}");
         });
     }
 }

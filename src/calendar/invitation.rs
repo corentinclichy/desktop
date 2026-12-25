@@ -249,13 +249,12 @@ impl Nimbra {
         }
         let accounts = &self.calendar.prefs.accounts;
         let account = accounts.iter().find(|a| a.id == copy.account)?;
-        let words = if times_of(invitation, copy).is_none() {
+        let name = self.calendar.prefs.account_name(account);
+        let unknown = times_of(invitation, copy).is_none();
+        let words = if unknown {
             t!("calendar-which-time-unknown")
         } else {
-            t!(
-                "calendar-on-the-calendar-of",
-                address = account.email.as_str()
-            )
+            t!("calendar-on-the-calendar-of", address = name)
         };
         Some(
             div()
@@ -263,6 +262,9 @@ impl Nimbra {
                 .flex_wrap()
                 .items_center()
                 .gap(dp(6.))
+                .when(!unknown, |d| {
+                    d.child(names::service_logo(t, account.service, 14.))
+                })
                 .child(meta(words, t.text2))
                 .children(self.show_day_button(t, copy, cx)),
         )

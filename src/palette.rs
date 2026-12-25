@@ -525,6 +525,7 @@ impl Nimbra {
                 | SidebarRow::Mail
                 | SidebarRow::Calendar
                 | SidebarRow::OneCalendar { .. }
+                | SidebarRow::CalendarAccount(_)
                 | SidebarRow::AddCalendar
                 | SidebarRow::Spaces
                 | SidebarRow::Settings

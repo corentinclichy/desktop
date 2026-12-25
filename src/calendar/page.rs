@@ -257,7 +257,8 @@ impl Nimbra {
     pub(super) fn calendar_note(&self, t: &Theme, cx: &mut Context<Self>) -> Option<Div> {
         let (account, trouble) = self.calendar_trouble()?;
         let signed_out = trouble == sync::Trouble::SignedOut;
-        let words = format!("{}: {}", account.email, trouble.words());
+        let name = self.calendar.prefs.account_name(account);
+        let words = format!("{name}: {}", trouble.words());
         let account = account.clone();
         Some(
             div()
@@ -271,6 +272,7 @@ impl Nimbra {
                 .border_color(t.border)
                 .bg(t.hover)
                 .child(icon("alert", 14., t.amber))
+                .child(names::service_logo(t, account.service, 14.))
                 .child(
                     meta(words.clone(), t.text2)
                         .id("calendar-trouble")

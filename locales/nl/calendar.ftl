@@ -20,6 +20,12 @@ calendar-month-after = Volgende maand
 calendar-hidden-show-busy = Verborgen agenda’s zie je als “Bezet”.
 # Opens Settings › Calendar.
 calendar-add = Voeg een agenda toe
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Wijzig de naam van { $name }
+calendar-new-name = Nieuwe naam
+calendar-rename-account-note = Alleen in Nimbra. Laat leeg om terug te gaan naar { $address }.
+calendar-rename-note = Alleen in Nimbra. Laat leeg om terug te gaan naar “{ $name }”.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Lanceringen
 calendar-sample-studio = Studio
 calendar-sample-personal = Persoonlijk
 calendar-sample-holidays = Feestdagen
+calendar-sample-birthdays = Verjaardagen

@@ -20,6 +20,12 @@ calendar-month-after = Muaji tjetër
 calendar-hidden-show-busy = Kalendarët e fshehur shfaqen si “I zënë”.
 # Opens Settings › Calendar.
 calendar-add = Shto një kalendar
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Riemërto { $name }
+calendar-new-name = Emri i ri
+calendar-rename-account-note = Vetëm në Nimbra. Lëre bosh për t’u kthyer te { $address }.
+calendar-rename-note = Vetëm në Nimbra. Lëre bosh për t’u kthyer te “{ $name }”.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Lançimet
 calendar-sample-studio = Studio
 calendar-sample-personal = Personale
 calendar-sample-holidays = Festat
+calendar-sample-birthdays = Ditëlindjet

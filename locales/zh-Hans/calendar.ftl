@@ -19,6 +19,12 @@ calendar-month-after = 下个月
 calendar-hidden-show-busy = 隐藏的日历会显示为“忙碌”。
 # Opens Settings › Calendar.
 calendar-add = 添加日历
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = 重命名 { $name }
+calendar-new-name = 新名称
+calendar-rename-account-note = 仅在 Nimbra 中使用。留空则恢复为 { $address }。
+calendar-rename-note = 仅在 Nimbra 中使用。留空则恢复为“{ $name }”。
 
 ## The page
 
@@ -320,3 +326,4 @@ calendar-sample-launches = 发布
 calendar-sample-studio = 工作室
 calendar-sample-personal = 个人
 calendar-sample-holidays = 节假日
+calendar-sample-birthdays = 生日

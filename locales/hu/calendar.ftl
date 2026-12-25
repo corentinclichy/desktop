@@ -20,6 +20,12 @@ calendar-month-after = Következő hónap
 calendar-hidden-show-busy = A rejtett naptárak „Foglalt” jelzéssel látszanak.
 # Opens Settings › Calendar.
 calendar-add = Naptár hozzáadása
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = { $name } átnevezése
+calendar-new-name = Új név
+calendar-rename-account-note = Csak a Nimbrában. Hagyja üresen az eredeti névhez: { $address }.
+calendar-rename-note = Csak a Nimbrában. Hagyja üresen az eredeti névhez: „{ $name }”.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Bevezetések
 calendar-sample-studio = Stúdió
 calendar-sample-personal = Személyes
 calendar-sample-holidays = Ünnepnapok
+calendar-sample-birthdays = Születésnapok

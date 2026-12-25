@@ -22,6 +22,12 @@ calendar-month-after = Наступний місяць
 calendar-hidden-show-busy = Приховані календарі показуються як «Зайнято».
 # Opens Settings › Calendar.
 calendar-add = Додати календар
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Перейменувати: { $name }
+calendar-new-name = Нова назва
+calendar-rename-account-note = Лише в Nimbra. Залиште порожнім, щоб повернути { $address }.
+calendar-rename-note = Лише в Nimbra. Залиште порожнім, щоб повернути «{ $name }».
 
 ## The page
 
@@ -359,3 +365,4 @@ calendar-sample-launches = Запуски
 calendar-sample-studio = Студія
 calendar-sample-personal = Особисте
 calendar-sample-holidays = Свята
+calendar-sample-birthdays = Дні народження

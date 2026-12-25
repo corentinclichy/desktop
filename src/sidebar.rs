@@ -132,8 +132,13 @@ impl Nimbra {
         } else {
             self.settings.collapsed.push(key.to_string());
         }
-        self.fold_gen += 1;
         self.save_settings(cx);
+        self.move_fold(key, cx);
+    }
+
+    /// The rows under `key` start folding or unfolding: each knows it by `fold_number`.
+    pub(super) fn move_fold(&mut self, key: &str, cx: &mut Context<Self>) {
+        self.fold_gen += 1;
         if !crate::system::reduces_motion() {
             self.label_folding
                 .insert(key.to_string(), (std::time::Instant::now(), self.fold_gen));
@@ -153,16 +158,19 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// The fold's number while the rows under `key` fold or unfold right now (`move_fold`).
+    pub(super) fn fold_number(&self, key: &str) -> Option<usize> {
+        self.label_folding
+            .get(key)
+            .filter(|(at, _)| at.elapsed() < FOLD)
+            .map(|(_, n)| *n)
+    }
+
     /// A label's row under a label folding or unfolding right now: growing (`true`) or
     /// shrinking, and the fold's number. Shrinking only when that fold alone hides it, as
     /// one under another folded label was hidden already.
     fn label_moving(&self, row: &keyboard::LabelRow) -> Option<(bool, usize)> {
-        let moving = |key: &str| {
-            self.label_folding
-                .get(key)
-                .filter(|(at, _)| at.elapsed() < FOLD)
-                .map(|(_, n)| *n)
-        };
+        let moving = |key: &str| self.fold_number(key);
         if row.kept {
             return None;
         }
@@ -711,7 +719,10 @@ impl Nimbra {
             return;
         }
         // A calendar's box is ticked, the keys staying on it to go through the others.
-        if matches!(row, SidebarRow::OneCalendar { .. }) {
+        if matches!(
+            row,
+            SidebarRow::OneCalendar { .. } | SidebarRow::CalendarAccount(_)
+        ) {
             self.go_to_row(row, cx);
             return;
         }
@@ -748,6 +759,7 @@ impl Nimbra {
             SidebarRow::OneCalendar { account, id } => {
                 self.toggle_calendar_shown(&account, &id, cx)
             }
+            SidebarRow::CalendarAccount(id) => self.fold_calendar_account(&id, None, cx),
             SidebarRow::AddCalendar => {
                 self.open_settings_on(Some(settings_window::Tab::Calendar), None, cx)
             }
@@ -3651,7 +3663,7 @@ fn count_said(count: Option<&str>, unread: bool) -> Option<SharedString> {
 
 /// A row that folds what is under it away and back (a section's title, a label with labels
 /// inside): a screen reader's Expand or Collapse does it, as a click on its arrow does.
-fn fold_actions<E: StatefulInteractiveElement>(
+pub(super) fn fold_actions<E: StatefulInteractiveElement>(
     el: E,
     open: bool,
     cx: &Context<Nimbra>,

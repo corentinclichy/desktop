@@ -20,6 +20,12 @@ calendar-month-after = Sonraki ay
 calendar-hidden-show-busy = Gizli takvimler “Meşgul” olarak görünür.
 # Opens Settings › Calendar.
 calendar-add = Takvim ekle
+# The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
+# under the field; { $address } and { $name } are what it is called at its provider.
+calendar-rename = Yeniden adlandır: { $name }
+calendar-new-name = Yeni ad
+calendar-rename-account-note = Yalnızca Nimbra’da. Özgün ada dönmek için boş bırakın: { $address }.
+calendar-rename-note = Yalnızca Nimbra’da. Özgün ada dönmek için boş bırakın: “{ $name }”.
 
 ## The page
 
@@ -331,3 +337,4 @@ calendar-sample-launches = Lansmanlar
 calendar-sample-studio = Stüdyo
 calendar-sample-personal = Kişisel
 calendar-sample-holidays = Resmî tatiller
+calendar-sample-birthdays = Doğum günleri
