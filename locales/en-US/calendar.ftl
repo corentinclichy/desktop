@@ -185,6 +185,32 @@ calendar-remove-guest = Remove { $name }
 calendar-nobody-by-that-name = Type a whole address to invite someone new.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Pick who you mean before you invite them.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } is busy then
+       *[other] { $names } are busy then
+    }
+calendar-guests-and-you-busy = { $names } and you are busy then
+calendar-everyone-free = Everyone is free then
+calendar-guests-and-you-free = { $names } and you are free then
+calendar-guests-reading = Reading calendars…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] You can’t see { $names }’s calendar.
+       *[other] You can’t see the calendars of { $names }.
+    }
+calendar-guests-unread = Could not check this time: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Sign in to { $service } again to see when your guests are free.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Next time free: { $time }
+calendar-no-time-for-all = No time suits everyone in the next two weeks.
+calendar-put-at = Put it on { $time }
 calendar-place = Place or link
 calendar-add-video = Add a video link
 calendar-notes = Notes

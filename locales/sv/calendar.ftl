@@ -185,6 +185,32 @@ calendar-remove-guest = Ta bort { $name }
 calendar-nobody-by-that-name = Skriv hela adressen för att bjuda in någon ny.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Välj först vem du vill bjuda in.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } är upptagen då
+       *[other] { $names } är upptagna då
+    }
+calendar-guests-and-you-busy = { $names } och du är upptagna då
+calendar-everyone-free = Alla är lediga då
+calendar-guests-and-you-free = { $names } och du är lediga då
+calendar-guests-reading = Läser kalendrar…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Kalendern syns inte: { $names }.
+       *[other] Kalendrarna syns inte: { $names }.
+    }
+calendar-guests-unread = Kalendern lästes inte in: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Logga in på { $service } igen för att se när dina gäster är lediga.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Nästa lediga tid: { $time }
+calendar-no-time-for-all = Ingen tid passar alla under de närmaste två veckorna.
+calendar-put-at = Lägg på den här tiden: { $time }
 calendar-place = Plats eller länk
 calendar-add-video = Lägg till en videolänk
 calendar-notes = Anteckningar

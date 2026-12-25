@@ -185,6 +185,32 @@ calendar-remove-guest = Verwijder { $name }
 calendar-nobody-by-that-name = Typ een volledig adres om iemand anders uit te nodigen.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Kies eerst wie je wilt uitnodigen.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } is dan bezet
+       *[other] { $names } zijn dan bezet
+    }
+calendar-guests-and-you-busy = { $names } en jij zijn dan bezet
+calendar-everyone-free = Iedereen is dan vrij
+calendar-guests-and-you-free = { $names } en jij zijn dan vrij
+calendar-guests-reading = Agenda’s worden gelezen…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Agenda niet zichtbaar: { $names }.
+       *[other] Agenda’s niet zichtbaar: { $names }.
+    }
+calendar-guests-unread = Agenda niet geladen: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Log opnieuw in bij { $service } om te zien wanneer je gasten vrij zijn.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Eerstvolgende vrije tijd: { $time }
+calendar-no-time-for-all = Geen enkele tijd past iedereen in de komende twee weken.
+calendar-put-at = Zet op deze tijd: { $time }
 calendar-place = Locatie of link
 calendar-add-video = Voeg een videolink toe
 calendar-notes = Notities

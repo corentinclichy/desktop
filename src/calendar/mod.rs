@@ -17,6 +17,7 @@
 //! - `reminders`: the notification before each meeting.
 //! - `repeat`: how a new event comes back, in its form.
 //! - `search`: finding an event, in what is kept and at the providers.
+//! - `together`: when the guests of the event being written are free.
 //! - `sample`: the sample calendar.
 //! - `zones`: a second time zone, beside the hours.
 //!
@@ -56,6 +57,7 @@ mod series;
 mod side;
 mod solve;
 mod sync;
+mod together;
 mod zones;
 
 #[cfg(test)]

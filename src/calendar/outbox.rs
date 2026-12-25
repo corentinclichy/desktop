@@ -6,10 +6,11 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use gpui::SharedString;
+use nimbra_core::calendar::Event;
 
 use super::super::Job;
 use super::Asked;
-use super::changes::{Change, merged};
+use super::changes::{Change, merged, rewritten};
 
 pub struct Entry {
     pub serial: u64,
@@ -101,11 +102,61 @@ impl Outbox {
         self.0.iter().rev().find(|entry| entry.is_held())
     }
 
-    /// The event of this id is not made yet, and nobody has heard of it: what is done to it
-    /// goes with it.
-    pub fn holds_new(&self, id: &str) -> bool {
-        let mut held = self.0.iter().filter(|entry| entry.is_held());
-        held.any(|entry| entry.changes.iter().any(|change| change.makes(id)))
+    /// The event of this id is not made yet, and something can be done to it: nobody has
+    /// heard of it, and that goes with it, or it is being made, and that follows it.
+    pub fn takes_changes(&self, id: &str) -> bool {
+        self.0.iter().any(|entry| {
+            entry.changes.iter().any(|change| {
+                let is_new = matches!(change, Change::Create { .. });
+                change.makes(id) && (entry.is_held() || (is_new && entry.stage == Stage::Telling))
+            })
+        })
+    }
+
+    /// `maker` is done, and made `now`: what was done to that event since is done to the one
+    /// its provider has. Gives the event as it shows after all of it.
+    pub fn follow(&mut self, maker: &Change, now: &Event) -> Event {
+        let mut now = now.clone();
+        for change in self.0.iter_mut().flat_map(|entry| &mut entry.changes) {
+            if change.follow(maker, &now)
+                && let Change::Update { draft, .. } = change
+            {
+                now = rewritten(&now, draft);
+            }
+        }
+        now
+    }
+
+    /// `maker` was refused: what was done to its event since, and still held, goes with it.
+    /// Gives it as it was to be by then, or nothing when it was deleted since.
+    pub fn give_up(&mut self, maker: Change) -> Option<Change> {
+        let mut all = vec![maker.clone()];
+        for entry in &mut self.0 {
+            let its = entry.changes.extract_if(.., |change| {
+                let about = change.about();
+                about.is_some_and(|(event, _)| maker.makes(&event.id))
+            });
+            all.extend(its);
+        }
+        self.0
+            .retain(|entry| !(entry.changes.is_empty() && entry.is_held() && entry.mail.is_none()));
+        merged(all).into_iter().next()
+    }
+
+    /// The held one that keeps this event from being changed, and that no guest would hear of
+    /// any sooner.
+    pub fn held_in_the_way(&self, event: &Event) -> Option<u64> {
+        let entry = self.0.iter().find(|entry| {
+            let mut changes = entry.changes.iter();
+            entry.is_held()
+                && changes.any(|change| change.changes_series_of(event) || change.moves(&event.id))
+        })?;
+        let mut group = self.group_of(entry.serial).into_iter();
+        let is_heard = group.any(|serial| {
+            let mut entries = self.0.iter().filter(|entry| entry.serial == serial);
+            entries.any(|entry| entry.mail.is_some() || entry.changes.iter().any(Change::is_heard))
+        });
+        (!is_heard).then_some(entry.serial)
     }
 
     /// `serial` goes with the making of the event of this id.
@@ -284,7 +335,7 @@ impl Outbox {
 mod tests {
     use super::super::book::tests::{at, event};
     use super::*;
-    use nimbra_core::calendar::{Answer, Event, Times};
+    use nimbra_core::calendar::{Answer, Draft, Times};
 
     fn meeting(id: &str) -> Event {
         event(("work", "team"), id, at(22, 9, 0), at(22, 10, 0))
@@ -319,6 +370,79 @@ mod tests {
 
     fn serials(entries: &[Entry]) -> Vec<u64> {
         entries.iter().map(|entry| entry.serial).collect()
+    }
+
+    #[test]
+    fn what_was_done_to_an_event_that_was_refused_is_not_lost() {
+        let new = |title: &str| Draft {
+            key: "abc".into(),
+            title: title.into(),
+            ..Draft::of(&meeting("new"))
+        };
+        let maker = Change::Create {
+            account: "work".into(),
+            calendar: "team".into(),
+            draft: new("Rdv"),
+        };
+        let being_made = Event {
+            id: super::super::changes::id_until_made(&new("Rdv")),
+            ..meeting("new")
+        };
+        let after = |change| {
+            let mut outbox = Outbox::default();
+            outbox.push(Entry {
+                changes: vec![change],
+                ..entry(2, &[])
+            });
+            let left = outbox.give_up(maker.clone());
+            assert!(outbox.is_empty());
+            left
+        };
+        let renamed = after(Change::Update {
+            event: Box::new(being_made.clone()),
+            draft: new("Rdv with Ana"),
+            times: Times::This,
+        });
+        let title = renamed.map(|change| change.title().to_string());
+        assert_eq!(title.as_deref(), Some("Rdv with Ana"));
+        let deleted = after(Change::Delete {
+            event: Box::new(being_made),
+            times: Times::This,
+        });
+        assert_eq!(deleted, None);
+    }
+
+    #[test]
+    fn a_series_nobody_else_hears_of_does_not_wait_for_its_undo() {
+        let in_series = |id: &str| Event {
+            series: Some("s".into()),
+            ..meeting(id)
+        };
+        let (one, other) = (in_series("s1"), in_series("s2"));
+        let renamed = |one: &Event| Change::Update {
+            event: Box::new(one.clone()),
+            draft: Draft {
+                title: "Plans".into(),
+                ..Draft::of(one)
+            },
+            times: Times::All,
+        };
+        let mut outbox = Outbox::default();
+        outbox.push(Entry {
+            changes: vec![renamed(&one)],
+            ..entry(1, &[])
+        });
+        assert_eq!(outbox.held_in_the_way(&other), Some(1));
+        assert_eq!(outbox.held_in_the_way(&meeting("lunch")), None);
+        let with_a_guest = Event {
+            guests: vec![Default::default()],
+            ..one
+        };
+        outbox.push(Entry {
+            changes: vec![renamed(&with_a_guest)],
+            ..entry(2, &[])
+        });
+        assert_eq!(outbox.held_in_the_way(&other), None);
     }
 
     #[test]

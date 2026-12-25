@@ -68,6 +68,13 @@ pub struct Written {
 }
 
 impl Solving {
+    /// The meetings it is about, wherever it names them.
+    pub fn keys_mut(&mut self) -> impl Iterator<Item = &mut EventKey> {
+        let keep = self.keep.iter_mut().map(|(kept, _)| kept);
+        let written = self.written.iter_mut().map(|written| &mut written.about);
+        [&mut self.moving].into_iter().chain(keep).chain(written)
+    }
+
     /// The free times closest to where `moving` is now, on days that are not `closed`.
     /// `None` when it cannot move: a whole day, or no time is free.
     pub fn new(

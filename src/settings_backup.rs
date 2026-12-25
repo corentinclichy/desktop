@@ -644,7 +644,7 @@ fn imported_note(plan: &Plan, name: &str) -> String {
 }
 
 /// Addresses as a sentence lists them: "a", "a and b", "a, b and c".
-fn listed(items: &[String]) -> String {
+pub fn listed(items: &[String]) -> String {
     match items {
         [] => String::new(),
         [one] => one.clone(),

@@ -17,6 +17,7 @@ const SNUG: f32 = 760.;
 impl Nimbra {
     /// The page, in the room of the list and the reading pane.
     pub(in crate::app) fn calendar_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        self.follow_guests(cx);
         let t = self.theme();
         let body = if !self.calendar.is_connected() {
             self.connect_first(&t, cx).into_any_element()

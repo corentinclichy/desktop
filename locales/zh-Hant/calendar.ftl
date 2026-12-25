@@ -175,6 +175,30 @@ calendar-remove-guest = 移除 { $name }
 calendar-nobody-by-that-name = 若要邀請新的人，請輸入完整的電子郵件地址。
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = 請先選擇你要邀請的人。
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] { $names } 這個時間有安排
+    }
+calendar-guests-and-you-busy = { $names } 和你這個時間有安排
+calendar-everyone-free = 這個時間大家都有空
+calendar-guests-and-you-free = { $names } 和你這個時間有空
+calendar-guests-reading = 正在讀取行事曆…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+       *[other] 看不到 { $names } 的行事曆。
+    }
+calendar-guests-unread = 無法載入行事曆：{ $names }
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = 請重新登入 { $service }，以查看受邀者何時有空。
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = 下一個共同空檔：{ $time }
+calendar-no-time-for-all = 未來兩週沒有大家都合適的時間。
+calendar-put-at = 改到這個時間：{ $time }
 calendar-place = 地點或連結
 calendar-add-video = 加入視訊會議連結
 calendar-notes = 備註

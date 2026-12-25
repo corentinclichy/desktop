@@ -16,6 +16,10 @@ pub const WIDTH: f32 = 348.;
 pub const WIDE: f32 = 420.;
 /// The gap between an event and what opens beside it, and around it in the window.
 const GAP: f32 = 8.;
+/// Where the form is when it stays away from its event: from the top of the page, and from its
+/// edge.
+pub const APART_TOP: f32 = 58.;
+pub const APART: f32 = 14.;
 /// The people a card names; the rest are counted.
 const NAMED: usize = 8;
 /// A meeting this close says how long until it starts.
@@ -28,6 +32,28 @@ enum Side {
     Right,
     /// Over the event's own end: a day alone leaves no room beside it.
     Over,
+}
+
+/// The side of the page the form is on while it leaves the hours of its guests in sight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Apart {
+    Left,
+    Right,
+}
+
+/// The side with room for the form beside `column`, of `columns` in a page `room` wide whose
+/// hours' names take `gutter`.
+fn apart(column: usize, columns: usize, room: f32, gutter: f32) -> Option<Apart> {
+    let lane = (room - gutter) / columns as f32;
+    let left = gutter + column as f32 * lane;
+    let form = APART + WIDE + GAP;
+    if left + lane <= room - form {
+        Some(Apart::Right)
+    } else if left >= form {
+        Some(Apart::Left)
+    } else {
+        None
+    }
 }
 
 fn side_of(place: Where, column: usize, columns: usize) -> Side {
@@ -123,6 +149,52 @@ impl Nimbra {
         let event = self.open_event().filter(|event| key.is(event))?;
         let card = self.event_details(t, event, cx);
         Some(self.beside(t, (place, column), WIDTH, card))
+    }
+
+    /// The side of the week the form of an event with guests is on. `None` where it opens
+    /// beside its event as any other.
+    pub(super) fn form_apart(&self) -> Option<Apart> {
+        let form = self.calendar.form.as_ref()?;
+        if form.place != Where::Page
+            || self.calendar.prefs.span == Span::Month
+            || !form.has_guests()
+        {
+            return None;
+        }
+        let start = form.times()?.0.date_naive();
+        let days = self.calendar.days();
+        let column = days.iter().position(|day| *day == start)?;
+        apart(column, days.len(), self.calendar_room(), self.page_gutter())
+    }
+
+    /// How tall the form may be there.
+    pub(super) fn tallest_apart(&self) -> f32 {
+        self.frame.map_or(600., |frame| {
+            from_screen(frame.size.height) - APART_TOP - APART
+        })
+    }
+
+    /// Whether a time is drawn on the days shown, and not under the form.
+    pub(super) fn is_in_sight(&self, (start, _): super::book::Stretch) -> bool {
+        let Some(form) = &self.calendar.form else {
+            return false;
+        };
+        if form.place == Where::Page && self.calendar.prefs.span == Span::Month {
+            return false;
+        }
+        let days = self.days_in(form.place);
+        let Some(column) = days.iter().position(|day| *day == start.date_naive()) else {
+            return false;
+        };
+        let room = self.calendar_room();
+        let gutter = self.page_gutter();
+        let lane = (room - gutter) / days.len() as f32;
+        let middle = gutter + (column as f32 + 0.5) * lane;
+        match self.form_apart() {
+            Some(Apart::Right) => middle < room - APART - WIDE,
+            Some(Apart::Left) => middle > APART + WIDE,
+            None => true,
+        }
     }
 
     /// The form, beside the event being written.
@@ -227,12 +299,12 @@ impl Nimbra {
         }
     }
 
-    /// A new event on its way to its provider: until it has an id there, nothing can be done
-    /// to it. Before it leaves, what is done to it goes with it. Nor to a time of a series
-    /// being changed, which can have another id and another place in it once that is done.
+    /// An event on its way to another calendar: until it has an id there, nothing can be done
+    /// to it. To a new one something can: it goes with it, or follows it. Nor to a time of a
+    /// series being changed, which can have another id and another place in it once that is done.
     pub(super) fn is_calendar_event_leaving(&self, event: &Event) -> bool {
         let outbox = &self.calendar.sync.outbox;
-        (changes::is_not_made_yet(event) && !outbox.holds_new(&event.id))
+        (changes::is_not_made_yet(event) && !outbox.takes_changes(&event.id))
             || outbox
                 .changes()
                 .any(|change| change.changes_series_of(event))
@@ -1032,6 +1104,20 @@ mod tests {
         assert_eq!(side_of(Where::Page, 4, 7), Side::Left);
         assert_eq!(side_of(Where::Page, 0, 1), Side::Over);
         assert_eq!(side_of(Where::Panel, 0, 1), Side::Left);
+    }
+
+    #[test]
+    fn a_form_with_guests_leaves_its_event_in_sight() {
+        use super::super::grid::GUTTER;
+        assert_eq!(apart(1, 7, 1100., GUTTER), Some(Apart::Right));
+        assert_eq!(apart(6, 7, 1100., GUTTER), Some(Apart::Left));
+        // No side has room for it.
+        assert_eq!(apart(3, 7, 700., GUTTER), None);
+        assert_eq!(apart(0, 1, 1100., GUTTER), None);
+        // A second time zone takes some of it.
+        let days = |gutter| apart(2, 7, 880., gutter);
+        assert_eq!(days(GUTTER), Some(Apart::Right));
+        assert_eq!(days(GUTTER + super::super::zones::WIDTH), None);
     }
 
     #[test]

@@ -4,7 +4,8 @@
 
 use super::super::app_tests::{OneApp, open, wait};
 use super::*;
-use nimbra_core::calendar::{Answer, Times, When};
+use nimbra_core::calendar::repeat::On;
+use nimbra_core::calendar::{Answer, Draft, Guest, Repeat, Times, When};
 
 const CRIT: (&str, &str) = ("studio", "crit");
 const PRICING: (&str, &str) = ("mira", "pricing-review");
@@ -643,46 +644,169 @@ fn an_event_is_made_over_another_from_the_edge_it_leaves_free() {
     assert!(one.1 <= other.0 + gpui::px(1.) || other.1 <= one.0 + gpui::px(1.));
 }
 
+/// The times the calendar's provider has of an event, by its title.
+fn at_provider(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<DateTime<Local>> {
+    nimbra.read_with(cx, |n, _| {
+        let around = |days| Utc::now() + chrono::Duration::days(days);
+        let mut all = Vec::new();
+        for account in &n.calendar.prefs.accounts {
+            let provider = n.calendar.sync.provider(&account.id).unwrap();
+            for calendar in provider.calendars().unwrap() {
+                all.extend(provider.events(&calendar.id, around(-4000), around(4000)));
+            }
+        }
+        let events = all.iter().flatten().filter(|event| event.title == title);
+        events.map(|event| event.start.moment()).collect()
+    })
+}
+
+/// Writes a new event on the 23rd at 17:00 and saves it.
+fn write_new(n: &mut Nimbra, guests: &[Guest], cx: &mut Context<Nimbra>) {
+    n.new_event_at((december(23, 17, 0), december(23, 18, 0)), cx);
+    let form = n.calendar.form.as_mut().unwrap();
+    form.fill("Rdv", guests, cx);
+    n.save_form(cx);
+}
+
+fn a_minute(cx: &mut Cx) {
+    let minute = std::time::Duration::from_secs(60);
+    cx.executor().advance_clock(minute);
+    cx.run_until_parked();
+}
+
 #[test]
-fn a_new_event_is_dragged_while_it_can_still_be_undone_and_is_made_where_it_is_left() {
+fn a_new_event_is_made_at_once_and_undo_deletes_it() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
-    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
-    nimbra.update(cx, |n, cx| {
-        n.new_event_at((december(23, 17, 0), december(23, 18, 0)), cx);
-        n.calendar.form.as_mut().unwrap().fill("Rdv", &[], cx);
-        n.save_form(cx);
-    });
+    nimbra.update(cx, |n, cx| write_new(n, &[], cx));
     cx.run_until_parked();
+    assert_eq!(at_provider(&nimbra, cx, "Rdv"), [december(23, 17, 0)]);
+    // It is the provider's already: anything can be done to it, the pill still there.
+    let (day, _) = a_day_and_an_hour(&nimbra, cx);
     let from = grip(cx, "Rdv");
     drag(cx, from, from + gpui::point(day * 2., gpui::px(0.)));
-    let there = (december(25, 17, 0), december(25, 18, 0));
-    assert_eq!(when_is(&nimbra, cx, "Rdv"), there);
-    // Undone, it is where it was made first; undone again, it was never made.
-    let undo = |cx: &mut Cx| nimbra.update(cx, |n, cx| assert!(n.undo_calendar(cx)));
-    undo(cx);
+    assert_eq!(when_is(&nimbra, cx, "Rdv").0, december(25, 17, 0));
+    let undo = |cx: &mut Cx| {
+        let undone = nimbra.update(cx, |n, cx| n.undo_calendar(cx));
+        cx.run_until_parked();
+        undone
+    };
+    assert!(undo(cx));
     assert_eq!(when_is(&nimbra, cx, "Rdv").0, december(23, 17, 0));
-    // Held over the end of its delay, it waits to be let go.
+    assert!(undo(cx));
+    assert!(at_provider(&nimbra, cx, "Rdv").is_empty());
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.calendar.book.events.iter().any(|e| e.title == "Rdv"));
+        assert!(!n.can_undo_calendar());
+    });
+    // Its time over, Undo leaves it.
+    nimbra.update(cx, |n, cx| write_new(n, &[], cx));
+    a_minute(cx);
+    assert!(!undo(cx));
+    assert_eq!(at_provider(&nimbra, cx, "Rdv").len(), 1);
+}
+
+#[test]
+fn a_new_event_with_a_guest_waits_for_its_undo() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let ana = Guest {
+        email: "ana@example.com".into(),
+        ..Guest::default()
+    };
+    nimbra.update(cx, |n, cx| write_new(n, &[ana], cx));
+    cx.run_until_parked();
+    assert!(at_provider(&nimbra, cx, "Rdv").is_empty());
+    // Dragged meanwhile, it is made where it is left: its guest hears of it once.
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
     let from = grip(cx, "Rdv");
     let to = from + gpui::point(day * 3., hour);
     cx.simulate_mouse_down(from, MouseButton::Left, Default::default());
     cx.simulate_mouse_move(to, MouseButton::Left, Default::default());
-    cx.executor()
-        .advance_clock(std::time::Duration::from_secs(90));
-    cx.run_until_parked();
+    a_minute(cx);
     assert!(nimbra.read_with(cx, |n, _| n.calendar.sync.is_holding()));
     cx.simulate_mouse_up(to, MouseButton::Left, Default::default());
     cx.run_until_parked();
-    cx.executor()
-        .advance_clock(std::time::Duration::from_secs(90));
+}
+
+#[test]
+fn what_is_done_to_an_event_being_made_follows_it() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let new = |n: &Nimbra| {
+        let mut events = n.calendar.book.events.iter();
+        events.find(|event| event.title == "Rdv").unwrap().clone()
+    };
+    // Its provider has not answered when it is moved twice.
+    nimbra.update(cx, |n, cx| {
+        write_new(n, &[], cx);
+        for day in [26, 25] {
+            let event = new(n);
+            assert!(changes::is_not_made_yet(&event) && n.is_editable(&event));
+            let to = (december(day, 17, 0), december(day, 18, 0));
+            n.move_event(event, to, cx);
+        }
+        n.calendar.card = Some(EventKey::of(&new(n)));
+    });
     cx.run_until_parked();
     nimbra.read_with(cx, |n, _| {
-        assert!(!n.calendar.sync.is_holding());
-        let events = &n.calendar.book.events;
-        let made: Vec<_> = events.iter().filter(|e| e.title == "Rdv").collect();
-        assert_eq!(made.len(), 1);
-        assert!(!changes::is_not_made_yet(made[0]));
-        assert_eq!(made[0].start.moment(), december(26, 18, 0));
+        let event = new(n);
+        assert!(!changes::is_not_made_yet(&event));
+        assert_eq!(event.start.moment(), december(25, 17, 0));
+        assert_eq!(n.calendar.card, Some(EventKey::of(&event)));
+    });
+    a_minute(cx);
+    assert_eq!(at_provider(&nimbra, cx, "Rdv"), [december(25, 17, 0)]);
+    // Undone before its provider answered, it does not stay there.
+    nimbra.update(cx, |n, cx| {
+        n.new_event_at((december(23, 17, 0), december(23, 18, 0)), cx);
+        let form = n.calendar.form.as_mut().unwrap();
+        form.fill("Nothing", &[], cx);
+        n.save_form(cx);
+        assert!(n.undo_calendar(cx));
+        let mut events = n.calendar.book.events.iter();
+        assert!(!events.any(|event| event.title == "Nothing"));
+    });
+    a_minute(cx);
+    assert!(at_provider(&nimbra, cx, "Nothing").is_empty());
+}
+
+#[test]
+fn a_new_event_shows_on_each_of_its_days_at_once() {
+    let draft = Draft {
+        key: "abc".into(),
+        title: "Stand-up".into(),
+        start: When::At(december(22, 9, 0).to_utc()),
+        end: When::At(december(22, 9, 30).to_utc()),
+        repeat: Some(Repeat::new(1, On::Weeks([1, 3].into_iter().collect()))),
+        place: String::new(),
+        notes: String::new(),
+        guests: Vec::new(),
+        reminder: None,
+        video: false,
+        agreed: 0,
+    };
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    nimbra.update(cx, |n, cx| {
+        let calendar = n.writable_calendars().remove(0);
+        let done = sync::Done {
+            changes: vec![changes::Change::Create {
+                account: calendar.account.clone(),
+                calendar: calendar.id.clone(),
+                draft,
+            }],
+            ..Default::default()
+        };
+        n.change_calendar(done, cx);
+        let events = n.calendar.book.events.iter();
+        let mut days: Vec<_> = events
+            .filter(|event| event.title == "Stand-up")
+            .map(|event| event.start.moment())
+            .collect();
+        days.sort();
+        let first = [22, 24, 29, 31].map(|day| december(day, 9, 0));
+        assert_eq!(days[..4], first);
     });
 }
 

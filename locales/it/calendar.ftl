@@ -189,6 +189,32 @@ calendar-remove-guest = Rimuovi { $name }
 calendar-nobody-by-that-name = Scrivi un indirizzo completo per invitare un’altra persona.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Scegli chi intendi prima di invitare.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } ha un impegno a quell’ora
+       *[other] { $names } hanno un impegno a quell’ora
+    }
+calendar-guests-and-you-busy = { $names } e tu avete un impegno a quell’ora
+calendar-everyone-free = Nessuno ha impegni a quell’ora
+calendar-guests-and-you-free = { $names } e tu non avete impegni a quell’ora
+calendar-guests-reading = Lettura dei calendari…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Calendario non visibile: { $names }.
+       *[other] Calendari non visibili: { $names }.
+    }
+calendar-guests-unread = Calendario non caricato: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Accedi di nuovo a { $service } per vedere quando i tuoi invitati sono liberi.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Prossimo orario libero: { $time }
+calendar-no-time-for-all = Nessun orario va bene a tutti nelle prossime due settimane.
+calendar-put-at = Metti a quest’ora: { $time }
 calendar-place = Luogo o link
 calendar-add-video = Aggiungi un link video
 calendar-notes = Note

@@ -197,6 +197,12 @@ impl Nimbra {
         }
     }
 
+    /// How wide the names of the hours are on the page, with those of the second zone.
+    pub(super) fn page_gutter(&self) -> f32 {
+        let second = self.calendar.prefs.second_clock();
+        grid::GUTTER + second.map_or(0., |_| WIDTH)
+    }
+
     /// Over the hours: the zone of each column, which opens the list of cities.
     pub(super) fn zone_names(
         &self,

@@ -97,6 +97,8 @@ pub struct Sync {
     line: Arc<Line>,
     /// Accounts removed here that were not told everything yet: forgotten once they are.
     parting: HashMap<String, Reach>,
+    /// The new events that went at once, for the time they can be undone.
+    made: Vec<Made>,
     /// Emails to the guests of an event that moves, until its provider has moved it.
     notes: Vec<(u64, Note)>,
     watching: bool,
@@ -108,6 +110,16 @@ pub struct Sync {
     reminded_saved: Option<Instant>,
     /// A meeting's notification that was answered before its calendar was read.
     note_answered: Option<(Instant, String, MeetingAction)>,
+}
+
+/// A new event nobody else hears of: it went to its provider at once, for the user to go on
+/// with it, and Undo deletes it.
+struct Made {
+    serial: u64,
+    label: SharedString,
+    until: Instant,
+    mail_undos: (usize, usize),
+    event: Event,
 }
 
 /// An email that goes once the event it is about has moved, and not if it does not.
@@ -737,6 +749,11 @@ impl Nimbra {
         let hold = crate::outbox::undo_delay(self.settings.undo_send);
         let serial = self.calendar.sync.next_serial();
         self.calendar.sync.done += 1;
+        let goes_at_once = !hold.is_zero()
+            && done.mail.is_none()
+            && done.asked.is_none()
+            && done.notes.is_empty()
+            && matches!(done.changes.as_slice(), [change] if change.is_new_and_unheard());
         let notes = done.notes.into_iter().map(|note| (serial, note));
         self.calendar.sync.notes.extend(notes);
         self.calendar.sync.outbox.push(Entry {
@@ -755,8 +772,66 @@ impl Nimbra {
         if hold.is_zero() {
             return self.calendar_change_due(serial, cx);
         }
+        if goes_at_once && !self.is_calendar_change_in_hand(serial) {
+            self.make_at_once(serial, hold, cx);
+        } else {
+            self.await_calendar_change(serial, hold, cx);
+        }
         self.offer_calendar_undo(cx);
-        self.await_calendar_change(serial, hold, cx);
+    }
+
+    /// The new event of `serial` goes to its provider now, and can be undone all the same.
+    fn make_at_once(&mut self, serial: u64, hold: Duration, cx: &mut Context<Self>) {
+        let calendar = &mut self.calendar;
+        let made = calendar.sync.outbox.held(serial).and_then(|entry| {
+            let Stage::Held { until } = entry.stage else {
+                return None;
+            };
+            let new = entry.changes.first()?;
+            let mut events = calendar.book.events.iter();
+            Some(Made {
+                serial,
+                label: entry.label.clone(),
+                until,
+                mail_undos: entry.mail_undos,
+                event: events.find(|event| new.makes(&event.id))?.clone(),
+            })
+        });
+        self.calendar.sync.made.extend(made);
+        self.calendar_change_due(serial, cx);
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(hold).await;
+            this.update(cx, |this, cx| {
+                this.calendar.sync.made.retain(|made| made.serial != serial);
+                if this.undo_sending == Some(serial) {
+                    this.close_undo(cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// What `serial` waits with goes now: the user wants to do more to the same event.
+    pub(super) fn send_calendar_now(&mut self, serial: u64, cx: &mut Context<Self>) {
+        let group = self.calendar.sync.outbox.take_group(serial);
+        self.send_calendar(group, cx);
+        cx.notify();
+    }
+
+    /// The last thing done that can be undone: its serial, its label, until when, and what
+    /// there was to undo in the mail by then.
+    fn last_to_undo(&self) -> Option<(u64, SharedString, Instant, (usize, usize))> {
+        let sync = &self.calendar.sync;
+        let held = sync.outbox.last_held().and_then(|entry| match entry.stage {
+            Stage::Held { until } => {
+                Some((entry.serial, entry.label.clone(), until, entry.mail_undos))
+            }
+            _ => None,
+        });
+        let made = sync.made.last();
+        let made = made.map(|m| (m.serial, m.label.clone(), m.until, m.mail_undos));
+        held.into_iter().chain(made).max_by_key(|last| last.0)
     }
 
     fn await_calendar_change(&self, serial: u64, hold: Duration, cx: &mut Context<Self>) {
@@ -802,40 +877,44 @@ impl Nimbra {
     /// again, once what was done in the mail since is undone.
     pub(in crate::app) fn offer_calendar_undo(&mut self, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
-        let Some(entry) = self.calendar.sync.outbox.last_held() else {
-            return;
-        };
-        let Stage::Held { until } = entry.stage else {
+        let Some((serial, label, until, mail_undos)) = self.last_to_undo() else {
             return;
         };
         let left = until.saturating_duration_since(now);
-        if left.is_zero() || self.compose.is_some() || self.is_mail_undone_first(entry) {
+        if left.is_zero() || self.compose.is_some() || self.is_mail_undone_first(mail_undos) {
             return;
         }
-        self.offer_undo_for(entry.label.clone(), Some((entry.serial, left)), cx);
+        self.offer_undo_for(label, Some((serial, left)), cx);
     }
 
-    /// Something was done in the mail since `entry`, and can still be undone.
-    fn is_mail_undone_first(&self, entry: &Entry) -> bool {
-        let (now, then) = (self.mail_undos(), entry.mail_undos);
+    /// Something was done in the mail since there was `then` to undo, and can still be undone.
+    fn is_mail_undone_first(&self, then: (usize, usize)) -> bool {
+        let now = self.mail_undos();
         now.0 > then.0 || now.1 > then.1
     }
 
     /// Whether Undo takes back a change to the calendar: the last thing done.
     pub(in crate::app) fn can_undo_calendar(&self) -> bool {
-        let last = self.calendar.sync.outbox.last_held();
-        last.is_some_and(|entry| {
-            self.undo_sending == Some(entry.serial) || !self.is_mail_undone_first(entry)
-        })
+        self.last_to_undo()
+            .is_some_and(|(serial, _, _, mail_undos)| {
+                self.undo_sending == Some(serial) || !self.is_mail_undone_first(mail_undos)
+            })
     }
 
-    /// Undo while a change is held: nobody was told of it. Whether there was one.
+    /// Undo while a change is held: nobody was told of it. A new event only the user knows of
+    /// is made already, and is deleted. Whether there was one.
     pub(in crate::app) fn undo_calendar(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.can_undo_calendar() {
             return false;
         }
+        let last = self.last_to_undo().map(|last| last.0);
+        let made = &mut self.calendar.sync.made;
+        if let Some(at) = made.iter().position(|made| Some(made.serial) == last) {
+            let made = made.remove(at);
+            self.unmake(made.event, cx);
+            return true;
+        }
         let outbox = &mut self.calendar.sync.outbox;
-        let last = outbox.last_held().map(|entry| entry.serial);
         let Some(undone) = last.and_then(|serial| outbox.take(serial)) else {
             return false;
         };
@@ -864,6 +943,63 @@ impl Nimbra {
         self.offer_calendar_undo(cx);
         cx.notify();
         true
+    }
+
+    /// Deletes a new event, being made or just made.
+    fn unmake(&mut self, event: Event, cx: &mut Context<Self>) {
+        let serial = self.calendar.sync.next_serial();
+        self.calendar.sync.done += 1;
+        let times = match event.series {
+            Some(_) => Times::All,
+            None => Times::This,
+        };
+        self.calendar.sync.outbox.push(Entry {
+            serial,
+            label: SharedString::default(),
+            changes: vec![Change::Delete {
+                event: Box::new(event),
+                times,
+            }],
+            asked: None,
+            mail: None,
+            mail_undos: self.mail_undos(),
+            stage: Stage::Held {
+                until: cx.background_executor().now(),
+            },
+        });
+        self.close_undo(cx);
+        self.send_calendar_now(serial, cx);
+        self.offer_calendar_undo(cx);
+    }
+
+    /// The new event `change` made has another id now, its provider's: what is open on it, or
+    /// was done to it since, is about that one.
+    fn follow_made(&mut self, change: &Change, now: &Event, cx: &mut Context<Self>) {
+        let calendar = &mut self.calendar;
+        let shown = calendar.sync.outbox.follow(change, now);
+        let key = EventKey::of(now);
+        for made in &mut calendar.sync.made {
+            if change.makes(&made.event.id) {
+                made.event = now.clone();
+            }
+        }
+        let notes = calendar.sync.notes.iter_mut();
+        let solving = calendar.solving.iter_mut();
+        let abouts = [calendar.card.as_mut()]
+            .into_iter()
+            .flatten()
+            .chain(calendar.drag.iter_mut().filter_map(grid::Drag::event_mut))
+            .chain(solving.flat_map(solve::Solving::keys_mut))
+            .chain(calendar.message.iter_mut().map(ask::Message::about_mut))
+            .chain(calendar.writing.iter_mut().map(ask::Writing::about_mut))
+            .chain(notes.map(|(_, note)| &mut note.about));
+        for about in abouts.filter(|about| change.makes(&about.id)) {
+            *about = key.clone();
+        }
+        let form = calendar.form.as_mut();
+        if form.is_some_and(|form| form.follow(change, shown)) {
+            self.look_elsewhere(cx);
+        }
     }
 
     /// Takes out the emails to guests that are `wanted`, by what they were done with and are
@@ -1050,7 +1186,13 @@ impl Nimbra {
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);
         let entry = calendar.sync.outbox.take(told.serial);
+        let mut news = Vec::new();
         for (change, made) in told.done {
+            if let Some(made) = &made
+                && matches!(change, Change::Create { .. })
+            {
+                news.push((change.clone(), made.clone()));
+            }
             // The card open on a new event stays on it, by the id it has now.
             if let Some(made) = &made
                 && calendar
@@ -1068,6 +1210,9 @@ impl Nimbra {
         {
             change.settle(Some((**moved).clone()), &mut calendar.agendas);
         }
+        for (change, made) in &news {
+            self.follow_made(change, made, cx);
+        }
         self.calendars_managed(&managed, told.calendars);
         let calendar = &mut self.calendar;
         let changes = entry.map(|entry| entry.changes).unwrap_or_default();
@@ -1075,10 +1220,26 @@ impl Nimbra {
             *calendar.sync.told.entry(account.to_string()).or_default() += 1;
             calendar.sync.read_at.retain(|(id, _), _| id != account);
         }
-        self.rebuild_calendar_book();
         if let Some((change, error)) = told.failed.map(|failed| *failed) {
-            self.say_change_failed(change, &error, &told.left, cx);
+            let change = match change {
+                new @ Change::Create { .. } => {
+                    self.calendar
+                        .sync
+                        .made
+                        .retain(|made| !new.makes(&made.event.id));
+                    if self.undo_sending == Some(told.serial) {
+                        self.close_undo(cx);
+                    }
+                    self.calendar.sync.outbox.give_up(new)
+                }
+                change => Some(change),
+            };
+            self.rebuild_calendar_book();
+            if let Some(change) = change {
+                self.say_change_failed(change, &error, &told.left, cx);
+            }
         }
+        self.rebuild_calendar_book();
         self.read_calendars(cx);
         cx.notify();
     }
@@ -1264,7 +1425,7 @@ impl Nimbra {
         sync.trouble.remove(&account.id);
         sync.read_at.retain(|(id, _), _| *id != account.id);
         self.read_calendars(cx);
-        cx.notify();
+        self.ask_guests_again(cx);
     }
 
     pub(super) fn calendar_trouble(&self) -> Option<(&Account, Trouble)> {
@@ -1506,6 +1667,9 @@ struct Line {
     turn: Mutex<()>,
     /// The changes not told, by entry of the outbox, until the user knows.
     left: Mutex<BTreeMap<u64, Vec<Left>>>,
+    /// The new events made since launch, each with what made it, as their providers have
+    /// them: what was done to one before it had its id there is told of that one.
+    made: Mutex<Vec<(Change, Event)>>,
 }
 
 enum Work {
@@ -1553,7 +1717,7 @@ impl Line {
         let work = locked(&self.waiting).pop_front()?;
         Some(match work {
             Work::Tell(serial, work) => {
-                let told = tell(serial, work);
+                let told = tell(serial, work, &mut locked(&self.made));
                 let failed = told.failed.iter().map(|failed| &failed.0);
                 let left = failed.chain(&told.left).map(Left::of);
                 locked(&self.left).insert(serial, left.collect());
@@ -1622,7 +1786,7 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 /// Tells each change until one is refused: what goes with it is not done either, as no one
 /// is told yes to a meeting that another still stands in the way of.
-fn tell(serial: u64, work: Vec<Telling>) -> Told {
+fn tell(serial: u64, work: Vec<Telling>, news: &mut Vec<(Change, Event)>) -> Told {
     let mut told = Told {
         serial,
         done: Vec::new(),
@@ -1634,15 +1798,38 @@ fn tell(serial: u64, work: Vec<Telling>) -> Told {
         let provider = reach.provider;
         provider.map_or_else(|| connect(&reach.account), Ok)
     };
-    for Telling { reach, to, change } in work {
+    for Telling {
+        reach,
+        to,
+        mut change,
+    } in work
+    {
         if told.failed.is_some() {
             told.left.push(change);
             continue;
         }
-        let made = provider(reach).and_then(|from| {
-            let to = to.map_or_else(|| Ok(from.clone()), provider)?;
-            change.tell(&*from, &*to, &mut told.calendars)
-        });
+        let new = news
+            .iter()
+            .position(|(maker, now)| change.follow(maker, now));
+        let is_nowhere = change
+            .about()
+            .is_some_and(|(event, _)| changes::is_not_made_yet(event));
+        let made = match &change {
+            // It could not be made: there is nothing to delete, or to change.
+            Change::Delete { .. } if is_nowhere => Ok(None),
+            _ if is_nowhere => Err(core::Gone.into()),
+            _ => provider(reach).and_then(|from| {
+                let to = to.map_or_else(|| Ok(from.clone()), provider)?;
+                change.tell(&*from, &*to, &mut told.calendars)
+            }),
+        };
+        if let Ok(Some(made)) = &made {
+            match (new, &change) {
+                (Some(at), _) => news[at].1 = made.clone(),
+                (None, Change::Create { .. }) => news.push((change.clone(), made.clone())),
+                _ => {}
+            }
+        }
         match made {
             Ok(made) => told.done.push((change, made)),
             Err(error) => told.failed = Some(Box::new((change, error))),
@@ -2036,6 +2223,15 @@ mod tests {
 
         fn answer(&self, _: &Event, _: Answer, _: Times) -> anyhow::Result<()> {
             Ok(())
+        }
+
+        fn busy(
+            &self,
+            _: &[String],
+            _: DateTime<Utc>,
+            _: DateTime<Utc>,
+        ) -> anyhow::Result<Vec<core::busy::Seen>> {
+            Ok(Vec::new())
         }
 
         fn create_calendar(&self, _: &str) -> anyhow::Result<Calendar> {

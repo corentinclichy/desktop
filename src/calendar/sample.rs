@@ -1,5 +1,6 @@
 //! The sample calendar (`NIMBRA_DEMO=1`), for trying it and for screenshots: an account
-//! at each provider, and a second at Microsoft with the address of another, whose events are around today. It is a `Provider` like the others,
+//! at each provider, and a second at Microsoft with the address of another, whose events are
+//! around today. It is a `Provider` like the others,
 //! kept in memory, so everything done to it goes the way it does with a real one. Nothing is
 //! sent to anyone.
 
@@ -7,6 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::busy::Seen;
 use nimbra_core::calendar::colors::COLORS;
 use nimbra_core::calendar::moving::{Stays, Ways};
 use nimbra_core::calendar::search::{Asked, Found, Limits};
@@ -54,6 +56,7 @@ pub fn held_clock() -> Option<DateTime<Local>> {
 /// One sample account's calendars, in memory.
 pub struct Sample {
     account: String,
+    today: NaiveDate,
     events: Mutex<Vec<Event>>,
     calendars: Mutex<Vec<Calendar>>,
 }
@@ -62,6 +65,7 @@ impl Sample {
     pub fn new(account: &str, now: DateTime<Local>) -> Self {
         Sample {
             account: account.to_string(),
+            today: now.date_naive(),
             events: Mutex::new(
                 events(now)
                     .into_iter()
@@ -242,6 +246,26 @@ impl Provider for Sample {
         })
     }
 
+    /// The colleagues' hours are those of `hours_taken`; anyone else's are not seen.
+    fn busy(&self, people: &[String], from: DateTime<Utc>, to: DateTime<Utc>) -> Result<Vec<Seen>> {
+        let days = |email: &str| {
+            let around = (-8..=30).map(|day| self.today + Duration::days(day));
+            let hours = |day| Some((day, hours_taken(email, day)?));
+            around.map(hours).collect::<Option<Vec<_>>>()
+        };
+        let seen = |email: &String| match days(email) {
+            None => Seen::Hidden,
+            Some(days) => Seen::Busy(
+                days.into_iter()
+                    .flat_map(|(day, hours)| hours.iter().map(move |hours| (day, *hours)))
+                    .map(|(day, (start, end))| (moment(day, start), moment(day, end)))
+                    .filter(|(start, end)| *start < to && *end > from)
+                    .collect(),
+            ),
+        };
+        Ok(people.iter().map(seen).collect())
+    }
+
     fn create_calendar(&self, name: &str) -> Result<Calendar> {
         let mut calendars = self.kept();
         let made = Calendar {
@@ -398,6 +422,34 @@ pub fn people() -> Vec<Guest> {
         .to_vec()
 }
 
+/// When a colleague is busy on a day, or `None` for someone of another company.
+fn hours_taken(email: &str, day: NaiveDate) -> Option<&'static [(f64, f64)]> {
+    use chrono::Weekday::{Fri, Mon, Sat, Sun, Thu, Tue, Wed};
+    let is = |who: (&str, &str)| who.1.eq_ignore_ascii_case(email);
+    if !email.ends_with("@northwind.studio") {
+        return None;
+    }
+    Some(match day.weekday() {
+        Sat | Sun => &[],
+        Mon if is(JONAH) => &[(9.5, 10.), (11., 12.)],
+        Tue if is(JONAH) => &[(9.5, 10.), (11., 12.5), (16., 17.)],
+        Wed if is(JONAH) => &[(9.5, 10.), (12.5, 13.5), (16.5, 17.25)],
+        Thu if is(JONAH) => &[(9.5, 10.), (14., 16.)],
+        Fri if is(JONAH) => &[(9., 11.)],
+        Mon if is(ANA) => &[(9.5, 10.), (13., 15.)],
+        Tue if is(ANA) => &[(9.5, 10.), (11., 12.), (13., 16.)],
+        Wed if is(ANA) => &[(9., 10.), (10.5, 11.5), (16., 17.)],
+        Thu if is(ANA) => &[(9.5, 11.), (17., 19.)],
+        Fri if is(ANA) => &[(11., 12.), (16., 18.)],
+        _ => &[(9.5, 10.)],
+    })
+}
+
+/// `hours` into a day (`11.5` is half past eleven).
+fn moment(day: NaiveDate, hours: f64) -> DateTime<Utc> {
+    (midnight(day) + Duration::minutes((hours * 60.) as i64)).to_utc()
+}
+
 fn guest((name, email): (&str, &str), answer: Answer) -> Guest {
     Guest {
         email: email.into(),
@@ -416,9 +468,8 @@ struct Sketch {
 
 impl Sketch {
     fn at(mut self, day: i64, from: f64, to: f64) -> Self {
-        let start = midnight(self.today + Duration::days(day));
-        let hour =
-            |hours: f64| When::At((start + Duration::minutes((hours * 60.) as i64)).to_utc());
+        let day = self.today + Duration::days(day);
+        let hour = |hours: f64| When::At(moment(day, hours));
         (self.event.start, self.event.end) = (hour(from), hour(to));
         self.event.reminder = Some(10);
         self

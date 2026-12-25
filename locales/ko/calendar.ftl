@@ -175,6 +175,30 @@ calendar-remove-guest = { $name }님 제외
 calendar-nobody-by-that-name = 새로운 사람을 초대하려면 이메일 주소 전체를 입력하십시오.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = 초대할 사람을 먼저 선택하십시오.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+       *[other] { $names }님은 이 시간에 일정이 있습니다
+    }
+calendar-guests-and-you-busy = { $names }님과 나는 이 시간에 일정이 있습니다
+calendar-everyone-free = 이 시간에는 모두 비어 있습니다
+calendar-guests-and-you-free = { $names }님과 나는 이 시간이 비어 있습니다
+calendar-guests-reading = 캘린더 읽는 중…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+       *[other] { $names }님의 캘린더는 볼 수 없습니다.
+    }
+calendar-guests-unread = 캘린더를 불러오지 못함: { $names }
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = 참석자가 언제 비어 있는지 보려면 { $service }에 다시 로그인하십시오.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = 다음으로 비는 시간: { $time }
+calendar-no-time-for-all = 앞으로 2주 안에 모두 비는 시간이 없습니다.
+calendar-put-at = 이 시간으로 정하기: { $time }
 calendar-place = 장소 또는 링크
 calendar-add-video = 화상 회의 링크 추가
 calendar-notes = 메모

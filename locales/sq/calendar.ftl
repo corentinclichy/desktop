@@ -185,6 +185,32 @@ calendar-remove-guest = Hiq { $name }
 calendar-nobody-by-that-name = Shkruani një adresë të plotë për të ftuar dikë të ri.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Zgjidhni më parë se kë keni ndër mend.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] { $names } ka diçka tjetër në atë orë
+       *[other] { $names } kanë diçka tjetër në atë orë
+    }
+calendar-guests-and-you-busy = { $names } dhe ju keni diçka tjetër në atë orë
+calendar-everyone-free = Të gjithë janë të lirë në atë orë
+calendar-guests-and-you-free = { $names } dhe ju jeni të lirë në atë orë
+calendar-guests-reading = Po lexohen kalendarët…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Kalendari nuk shihet: { $names }.
+       *[other] Kalendarët nuk shihen: { $names }.
+    }
+calendar-guests-unread = Kalendari nuk u ngarkua: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Hyni përsëri në { $service } për të parë kur janë të lirë të ftuarit.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Ora tjetër e lirë: { $time }
+calendar-no-time-for-all = Asnjë orë nuk u përshtatet të gjithëve në dy javët e ardhshme.
+calendar-put-at = Vendose në këtë orë: { $time }
 calendar-place = Vendi ose lidhja
 calendar-add-video = Shto një lidhje video
 calendar-notes = Shënime

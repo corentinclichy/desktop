@@ -199,6 +199,36 @@ calendar-remove-guest = Odebrat: { $name }
 calendar-nobody-by-that-name = Chceš-li pozvat někoho nového, zadej celou adresu.
 # Something was typed that is no address, with people it could mean listed under it.
 calendar-pick-who = Nejdřív vyber, koho máš na mysli.
+# When the guests can come, under their names. { $names } is one first name or several, as a
+# sentence lists them, and { $n } is how many. With "and you", they are joined by commas
+# alone.
+calendar-guests-busy =
+    { $n ->
+        [one] V tu dobu už něco má: { $names }
+        [few] V tu dobu už něco mají: { $names }
+        [many] V tu dobu už něco mají: { $names }
+       *[other] V tu dobu už něco mají: { $names }
+    }
+calendar-guests-and-you-busy = V tu dobu už něco máte: { $names } a ty
+calendar-everyone-free = V tu dobu mají všichni volno
+calendar-guests-and-you-free = V tu dobu máte volno: { $names } a ty
+calendar-guests-reading = Načítání kalendářů…
+# Their provider does not let the user see when they are busy.
+calendar-guests-hidden =
+    { $n ->
+        [one] Kalendář není vidět: { $names }.
+        [few] Kalendáře nejsou vidět: { $names }.
+        [many] Kalendáře nejsou vidět: { $names }.
+       *[other] Kalendáře nejsou vidět: { $names }.
+    }
+calendar-guests-unread = Kalendář se nenačetl: { $names }.
+# { $service } is "Google", "Microsoft" or "Zoho".
+calendar-guests-allow = Přihlas se znovu k { $service }, ať vidíš, kdy mají hosté volno.
+# A button that puts the event at the next time everyone has, and the times drawn on the week
+# as a screen reader says them. { $time } is a day and an hour.
+calendar-next-for-all = Nejbližší volný čas: { $time }
+calendar-no-time-for-all = V příštích dvou týdnech se žádný čas nehodí všem.
+calendar-put-at = Dát na tento čas: { $time }
 calendar-place = Místo nebo odkaz
 calendar-add-video = Přidat odkaz na videohovor
 calendar-notes = Poznámky

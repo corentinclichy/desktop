@@ -4,8 +4,9 @@
 use std::collections::BTreeMap;
 
 use anyhow::Result;
+use chrono::{Local, TimeZone as _};
 use nimbra_core::calendar::{
-    Answer, Calendar, Draft, Event, Gone, Provider, Times,
+    Answer, Calendar, Draft, Event, Gone, Provider, Service, Times, When,
     kept::{Agenda, Month},
     moving::{self, Way},
 };
@@ -144,6 +145,72 @@ impl Change {
         }
     }
 
+    /// Done to an event that `maker` was making and that its provider has now, as `now`: it
+    /// is done to that one, every time of it when it repeats, as it was new as a whole.
+    /// Whether it was.
+    pub fn follow(&mut self, maker: &Change, now: &Event) -> bool {
+        let is_its = self
+            .about()
+            .is_some_and(|(event, _)| maker.makes(&event.id));
+        if !is_its {
+            return false;
+        }
+        let all = |times: &mut Times| {
+            if now.series.is_some() {
+                *times = Times::All;
+            }
+        };
+        match self {
+            Change::Update {
+                event,
+                draft,
+                times,
+            } => {
+                *draft = Draft {
+                    agreed: usize::MAX,
+                    ..written_over(draft, event, now)
+                };
+                **event = now.clone();
+                all(times);
+            }
+            Change::Delete { event, times } => {
+                **event = now.clone();
+                all(times);
+            }
+            Change::Answer { event, .. } | Change::Move { event, .. } => **event = now.clone(),
+            _ => {}
+        }
+        true
+    }
+
+    /// Takes the event shown with this id to another calendar.
+    pub fn moves(&self, id: &str) -> bool {
+        let Change::Move { event, draft, .. } = self else {
+            return false;
+        };
+        let new = id_until_made(draft);
+        id == new || (event.series.is_some() && id.starts_with(NOT_YET) && id.ends_with(&event.id))
+    }
+
+    /// Whether someone else hears of it.
+    pub fn is_heard(&self) -> bool {
+        match self {
+            Change::Create { draft, .. } => !draft.guests.is_empty(),
+            Change::Update { event, draft, .. } | Change::Move { event, draft, .. } => {
+                !event.guests.is_empty() || !draft.guests.is_empty()
+            }
+            Change::Delete { event, .. } => !event.guests.is_empty(),
+            Change::Answer { .. } => true,
+            Change::NewCalendar { .. } | Change::DeleteCalendar { .. } => true,
+        }
+    }
+
+    /// Nobody but the user hears of it, and it makes a new event: it can go at once, as
+    /// deleting that event undoes it.
+    pub fn is_new_and_unheard(&self) -> bool {
+        matches!(self, Change::Create { draft, .. } if draft.guests.is_empty())
+    }
+
     /// Whether it is done to this event, or makes it.
     pub fn is_of(&self, key: &super::EventKey) -> bool {
         self.about().is_some_and(|(event, _)| key.is(event))
@@ -237,9 +304,12 @@ impl Change {
         let Some(agenda) = agendas.get_mut(self.account()) else {
             return;
         };
-        let others = series::others(self, agenda);
+        let mut others = series::others(self, agenda);
         match self {
-            Change::Create { .. } | Change::Move { .. } | Change::NewCalendar { .. } => {}
+            Change::Create { draft, .. } => {
+                others.extend(made.iter().flat_map(|one| repeated(one, draft, agenda)));
+            }
+            Change::Move { .. } | Change::NewCalendar { .. } => {}
             Change::DeleteCalendar { calendar } => {
                 agenda.calendars.retain(|known| known.id != calendar.id);
                 agenda.read.retain(|(_, id)| *id != calendar.id);
@@ -248,8 +318,14 @@ impl Change {
                 }
             }
             Change::Update { .. } | Change::Delete { .. } => {
+                let new = self.about().map(|(event, _)| event);
+                let new = new.filter(|event| is_not_made_yet(event));
+                let its_others = new.map(|event| format!("{}{OTHER}", event.id));
                 for events in agenda.months.values_mut() {
-                    events.retain(|event| !self.is_about(event));
+                    events.retain(|event| {
+                        let mut others = its_others.iter();
+                        !self.is_about(event) && !others.any(|its| event.id.starts_with(its))
+                    });
                 }
             }
             Change::Answer { answer, .. } => {
@@ -545,6 +621,50 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
         color: None,
     };
     rewritten(&blank, draft)
+}
+
+/// Between the id of a new event and the number of another time of it.
+const OTHER: char = '#';
+/// The most times of a new event shown before its provider gives them.
+const MOST_OTHERS: usize = 400;
+
+/// The other times of `one`, just made as `draft`, in the months known: they show at once,
+/// until its provider gives them. Nothing can be done to them before.
+fn repeated(one: &Event, draft: &Draft, agenda: &Agenda) -> Vec<Event> {
+    let Some((repeat, last)) = draft.repeat.as_ref().zip(agenda.months.keys().next_back()) else {
+        return Vec::new();
+    };
+    let first = draft.start.moment().date_naive();
+    let until = last.next().first_day();
+    let id = id_until_made(draft);
+    let on_day = |when: When, days: i64| match when {
+        When::Day(day) => Some(When::Day(day + chrono::Duration::days(days))),
+        When::At(at) => {
+            let there = at.with_timezone(&Local).naive_local() + chrono::Duration::days(days);
+            let there = Local.from_local_datetime(&there).earliest()?;
+            Some(When::At(there.to_utc()))
+        }
+    };
+    // Which day weeks start on, or what a short month does, can differ at its provider: it
+    // says so in a moment.
+    repeat
+        .days(first, Service::Google)
+        .take_while(|day| *day < until)
+        .take(MOST_OTHERS)
+        .filter(|day| *day != one.start.moment().date_naive())
+        .enumerate()
+        .filter_map(|(n, day)| {
+            let days = (day - first).num_days();
+            Some(Event {
+                id: format!("{id}{OTHER}{n}"),
+                series: None,
+                original: None,
+                start: on_day(draft.start, days)?,
+                end: on_day(draft.end, days)?,
+                ..one.clone()
+            })
+        })
+        .collect()
 }
 
 pub fn rewritten(event: &Event, draft: &Draft) -> Event {

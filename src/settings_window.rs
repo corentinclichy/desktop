@@ -31,6 +31,7 @@ mod notification_setup;
 
 #[path = "settings_backup.rs"]
 mod settings_backup;
+pub(super) use settings_backup::listed;
 #[path = "settings_openpgp.rs"]
 mod settings_openpgp;
 #[path = "settings_smime.rs"]
