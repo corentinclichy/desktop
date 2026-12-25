@@ -78,7 +78,7 @@ impl Nimbra {
     fn asked_in_form(&self, cx: &App) -> Option<(&Which, &Event)> {
         let form = self.calendar.form.as_ref()?;
         let which = form.which.as_ref()?;
-        (which.draft == form.draft(cx)).then_some((which, form.event()?))
+        (which.draft == form.draft(cx) && !form.is_elsewhere()).then_some((which, form.event()?))
     }
 
     /// The times of the open event that can be deleted, while it is asked which.
@@ -101,7 +101,9 @@ impl Nimbra {
         let Some(form) = &self.calendar.form else {
             return false;
         };
-        let Some(event) = form.event().cloned() else {
+        // To another calendar it goes whole, and the rest is for this time of it: the form
+        // says so.
+        let Some(event) = form.event().filter(|_| !form.is_elsewhere()).cloned() else {
             return false;
         };
         let draft = form.draft(cx);

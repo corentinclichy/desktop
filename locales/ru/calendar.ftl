@@ -613,3 +613,24 @@ calendar-sample-studio = Студия
 calendar-sample-personal = Личное
 calendar-sample-holidays = Праздники
 calendar-sample-birthdays = Дни рождения
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Событие с участниками остаётся в своём календаре.
+calendar-stays-repeats = Повторяющееся событие нельзя перенести в другие календари.
+calendar-stays-kind = Событие такого типа остаётся в своём календаре.
+calendar-stays-files = В других календарях пропали бы его вложения.
+calendar-stays-color = В других календарях пропал бы его цвет.
+calendar-stays-video = В других календарях пропал бы его видеозвонок.
+calendar-stays-notes = В других календарях пропало бы форматирование заметок.
+calendar-stays-details = В других календарях пропали бы некоторые его данные.
+calendar-stays-saving = Календарь можно будет изменить, когда событие сохранится.
+calendar-stays-unknown = Сейчас календарь изменить нельзя.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Переносятся все повторения. Остальные изменения касаются только этого.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = Событие «{ $title }» теперь в календаре «{ $to }», но остальные изменения не сохранены.
+calendar-move-both = Событие «{ $title }» теперь и в календаре «{ $from }», и в календаре «{ $to }»: удалить его из «{ $from }» не удалось.
+calendar-move-maybe-both = Событие «{ $title }» в календаре «{ $to }». Возможно, оно осталось и в «{ $from }»: проверьте.
+calendar-move-unsure = Календарь «{ $to }» не подтвердил, что принял событие «{ $title }». Из «{ $from }» ничего не удалено.

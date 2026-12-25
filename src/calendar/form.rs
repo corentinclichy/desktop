@@ -10,6 +10,7 @@ use nimbra_core::calendar::{
 
 use super::book::Stretch;
 use super::changes::Change;
+use super::elsewhere::Elsewhere;
 use super::grid::{Where, minute_of, whens};
 use super::repeat::{self, Ending, Number, Rule, Unit};
 use super::sync::{Done, Unsaved};
@@ -100,9 +101,11 @@ pub struct Form {
     only_reminder: bool,
     reminder_focus: gpui::FocusHandle,
     video: bool,
-    choosing: Option<Choosing>,
+    /// Which other calendars the event being changed can go to.
+    pub(super) elsewhere: Elsewhere,
+    pub(super) choosing: Option<Choosing>,
     /// The row the arrows are on in the open list, and the month its days are of.
-    at: usize,
+    pub(super) at: usize,
     month: NaiveDate,
     scroll: ScrollHandle,
     /// What was typed for a guest is nobody known, and no address.
@@ -163,6 +166,20 @@ impl Form {
             .is_some_and(|(account, id)| *account == calendar.account && *id == calendar.id)
     }
 
+    /// The event being changed goes to another calendar.
+    pub fn is_elsewhere(&self) -> bool {
+        let own = self.event.as_ref();
+        let own = own.map(|event| (event.account.clone(), event.calendar.clone()));
+        own.is_some() && own != self.calendar
+    }
+
+    /// Back in the calendar the event is in.
+    pub fn keep_calendar(&mut self) {
+        if let Some(event) = &self.event {
+            self.calendar = Some((event.account.clone(), event.calendar.clone()));
+        }
+    }
+
     pub fn title_or_new(&self, cx: &App) -> SharedString {
         let title = self.title.read(cx).text();
         if title.trim().is_empty() {
@@ -176,7 +193,9 @@ impl Form {
     pub fn is_started(&self, cx: &App) -> bool {
         let written = |field: &Entity<TextInput>| !field.read(cx).text().trim().is_empty();
         match &self.event {
-            Some(event) => written(&self.person) || self.draft(cx) != Draft::of(event),
+            Some(event) => {
+                written(&self.person) || self.is_elsewhere() || self.draft(cx) != Draft::of(event)
+            }
             None => {
                 written(&self.title)
                     || written(&self.person)
@@ -340,7 +359,7 @@ pub fn length_said(minutes: i64) -> String {
 
 impl Nimbra {
     /// The calendars events can be put in, of those this view is about: its own first.
-    fn writable_calendars(&self) -> Vec<Calendar> {
+    pub(super) fn writable_calendars(&self) -> Vec<Calendar> {
         self.in_calendar_view(|book, view| {
             book.calendars
                 .iter()
@@ -555,6 +574,7 @@ impl Nimbra {
             only_reminder: false,
             reminder_focus: cx.focus_handle(),
             video: false,
+            elsewhere: Elsewhere::Any,
             choosing: None,
             at: 0,
             month: layout::first_of_month(start.date_naive()),
@@ -652,6 +672,7 @@ impl Nimbra {
         form.put_on_first();
         self.calendar.close_over();
         self.calendar.form = Some(form);
+        self.look_elsewhere(cx);
         self.focus_form_title(cx);
         cx.notify();
     }
@@ -664,7 +685,8 @@ impl Nimbra {
                 let mut calendars = book.calendars.iter();
                 let calendar = calendars.find(|calendar| form.is_on(calendar));
                 calendar.is_some_and(|calendar| {
-                    view.shows(calendar) || (form.event.is_none() && view.lists(calendar))
+                    view.shows(calendar)
+                        || ((form.event.is_none() || form.is_elsewhere()) && view.lists(calendar))
                 })
             })
         };
@@ -947,6 +969,7 @@ impl Nimbra {
             return;
         };
         let draft = form.draft(cx);
+        let is_elsewhere = form.is_elsewhere();
         self.calendar.close_over();
         self.pending_focus = Some(self.focus.clone());
         let title = if draft.title.is_empty() {
@@ -955,10 +978,14 @@ impl Nimbra {
             draft.title.clone().into()
         };
         let (label, change) = match form.event {
-            Some(event) if draft == Draft::of(&event) => {
+            Some(event) if draft == Draft::of(&event) && !is_elsewhere => {
                 cx.notify();
                 return;
             }
+            Some(event) if is_elsewhere => (
+                t!("calendar-moved", title = title.as_ref()),
+                self.save_event(event, &calendar, draft),
+            ),
             Some(event) => (
                 t!("calendar-saved", title = title.as_ref()),
                 Change::Update {
@@ -1015,8 +1042,8 @@ impl Nimbra {
         self.choose(Choosing::Calendar, cx);
     }
 
-    fn choose(&mut self, what: Choosing, cx: &mut Context<Self>) {
-        let calendars = self.writable_calendars();
+    pub(super) fn choose(&mut self, what: Choosing, cx: &mut Context<Self>) {
+        let calendars = self.form_calendars();
         let Some(form) = &mut self.calendar.form else {
             return;
         };
@@ -1091,7 +1118,7 @@ impl Nimbra {
                 })
                 .collect(),
             Some(Choosing::Calendar) => self
-                .writable_calendars()
+                .form_calendars()
                 .into_iter()
                 .map(|calendar| {
                     let name = self.calendar.prefs.calendar_name(&calendar).to_string();
@@ -1119,7 +1146,7 @@ impl Nimbra {
 
     /// Takes row `at` of the open list.
     fn take_choice(&mut self, at: usize, cx: &mut Context<Self>) {
-        let calendars = self.writable_calendars();
+        let calendars = self.form_calendars();
         let service = calendars.get(at).map(|c| self.service_at(&c.account));
         let Some(form) = &mut self.calendar.form else {
             return;
@@ -1192,7 +1219,7 @@ impl Nimbra {
         let list = list_height(form.choosing);
         let count = self.choices(form).len();
         let heads = (form.choosing == Some(Choosing::Calendar))
-            .then(|| starts_account(&self.writable_calendars()));
+            .then(|| starts_account(&self.form_calendars()));
         let Some(form) = self.calendar.form.as_mut().filter(|_| count > 0) else {
             return false;
         };
@@ -1429,18 +1456,17 @@ impl Nimbra {
                     .min_h(dp(34.))
                     .child(dot)
                     .map(|d| {
-                        if is_new {
+                        if self.can_choose_calendar(form) {
                             d.child(self.chooser(t, form, Choosing::Calendar, name, cx))
                         } else {
-                            // Moving an event between calendars is its provider's to do.
-                            d.child(div().text_color(t.text2).child(name)).children(
-                                self.account_with(calendar).zip(calendar).map(
+                            d.child(div().pl(dp(9.)).text_color(t.text2).child(name))
+                                .children(self.account_with(calendar).zip(calendar).map(
                                     |(account, calendar)| self.account_named(t, account, calendar),
-                                ),
-                            )
+                                ))
                         }
                     })
             })
+            .children(self.form_calendar_note(t, form))
             .when(is_new && calendar.is_some_and(|c| c.video), |d| {
                 d.child(row("video").child(self.video_switch(t, form, cx)))
             })
@@ -1771,7 +1797,7 @@ impl Nimbra {
     /// The calendars an event can go in, under the account each is in.
     fn calendars_to_choose(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> AnyElement {
         let hover = t.hover;
-        let calendars = self.writable_calendars();
+        let calendars = self.form_calendars();
         let heads = starts_account(&calendars);
         let mut rows = Vec::new();
         for (i, calendar) in calendars.iter().enumerate() {
@@ -1956,7 +1982,12 @@ impl Nimbra {
                                         cx.notify();
                                     }
                                 }))
-                                .child(content),
+                                .child(content)
+                                .children(
+                                    (what == Choosing::Calendar)
+                                        .then(|| self.left_out_note(t, form))
+                                        .flatten(),
+                                ),
                         ),
                 )
                 .with_priority(2),

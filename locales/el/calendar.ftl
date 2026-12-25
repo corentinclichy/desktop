@@ -550,3 +550,24 @@ calendar-sample-studio = Στούντιο
 calendar-sample-personal = Προσωπικά
 calendar-sample-holidays = Αργίες
 calendar-sample-birthdays = Γενέθλια
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Ένα συμβάν με προσκεκλημένους μένει στο ημερολόγιό του.
+calendar-stays-repeats = Ένα επαναλαμβανόμενο συμβάν δεν μπορεί να πάει στα άλλα ημερολόγια.
+calendar-stays-kind = Αυτό το είδος συμβάντος μένει στο ημερολόγιό του.
+calendar-stays-files = Τα συνημμένα του θα χάνονταν στα άλλα ημερολόγια.
+calendar-stays-color = Το χρώμα του θα χανόταν στα άλλα ημερολόγια.
+calendar-stays-video = Η βιντεοκλήση του θα χανόταν στα άλλα ημερολόγια.
+calendar-stays-notes = Η μορφοποίηση των σημειώσεών του θα χανόταν στα άλλα ημερολόγια.
+calendar-stays-details = Κάποιες λεπτομέρειές του θα χάνονταν στα άλλα ημερολόγια.
+calendar-stays-saving = Το ημερολόγιό του αλλάζει μόλις αποθηκευτεί το συμβάν.
+calendar-stays-unknown = Το ημερολόγιό του δεν μπορεί να αλλάξει αυτή τη στιγμή.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Μετακινούνται όλες οι επαναλήψεις. Οι άλλες αλλαγές σας ισχύουν μόνο για αυτήν.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = Το «{ $title }» μετακινήθηκε στο { $to }, αλλά οι άλλες αλλαγές σας δεν αποθηκεύτηκαν.
+calendar-move-both = Το «{ $title }» είναι τώρα και στο { $from } και στο { $to }: δεν ήταν δυνατή η διαγραφή του από το { $from }.
+calendar-move-maybe-both = Το «{ $title }» είναι στο { $to }. Ίσως είναι ακόμη και στο { $from }: ελέγξτε το.
+calendar-move-unsure = Το { $to } δεν επιβεβαίωσε αν δέχτηκε το «{ $title }». Δεν διαγράφηκε τίποτα από το { $from }.

@@ -10,6 +10,7 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `elsewhere`: an event put on another calendar from its form.
 //! - `names`: the names the user gives, and each provider's logo.
 //! - `reminders`: the notification before each meeting.
 //! - `repeat`: how a new event comes back, in its form.
@@ -25,6 +26,7 @@ mod book;
 mod card;
 mod changes;
 mod connect;
+mod elsewhere;
 mod form;
 mod grid;
 mod invitation;

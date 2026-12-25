@@ -606,3 +606,24 @@ calendar-sample-studio = Студія
 calendar-sample-personal = Особисте
 calendar-sample-holidays = Свята
 calendar-sample-birthdays = Дні народження
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Подія з учасниками залишається у своєму календарі.
+calendar-stays-repeats = Повторювану подію не можна перенести до інших календарів.
+calendar-stays-kind = Подія такого типу залишається у своєму календарі.
+calendar-stays-files = В інших календарях зникли б її вкладення.
+calendar-stays-color = В інших календарях зник би її колір.
+calendar-stays-video = В інших календарях зник би її відеодзвінок.
+calendar-stays-notes = В інших календарях зникло б форматування нотаток.
+calendar-stays-details = В інших календарях зникли б деякі її дані.
+calendar-stays-saving = Календар можна буде змінити, коли подію буде збережено.
+calendar-stays-unknown = Зараз календар змінити не можна.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Переносяться всі повторення. Інші зміни стосуються лише цього.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = Подія «{ $title }» тепер у календарі «{ $to }», але інші зміни не збережено.
+calendar-move-both = Подія «{ $title }» тепер і в календарі «{ $from }», і в календарі «{ $to }»: видалити її з «{ $from }» не вдалося.
+calendar-move-maybe-both = Подія «{ $title }» у календарі «{ $to }». Можливо, вона залишилася і в «{ $from }»: перевірте.
+calendar-move-unsure = Календар «{ $to }» не підтвердив, що прийняв подію «{ $title }». З «{ $from }» нічого не видалено.

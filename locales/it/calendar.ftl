@@ -556,3 +556,24 @@ calendar-sample-studio = Studio
 calendar-sample-personal = Personale
 calendar-sample-holidays = Festività
 calendar-sample-birthdays = Compleanni
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Un evento con invitati resta nel suo calendario.
+calendar-stays-repeats = Un evento che si ripete non può andare negli altri calendari.
+calendar-stays-kind = Questo tipo di evento resta nel suo calendario.
+calendar-stays-files = I suoi allegati andrebbero persi negli altri calendari.
+calendar-stays-color = Il suo colore andrebbe perso negli altri calendari.
+calendar-stays-video = La sua videochiamata andrebbe persa negli altri calendari.
+calendar-stays-notes = La formattazione delle sue note andrebbe persa negli altri calendari.
+calendar-stays-details = Alcuni suoi dettagli andrebbero persi negli altri calendari.
+calendar-stays-saving = Potrai cambiare il calendario quando l’evento sarà salvato.
+calendar-stays-unknown = Al momento non è possibile cambiare il calendario.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Si spostano tutte le ripetizioni. Le altre modifiche valgono solo per questa.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } ora è in { $to }, ma le altre modifiche non sono state salvate.
+calendar-move-both = { $title } ora è sia in { $from } sia in { $to }: non è stato possibile eliminarlo da { $from }.
+calendar-move-maybe-both = { $title } è in { $to }. Forse è ancora anche in { $from }: controlla.
+calendar-move-unsure = { $to } non ha confermato se ha accettato { $title }. Da { $from } non è stato eliminato nulla.

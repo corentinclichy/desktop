@@ -51,7 +51,7 @@ impl Entry {
     fn is_of(&self, account: &str) -> bool {
         self.changes
             .iter()
-            .any(|change| change.account() == account)
+            .any(|change| change.accounts().any(|own| own == account))
     }
 }
 

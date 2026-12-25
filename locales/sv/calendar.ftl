@@ -544,3 +544,24 @@ calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Helgdagar
 calendar-sample-birthdays = Födelsedagar
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = En händelse med gäster stannar i sin kalender.
+calendar-stays-repeats = En händelse som upprepas kan inte flyttas till de andra kalendrarna.
+calendar-stays-kind = Den här typen av händelse stannar i sin kalender.
+calendar-stays-files = Dess bilagor skulle gå förlorade i de andra kalendrarna.
+calendar-stays-color = Dess färg skulle gå förlorad i de andra kalendrarna.
+calendar-stays-video = Dess videosamtal skulle gå förlorat i de andra kalendrarna.
+calendar-stays-notes = Anteckningarnas formatering skulle gå förlorad i de andra kalendrarna.
+calendar-stays-details = Vissa uppgifter skulle gå förlorade i de andra kalendrarna.
+calendar-stays-saving = Kalendern kan ändras när händelsen har sparats.
+calendar-stays-unknown = Kalendern kan inte ändras just nu.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Alla upprepningar flyttas. Dina andra ändringar gäller bara den här.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } finns nu i { $to }, men dina andra ändringar sparades inte.
+calendar-move-both = { $title } finns nu i både { $from } och { $to }: den kunde inte raderas från { $from }.
+calendar-move-maybe-both = { $title } finns i { $to }. Den kanske också finns kvar i { $from }: kontrollera där.
+calendar-move-unsure = { $to } sa inte om den tog emot { $title }. Inget raderades från { $from }.

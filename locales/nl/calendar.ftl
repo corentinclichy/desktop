@@ -539,3 +539,24 @@ calendar-sample-studio = Studio
 calendar-sample-personal = Persoonlijk
 calendar-sample-holidays = Feestdagen
 calendar-sample-birthdays = Verjaardagen
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Een afspraak met gasten blijft in zijn agenda.
+calendar-stays-repeats = Een herhaalde afspraak kan niet naar de andere agenda’s.
+calendar-stays-kind = Dit soort afspraak blijft in zijn agenda.
+calendar-stays-files = De bijlagen zouden in de andere agenda’s verloren gaan.
+calendar-stays-color = De kleur zou in de andere agenda’s verloren gaan.
+calendar-stays-video = Het videogesprek zou in de andere agenda’s verloren gaan.
+calendar-stays-notes = De opmaak van de notities zou in de andere agenda’s verloren gaan.
+calendar-stays-details = Sommige details zouden in de andere agenda’s verloren gaan.
+calendar-stays-saving = Je kunt de agenda wijzigen zodra de afspraak is bewaard.
+calendar-stays-unknown = De agenda kan nu niet worden gewijzigd.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Alle herhalingen worden verplaatst. Je andere wijzigingen gelden alleen voor deze.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } staat nu in { $to }, maar je andere wijzigingen zijn niet bewaard.
+calendar-move-both = { $title } staat nu in zowel { $from } als { $to }: verwijderen uit { $from } is niet gelukt.
+calendar-move-maybe-both = { $title } staat in { $to }. Misschien staat de afspraak ook nog in { $from }: kijk dat na.
+calendar-move-unsure = { $to } liet niet weten of { $title } is overgenomen. Er is niets uit { $from } verwijderd.

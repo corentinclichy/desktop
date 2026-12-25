@@ -6,6 +6,7 @@ use std::collections::VecDeque;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use nimbra_core::calendar::moving::Halfway;
 use nimbra_core::calendar::{self as core, Account, Config, Draft, Service, Times, Tokens, kept};
 use nimbra_core::sending;
 use nimbra_core::store::Store;
@@ -146,6 +147,11 @@ impl Sync {
 
     pub fn provider(&self, account: &str) -> Option<&Arc<dyn Provider>> {
         self.providers.get(account)
+    }
+
+    #[cfg(test)]
+    pub fn set_provider(&mut self, account: &str, provider: Arc<dyn Provider>) {
+        self.providers.insert(account.to_string(), provider);
     }
 
     /// Whether a change waits out the time to undo it.
@@ -1030,18 +1036,24 @@ impl Nimbra {
         let entry = calendar.sync.outbox.take(told.serial);
         for (change, made) in told.done {
             // The card open on a new event stays on it, by the id it has now.
-            if let (Change::Create { draft, .. }, Some(made)) = (&change, &made)
+            if let Some(made) = &made
                 && calendar
                     .card
                     .as_ref()
-                    .is_some_and(|key| key.id == changes::id_until_made(draft))
+                    .is_some_and(|key| change.shows_as(&key.id))
             {
                 calendar.card = Some(EventKey::of(made));
             }
             change.settle(made, &mut calendar.agendas);
         }
+        // In its new calendar already, whatever else was to be done.
+        if let Some((change, error)) = told.failed.as_deref()
+            && let Some(Halfway::NotWritten(moved)) = error.downcast_ref()
+        {
+            change.settle(Some((**moved).clone()), &mut calendar.agendas);
+        }
         let changes = entry.map(|entry| entry.changes).unwrap_or_default();
-        for account in changes.iter().map(Change::account) {
+        for account in changes.iter().flat_map(Change::accounts) {
             *calendar.sync.told.entry(account.to_string()).or_default() += 1;
             calendar.sync.read_at.retain(|(id, _), _| id != account);
         }
@@ -1062,7 +1074,8 @@ impl Nimbra {
         left: &[Change],
         cx: &mut Context<Self>,
     ) {
-        let mut words = change_failed(error);
+        let half = self.half_moved(&change, error);
+        let mut words = half.unwrap_or_else(|| change_failed(error));
         if let Some(unsaid) = MailEnd::Failed.unsaid(left) {
             words = format!("{words} {unsaid}").into();
         }
@@ -1077,6 +1090,23 @@ impl Nimbra {
                 event: None,
                 calendar: (account, calendar),
                 draft,
+                typed: String::new(),
+            }),
+            Change::Move {
+                event, to, draft, ..
+            } => match error.downcast_ref() {
+                None => Some((*event, draft)),
+                Some(Halfway::NotWritten(moved)) => Some(((**moved).clone(), draft)),
+                // It is there twice: written once more, it would be three times.
+                Some(Halfway::Both(_) | Halfway::MaybeBoth(_)) => None,
+            }
+            .map(|(event, draft)| Unsaved {
+                event: Some(event),
+                calendar: to,
+                draft: Draft {
+                    key: String::new(),
+                    ..draft
+                },
                 typed: String::new(),
             }),
             Change::Update {
@@ -1339,8 +1369,15 @@ impl Reaches {
         changes
             .iter()
             .filter_map(|change| {
+                let mut reaches = change
+                    .accounts()
+                    .map(|account| self.0.get(account).cloned());
                 Some(Telling {
-                    reach: self.0.get(change.account())?.clone(),
+                    reach: reaches.next()??,
+                    to: match reaches.next() {
+                        Some(to) => Some(to?),
+                        None => None,
+                    },
                     change: change.clone(),
                 })
             })
@@ -1456,6 +1493,8 @@ enum Ended {
 
 struct Telling {
     reach: Reach,
+    /// The other account, of an event that goes from one to the other.
+    to: Option<Reach>,
     change: Change,
 }
 
@@ -1560,15 +1599,19 @@ fn tell(serial: u64, work: Vec<Telling>) -> Told {
         failed: None,
         left: Vec::new(),
     };
-    for Telling { reach, change } in work {
+    let provider = |reach: Reach| {
+        let provider = reach.provider;
+        provider.map_or_else(|| connect(&reach.account), Ok)
+    };
+    for Telling { reach, to, change } in work {
         if told.failed.is_some() {
             told.left.push(change);
             continue;
         }
-        let made = reach
-            .provider
-            .map_or_else(|| connect(&reach.account), Ok)
-            .and_then(|provider| change.tell(&*provider));
+        let made = provider(reach).and_then(|from| {
+            let to = to.map_or_else(|| Ok(from.clone()), provider)?;
+            change.tell(&*from, &*to)
+        });
         match made {
             Ok(made) => told.done.push((change, made)),
             Err(error) => told.failed = Some(Box::new((change, error))),
@@ -1978,6 +2021,7 @@ mod tests {
                     provider: Some(slow.clone()),
                     account: account.clone(),
                 },
+                to: None,
                 change: Change::Update {
                     draft: Draft {
                         title: title.into(),

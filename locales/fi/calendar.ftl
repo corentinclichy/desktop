@@ -541,3 +541,24 @@ calendar-sample-studio = Studio
 calendar-sample-personal = Henkilökohtainen
 calendar-sample-holidays = Pyhäpäivät
 calendar-sample-birthdays = Syntymäpäivät
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Tapahtuma, jossa on kutsuttuja, pysyy kalenterissaan.
+calendar-stays-repeats = Toistuvaa tapahtumaa ei voi siirtää muihin kalentereihin.
+calendar-stays-kind = Tällainen tapahtuma pysyy kalenterissaan.
+calendar-stays-files = Sen liitteet katoaisivat muissa kalentereissa.
+calendar-stays-color = Sen väri katoaisi muissa kalentereissa.
+calendar-stays-video = Sen videopuhelu katoaisi muissa kalentereissa.
+calendar-stays-notes = Sen muistiinpanojen muotoilu katoaisi muissa kalentereissa.
+calendar-stays-details = Osa sen tiedoista katoaisi muissa kalentereissa.
+calendar-stays-saving = Kalenterin voi vaihtaa, kun tapahtuma on tallennettu.
+calendar-stays-unknown = Kalenteria ei voi vaihtaa juuri nyt.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Kaikki toistot siirtyvät. Muut muutoksesi koskevat vain tätä.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } on nyt kalenterissa { $to }, mutta muita muutoksiasi ei tallennettu.
+calendar-move-both = { $title } on nyt sekä kalenterissa { $from } että kalenterissa { $to }: sitä ei voitu poistaa kalenterista { $from }.
+calendar-move-maybe-both = { $title } on kalenterissa { $to }. Se voi olla yhä myös kalenterissa { $from }: tarkista asia.
+calendar-move-unsure = { $to } ei kertonut, hyväksyikö se tapahtuman { $title }. Kalenterista { $from } ei poistettu mitään.

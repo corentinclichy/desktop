@@ -529,3 +529,24 @@ calendar-sample-studio = Stüdyo
 calendar-sample-personal = Kişisel
 calendar-sample-holidays = Resmî tatiller
 calendar-sample-birthdays = Doğum günleri
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Davetlisi olan bir etkinlik kendi takviminde kalır.
+calendar-stays-repeats = Yinelenen bir etkinlik diğer takvimlere taşınamaz.
+calendar-stays-kind = Bu tür bir etkinlik kendi takviminde kalır.
+calendar-stays-files = Diğer takvimlerde ekleri kaybolurdu.
+calendar-stays-color = Diğer takvimlerde rengi kaybolurdu.
+calendar-stays-video = Diğer takvimlerde görüntülü görüşmesi kaybolurdu.
+calendar-stays-notes = Diğer takvimlerde notlarının biçimi kaybolurdu.
+calendar-stays-details = Diğer takvimlerde bazı ayrıntıları kaybolurdu.
+calendar-stays-saving = Takvimi, etkinlik kaydedildikten sonra değiştirilebilir.
+calendar-stays-unknown = Takvimi şu anda değiştirilemiyor.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Tüm yinelemeler taşınır. Diğer değişiklikleriniz yalnızca bunun için geçerlidir.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = “{ $title }” artık { $to } takviminde, ancak diğer değişiklikleriniz kaydedilmedi.
+calendar-move-both = “{ $title }” artık hem { $from } hem de { $to } takviminde: { $from } takviminden silinemedi.
+calendar-move-maybe-both = “{ $title }”, { $to } takviminde. { $from } takviminde de duruyor olabilir: kontrol edin.
+calendar-move-unsure = { $to } takvimi, “{ $title }” etkinliğini alıp almadığını bildirmedi. { $from } takviminden hiçbir şey silinmedi.

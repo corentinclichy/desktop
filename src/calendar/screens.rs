@@ -83,6 +83,18 @@ impl Nimbra {
                     self.delete_open_event(None, cx);
                 }
             }
+            // An event that can go to any calendar, and one that its guests keep in its own.
+            "calendar-move" | "calendar-move-guests" => {
+                let is_open = screen == "calendar-move";
+                self.calendar.card = self.sample_key(match is_open {
+                    true => ("personal", "dentist"),
+                    false => ("mira", "contract"),
+                });
+                self.edit_open_event(cx);
+                if is_open {
+                    self.choose(form::Choosing::Calendar, cx);
+                }
+            }
             _ => {}
         }
         cx.notify();

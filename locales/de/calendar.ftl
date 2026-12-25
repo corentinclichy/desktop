@@ -537,3 +537,24 @@ calendar-sample-studio = Studio
 calendar-sample-personal = Privat
 calendar-sample-holidays = Feiertage
 calendar-sample-birthdays = Geburtstage
+
+## An event put on another calendar, in its form
+
+# Under the event’s calendar, or under the list of those it can go to: why it can’t go to the others.
+calendar-stays-guests = Ein Termin mit Gästen bleibt in seinem Kalender.
+calendar-stays-repeats = Ein wiederkehrender Termin kann nicht in die anderen Kalender.
+calendar-stays-kind = Diese Art von Termin bleibt in ihrem Kalender.
+calendar-stays-files = Seine Anhänge gingen in den anderen Kalendern verloren.
+calendar-stays-color = Seine Farbe ginge in den anderen Kalendern verloren.
+calendar-stays-video = Sein Videoanruf ginge in den anderen Kalendern verloren.
+calendar-stays-notes = Die Formatierung seiner Notizen ginge in den anderen Kalendern verloren.
+calendar-stays-details = Einige seiner Angaben gingen in den anderen Kalendern verloren.
+calendar-stays-saving = Der Kalender lässt sich ändern, sobald der Termin gespeichert ist.
+calendar-stays-unknown = Der Kalender lässt sich gerade nicht ändern.
+# Under the calendar chosen for a repeating event.
+calendar-move-every-time = Alle Wiederholungen werden verschoben. Deine anderen Änderungen gelten nur für diese.
+# Only a part was done. { $title } is the event, { $from } and { $to } the calendars’ names.
+calendar-move-not-written = { $title } ist jetzt in { $to }, aber deine anderen Änderungen wurden nicht gespeichert.
+calendar-move-both = { $title } ist jetzt in { $from } und in { $to }: In { $from } konnte der Termin nicht gelöscht werden.
+calendar-move-maybe-both = { $title } ist in { $to }. Vielleicht ist der Termin auch noch in { $from }: Sieh dort nach.
+calendar-move-unsure = { $to } hat nicht gemeldet, ob { $title } angekommen ist. In { $from } wurde nichts gelöscht.
