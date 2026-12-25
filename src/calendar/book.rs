@@ -90,7 +90,8 @@ impl Book {
     pub fn invited_to(&self, uid: &str, occurrence: Option<When>) -> impl Iterator<Item = &Event> {
         self.events
             .iter()
-            .filter(move |event| !uid.is_empty() && event.uid == uid)
+            // Outlook writes its ids in hex, in either case.
+            .filter(move |event| !uid.is_empty() && event.uid.eq_ignore_ascii_case(uid))
             .filter(move |event| {
                 occurrence.is_none_or(|at| is_same_time(event.original.unwrap_or(event.start), at))
             })
@@ -458,6 +459,14 @@ pub mod tests {
             Vec::<&str>::new()
         );
         assert!(book.busy(&all, at(22, 0, 0), at(22, 13, 0)).is_empty());
+    }
+
+    #[test]
+    fn outlooks_email_is_known_with_its_id_in_small_letters() {
+        let mut book = book();
+        let outlook = format!("040000008200E00074C5B7101A82E008{}AB", "0".repeat(50));
+        book.events[0].uid = outlook.clone();
+        assert_eq!(book.invited_to(&outlook.to_lowercase(), None).count(), 1);
     }
 
     #[test]
