@@ -487,6 +487,31 @@ settings-calendar-notify-detail = Tapahtuman oman muistutuksen aikaan. Ilman mui
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = kalenterisivun näppäin
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Etsi tapahtumia
+calendar-search-placeholder = Otsikko, vieras, paikka tai muistiinpanot
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = TULEVAT
+calendar-search-past = MENNEET
+calendar-search-searching = Etsitään kalentereistasi
+calendar-search-none = Tapahtumia ei löytynyt.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] { $n } tapahtuma löytyi
+       *[other] { $n } tapahtumaa löytyi
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Toistuu
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: vanhemmat ja myöhemmät tapahtumat löytyvät vain otsikon perusteella.
+calendar-search-between = { $service }: haku kattaa vain tapahtumat { $from } – { $to }.
+calendar-search-more = Tapahtumia on enemmän kuin luettelossa näkyy. Tarkenna hakua kirjoittamalla toinen sana.
+calendar-search-failed = Haku ei onnistunut: { $service }. Luettelossa ovat vain tälle tietokoneelle tallennetut tapahtumat.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Tiimi

@@ -760,6 +760,7 @@ impl Nimbra {
             }
             PaletteRun::NewLabel => self.open_new_label(true, cx),
             PaletteRun::Search(words) => {
+                self.close_calendar(cx);
                 self.focus_search(cx);
                 self.search_for(&words, None, cx);
             }

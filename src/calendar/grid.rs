@@ -77,6 +77,16 @@ impl Hours {
         self.wanted.set(Some(minute));
     }
 
+    pub fn offset(&self) -> Point<Pixels> {
+        self.scroll.offset()
+    }
+
+    /// Scrolls back to where `offset` said it was.
+    pub fn go_to(&self, offset: Point<Pixels>) {
+        self.wanted.set(None);
+        self.scroll.set_offset(offset);
+    }
+
     /// Scrolls to `from`..`to` unless they are in view already.
     pub fn reveal(&self, from: u32, to: u32, hour: f32) {
         let y = |minute: u32| minute as f32 / 60. * hour + TOP;

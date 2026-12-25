@@ -7,6 +7,7 @@ use std::sync::{Mutex, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::search::{Asked, Found, Limits};
 use nimbra_core::calendar::{
     Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Reminds, Service,
     Times, When, midnight,
@@ -97,6 +98,24 @@ impl Provider for Sample {
                 .filter(|event| event.within(from.with_timezone(&Local), to.with_timezone(&Local)))
                 .cloned()
                 .collect())
+        })
+    }
+
+    /// As the provider each account is at can search: Microsoft the titles alone, Zoho what is
+    /// around today.
+    fn search(&self, calendar: &str, asked: &Asked) -> Result<Found> {
+        let away = |days| asked.now + Duration::days(days);
+        let limits = Limits {
+            titles_only: self.account == HELLO,
+            between: (self.account == HOME).then(|| (away(-186), away(372))),
+            more: false,
+        };
+        self.change(|events| {
+            let of = events.iter().filter(|event| event.calendar == calendar);
+            Ok(Found {
+                events: of.filter(|e| asked.words.find(e)).cloned().collect(),
+                limits,
+            })
         })
     }
 
@@ -407,6 +426,22 @@ fn events(now: DateTime<Local>) -> Vec<Event> {
         sketch(WORK, "mira", "plan", "Plan 2027")
             .at(6, 11., 12.)
             .guests(&[(JONAH, Yes)]),
+        // Far from today: only a search finds these.
+        sketch(HOME, "personal", "dentist-before", "Dentist")
+            .at(-167, 9., 9.5)
+            .place("Dr. Zupan"),
+        sketch(WORK, "mira", "offsite", "Studio offsite with Ana")
+            .at(-251, 10., 17.)
+            .place("Bled")
+            .guests(&[(ANA, Yes), (JONAH, Yes)]),
+        sketch(
+            HELLO,
+            "studio",
+            "exhibition",
+            "Exhibition opening, Ana’s prints",
+        )
+        .at(143, 18., 20.)
+        .place("Galerija Kapelica"),
     ];
     for day in (-8..=15).filter(|day| {
         !matches!(

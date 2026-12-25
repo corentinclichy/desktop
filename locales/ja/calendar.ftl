@@ -470,6 +470,30 @@ settings-calendar-notify-detail = 予定に設定された通知の時刻にお�
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = カレンダー画面のキー操作
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = 予定を検索
+calendar-search-placeholder = タイトル、ゲスト、場所、メモ
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = 今後
+calendar-search-past = 過去
+calendar-search-searching = カレンダーを検索中
+calendar-search-none = 予定が見つかりません。
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+       *[other] { $n } 件の予定が見つかりました
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = 繰り返し
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }：これより前や先の予定は、タイトルだけで検索されます。
+calendar-search-between = { $service }：検索されるのは { $from } から { $to } までの予定だけです。
+calendar-search-more = 表示しきれない予定があります。言葉を追加して絞り込んでください。
+calendar-search-failed = { $service } を検索できませんでした。このコンピュータに保存されている予定だけを表示しています。
+
 ## The sample calendar's calendars
 
 calendar-sample-team = チーム

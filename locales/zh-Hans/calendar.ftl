@@ -467,6 +467,30 @@ settings-calendar-notify-detail = 在日程自带的提醒时间通知。没有�
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 日历页面操作
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = 搜索日程
+calendar-search-placeholder = 标题、宾客、地点或备注
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = 即将到来
+calendar-search-past = 已过去
+calendar-search-searching = 正在搜索你的日历
+calendar-search-none = 未找到日程。
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+       *[other] 找到 { $n } 个日程
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = 重复
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }：更早和更晚的日程只能按标题搜索。
+calendar-search-between = { $service }：仅搜索 { $from } 至 { $to } 的日程。
+calendar-search-more = 还有更多日程未列出。请再输入一个词以缩小范围。
+calendar-search-failed = 无法搜索 { $service }。仅列出保存在这台电脑上的日程。
+
 ## The sample calendar's calendars
 
 calendar-sample-team = 团队

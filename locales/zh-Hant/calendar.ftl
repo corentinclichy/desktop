@@ -467,6 +467,30 @@ settings-calendar-notify-detail = 在行程本身的提醒時間通知。沒有�
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 行事曆頁面的按鍵
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = 搜尋行程
+calendar-search-placeholder = 標題、賓客、地點或備註
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = 即將到來
+calendar-search-past = 已過去
+calendar-search-searching = 正在搜尋你的行事曆
+calendar-search-none = 找不到行程。
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+       *[other] 找到 { $n } 個行程
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = 重複
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }：更早和更晚的行程只能依標題搜尋。
+calendar-search-between = { $service }：僅搜尋 { $from } 至 { $to } 的行程。
+calendar-search-more = 還有更多行程未列出。請再輸入一個詞以縮小範圍。
+calendar-search-failed = 無法搜尋 { $service }。僅列出儲存在這部電腦上的行程。
+
 ## The sample calendar's calendars
 
 calendar-sample-team = 團隊

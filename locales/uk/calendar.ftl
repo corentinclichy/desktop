@@ -548,6 +548,33 @@ settings-calendar-notify-detail = У час нагадування, задано
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = клавіша сторінки календаря
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Пошук подій
+calendar-search-placeholder = Назва, гість, місце або нотатки
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = МАЙБУТНІ
+calendar-search-past = МИНУЛІ
+calendar-search-searching = Пошук у ваших календарях
+calendar-search-none = Подій не знайдено.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] Знайдено { $n } подію
+        [few] Знайдено { $n } події
+        [many] Знайдено { $n } подій
+       *[other] Знайдено { $n } події
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Повторюється
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: давніші та пізніші події можна знайти лише за назвою.
+calendar-search-between = { $service }: пошук лише серед подій з { $from } до { $to }.
+calendar-search-more = Подій більше, ніж у списку. Введіть ще одне слово, щоб уточнити пошук.
+calendar-search-failed = Не вдалося виконати пошук у { $service }. У списку лише події, збережені на цьому комп’ютері.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Команда

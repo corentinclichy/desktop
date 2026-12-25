@@ -583,7 +583,9 @@ impl Nimbra {
             .press(t)
             .on_click(cx.listener(|this, _, _, cx| {
                 cx.stop_propagation();
-                this.calendar.close_over();
+                if !this.leave_found_event(cx) {
+                    this.calendar.close_over();
+                }
                 cx.notify();
             }));
         let head = div()

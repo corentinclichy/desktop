@@ -6968,7 +6968,10 @@ impl Nimbra {
             .when(self.news.is_some(), |d| {
                 d.child(self.news_view(&t, viewport, cx))
             })
-            .when(self.finder_open, |d| d.child(self.finder_view(&t, cx)))
+            .when(self.finder_open, |d| match &self.calendar.search {
+                Some(search) => d.child(self.calendar_search_view(&t, search, cx)),
+                None => d.child(self.finder_view(&t, cx)),
+            })
             // On Linux the notices at the bottom are drawn here, over everything else
             // (`menus::NOTICES_IN_WINDOW`).
             .children(self.inline_notice_views(viewport))

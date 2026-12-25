@@ -480,6 +480,31 @@ settings-calendar-notify-detail = Në kohën e kujtesës së ngjarjes. Pa kujtes
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = një tast i faqes së kalendarit
 
+## Finding an event
+
+# The search field on the calendar's page, for screen readers, and what it says while empty.
+calendar-search = Kërko ngjarje
+calendar-search-placeholder = Titulli, i ftuari, vendi ose shënimet
+# Headings of the results, drawn in capitals.
+calendar-search-upcoming = TË ARDHSHME
+calendar-search-past = TË KALUARA
+calendar-search-searching = Po kërkohet në kalendarët tuaj
+calendar-search-none = Nuk u gjet asnjë ngjarje.
+# For screen readers, said as it changes.
+calendar-search-count-a11y =
+    { $n ->
+        [one] U gjet { $n } ngjarje
+       *[other] U gjetën { $n } ngjarje
+    }
+# On a result that is one event with many times: the next of them is shown.
+calendar-search-repeats = Përsëritet
+# Under the results: what could not be searched. { $service } is Google, Microsoft or Zoho,
+# { $from } and { $to } are dates.
+calendar-search-titles = { $service }: ngjarjet më të vjetra dhe më të vona gjenden vetëm nga titulli.
+calendar-search-between = { $service }: kërkohet vetëm te ngjarjet nga { $from } deri më { $to }.
+calendar-search-more = Ka më shumë ngjarje sesa shfaqen. Shkruani edhe një fjalë për ta ngushtuar kërkimin.
+calendar-search-failed = Nuk u arrit të kërkohej në { $service }. Shfaqen vetëm ngjarjet e ruajtura në këtë kompjuter.
+
 ## The sample calendar's calendars
 
 calendar-sample-team = Ekipi

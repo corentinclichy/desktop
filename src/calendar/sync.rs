@@ -136,7 +136,14 @@ impl Sync {
         self.notes.is_empty()
     }
 
-    #[cfg(test)]
+    pub fn is_reading(&self, account: &str) -> bool {
+        self.reading.contains(account)
+    }
+
+    pub fn store(&self) -> Option<&Arc<Store>> {
+        self.store.as_ref()
+    }
+
     pub fn provider(&self, account: &str) -> Option<&Arc<dyn Provider>> {
         self.providers.get(account)
     }
@@ -411,6 +418,7 @@ impl Nimbra {
         }
         self.rebuild_calendar_book();
         self.follow_meeting_note(cx);
+        self.follow_calendar_search();
         cx.notify();
     }
 
@@ -513,6 +521,7 @@ impl Nimbra {
             self.read_calendar_account(account, months, cx);
         }
         self.follow_meeting_note(cx);
+        self.follow_calendar_search();
         cx.notify();
     }
 
@@ -1576,7 +1585,7 @@ fn forget(account: &str, store: Option<Arc<Store>>) -> anyhow::Result<()> {
 }
 
 /// The account's provider, with the sign-in saved for it. Blocking (keychain).
-fn connect(account: &Account) -> anyhow::Result<Arc<dyn Provider>> {
+pub fn connect(account: &Account) -> anyhow::Result<Arc<dyn Provider>> {
     let config = Config::load(account.service).ok_or(NoClient)?;
     let tokens = Tokens::saved(config, account)?;
     Ok(core::provider(account, tokens).into())
@@ -1922,6 +1931,10 @@ mod tests {
             _: DateTime<Utc>,
         ) -> anyhow::Result<Vec<Event>> {
             Ok(Vec::new())
+        }
+
+        fn search(&self, _: &str, _: &core::search::Asked) -> anyhow::Result<core::search::Found> {
+            Ok(core::search::Found::default())
         }
 
         fn create(&self, _: &str, _: &Draft) -> anyhow::Result<Event> {
