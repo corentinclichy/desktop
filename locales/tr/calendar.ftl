@@ -661,3 +661,7 @@ calendar-color-blueberry = Yaban mersini
 calendar-color-lavender = Lavanta
 calendar-color-grape = Üzüm
 calendar-color-graphite = Grafit
+
+calendar-file-zone-unknown = Dosya hangi saat dilimini kastettiğini açıkça belirtmiyor. Saati kontrol edin.
+calendar-file-other-times = Dosyada Nimbra’nın tam olarak koruyamadığı başka tarihler var. Yalnızca bu tarih dolduruldu.
+calendar-file-other-days = { $service } içinde bazı tarihler dosyadakilerden farklı olurdu.

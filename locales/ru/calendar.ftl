@@ -747,3 +747,7 @@ calendar-color-blueberry = Голубика
 calendar-color-lavender = Лаванда
 calendar-color-grape = Виноград
 calendar-color-graphite = Графит
+
+calendar-file-zone-unknown = В файле не указан понятный часовой пояс. Проверьте время.
+calendar-file-other-times = В файле есть другие даты, которые Nimbra не может сохранить точно. Заполнена только эта.
+calendar-file-other-days = В { $service } некоторые даты не совпадали бы с датами из файла.

@@ -24,7 +24,7 @@ pub(super) fn on_the_calendar(app: &mut gpui::TestAppContext) -> (OneApp, Entity
     (one, nimbra, cx)
 }
 
-fn event(n: &Nimbra, (calendar, id): (&str, &str)) -> Option<Event> {
+pub(super) fn event(n: &Nimbra, (calendar, id): (&str, &str)) -> Option<Event> {
     let events = &n.calendar.book.events;
     let found = events.iter().find(|e| e.calendar == calendar && e.id == id);
     found.cloned()
@@ -1359,7 +1359,9 @@ fn an_invitation_its_provider_only_answers_on_its_page_is_not_answered_here() {
 }
 
 /// The sample mail on the email of its invitation, its calendars read.
-fn on_the_invitation(app: &mut gpui::TestAppContext) -> (OneApp, Entity<Nimbra>, &mut Cx) {
+pub(super) fn on_the_invitation(
+    app: &mut gpui::TestAppContext,
+) -> (OneApp, Entity<Nimbra>, &mut Cx) {
     let (one, nimbra, cx) = open(app);
     nimbra.update(cx, |n, cx| {
         n.show_calendar_screen("calendar-invitation", cx);

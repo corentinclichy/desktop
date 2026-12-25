@@ -676,3 +676,7 @@ calendar-color-blueberry = Blåbær
 calendar-color-lavender = Lavendel
 calendar-color-grape = Drue
 calendar-color-graphite = Grafitt
+
+calendar-file-zone-unknown = Filen sier ikke tydelig hvilken tidssone den mener. Sjekk klokkeslettet.
+calendar-file-other-times = Filen har andre datoer som Nimbra ikke kan beholde nøyaktig. Bare denne er fylt ut.
+calendar-file-other-days = I { $service } ville noen datoer ikke vært de i filen.

@@ -667,3 +667,7 @@ calendar-color-blueberry = Myrtille
 calendar-color-lavender = Lavande
 calendar-color-grape = Raisin
 calendar-color-graphite = Graphite
+
+calendar-file-zone-unknown = Le fichier ne dit pas clairement de quel fuseau horaire il s’agit. Vérifiez l’heure.
+calendar-file-other-times = Le fichier a d’autres dates que Nimbra ne peut pas reprendre exactement. Seule celle-ci est remplie.
+calendar-file-other-days = Dans { $service }, certaines dates ne seraient pas celles du fichier.

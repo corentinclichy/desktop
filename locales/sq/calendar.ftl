@@ -667,3 +667,7 @@ calendar-color-blueberry = Boronicë
 calendar-color-lavender = Livando
 calendar-color-grape = Rrush
 calendar-color-graphite = Grafit
+
+calendar-file-zone-unknown = Skedari nuk e tregon qartë zonën orare. Kontrolloni orën.
+calendar-file-other-times = Skedari ka data të tjera që Nimbra nuk mund t’i ruajë saktësisht. Është plotësuar vetëm kjo.
+calendar-file-other-days = Në { $service }, disa data nuk do të ishin ato të skedarit.

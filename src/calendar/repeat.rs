@@ -514,7 +514,7 @@ fn listed(all: impl Iterator<Item = SharedString>) -> String {
 }
 
 /// As people call the calendar they connected.
-fn service_name(service: Service) -> &'static str {
+pub(super) fn service_name(service: Service) -> &'static str {
     match service {
         Service::Microsoft => "Outlook",
         service => service.name(),

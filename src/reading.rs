@@ -5286,9 +5286,10 @@ impl Nimbra {
         attachments: &[mail::Attachment],
         base: usize,
         width: f32,
-        account: Option<&str>,
+        m: &Mail,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
+        let account = m.account.as_deref();
         // The room for a name: the card's widest, or the row's width when that is less,
         // less the card's fixed parts.
         let name_room = width.min(CARD_MAX) - CARD_FIXED;
@@ -5423,17 +5424,30 @@ impl Nimbra {
                             .gap(dp(BUTTONS_GAP))
                             .child({
                                 // Quick Look on the Mac; elsewhere the file saved and shown in its
-                                // folder, selected.
-                                let (look, glyph, label) = if is_calendar(&att.name, &att.mime) {
-                                    (Fetch::Open, "calendar", t!("reading-add-to-calendar"))
-                                } else if cfg!(target_os = "macos") {
-                                    (Fetch::Preview, "eye", t!("reading-quick-look"))
-                                } else {
-                                    (Fetch::Show, "folder", t!("reading-show-in-folder"))
-                                };
+                                // folder, selected. An invitation goes on the calendar, unless
+                                // Nimbra has one and nothing is left to add to it.
+                                let addable = (is_calendar(&att.name, &att.mime)
+                                    && self.adds_to_calendar())
+                                .then(|| self.addable_in(m, att))
+                                .flatten();
+                                let is_done = addable.as_ref().is_some_and(Vec::is_empty);
+                                let addable: Option<Vec<_>> =
+                                    addable.map(|events| events.into_iter().cloned().collect());
+                                let mail = addable.is_some().then(|| m.clone());
+                                let (look, glyph, label) =
+                                    if is_calendar(&att.name, &att.mime) && !is_done {
+                                        (Fetch::Open, "calendar", t!("reading-add-to-calendar"))
+                                    } else if cfg!(target_os = "macos") {
+                                        (Fetch::Preview, "eye", t!("reading-quick-look"))
+                                    } else {
+                                        (Fetch::Show, "folder", t!("reading-show-in-folder"))
+                                    };
                                 let busy = self.attachment_busy.get(&key) == Some(&look);
                                 attachment_button(t, glyph, busy, false)
                                     .id(("attachment-preview", base + i))
+                                    .debug_selector(move || {
+                                        format!("attachment-preview-{}", base + i)
+                                    })
                                     .reader_stop(
                                         self.key_stop(("attachment-preview", base + i), cx),
                                         8.,
@@ -5443,6 +5457,16 @@ impl Nimbra {
                                     .role(gpui::Role::Button)
                                     .labelled_tip(t.dark, label, "")
                                     .on_click(cx.listener(move |this, _, window, cx| {
+                                        if let Some(events) =
+                                            addable.as_ref().filter(|_| look == Fetch::Open)
+                                        {
+                                            return this.add_events(
+                                                events,
+                                                mail.as_ref(),
+                                                message_window_of(window),
+                                                cx,
+                                            );
+                                        }
                                         this.fetch_attachment(
                                             preview.clone(),
                                             from.as_deref(),
@@ -5530,14 +5554,7 @@ impl Nimbra {
             attachments.len()
         };
         let rest = attachments.len() - shown;
-        let row = self.attachment_row(
-            t,
-            &attachments[..shown],
-            base,
-            width,
-            m.account.as_deref(),
-            cx,
-        );
+        let row = self.attachment_row(t, &attachments[..shown], base, width, m, cx);
         Some(row.pl(dp(indent)).when(rest > 0, |d| {
             let id = ("more-files", base);
             d.child(
@@ -5944,7 +5961,11 @@ impl Nimbra {
         for att in invitation_files(m) {
             let key = (att.message_id.clone(), att.attachment_id.clone());
             for event in self.invites.get(&key).into_iter().flatten().flatten() {
-                if event.uid.is_empty() || !events.iter().any(|(e, _)| e.uid == event.uid) {
+                // Two of one file are two events, whatever UID they were given.
+                let is_known = |(e, from): &(&crate::invite::Event, &mail::Attachment)| {
+                    e.uid == event.uid && attachment_key(from) != key
+                };
+                if event.uid.is_empty() || !events.iter().any(is_known) {
                     events.push((event, att));
                 }
             }
@@ -5990,6 +6011,7 @@ impl Nimbra {
         use crate::when::{self, Pattern};
         use chrono::Datelike as _;
         // As the calendar has it, moved since the email or not.
+        let of_file = event;
         let event = &self.as_in_calendar(event);
         let day = event.start.date();
         let today = chrono::Local::now().date_naive();
@@ -6055,8 +6077,11 @@ impl Nimbra {
                 .flatten(),
             )
         });
-        let calendar_rows = self.invitation_rows(t, event, cx);
-        let addable = !self.has_invitation(event);
+        let calendar_rows = self.invitation_rows(t, of_file, cx);
+        let addable = !self.has_invitation(of_file);
+        let to_add = self
+            .adds_to_calendar()
+            .then(|| (vec![of_file.clone()], m.clone()));
         let joinable = event.link.is_some();
         let page = div()
             .flex()
@@ -6192,16 +6217,26 @@ impl Nimbra {
                                         None,
                                     )
                                     .id(("event-add", i))
+                                    .debug_selector(move || format!("event-add-{i}"))
                                     .reader_stop(self.key_stop(("event-add", i), cx), 9., t.violet)
                                     .a11y_button(t!("reading-add-to-calendar"))
                                     .press_soft()
                                     .on_click(cx.listener(
                                         move |this, _, window, cx| {
+                                            let over = message_window_of(window);
+                                            if let Some((event, mail)) = &to_add {
+                                                return this.add_events(
+                                                    event,
+                                                    Some(mail),
+                                                    over,
+                                                    cx,
+                                                );
+                                            }
                                             this.fetch_attachment(
                                                 invitation.clone(),
                                                 account.as_deref(),
                                                 Fetch::Open,
-                                                message_window_of(window),
+                                                over,
                                                 cx,
                                             )
                                         },
@@ -6218,6 +6253,31 @@ impl Nimbra {
             .flex()
             .flex_col()
             .child(page)
+    }
+
+    /// Add to calendar, with a calendar in Nimbra: the form of a new event, in the main
+    /// window. Of several events, none is picked for the user: each has its card.
+    pub(super) fn add_events(
+        &mut self,
+        events: &[crate::invite::Event],
+        mail: Option<&Mail>,
+        shown_in: Option<gpui::AnyWindowHandle>,
+        cx: &mut Context<Self>,
+    ) {
+        let [event] = events else {
+            self.say_in(shown_in, t!("reading-several-events", n = events.len()));
+            cx.notify();
+            return;
+        };
+        self.add_from_file(event.clone(), mail, cx);
+        if shown_in.is_some() {
+            cx.defer(|cx| {
+                if let Some(main) = crate::main_window(cx) {
+                    main.update(cx, |_, window, _| window.activate_window())
+                        .ok();
+                }
+            });
+        }
     }
 
     /// Reads a calendar invitation's events (`event_cards`), through the account of the

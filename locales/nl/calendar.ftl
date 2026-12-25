@@ -672,3 +672,7 @@ calendar-color-blueberry = Blauwe bes
 calendar-color-lavender = Lavendel
 calendar-color-grape = Druif
 calendar-color-graphite = Grafiet
+
+calendar-file-zone-unknown = Het bestand noemt geen bekende tijdzone. Controleer de tijd.
+calendar-file-other-times = Het bestand heeft andere datums die Nimbra niet precies kan overnemen. Alleen deze is ingevuld.
+calendar-file-other-days = In { $service } zouden sommige datums niet die van het bestand zijn.

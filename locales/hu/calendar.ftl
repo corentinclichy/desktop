@@ -695,3 +695,7 @@ calendar-color-blueberry = Áfonya
 calendar-color-lavender = Levendula
 calendar-color-grape = Szőlő
 calendar-color-graphite = Grafit
+
+calendar-file-zone-unknown = A fájl nem adja meg egyértelműen az időzónát. Ellenőrizze az időpontot.
+calendar-file-other-times = A fájlban más dátumok is vannak, amelyeket a Nimbra nem tud pontosan megtartani. Csak ez van kitöltve.
+calendar-file-other-days = Itt: { $service }, néhány dátum nem egyezne a fájléval.

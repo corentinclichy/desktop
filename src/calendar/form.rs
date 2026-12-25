@@ -28,7 +28,7 @@ const LIST: f32 = 236.;
 /// The people suggested at once.
 const SUGGESTED: usize = 4;
 /// What a new event lasts.
-const HOUR: i64 = 60;
+pub(super) const HOUR: i64 = 60;
 
 /// Over an account's calendars in their list: its name, and the room between two accounts.
 const HEAD: f32 = 28.;
@@ -119,6 +119,8 @@ pub struct Form {
     pub color: Option<u32>,
     /// The event a new one is a copy of.
     pub copied: Option<duplicate::Copied>,
+    /// The file in an email a new one is from.
+    pub from_file: Option<from_file::FromFile>,
     /// Which other calendars the event being changed can go to.
     pub(super) elsewhere: Elsewhere,
     pub(super) choosing: Option<Choosing>,
@@ -149,6 +151,16 @@ impl Form {
     /// Its guests, but for one still being typed.
     pub fn people(&self) -> &[Guest] {
         &self.guests
+    }
+
+    /// The id its event has here until its provider gives it one.
+    pub fn id(&self) -> String {
+        format!("{}{}", super::changes::NOT_YET, self.key)
+    }
+
+    /// With the reminder its calendar gives new events.
+    pub fn remind_as_usual(&mut self) {
+        self.reminder = Default::default();
     }
 
     /// The account its calendar is in.
@@ -719,6 +731,7 @@ impl Nimbra {
             video: false,
             color: None,
             copied: None,
+            from_file: None,
             elsewhere: Elsewhere::Any,
             choosing: None,
             at: 0,
@@ -1172,6 +1185,7 @@ impl Nimbra {
                     calendar: calendar.id.clone(),
                     draft,
                 };
+                self.keep_added(&change);
                 (label, change)
             }
         };
@@ -1606,6 +1620,7 @@ impl Nimbra {
                     .map(|row| tall_row("repeat").child(row)),
             )
             .children(self.repeat_settings(t, form, cx))
+            .children(self.notes_of_file(t, form))
             .child(self.reminder_row(t, form, cx))
             .child(
                 tall_row("users")

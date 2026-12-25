@@ -650,3 +650,7 @@ calendar-color-blueberry = ブルーベリー
 calendar-color-lavender = ラベンダー
 calendar-color-grape = ブドウ
 calendar-color-graphite = グラファイト
+
+calendar-file-zone-unknown = ファイルのタイムゾーンがはっきりしません。時刻を確認してください。
+calendar-file-other-times = ファイルには、Nimbra が正確に再現できない日付がほかにもあります。入力されたのはこの日付だけです。
+calendar-file-other-days = { $service } では、一部の日付がファイルと異なります。

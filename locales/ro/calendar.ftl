@@ -703,3 +703,7 @@ calendar-color-blueberry = Afină
 calendar-color-lavender = Lavandă
 calendar-color-grape = Strugure
 calendar-color-graphite = Grafit
+
+calendar-file-zone-unknown = Fișierul nu spune clar ce fus orar folosește. Verificați ora.
+calendar-file-other-times = Fișierul are și alte date pe care Nimbra nu le poate păstra exact. Doar aceasta este completată.
+calendar-file-other-days = În { $service }, unele date nu ar fi cele din fișier.

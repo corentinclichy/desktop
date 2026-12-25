@@ -650,3 +650,7 @@ calendar-color-blueberry = 블루베리
 calendar-color-lavender = 라벤더
 calendar-color-grape = 포도
 calendar-color-graphite = 흑연
+
+calendar-file-zone-unknown = 파일에 시간대가 명확히 나와 있지 않습니다. 시간을 확인하세요.
+calendar-file-other-times = 파일에 Nimbra가 정확히 유지할 수 없는 다른 날짜가 있습니다. 이 날짜만 입력되었습니다.
+calendar-file-other-days = { $service }에서는 일부 날짜가 파일과 다릅니다.

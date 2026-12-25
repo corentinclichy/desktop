@@ -741,3 +741,7 @@ calendar-color-blueberry = Borůvka
 calendar-color-lavender = Levandule
 calendar-color-grape = Hroznové víno
 calendar-color-graphite = Grafit
+
+calendar-file-zone-unknown = Soubor jasně neuvádí časové pásmo. Zkontrolujte čas.
+calendar-file-other-times = Soubor má další data, která Nimbra nedokáže přesně zachovat. Vyplněno je jen toto.
+calendar-file-other-days = V { $service } by některá data nebyla stejná jako v souboru.
