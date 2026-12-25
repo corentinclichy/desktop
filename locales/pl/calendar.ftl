@@ -80,6 +80,7 @@ calendar-trouble-other = Nie udało się odczytać tego kalendarza. Widzisz jego
 
 calendar-close = Zamknij
 calendar-edit = Edytuj
+calendar-duplicate = Duplikuj
 calendar-delete = Usuń
 calendar-going = Będziesz?
 calendar-yes = Tak
@@ -182,6 +183,11 @@ calendar-start = Początek
 calendar-end = Koniec
 calendar-calendar = Kalendarz
 calendar-invite-people = Zaproś osoby
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Przywróć: { $a }
+calendar-put-back-two = Przywróć: { $a } i { $b }
+calendar-put-back-three = Przywróć: { $a }, { $b } i { $c }
+calendar-put-back-many = Przywróć wszystkich gości ({ $n })
 calendar-remove-guest = Usuń: { $name }
 calendar-nobody-by-that-name = Aby zaprosić kogoś nowego, wpisz pełny adres.
 # Something was typed that is no address, with people it could mean listed under it.

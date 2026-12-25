@@ -165,6 +165,7 @@ On the calendar, besides `B` (new event), `/` (search), `Z` (undo), `C` (new mes
 | `1` / `2` / `3` | While you move a meeting, on the calendar or in an email: pick one of the times. While you delete an event that repeats: `1` for this time, `2` for all of them |
 | `⌘↵` | Send the request, or save the event being written |
 | `E` / `⌫` | Edit / delete the open event |
+| `⇧D` | Duplicate the open event: its form opens filled in |
 | `⇧C` | The color of the open event: the arrows go through them, `↵` picks one |
 | `Tab` | Move the keys to the sidebar and back; `↵` there shows or hides a calendar, and folds an account's calendars or unfolds them |
 | `←` / `→` | In the sidebar: fold / unfold an account's calendars |

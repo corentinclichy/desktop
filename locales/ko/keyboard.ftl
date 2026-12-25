@@ -72,6 +72,5 @@ keyboard-calendar-days = 이전 / 다음 기간 또는 오늘
 keyboard-calendar-events = 다음 / 이전 일정
 keyboard-calendar-answer = 초대에 응답: 참석, 미정 또는 불참
 keyboard-calendar-overlap = 겹치는 일정 해결
-keyboard-calendar-edit = 열린 일정 편집 또는 삭제
-keyboard-calendar-color = 열린 일정의 색상
+keyboard-calendar-edit = 일정 편집, 복제, 색상 변경 또는 삭제
 keyboard-calendar-spaces = 모든 스페이스 한 번에 보기

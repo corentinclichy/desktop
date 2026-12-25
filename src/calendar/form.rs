@@ -73,8 +73,9 @@ pub struct Form {
     person: Entity<TextInput>,
     room: Entity<TextInput>,
     /// `None` for notes of several lines, which the field cannot hold: they are kept as
-    /// they are.
+    /// they are, in `kept_notes`.
     notes: Option<Entity<TextInput>>,
+    kept_notes: String,
     guests: Vec<Guest>,
     suggested: Vec<Guest>,
     /// The suggestion the arrows are on.
@@ -104,6 +105,8 @@ pub struct Form {
     video: bool,
     /// Its own, or its calendar's without.
     pub color: Option<u32>,
+    /// The event a new one is a copy of.
+    pub copied: Option<duplicate::Copied>,
     /// Which other calendars the event being changed can go to.
     pub(super) elsewhere: Elsewhere,
     pub(super) choosing: Option<Choosing>,
@@ -161,6 +164,18 @@ impl Form {
             .iter()
             .map(|guest| guest.email.as_str())
             .collect()
+    }
+
+    pub fn has_guest(&self, email: &str) -> bool {
+        let is_them = |guest: &Guest| guest.email.eq_ignore_ascii_case(email);
+        self.guests.iter().any(is_them)
+    }
+
+    /// Adds someone, once. Nothing is sent for it.
+    pub fn invite(&mut self, guest: Guest) {
+        if !self.has_guest(&guest.email) {
+            self.guests.push(guest);
+        }
     }
 
     pub fn is_on(&self, calendar: &Calendar) -> bool {
@@ -232,7 +247,6 @@ impl Form {
         } else {
             (When::At(self.start.to_utc()), When::At(self.end.to_utc()))
         };
-        let before = self.event.as_ref();
         Draft {
             key: self.key.clone(),
             title: text(&self.title),
@@ -241,7 +255,7 @@ impl Form {
             place: text(&self.room),
             notes: match &self.notes {
                 Some(notes) => text(notes),
-                None => before.map(|event| event.notes.clone()).unwrap_or_default(),
+                None => self.kept_notes.clone(),
             },
             guests: self.guests.clone(),
             repeat: self.repeat.repeat(),
@@ -375,7 +389,7 @@ impl Nimbra {
 
     /// Where a new event goes: the calendar of the account whose address this is, else the
     /// first account's own that shows.
-    fn usual_calendar(&self, email: Option<&str>) -> Option<Calendar> {
+    pub(super) fn usual_calendar(&self, email: Option<&str>) -> Option<Calendar> {
         let calendars = self.writable_calendars();
         let of_email = email.and_then(|email| {
             let accounts = &self.calendar.prefs.accounts;
@@ -559,6 +573,7 @@ impl Nimbra {
             person,
             room,
             notes: Some(notes),
+            kept_notes: String::new(),
             guests: Vec::new(),
             suggested: Vec::new(),
             suggestion: 0,
@@ -579,6 +594,7 @@ impl Nimbra {
             reminder_focus: cx.focus_handle(),
             video: false,
             color: None,
+            copied: None,
             elsewhere: Elsewhere::Any,
             choosing: None,
             at: 0,
@@ -598,6 +614,14 @@ impl Nimbra {
                 false => form.title.read(cx).focus_handle(cx),
             });
         }
+    }
+
+    pub(super) fn focus_form_guests(&mut self, cx: &mut Context<Self>) {
+        use gpui::Focusable as _;
+        if let Some(form) = &self.calendar.form {
+            self.pending_focus = Some(form.person.read(cx).focus_handle(cx));
+        }
+        cx.notify();
     }
 
     /// E, or the pencil on the card.
@@ -627,7 +651,7 @@ impl Nimbra {
     }
 
     /// The form, with `draft` in it: `event` as it was changed so far, or a new one.
-    fn write_event(
+    pub(super) fn write_event(
         &mut self,
         place: Where,
         event: Option<Event>,
@@ -641,8 +665,9 @@ impl Nimbra {
             field.update(cx, |input, cx| input.set(text.to_string(), text.len(), cx))
         };
         fill(&form.room, &draft.place, cx);
-        if event.is_some() && draft.notes.contains(['\n', '<']) {
+        if draft.notes.contains('\n') || (event.is_some() && draft.notes.contains('<')) {
             form.notes = None;
+            form.kept_notes = draft.notes.clone();
         } else if let Some(notes) = &form.notes {
             fill(notes, &draft.notes, cx);
         }
@@ -797,7 +822,7 @@ impl Nimbra {
         self.follow_form(cx);
     }
 
-    fn my_addresses(&self) -> Vec<String> {
+    pub(super) fn my_addresses(&self) -> Vec<String> {
         self.settings
             .accounts
             .iter()
@@ -873,10 +898,7 @@ impl Nimbra {
         form.suggested.clear();
         form.suggestion = 0;
         form.unknown = false;
-        let there = |g: &Guest| g.email.eq_ignore_ascii_case(&guest.email);
-        if !form.guests.iter().any(there) {
-            form.guests.push(guest);
-        }
+        form.invite(guest);
         form.person
             .update(cx, |input, cx| input.set(String::new(), 0, cx));
         cx.notify();
@@ -1452,6 +1474,7 @@ impl Nimbra {
                     .child(self.guest_field(t, form, cx)),
             )
             .children(self.guest_suggestions(t, form, cx))
+            .children(self.put_back_row(t, form, cx))
             .child({
                 let name = calendar.map_or_else(SharedString::default, |calendar| {
                     let name = self.calendar.prefs.calendar_name(calendar);
@@ -1488,19 +1511,15 @@ impl Nimbra {
                 d.child(row("video").child(self.video_switch(t, form, cx)))
             })
             .child(row("map-pin").child(boxed(&form.room)))
-            .child(match (&form.notes, &form.event) {
-                (Some(notes), _) => row("pencil").child(boxed(notes)),
-                (None, event) => tall_row("pencil").child(
+            .child(match &form.notes {
+                Some(notes) => row("pencil").child(boxed(notes)),
+                None => tall_row("pencil").child(
                     div()
                         .py(dp(8.))
                         .flex_1()
                         .min_w(dp(0.))
                         .text_color(t.text2)
-                        .child(
-                            event
-                                .as_ref()
-                                .map_or_else(String::new, |event| card::plain_notes(&event.notes)),
-                        ),
+                        .child(card::plain_notes(&form.kept_notes)),
                 ),
             });
         let fields = match form.event.as_ref().filter(|_| form.only_reminder) {
@@ -1568,7 +1587,10 @@ impl Nimbra {
                     .pb(dp(16.))
                     .children(
                         (!form.only_reminder)
-                            .then(|| self.form_availability(t, &draft, form.event.as_ref()))
+                            .then(|| {
+                                let copied = form.copied.as_ref().map(|copied| &copied.event);
+                                self.form_availability(t, &draft, form.event.as_ref().or(copied))
+                            })
                             .flatten(),
                     )
                     .map(|d| match which {

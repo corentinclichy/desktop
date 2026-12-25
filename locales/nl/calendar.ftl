@@ -76,6 +76,7 @@ calendar-trouble-other = Deze agenda kon niet worden gelezen. Je ziet hem zoals 
 
 calendar-close = Sluit
 calendar-edit = Wijzig
+calendar-duplicate = Dupliceren
 calendar-delete = Verwijder
 calendar-going = Ga je?
 calendar-yes = Ja
@@ -168,6 +169,11 @@ calendar-start = Begint
 calendar-end = Eindigt
 calendar-calendar = Agenda
 calendar-invite-people = Nodig mensen uit
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = { $a } terugzetten
+calendar-put-back-two = { $a } en { $b } terugzetten
+calendar-put-back-three = { $a }, { $b } en { $c } terugzetten
+calendar-put-back-many = Alle { $n } gasten terugzetten
 calendar-remove-guest = Verwijder { $name }
 calendar-nobody-by-that-name = Typ een volledig adres om iemand anders uit te nodigen.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -72,6 +72,5 @@ keyboard-calendar-days = Dias anteriores ou seguintes, ou hoje
 keyboard-calendar-events = Evento seguinte ou anterior
 keyboard-calendar-answer = Responder a um convite: sim, talvez ou não
 keyboard-calendar-overlap = Resolver uma sobreposição
-keyboard-calendar-edit = Editar ou eliminar o evento aberto
-keyboard-calendar-color = Cor do evento aberto
+keyboard-calendar-edit = Editar, duplicar, colorir ou eliminar
 keyboard-calendar-spaces = Todos os espaços ao mesmo tempo

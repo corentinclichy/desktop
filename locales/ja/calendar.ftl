@@ -74,6 +74,7 @@ calendar-trouble-other = このカレンダーを読み込めませんでした�
 
 calendar-close = 閉じる
 calendar-edit = 編集
+calendar-duplicate = 複製
 calendar-delete = 削除
 calendar-going = 出席しますか？
 calendar-yes = 出席
@@ -158,6 +159,11 @@ calendar-start = 開始
 calendar-end = 終了
 calendar-calendar = カレンダー
 calendar-invite-people = ゲストを招待
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = { $a }さんを戻す
+calendar-put-back-two = { $a }さん、{ $b }さんを戻す
+calendar-put-back-three = { $a }さん、{ $b }さん、{ $c }さんを戻す
+calendar-put-back-many = ゲスト { $n } 人を戻す
 calendar-remove-guest = { $name }さんを外す
 calendar-nobody-by-that-name = 新しい人を招待するには、メールアドレス全体を入力してください。
 # Something was typed that is no address, with people it could mean listed under it.

@@ -52,6 +52,10 @@ impl Nimbra {
                 self.calendar.card = self.sample_key(("mira", "contract"));
                 self.color_open_card(cx);
             }
+            "calendar-duplicate" => {
+                self.calendar.card = self.sample_key(("mira", "launch"));
+                self.duplicate_open_event(cx);
+            }
             "calendar-form-color" => {
                 self.new_event(cx);
                 self.fill_sample_form(cx);

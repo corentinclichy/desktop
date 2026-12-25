@@ -72,6 +72,5 @@ keyboard-calendar-days = Edelliset tai seuraavat päivät tai tänään
 keyboard-calendar-events = Seuraava tai edellinen tapahtuma
 keyboard-calendar-answer = Vastaa kutsuun: kyllä, ehkä tai ei
 keyboard-calendar-overlap = Ratkaise päällekkäisyys
-keyboard-calendar-edit = Muokkaa avointa tapahtumaa tai poista se
-keyboard-calendar-color = Avoimen tapahtuman väri
+keyboard-calendar-edit = Muokkaa, monista, väritä tai poista
 keyboard-calendar-spaces = Kaikki tilat yhtä aikaa

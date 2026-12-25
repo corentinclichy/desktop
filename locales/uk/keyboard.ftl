@@ -72,6 +72,5 @@ keyboard-calendar-days = Попередні чи наступні дні або 
 keyboard-calendar-events = Наступна або попередня подія
 keyboard-calendar-answer = Відповісти на запрошення: так, можливо або ні
 keyboard-calendar-overlap = Усунути накладання в часі
-keyboard-calendar-edit = Редагувати або видалити відкриту подію
-keyboard-calendar-color = Колір відкритої події
+keyboard-calendar-edit = Редагувати, дублювати, колір, видалити
 keyboard-calendar-spaces = Усі простори одразу

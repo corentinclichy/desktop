@@ -75,6 +75,5 @@ keyboard-calendar-days = 前/次の期間、今日
 keyboard-calendar-events = 次/前の予定
 keyboard-calendar-answer = 招待に回答：出席、未定、欠席
 keyboard-calendar-overlap = 予定の重複を解消
-keyboard-calendar-edit = 開いている予定を編集/削除
-keyboard-calendar-color = 開いている予定の色
+keyboard-calendar-edit = 予定を編集/複製/色の変更/削除
 keyboard-calendar-spaces = すべてのスペースを一度に表示

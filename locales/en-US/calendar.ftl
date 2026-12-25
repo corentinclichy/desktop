@@ -76,6 +76,7 @@ calendar-trouble-other = This calendar could not be read. Showing it as it was.
 
 calendar-close = Close
 calendar-edit = Edit
+calendar-duplicate = Duplicate
 calendar-delete = Delete
 calendar-going = Going?
 calendar-yes = Yes
@@ -168,6 +169,11 @@ calendar-start = Starts
 calendar-end = Ends
 calendar-calendar = Calendar
 calendar-invite-people = Invite people
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Put { $a } back
+calendar-put-back-two = Put { $a } and { $b } back
+calendar-put-back-three = Put { $a }, { $b } and { $c } back
+calendar-put-back-many = Put all { $n } guests back
 calendar-remove-guest = Remove { $name }
 calendar-nobody-by-that-name = Type a whole address to invite someone new.
 # Something was typed that is no address, with people it could mean listed under it.

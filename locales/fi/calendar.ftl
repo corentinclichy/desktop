@@ -76,6 +76,7 @@ calendar-trouble-other = Tätä kalenteria ei voitu lukea. Se näytetään sella
 
 calendar-close = Sulje
 calendar-edit = Muokkaa
+calendar-duplicate = Monista
 calendar-delete = Poista
 calendar-going = Osallistutko?
 calendar-yes = Kyllä
@@ -168,6 +169,11 @@ calendar-start = Alkaa
 calendar-end = Päättyy
 calendar-calendar = Kalenteri
 calendar-invite-people = Kutsu ihmisiä
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Lisää takaisin: { $a }
+calendar-put-back-two = Lisää takaisin: { $a } ja { $b }
+calendar-put-back-three = Lisää takaisin: { $a }, { $b } ja { $c }
+calendar-put-back-many = Lisää kaikki { $n } vierasta takaisin
 calendar-remove-guest = Poista { $name }
 calendar-nobody-by-that-name = Kutsu uusi henkilö kirjoittamalla koko osoite.
 # Something was typed that is no address, with people it could mean listed under it.

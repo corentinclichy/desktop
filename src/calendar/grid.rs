@@ -284,7 +284,7 @@ pub fn minute_of(day: NaiveDate, minute: u32) -> DateTime<Local> {
 }
 
 /// The same time by the clock on the wall, `days` days later.
-fn days_later(at: DateTime<Local>, days: i64) -> DateTime<Local> {
+pub fn days_later(at: DateTime<Local>, days: i64) -> DateTime<Local> {
     use chrono::Timelike as _;
     if days == 0 {
         return at;

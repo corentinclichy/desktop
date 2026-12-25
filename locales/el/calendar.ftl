@@ -76,6 +76,7 @@ calendar-trouble-other = Δεν ήταν δυνατή η ανάγνωση αυτ
 
 calendar-close = Κλείσιμο
 calendar-edit = Επεξεργασία
+calendar-duplicate = Δημιουργία αντιγράφου
 calendar-delete = Διαγραφή
 calendar-going = Θα συμμετάσχετε;
 calendar-yes = Ναι
@@ -169,6 +170,11 @@ calendar-start = Έναρξη
 calendar-end = Λήξη
 calendar-calendar = Ημερολόγιο
 calendar-invite-people = Πρόσκληση ατόμων
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Επαναφορά: { $a }
+calendar-put-back-two = Επαναφορά: { $a } και { $b }
+calendar-put-back-three = Επαναφορά: { $a }, { $b } και { $c }
+calendar-put-back-many = Επαναφορά και των { $n } καλεσμένων
 calendar-remove-guest = Αφαίρεση: { $name }
 calendar-nobody-by-that-name = Πληκτρολογήστε μια ολόκληρη διεύθυνση για να προσκαλέσετε ένα νέο άτομο.
 # Something was typed that is no address, with people it could mean listed under it.

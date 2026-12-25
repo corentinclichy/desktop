@@ -76,6 +76,7 @@ calendar-trouble-other = Ezt a naptárt nem sikerült beolvasni. A legutóbbi á
 
 calendar-close = Bezárás
 calendar-edit = Szerkesztés
+calendar-duplicate = Duplikálás
 calendar-delete = Törlés
 calendar-going = Részt vesz?
 calendar-yes = Igen
@@ -164,6 +165,11 @@ calendar-start = Kezdés
 calendar-end = Befejezés
 calendar-calendar = Naptár
 calendar-invite-people = Személyek meghívása
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Visszatétel: { $a }
+calendar-put-back-two = Visszatétel: { $a } és { $b }
+calendar-put-back-three = Visszatétel: { $a }, { $b } és { $c }
+calendar-put-back-many = Mind a(z) { $n } vendég visszatétele
 calendar-remove-guest = { $name } eltávolítása
 calendar-nobody-by-that-name = Új személy meghívásához írjon be egy teljes e-mail-címet.
 # Something was typed that is no address, with people it could mean listed under it.

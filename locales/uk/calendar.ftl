@@ -80,6 +80,7 @@ calendar-trouble-other = Не вдалося прочитати цей кале�
 
 calendar-close = Закрити
 calendar-edit = Редагувати
+calendar-duplicate = Дублювати
 calendar-delete = Видалити
 calendar-going = Ви будете?
 calendar-yes = Так
@@ -182,6 +183,11 @@ calendar-start = Початок
 calendar-end = Кінець
 calendar-calendar = Календар
 calendar-invite-people = Запросити людей
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Повернути: { $a }
+calendar-put-back-two = Повернути: { $a } і { $b }
+calendar-put-back-three = Повернути: { $a }, { $b } і { $c }
+calendar-put-back-many = Повернути всіх гостей ({ $n })
 calendar-remove-guest = Вилучити: { $name }
 calendar-nobody-by-that-name = Щоб запросити когось нового, введіть адресу повністю.
 # Something was typed that is no address, with people it could mean listed under it.

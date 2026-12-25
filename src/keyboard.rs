@@ -1152,8 +1152,10 @@ pub const SHORTCUT_TABS: &[(&str, &[Shortcut])] = &[
                 "keyboard-calendar-answer",
             ),
             (&[k("↵")], "keyboard-calendar-overlap"),
-            (&[k("E"), w("/"), k("⌫")], "keyboard-calendar-edit"),
-            (&[k("⇧C")], "keyboard-calendar-color"),
+            (
+                &[k("E"), w("/"), k("⇧D"), w("/"), k("⇧C"), w("/"), k("⌫")],
+                "keyboard-calendar-edit",
+            ),
             (&[k(crate::app::ALL_SPACES_KEY)], "keyboard-calendar-spaces"),
         ],
     ),

@@ -78,6 +78,7 @@ calendar-trouble-other = Acest calendar nu a putut fi citit. Este afișat așa c
 
 calendar-close = Închide
 calendar-edit = Editează
+calendar-duplicate = Duplică
 calendar-delete = Șterge
 calendar-going = Participați?
 calendar-yes = Da
@@ -175,6 +176,11 @@ calendar-start = Începe
 calendar-end = Se termină
 calendar-calendar = Calendar
 calendar-invite-people = Invită persoane
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Pune înapoi: { $a }
+calendar-put-back-two = Pune înapoi: { $a } și { $b }
+calendar-put-back-three = Pune înapoi: { $a }, { $b } și { $c }
+calendar-put-back-many = Pune înapoi toți cei { $n } invitați
 calendar-remove-guest = Elimină { $name }
 calendar-nobody-by-that-name = Scrieți o adresă completă pentru a invita altă persoană.
 # Something was typed that is no address, with people it could mean listed under it.

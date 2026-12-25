@@ -72,6 +72,5 @@ keyboard-calendar-days = Οι προηγούμενες ή οι επόμενες 
 keyboard-calendar-events = Επόμενο ή προηγούμενο συμβάν
 keyboard-calendar-answer = Απάντηση σε πρόσκληση: ναι, ίσως ή όχι
 keyboard-calendar-overlap = Επίλυση επικάλυψης
-keyboard-calendar-edit = Επεξεργασία ή διαγραφή του ανοιχτού συμβάντος
-keyboard-calendar-color = Χρώμα του ανοιχτού συμβάντος
+keyboard-calendar-edit = Επεξεργασία, αντίγραφο, χρώμα, διαγραφή
 keyboard-calendar-spaces = Όλοι οι χώροι μαζί

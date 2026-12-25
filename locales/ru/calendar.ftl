@@ -80,6 +80,7 @@ calendar-trouble-other = Не удалось прочитать этот кал�
 
 calendar-close = Закрыть
 calendar-edit = Изменить
+calendar-duplicate = Дублировать
 calendar-delete = Удалить
 calendar-going = Вы будете?
 calendar-yes = Да
@@ -182,6 +183,11 @@ calendar-start = Начало
 calendar-end = Конец
 calendar-calendar = Календарь
 calendar-invite-people = Пригласить людей
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Вернуть: { $a }
+calendar-put-back-two = Вернуть: { $a } и { $b }
+calendar-put-back-three = Вернуть: { $a }, { $b } и { $c }
+calendar-put-back-many = Вернуть всех гостей ({ $n })
 calendar-remove-guest = Удалить: { $name }
 calendar-nobody-by-that-name = Чтобы пригласить кого-то нового, введите адрес полностью.
 # Something was typed that is no address, with people it could mean listed under it.

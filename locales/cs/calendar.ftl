@@ -80,6 +80,7 @@ calendar-trouble-other = Tento kalendář se nepodařilo načíst. Zobrazuje se 
 
 calendar-close = Zavřít
 calendar-edit = Upravit
+calendar-duplicate = Duplikovat
 calendar-delete = Smazat
 calendar-going = Zúčastníš se?
 calendar-yes = Ano
@@ -182,6 +183,11 @@ calendar-start = Začátek
 calendar-end = Konec
 calendar-calendar = Kalendář
 calendar-invite-people = Pozvat lidi
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Vrátit: { $a }
+calendar-put-back-two = Vrátit: { $a } a { $b }
+calendar-put-back-three = Vrátit: { $a }, { $b } a { $c }
+calendar-put-back-many = Vrátit všechny hosty ({ $n })
 calendar-remove-guest = Odebrat: { $name }
 calendar-nobody-by-that-name = Chceš-li pozvat někoho nového, zadej celou adresu.
 # Something was typed that is no address, with people it could mean listed under it.

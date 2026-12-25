@@ -628,17 +628,6 @@ impl Nimbra {
                                     this.edit_open_event(cx)
                                 })),
                         )
-                        .child(
-                            icon_button(t, "trash")
-                                .id("calendar-delete")
-                                .role(gpui::Role::Button)
-                                .labelled_tip(t.dark, t!("calendar-delete"), key("⌫"))
-                                .press(t)
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    cx.stop_propagation();
-                                    this.delete_open_event(None, cx)
-                                })),
-                        )
                     })
                     .when(remindable, |d| {
                         d.child(
@@ -650,6 +639,30 @@ impl Nimbra {
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     cx.stop_propagation();
                                     this.edit_open_event(cx)
+                                })),
+                        )
+                    })
+                    .child(
+                        icon_button(t, "copy")
+                            .id("calendar-duplicate")
+                            .role(gpui::Role::Button)
+                            .labelled_tip(t.dark, t!("calendar-duplicate"), key("⇧D"))
+                            .press(t)
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.duplicate_open_event(cx)
+                            })),
+                    )
+                    .when(editable, |d| {
+                        d.child(
+                            icon_button(t, "trash")
+                                .id("calendar-delete")
+                                .role(gpui::Role::Button)
+                                .labelled_tip(t.dark, t!("calendar-delete"), key("⌫"))
+                                .press(t)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.delete_open_event(None, cx)
                                 })),
                         )
                     })

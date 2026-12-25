@@ -76,6 +76,7 @@ calendar-trouble-other = Ce calendrier n’a pas pu être lu. Il est affiché te
 
 calendar-close = Fermer
 calendar-edit = Modifier
+calendar-duplicate = Dupliquer
 calendar-delete = Supprimer
 calendar-going = Vous y allez ?
 calendar-yes = Oui
@@ -166,6 +167,11 @@ calendar-start = Début
 calendar-end = Fin
 calendar-calendar = Calendrier
 calendar-invite-people = Inviter des personnes
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Remettre { $a }
+calendar-put-back-two = Remettre { $a } et { $b }
+calendar-put-back-three = Remettre { $a }, { $b } et { $c }
+calendar-put-back-many = Remettre les { $n } invités
 calendar-remove-guest = Retirer { $name }
 calendar-nobody-by-that-name = Saisissez une adresse complète pour inviter quelqu’un de nouveau.
 # Something was typed that is no address, with people it could mean listed under it.

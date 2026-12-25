@@ -74,6 +74,7 @@ calendar-trouble-other = 이 캘린더를 불러오지 못했습니다. 마지�
 
 calendar-close = 닫기
 calendar-edit = 편집
+calendar-duplicate = 복제
 calendar-delete = 삭제
 calendar-going = 참석하시겠습니까?
 calendar-yes = 참석
@@ -158,6 +159,11 @@ calendar-start = 시작
 calendar-end = 종료
 calendar-calendar = 캘린더
 calendar-invite-people = 참석자 초대
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = 다시 추가: { $a }
+calendar-put-back-two = 다시 추가: { $a }, { $b }
+calendar-put-back-three = 다시 추가: { $a }, { $b }, { $c }
+calendar-put-back-many = 참석자 { $n }명 다시 추가
 calendar-remove-guest = { $name }님 제외
 calendar-nobody-by-that-name = 새로운 사람을 초대하려면 이메일 주소 전체를 입력하십시오.
 # Something was typed that is no address, with people it could mean listed under it.

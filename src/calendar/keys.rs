@@ -58,6 +58,7 @@ actions!(
         DateBefore,
         DateAfter,
         EventColor,
+        EventDuplicate,
         LeaveColors,
     ]
 );
@@ -113,6 +114,7 @@ pub fn page_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("left", DateBefore, form),
         KeyBinding::new("right", DateAfter, form),
         KeyBinding::new("shift-c", EventColor, page),
+        KeyBinding::new("shift-d", EventDuplicate, page),
         KeyBinding::new("left", DateBefore, colors),
         KeyBinding::new("right", DateAfter, colors),
         KeyBinding::new("up", ChoicePrev, colors),
@@ -327,6 +329,7 @@ impl Nimbra {
             }
         }))
         .on_action(cx.listener(|this, _: &EventEdit, _, cx| this.edit_open_event(cx)))
+        .on_action(cx.listener(|this, _: &EventDuplicate, _, cx| this.duplicate_open_event(cx)))
         .on_action(cx.listener(|this, _: &EventColor, _, cx| this.color_open_card(cx)))
         .on_action(cx.listener(|this, _: &EventDelete, _, cx| this.delete_open_event(None, cx)))
         .on_action(cx.listener(|this, _: &SolveClash, _, cx| {

@@ -76,6 +76,7 @@ calendar-trouble-other = Kalendern kunde inte läsas in. Den visas som den var.
 
 calendar-close = Stäng
 calendar-edit = Redigera
+calendar-duplicate = Duplicera
 calendar-delete = Radera
 calendar-going = Kommer du?
 calendar-yes = Ja
@@ -168,6 +169,11 @@ calendar-start = Börjar
 calendar-end = Slutar
 calendar-calendar = Kalender
 calendar-invite-people = Bjud in personer
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Lägg tillbaka { $a }
+calendar-put-back-two = Lägg tillbaka { $a } och { $b }
+calendar-put-back-three = Lägg tillbaka { $a }, { $b } och { $c }
+calendar-put-back-many = Lägg tillbaka alla { $n } gäster
 calendar-remove-guest = Ta bort { $name }
 calendar-nobody-by-that-name = Skriv hela adressen för att bjuda in någon ny.
 # Something was typed that is no address, with people it could mean listed under it.

@@ -29,6 +29,7 @@ mod card;
 mod changes;
 mod colors;
 mod connect;
+mod duplicate;
 mod elsewhere;
 mod form;
 mod grid;

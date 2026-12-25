@@ -76,6 +76,7 @@ calendar-trouble-other = Ky kalendar nuk u lexua dot. Shfaqet siç ishte.
 
 calendar-close = Mbyll
 calendar-edit = Redakto
+calendar-duplicate = Dyfisho
 calendar-delete = Fshi
 calendar-going = Do të merrni pjesë?
 calendar-yes = Po
@@ -168,6 +169,11 @@ calendar-start = Fillon
 calendar-end = Mbaron
 calendar-calendar = Kalendari
 calendar-invite-people = Fto njerëz
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Rikthe: { $a }
+calendar-put-back-two = Rikthe: { $a } dhe { $b }
+calendar-put-back-three = Rikthe: { $a }, { $b } dhe { $c }
+calendar-put-back-many = Rikthe të { $n } të ftuarit
 calendar-remove-guest = Hiq { $name }
 calendar-nobody-by-that-name = Shkruani një adresë të plotë për të ftuar dikë të ri.
 # Something was typed that is no address, with people it could mean listed under it.

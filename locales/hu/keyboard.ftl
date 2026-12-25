@@ -72,6 +72,5 @@ keyboard-calendar-days = Az előző vagy következő napok, vagy a mai nap
 keyboard-calendar-events = Következő vagy előző esemény
 keyboard-calendar-answer = Válasz egy meghívóra: igen, talán vagy nem
 keyboard-calendar-overlap = Ütközés megoldása
-keyboard-calendar-edit = A megnyitott esemény szerkesztése vagy törlése
-keyboard-calendar-color = A megnyitott esemény színe
+keyboard-calendar-edit = Szerkesztés, duplikálás, színezés, törlés
 keyboard-calendar-spaces = Az összes tér egyszerre

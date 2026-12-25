@@ -74,6 +74,7 @@ calendar-trouble-other = 无法读取此日历。显示的是上次读取的内�
 
 calendar-close = 关闭
 calendar-edit = 编辑
+calendar-duplicate = 复制
 calendar-delete = 删除
 calendar-going = 参加吗？
 calendar-yes = 参加
@@ -158,6 +159,11 @@ calendar-start = 开始
 calendar-end = 结束
 calendar-calendar = 日历
 calendar-invite-people = 邀请他人
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = 重新加入{ $a }
+calendar-put-back-two = 重新加入{ $a }和{ $b }
+calendar-put-back-three = 重新加入{ $a }、{ $b }和{ $c }
+calendar-put-back-many = 重新加入全部 { $n } 位宾客
 calendar-remove-guest = 移除 { $name }
 calendar-nobody-by-that-name = 要邀请新的人，请输入完整的邮件地址。
 # Something was typed that is no address, with people it could mean listed under it.

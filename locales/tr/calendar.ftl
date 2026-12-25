@@ -76,6 +76,7 @@ calendar-trouble-other = Bu takvim okunamadı. Son okunan hâli gösteriliyor.
 
 calendar-close = Kapat
 calendar-edit = Düzenle
+calendar-duplicate = Çoğalt
 calendar-delete = Sil
 calendar-going = Katılacak mısınız?
 calendar-yes = Evet
@@ -164,6 +165,11 @@ calendar-start = Başlangıç
 calendar-end = Bitiş
 calendar-calendar = Takvim
 calendar-invite-people = Kişi davet et
+# In a copy of an event whose guests were left out: puts them back.
+calendar-put-back-one = Geri ekle: { $a }
+calendar-put-back-two = Geri ekle: { $a } ve { $b }
+calendar-put-back-three = Geri ekle: { $a }, { $b } ve { $c }
+calendar-put-back-many = { $n } konuğu geri ekle
 calendar-remove-guest = { $name } kişisini çıkar
 calendar-nobody-by-that-name = Yeni birini davet etmek için adresin tamamını yazın.
 # Something was typed that is no address, with people it could mean listed under it.
