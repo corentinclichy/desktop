@@ -565,3 +565,37 @@ calendar-move-not-written = { $title } finns nu i { $to }, men dina andra ändri
 calendar-move-both = { $title } finns nu i både { $from } och { $to }: den kunde inte raderas från { $from }.
 calendar-move-maybe-both = { $title } finns i { $to }. Den kanske också finns kvar i { $from }: kontrollera där.
 calendar-move-unsure = { $to } sa inte om den tog emot { $title }. Inget raderades från { $from }.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Ny kalender
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Ny kalender…
+calendar-delete-calendar-menu = Radera…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalender
+calendar-new-calendar-name = Kalenderns namn
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = I { $account } hos { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Anslut ett annat konto…
+calendar-name-too-long = { $service } tillåter högst { $n } tecken.
+calendar-delete-calendar-title = Radera kalendern ”{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Den raderas från { $account } hos { $service } med alla sina händelser, för gott och för alla den delas med.
+calendar-delete-calendar = Radera kalender
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalendern ”{ $name }” har lagts till
+calendar-list-deleted = Kalendern ”{ $name }” har raderats
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalendern ”{ $name }” lades inte till.
+calendar-not-deleted = Kalendern ”{ $name }” raderades inte.
+calendar-name-taken = Kontot har redan en kalender med det namnet.
+calendar-not-allowed = { $service } tillåter det inte.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Logga in på { $service } igen för att tillåta det och försök sedan på nytt.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Dina kalendrar
+settings-calendar-main = Kontots huvudkalender: den kan inte raderas.
+settings-calendar-not-yours = Bara ägaren kan radera den.

@@ -589,3 +589,37 @@ calendar-move-not-written = { $title } este acum în { $to }, dar celelalte modi
 calendar-move-both = { $title } este acum și în { $from }, și în { $to }: nu a putut fi șters din { $from }.
 calendar-move-maybe-both = { $title } este în { $to }. Poate că este încă și în { $from }: verificați.
 calendar-move-unsure = { $to } nu a confirmat dacă a acceptat { $title }. Nu s-a șters nimic din { $from }.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Calendar nou
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Calendar nou…
+calendar-delete-calendar-menu = Șterge…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Calendar
+calendar-new-calendar-name = Numele calendarului
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = În { $account }, la { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Conectează alt cont…
+calendar-name-too-long = { $service } acceptă cel mult { $n } de caractere.
+calendar-delete-calendar-title = Ștergeți calendarul „{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Va fi șters din { $account } la { $service }, cu toate evenimentele sale, definitiv și pentru toți cei cu care este partajat.
+calendar-delete-calendar = Șterge calendarul
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Calendarul „{ $name }” a fost adăugat
+calendar-list-deleted = Calendarul „{ $name }” a fost șters
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Calendarul „{ $name }” nu a fost adăugat.
+calendar-not-deleted = Calendarul „{ $name }” nu a fost șters.
+calendar-name-taken = Contul are deja un calendar cu acest nume.
+calendar-not-allowed = { $service } nu permite acest lucru.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Conectați-vă din nou la { $service } pentru a permite acest lucru, apoi încercați iar.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Calendarele dumneavoastră
+settings-calendar-main = Calendarul principal al contului: nu poate fi șters.
+settings-calendar-not-yours = Numai proprietarul îl poate șterge.

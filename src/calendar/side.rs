@@ -225,7 +225,7 @@ impl Nimbra {
             })
     }
 
-    /// Under the calendars: Settings › Calendar, where another account is connected.
+    /// Under the calendars: a new one, or another account (`manage`).
     fn add_calendar_row(
         &self,
         t: &Theme,
@@ -448,6 +448,10 @@ impl Nimbra {
                     cx.notify();
                 }
             }));
+        let row = match About::row(place) {
+            Some(about) => self.with_calendar_menu(row, about, cursor.as_ref() == Some(place), cx),
+            None => row,
+        };
         self.cursor_on(row, t, cursor, place.clone(), false, 8.)
     }
 
@@ -567,6 +571,7 @@ impl Nimbra {
             }));
         let button = self.keyed_row(button, cursor, &place);
         let button = super::super::sidebar::fold_actions(button, open, cx, toggle.clone());
+        let button = self.tells_calendar_menu(button, About::Account(account.id.clone()), cx);
         let pencil = ("calendar-account-rename", i);
         let lit = self.has_pencil(&place, cursor);
         self.side_row(t, ("calendar-account", i), &place, cursor, cx)
@@ -657,6 +662,8 @@ impl Nimbra {
                 }
             }));
         let button = self.keyed_row(button, cursor, &place);
+        let about = About::Calendar(calendar.account.clone(), calendar.id.clone());
+        let button = self.tells_calendar_menu(button, about, cx);
         let pencil = ("calendar-rename", i);
         self.side_row(t, ("calendar-row", i), &place, cursor, cx)
             .cursor_pointer()

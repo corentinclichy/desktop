@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use anyhow::Result;
 use nimbra_core::calendar::{
-    Answer, Draft, Event, Provider, Times,
+    Answer, Calendar, Draft, Event, Gone, Provider, Times,
     kept::{Agenda, Month},
     moving::{self, Way},
 };
@@ -40,9 +40,17 @@ pub enum Change {
         way: Way,
         draft: Draft,
     },
+    /// A whole calendar, as it shows until its provider has made it (`manage`).
+    NewCalendar {
+        calendar: Box<Calendar>,
+    },
+    /// A whole calendar and every event in it.
+    DeleteCalendar {
+        calendar: Box<Calendar>,
+    },
 }
 
-const NOT_YET: &str = "nimbra-not-yet-";
+pub const NOT_YET: &str = "nimbra-not-yet-";
 
 /// The id a new event has here until its provider gives it one.
 pub fn id_until_made(draft: &Draft) -> String {
@@ -57,6 +65,9 @@ impl Change {
             | Change::Delete { event, .. }
             | Change::Answer { event, .. }
             | Change::Move { event, .. } => &event.account,
+            Change::NewCalendar { calendar } | Change::DeleteCalendar { calendar } => {
+                &calendar.account
+            }
         }
     }
 
@@ -77,6 +88,9 @@ impl Change {
             | Change::Delete { event, .. }
             | Change::Answer { event, .. }
             | Change::Move { event, .. } => &event.title,
+            Change::NewCalendar { calendar } | Change::DeleteCalendar { calendar } => {
+                &calendar.name
+            }
         }
     }
 
@@ -93,7 +107,9 @@ impl Change {
     /// The event it is about, and which of its times. `None` for a new one.
     pub fn about(&self) -> Option<(&Event, Times)> {
         match self {
-            Change::Create { .. } => None,
+            Change::Create { .. } | Change::NewCalendar { .. } | Change::DeleteCalendar { .. } => {
+                None
+            }
             Change::Update { event, times, .. }
             | Change::Delete { event, times }
             | Change::Answer { event, times, .. } => Some((event, *times)),
@@ -130,11 +146,44 @@ impl Change {
 
     /// Whether it is done to this event, or makes it.
     pub fn is_of(&self, key: &super::EventKey) -> bool {
-        self.about().is_some_and(|(event, _)| key.is(event)) || self.makes(&key.id)
+        self.about().is_some_and(|(event, _)| key.is(event))
+            || self.makes(&key.id)
+            || self.deletes_calendar(&key.account, &key.calendar)
+    }
+
+    /// The calendar it is done in, or to: its account and its id. An event that goes to
+    /// another is done with in the one it leaves.
+    fn calendar(&self) -> (&str, &str) {
+        match self {
+            Change::Create {
+                account, calendar, ..
+            } => (account, calendar),
+            Change::Update { event, .. }
+            | Change::Delete { event, .. }
+            | Change::Answer { event, .. }
+            | Change::Move { event, .. } => (&event.account, &event.calendar),
+            Change::NewCalendar { calendar } | Change::DeleteCalendar { calendar } => {
+                (&calendar.account, &calendar.id)
+            }
+        }
+    }
+
+    fn deletes_calendar(&self, account: &str, id: &str) -> bool {
+        matches!(self, Change::DeleteCalendar { .. }) && self.calendar() == (account, id)
     }
 
     /// Whether the two are about one event: they get to the provider together.
     pub fn concerns(&self, other: &Change) -> bool {
+        // A calendar goes after all that was done in it.
+        let takes_in = |change: &Change, other: &Change| {
+            let (account, id) = other.calendar();
+            let goes_there = matches!(other, Change::Move { to, .. }
+                if change.deletes_calendar(&to.0, &to.1));
+            goes_there || change.deletes_calendar(account, id)
+        };
+        if takes_in(self, other) || takes_in(other, self) {
+            return true;
+        }
         let is_made_by = |change: &Change, maker: &Change| {
             change
                 .about()
@@ -169,7 +218,13 @@ impl Change {
                 let one = rewritten(event, draft);
                 return self.put_elsewhere(Some(Event { id, ..one }), agendas);
             }
-            Change::Delete { .. } | Change::Answer { .. } => None,
+            Change::NewCalendar { calendar } => {
+                if let Some(agenda) = agendas.get_mut(&calendar.account) {
+                    agenda.calendars.push((**calendar).clone());
+                }
+                None
+            }
+            Change::Delete { .. } | Change::Answer { .. } | Change::DeleteCalendar { .. } => None,
         };
         self.settle(made, agendas);
     }
@@ -184,7 +239,14 @@ impl Change {
         };
         let others = series::others(self, agenda);
         match self {
-            Change::Create { .. } | Change::Move { .. } => {}
+            Change::Create { .. } | Change::Move { .. } | Change::NewCalendar { .. } => {}
+            Change::DeleteCalendar { calendar } => {
+                agenda.calendars.retain(|known| known.id != calendar.id);
+                agenda.read.retain(|(_, id)| *id != calendar.id);
+                for events in agenda.months.values_mut() {
+                    events.retain(|event| event.calendar != calendar.id);
+                }
+            }
             Change::Update { .. } | Change::Delete { .. } => {
                 for events in agenda.months.values_mut() {
                     events.retain(|event| !self.is_about(event));
@@ -246,8 +308,14 @@ impl Change {
     }
 
     /// Tells the provider, and gives the event as it has it now. `to` is the provider of the
-    /// account an event goes to, the same one for any other change. Blocking (network).
-    pub fn tell(&self, provider: &dyn Provider, to: &dyn Provider) -> Result<Option<Event>> {
+    /// account an event goes to, the same one for any other change. A calendar it made goes in
+    /// `calendars`. Blocking (network).
+    pub fn tell(
+        &self,
+        provider: &dyn Provider,
+        to: &dyn Provider,
+        calendars: &mut Vec<(Calendar, Calendar)>,
+    ) -> Result<Option<Event>> {
         match self {
             Change::Move {
                 event,
@@ -269,6 +337,16 @@ impl Change {
                 answer,
                 times,
             } => provider.answer(event, *answer, *times).map(|_| None),
+            Change::NewCalendar { calendar } => {
+                let made = provider.create_calendar(&calendar.name)?;
+                calendars.push(((**calendar).clone(), made));
+                Ok(None)
+            }
+            Change::DeleteCalendar { calendar } => match provider.delete_calendar(&calendar.id) {
+                // Deleted elsewhere meanwhile: it is as the user wants it.
+                Err(error) if !error.is::<Gone>() => Err(error),
+                _ => Ok(None),
+            },
         }
     }
 }
@@ -396,7 +474,12 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
             left.push(change);
         }
     }
-    left.sort_by_key(|change| matches!(change, Change::Answer { .. }));
+    left.sort_by_key(|change| match change {
+        Change::Answer { .. } => 1,
+        // Its events' guests and organizers hear first of what was done to them.
+        Change::DeleteCalendar { .. } => 2,
+        _ => 0,
+    });
     left
 }
 
@@ -404,6 +487,11 @@ impl Change {
     /// Whether nothing of `before` is seen after it: an event deleted has no title to change,
     /// and an answer to every time is one to each.
     fn leaves_nothing_of(&self, before: &Change) -> bool {
+        let (account, id) = before.calendar();
+        if self.deletes_calendar(account, id) {
+            // Guests are still told of an event deleted before, and organizers answered.
+            return matches!(before, Change::Create { .. } | Change::Update { .. });
+        }
         let (Some((event, times)), Some((other, of_other))) = (self.about(), before.about()) else {
             return false;
         };
@@ -416,7 +504,7 @@ impl Change {
         match self {
             Change::Delete { .. } => covers,
             Change::Answer { .. } => covers && matches!(before, Change::Answer { .. }),
-            Change::Create { .. } | Change::Update { .. } | Change::Move { .. } => false,
+            _ => false,
         }
     }
 
@@ -425,7 +513,7 @@ impl Change {
         match self {
             Change::Update { event, draft, .. } => *draft == Draft::of(event),
             Change::Answer { event, answer, .. } => event.answer == Some(*answer),
-            Change::Create { .. } | Change::Delete { .. } | Change::Move { .. } => false,
+            _ => false,
         }
     }
 }

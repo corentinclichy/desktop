@@ -625,3 +625,37 @@ calendar-move-not-written = Událost „{ $title }“ je teď v kalendáři { $t
 calendar-move-both = Událost „{ $title }“ je teď v kalendářích { $from } i { $to }: z kalendáře { $from } ji nešlo smazat.
 calendar-move-maybe-both = Událost „{ $title }“ je v kalendáři { $to }. Možná je pořád i v kalendáři { $from }: zkontroluj to.
 calendar-move-unsure = Kalendář { $to } nepotvrdil, jestli událost „{ $title }“ přijal. Z kalendáře { $from } se nic nesmazalo.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Nový kalendář
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Nový kalendář…
+calendar-delete-calendar-menu = Smazat…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Kalendář
+calendar-new-calendar-name = Název kalendáře
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = V účtu { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Připojit další účet…
+calendar-name-too-long = { $service } povoluje nejvýš { $n } znaků.
+calendar-delete-calendar-title = Smazat kalendář „{ $name }“?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Smaže se z účtu { $account } ({ $service }) se všemi událostmi, navždy a pro všechny, se kterými je sdílený.
+calendar-delete-calendar = Smazat kalendář
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Kalendář „{ $name }“ přidán
+calendar-list-deleted = Kalendář „{ $name }“ smazán
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Kalendář „{ $name }“ nebyl přidán.
+calendar-not-deleted = Kalendář „{ $name }“ nebyl smazán.
+calendar-name-taken = Tento účet už kalendář s tímto názvem má.
+calendar-not-allowed = { $service } to nepovoluje.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Přihlas se znovu k { $service } a povol to, pak to zkus ještě jednou.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Tvoje kalendáře
+settings-calendar-main = Hlavní kalendář účtu: nelze ho smazat.
+settings-calendar-not-yours = Smazat ho může jen vlastník.

@@ -571,3 +571,37 @@ calendar-move-not-written = Το «{ $title }» μετακινήθηκε στο 
 calendar-move-both = Το «{ $title }» είναι τώρα και στο { $from } και στο { $to }: δεν ήταν δυνατή η διαγραφή του από το { $from }.
 calendar-move-maybe-both = Το «{ $title }» είναι στο { $to }. Ίσως είναι ακόμη και στο { $from }: ελέγξτε το.
 calendar-move-unsure = Το { $to } δεν επιβεβαίωσε αν δέχτηκε το «{ $title }». Δεν διαγράφηκε τίποτα από το { $from }.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Νέο ημερολόγιο
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Νέο ημερολόγιο…
+calendar-delete-calendar-menu = Διαγραφή…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Ημερολόγιο
+calendar-new-calendar-name = Όνομα ημερολογίου
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Στον λογαριασμό { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Σύνδεση άλλου λογαριασμού…
+calendar-name-too-long = Το { $service } δέχεται έως { $n } χαρακτήρες.
+calendar-delete-calendar-title = Διαγραφή του ημερολογίου «{ $name }»;
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Θα διαγραφεί από τον λογαριασμό { $account } ({ $service }) με όλα τα συμβάντα του, οριστικά και για όλους με τους οποίους είναι κοινόχρηστο.
+calendar-delete-calendar = Διαγραφή ημερολογίου
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Το ημερολόγιο «{ $name }» προστέθηκε
+calendar-list-deleted = Το ημερολόγιο «{ $name }» διαγράφηκε
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Το ημερολόγιο «{ $name }» δεν προστέθηκε.
+calendar-not-deleted = Το ημερολόγιο «{ $name }» δεν διαγράφηκε.
+calendar-name-taken = Ο λογαριασμός έχει ήδη ημερολόγιο με αυτό το όνομα.
+calendar-not-allowed = Το { $service } δεν το επιτρέπει.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Συνδεθείτε ξανά στο { $service } για να το επιτρέψετε και δοκιμάστε πάλι.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Τα ημερολόγιά σας
+settings-calendar-main = Κύριο ημερολόγιο του λογαριασμού: δεν μπορεί να διαγραφεί.
+settings-calendar-not-yours = Μόνο ο κάτοχός του μπορεί να το διαγράψει.

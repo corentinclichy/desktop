@@ -42,6 +42,13 @@ impl Provider for Breaks {
     ) -> anyhow::Result<Vec<Event>> {
         self.sample.events(id, from, to)
     }
+    fn create_calendar(&self, name: &str) -> anyhow::Result<Calendar> {
+        self.sample.create_calendar(name)
+    }
+    fn delete_calendar(&self, calendar: &str) -> anyhow::Result<()> {
+        self.ask("delete calendar")?;
+        self.sample.delete_calendar(calendar)
+    }
     fn create(&self, calendar: &str, draft: &Draft) -> anyhow::Result<Event> {
         self.sample.create(calendar, draft)
     }

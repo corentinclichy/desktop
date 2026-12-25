@@ -3,7 +3,7 @@
 //! kept in memory, so everything done to it goes the way it does with a real one. Nothing is
 //! sent to anyone.
 
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
@@ -54,6 +54,7 @@ pub fn held_clock() -> Option<DateTime<Local>> {
 pub struct Sample {
     account: String,
     events: Mutex<Vec<Event>>,
+    calendars: Mutex<Vec<Calendar>>,
 }
 
 impl Sample {
@@ -66,11 +67,23 @@ impl Sample {
                     .filter(|event| event.account == account)
                     .collect(),
             ),
+            calendars: Mutex::new(
+                calendars()
+                    .into_iter()
+                    .filter(|calendar| calendar.account == account)
+                    .collect(),
+            ),
         }
     }
 
     fn change<T>(&self, change: impl FnOnce(&mut Vec<Event>) -> Result<T>) -> Result<T> {
         change(&mut self.events.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    fn kept(&self) -> MutexGuard<'_, Vec<Calendar>> {
+        self.calendars
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -89,10 +102,7 @@ fn written(event: Event, draft: &Draft) -> Event {
 
 impl Provider for Sample {
     fn calendars(&self) -> Result<Vec<Calendar>> {
-        Ok(calendars()
-            .into_iter()
-            .filter(|calendar| calendar.account == self.account)
-            .collect())
+        Ok(self.kept().clone())
     }
 
     fn events(&self, calendar: &str, from: DateTime<Utc>, to: DateTime<Utc>) -> Result<Vec<Event>> {
@@ -229,6 +239,31 @@ impl Provider for Sample {
             Ok(copy.clone())
         })
     }
+
+    fn create_calendar(&self, name: &str) -> Result<Calendar> {
+        let mut calendars = self.kept();
+        let made = Calendar {
+            id: format!("made-calendar-{}", calendars.len()),
+            name: name.into(),
+            color: Some(0x3aa6a0),
+            primary: false,
+            // As at Google, where a new one is not ticked.
+            shown: false,
+            deletable: true,
+            ..calendars.first().ok_or(Gone)?.clone()
+        };
+        calendars.push(made.clone());
+        Ok(made)
+    }
+
+    fn delete_calendar(&self, calendar: &str) -> Result<()> {
+        let mut calendars = self.kept();
+        let known = calendars.iter().position(|known| known.id == calendar);
+        let at = known.ok_or(Gone)?;
+        anyhow::ensure!(calendars[at].deletable, NotAllowed);
+        calendars.remove(at);
+        Ok(())
+    }
 }
 
 fn calendars() -> Vec<Calendar> {
@@ -251,10 +286,12 @@ fn calendars() -> Vec<Calendar> {
             _ => Reminds::Unsaid,
         },
         own_reminders: account != HOME,
+        deletable: !primary,
     };
     let holidays = Calendar {
         writable: false,
         own: false,
+        deletable: false,
         ..calendar(
             HOME,
             "si#holiday@sample",

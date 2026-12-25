@@ -550,3 +550,37 @@ calendar-move-not-written = “{ $title }” artık { $to } takviminde, ancak di
 calendar-move-both = “{ $title }” artık hem { $from } hem de { $to } takviminde: { $from } takviminden silinemedi.
 calendar-move-maybe-both = “{ $title }”, { $to } takviminde. { $from } takviminde de duruyor olabilir: kontrol edin.
 calendar-move-unsure = { $to } takvimi, “{ $title }” etkinliğini alıp almadığını bildirmedi. { $from } takviminden hiçbir şey silinmedi.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Yeni takvim
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Yeni takvim…
+calendar-delete-calendar-menu = Sil…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Takvim
+calendar-new-calendar-name = Takvimin adı
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = { $service }: { $account }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Başka bir hesap bağla…
+calendar-name-too-long = { $service } en fazla { $n } karakter kabul eder.
+calendar-delete-calendar-title = “{ $name }” takvimi silinsin mi?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Takvim, tüm etkinlikleriyle birlikte { $account } ({ $service }) hesabından kalıcı olarak ve paylaşıldığı herkes için silinir.
+calendar-delete-calendar = Takvimi sil
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = “{ $name }” takvimi eklendi
+calendar-list-deleted = “{ $name }” takvimi silindi
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = “{ $name }” takvimi eklenmedi.
+calendar-not-deleted = “{ $name }” takvimi silinmedi.
+calendar-name-taken = Bu hesapta bu adda bir takvim zaten var.
+calendar-not-allowed = { $service } buna izin vermiyor.
+# The notice's button is “Sign in again”.
+calendar-allow-again = İzin vermek için { $service } hesabında yeniden oturum açın, sonra tekrar deneyin.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Takvimleriniz
+settings-calendar-main = Hesabın ana takvimi: silinemez.
+settings-calendar-not-yours = Yalnızca sahibi silebilir.

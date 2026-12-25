@@ -279,6 +279,7 @@ pub mod tests {
             answers: true,
             reminds: Default::default(),
             own_reminders: true,
+            deletable: true,
         }
     }
 

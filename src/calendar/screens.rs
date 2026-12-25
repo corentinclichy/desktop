@@ -95,9 +95,35 @@ impl Nimbra {
                     self.choose(form::Choosing::Calendar, cx);
                 }
             }
+            "calendar-menu" => self.show_calendar_menu(cx),
+            "calendar-new-calendar" => self.open_new_calendar(None, cx),
+            "calendar-delete-calendar" => self.ask_delete_calendar(sample::WORK, "launches", cx),
             _ => {}
         }
         cx.notify();
+    }
+
+    /// The menu of a calendar's row, with the keys on it, once the sidebar is drawn.
+    fn show_calendar_menu(&mut self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let pause = std::time::Duration::from_millis(800);
+            cx.background_executor().timer(pause).await;
+            this.update(cx, |this, cx| {
+                let rows = this.sidebar_now().rows();
+                let is_launches = |row: &SidebarRow| matches!(row, SidebarRow::OneCalendar { id, .. } if id == "launches");
+                this.sidebar_cursor = rows.iter().position(is_launches).unwrap_or(0);
+                this.pane = Pane::Sidebar;
+                cx.notify();
+            })
+            .ok();
+            cx.background_executor().timer(pause).await;
+            cx.update(|cx| {
+                let main = crate::main_window(cx)?;
+                main.update(cx, |this, window, cx| this.open_context_menu_here(window, cx))
+                .ok()
+            });
+        })
+        .detach();
     }
 
     fn show_beside_mail(&mut self, screen: &str, cx: &mut Context<Self>) {

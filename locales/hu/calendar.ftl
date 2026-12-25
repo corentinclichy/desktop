@@ -583,3 +583,37 @@ calendar-move-not-written = Átkerült ide: { $to }, de a többi módosítása n
 calendar-move-both = Most mindkét naptárban szerepel ({ $from } és { $to }), mert innen nem sikerült törölni: { $from }. Esemény: { $title }.
 calendar-move-maybe-both = Átkerült ide: { $to }, de lehet, hogy itt is megvan még: { $from }. Ellenőrizze: { $title }.
 calendar-move-unsure = Nem érkezett válasz arról, hogy bekerült-e ide: { $to }. Innen semmi sem lett törölve: { $from }. Esemény: { $title }.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Új naptár
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Új naptár…
+calendar-delete-calendar-menu = Törlés…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Naptár
+calendar-new-calendar-name = A naptár neve
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = Itt: { $account } ({ $service })
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Másik fiók csatlakoztatása…
+calendar-name-too-long = A { $service } legfeljebb { $n } karaktert enged.
+calendar-delete-calendar-title = Törli a(z) „{ $name }” naptárat?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = A naptár az összes eseményével együtt véglegesen törlődik innen: { $account } ({ $service }), mindenkinél, akivel meg van osztva.
+calendar-delete-calendar = Naptár törlése
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = „{ $name }” naptár hozzáadva
+calendar-list-deleted = „{ $name }” naptár törölve
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = A(z) „{ $name }” naptár nem lett hozzáadva.
+calendar-not-deleted = A(z) „{ $name }” naptár nem lett törölve.
+calendar-name-taken = Ebben a fiókban már van ilyen nevű naptár.
+calendar-not-allowed = A { $service } ezt nem engedi.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Az engedélyezéshez jelentkezzen be újra ide: { $service }, majd próbálja meg ismét.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = Az Ön naptárai
+settings-calendar-main = A fiók fő naptára: nem törölhető.
+settings-calendar-not-yours = Csak a tulajdonosa törölheti.

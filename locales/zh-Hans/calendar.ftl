@@ -537,3 +537,37 @@ calendar-move-not-written = “{ $title }”已移到“{ $to }”，但其他�
 calendar-move-both = “{ $title }”现在同时在“{ $from }”和“{ $to }”中：无法从“{ $from }”中删除。
 calendar-move-maybe-both = “{ $title }”已在“{ $to }”中，但可能仍在“{ $from }”中。请检查。
 calendar-move-unsure = “{ $to }”没有确认是否接受了“{ $title }”。“{ $from }”中未删除任何内容。
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = 新建日历
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = 新建日历…
+calendar-delete-calendar-menu = 删除…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = 日历
+calendar-new-calendar-name = 日历名称
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = 位于 { $service } 的 { $account }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = 连接其他账户…
+calendar-name-too-long = { $service } 最多允许 { $n } 个字符。
+calendar-delete-calendar-title = 要删除日历“{ $name }”吗？
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = 它将从 { $service } 的 { $account } 中永久删除，其中的所有日程也会一并删除，共享此日历的所有人都将无法再看到。
+calendar-delete-calendar = 删除日历
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = 已添加日历“{ $name }”
+calendar-list-deleted = 已删除日历“{ $name }”
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = 未添加日历“{ $name }”。
+calendar-not-deleted = 未删除日历“{ $name }”。
+calendar-name-taken = 该账户已有同名日历。
+calendar-not-allowed = { $service } 不允许这样做。
+# The notice's button is “Sign in again”.
+calendar-allow-again = 请重新登录 { $service } 以允许此操作，然后再试一次。
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = 你的日历
+settings-calendar-main = 账户的主日历，无法删除。
+settings-calendar-not-yours = 只有所有者才能删除。

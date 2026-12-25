@@ -1277,6 +1277,7 @@ impl Nimbra {
         let under = self.palette
             || self.finder_open
             || self.new_label.is_some()
+            || self.calendar_sheet_open()
             || self.space_sheet_here()
             || self.space_menu.is_some()
             || self.home_menu.is_some()

@@ -577,3 +577,37 @@ calendar-move-not-written = { $title } ora è in { $to }, ma le altre modifiche 
 calendar-move-both = { $title } ora è sia in { $from } sia in { $to }: non è stato possibile eliminarlo da { $from }.
 calendar-move-maybe-both = { $title } è in { $to }. Forse è ancora anche in { $from }: controlla.
 calendar-move-unsure = { $to } non ha confermato se ha accettato { $title }. Da { $from } non è stato eliminato nulla.
+
+## Adding and deleting whole calendars
+
+# The sheet that makes a whole calendar, and its row in Settings.
+calendar-new-calendar = Nuovo calendario
+# In the menu of a calendar or an account in the sidebar.
+calendar-new-calendar-menu = Nuovo calendario…
+calendar-delete-calendar-menu = Elimina…
+# For screen readers: what that menu is about.
+calendar-menu-a11y = Calendario
+calendar-new-calendar-name = Nome del calendario
+# Under the sheet's title: the account it goes in.
+calendar-new-calendar-in = In { $account }, su { $service }
+# The sheet's other button: opens Settings › Calendar.
+calendar-connect-another = Collega un altro account…
+calendar-name-too-long = { $service } accetta al massimo { $n } caratteri.
+calendar-delete-calendar-title = Eliminare il calendario “{ $name }”?
+# What is deleted is the whole calendar at Google, Microsoft or Zoho ({ $service }).
+calendar-delete-calendar-body = Sarà eliminato da { $account } su { $service }, con tutti i suoi eventi, per sempre e per tutte le persone con cui è condiviso.
+calendar-delete-calendar = Elimina calendario
+# The Undo pill. { $name } is a calendar's, here and below.
+calendar-list-added = Calendario “{ $name }” aggiunto
+calendar-list-deleted = Calendario “{ $name }” eliminato
+# Followed by one of the reasons below, or of those of a change that failed.
+calendar-not-added = Il calendario “{ $name }” non è stato aggiunto.
+calendar-not-deleted = Il calendario “{ $name }” non è stato eliminato.
+calendar-name-taken = Quell’account ha già un calendario con questo nome.
+calendar-not-allowed = { $service } non lo permette.
+# The notice's button is “Sign in again”.
+calendar-allow-again = Accedi di nuovo a { $service } per permetterlo, poi riprova.
+# Settings › Calendar: every calendar, with why it cannot be deleted where it cannot.
+settings-calendar-list = I tuoi calendari
+settings-calendar-main = Calendario principale dell’account: non si può eliminare.
+settings-calendar-not-yours = Solo il proprietario può eliminarlo.

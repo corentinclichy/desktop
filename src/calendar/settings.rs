@@ -82,6 +82,7 @@ impl SettingsWindow {
                 rows,
             ));
         }
+        page.extend(self.calendar_list_group(t, cx));
         let rows = super::super::calendar::SERVICES
             .into_iter()
             .map(|service| self.calendar_service_row(t, service, cx))
@@ -108,6 +109,68 @@ impl SettingsWindow {
             page.push(self.calendar_spaces_group(t, &accounts, cx));
         }
         page
+    }
+
+    /// Every calendar of the accounts connected, to delete where it may be, and a new one.
+    /// What is asked first is asked over the calendar, in the main window.
+    fn calendar_list_group(&self, t: &Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let calendars = self.owner.read(cx).calendars_to_manage();
+        if self.owner.read(cx).calendar_prefs().accounts.is_empty() {
+            return None;
+        }
+        let setting = setting!(
+            Calendar,
+            "calendar-new",
+            "calendar-new-calendar",
+            keywords = ["add", "create", "make", "calendars"],
+            available = |n| !n.calendar_prefs().accounts.is_empty(),
+        );
+        let mut rows = Vec::new();
+        for (i, (calendar, email, why)) in calendars.into_iter().enumerate() {
+            let detail = match &why {
+                Some(why) => format!("{email} · {why}"),
+                None => email,
+            };
+            let id = ("calendar-delete", i);
+            let (name, account) = (calendar.name.clone(), calendar.account.clone());
+            let control = calendar.deletable.then(|| {
+                let label = t!("calendar-delete-calendar-menu");
+                button(t, ButtonKind::Ghost, &label, None)
+                    .id(id)
+                    .a11y_button(label)
+                    .in_row(&name, &detail)
+                    .stop(self.stops.get(id, cx), t)
+                    .press_soft()
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.owner.update(cx, |n, cx| {
+                            n.ask_delete_calendar(&account, &calendar.id, cx)
+                        });
+                        super::super::diagnostics::show_main(cx);
+                    }))
+            });
+            rows.push(row(t, &name, &detail, div().children(control)));
+        }
+        let label = t!("labels-create");
+        let create = button(t, ButtonKind::Secondary, &label, None)
+            .id(setting.id)
+            .a11y_button(label)
+            .in_row(&setting.label(), "")
+            .stop(self.stops.get(setting.id, cx), t)
+            .press_soft()
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.owner.update(cx, |n, cx| n.open_new_calendar(None, cx));
+                super::super::diagnostics::show_main(cx);
+            }));
+        rows.push(row(t, &setting.label(), "", create));
+        let title = setting!(
+            Calendar,
+            "calendar-list",
+            "settings-calendar-list",
+            keywords = ["delete", "remove", "shared"],
+            target_id = |_| "calendar-new".into(),
+            available = |n| !n.calendar_prefs().accounts.is_empty(),
+        );
+        Some(group(t, Some(&title.label()), rows))
     }
 
     fn calendar_notify_row(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
