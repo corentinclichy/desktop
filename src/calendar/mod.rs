@@ -12,6 +12,7 @@
 //!   they can no longer be undone (`outbox`).
 //! - `colors`: the colours the user picks, for a calendar or an event.
 //! - `elsewhere`: an event put on another calendar from its form.
+//! - `from_file`: an event of a calendar file, put on a calendar from its email.
 //! - `manage`: whole calendars, added to an account or deleted from it.
 //! - `names`: the names the user gives, and each provider's logo.
 //! - `reminders`: the notification before each meeting.
@@ -34,6 +35,7 @@ mod connect;
 mod duplicate;
 mod elsewhere;
 mod form;
+mod from_file;
 mod grid;
 mod invitation;
 mod keys;

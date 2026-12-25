@@ -208,6 +208,9 @@ impl Nimbra {
                     self.reader_idle = false;
                 }
                 self.read_calendars(cx);
+                if let Some(which) = screen.strip_prefix("calendar-invitation-add") {
+                    self.show_sample_file(which, cx);
+                }
                 let asks = ["calendar-invitation-ask", "calendar-invitation-email"];
                 if asks.contains(&screen)
                     && let (Some(keep), Some(moving)) = (
@@ -223,6 +226,36 @@ impl Nimbra {
             }
         }
         cx.notify();
+    }
+
+    /// A file from a train company in place of the email's invitation: its cards, or one of
+    /// its events in the form (`-form`, and `-repeat` for one that repeats in its own way).
+    fn show_sample_file(&mut self, which: &str, cx: &mut Context<Self>) {
+        let Some(mail) = self.open_mail().map(|mail| mail.into_owned()) else {
+            return;
+        };
+        let day = days_away(self.calendar.today(), 1).format("%Y%m%d");
+        let back = days_away(self.calendar.today(), 4).format("%Y%m%d");
+        let rule = match which {
+            "-repeat" => "RRULE:FREQ=WEEKLY\nEXDATE:20270113T160000\n",
+            _ => "",
+        };
+        let events = crate::invite::events(&format!(
+            "METHOD:PUBLISH\nBEGIN:VEVENT\nUID:out@rail.example.com\nSUMMARY:Paris – Lyon\n\
+DTSTART:{day}T160000\nDTEND:{day}T180500\nLOCATION:Gare de Lyon\n{rule}\
+DESCRIPTION:Coach 7\\, seat 42\nURL:https://rail.example.com/t/1\nEND:VEVENT\n\
+BEGIN:VEVENT\nUID:back@rail.example.com\nSUMMARY:Lyon – Paris\n\
+DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\n"
+        ));
+        for file in &mail.header.attachments {
+            let key = super::super::reading::attachment_key(file);
+            self.invites.insert(key, Some(events.clone()));
+        }
+        if !which.is_empty()
+            && let Some(event) = events.into_iter().next()
+        {
+            self.add_from_file(event, Some(&mail), cx);
+        }
     }
 
     fn sample_key(&self, (calendar, id): (&str, &str)) -> Option<EventKey> {

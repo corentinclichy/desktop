@@ -40,6 +40,9 @@ pub struct CalendarPrefs {
     /// Those given to events whose provider keeps none, by event or by series (`colors`).
     /// `None` for a time that has its calendar's while its series has another.
     pub event_colors: BTreeMap<String, Option<u32>>,
+    /// The events added from the files of emails: what each file's event is known by
+    /// (`from_file::key_of`), and the `uid` of the one made for it.
+    pub added: BTreeMap<String, String>,
     /// The accounts whose calendars are folded away in the sidebar, by id.
     pub folded: BTreeSet<String>,
     pub span: Span,
@@ -58,6 +61,7 @@ impl Default for CalendarPrefs {
             names: BTreeMap::new(),
             colors: BTreeMap::new(),
             event_colors: BTreeMap::new(),
+            added: BTreeMap::new(),
             folded: BTreeSet::new(),
             span: Span::default(),
             notifies: true,
@@ -220,6 +224,9 @@ impl CalendarPrefs {
         restored
             .event_colors
             .extend(colors.filter_map(|(key, color)| Some((here(&key)?, color))));
+        for (file, made) in self.added {
+            restored.added.entry(file).or_insert(made);
+        }
         let folded = self.folded.iter().filter_map(|id| ids.get(id).cloned());
         restored.folded.extend(folded);
         restored

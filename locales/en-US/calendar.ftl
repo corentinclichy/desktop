@@ -678,3 +678,11 @@ calendar-color-blueberry = Blueberry
 calendar-color-lavender = Lavender
 calendar-color-grape = Grape
 calendar-color-graphite = Graphite
+
+## Events from a file
+
+# In the form of a new event filled in from a calendar file (.ics) in an email.
+calendar-file-zone-unknown = The file does not say which time zone it means. Check the time.
+calendar-file-other-times = The file has other dates that Nimbra cannot keep exactly. Only this one is filled in.
+# How it repeats, at the provider of the calendar chosen ({ $service }): “Outlook”.
+calendar-file-other-days = In { $service }, some dates would not be those of the file.

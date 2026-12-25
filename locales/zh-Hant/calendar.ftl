@@ -643,3 +643,7 @@ calendar-color-blueberry = 藍莓藍
 calendar-color-lavender = 薰衣草紫
 calendar-color-grape = 葡萄紫
 calendar-color-graphite = 石墨灰
+
+calendar-file-zone-unknown = 檔案沒有清楚說明所用的時區。請核對時間。
+calendar-file-other-times = 檔案中還有其他日期，Nimbra 無法準確保留。這裡只填入了這一個。
+calendar-file-other-days = 在 { $service } 中，部分日期會與檔案不同。

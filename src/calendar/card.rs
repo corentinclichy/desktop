@@ -1066,26 +1066,7 @@ fn reminder_said(minutes: u32) -> String {
 /// An event's notes as plain text, shortened: providers keep them as HTML.
 pub fn plain_notes(notes: &str) -> String {
     const LONGEST: usize = 400;
-    let notes = notes.replace("<br>", "\n").replace("</p>", "\n");
-    let mut text = String::new();
-    let mut in_tag = false;
-    let mut chars = notes.chars().peekable();
-    while let Some(ch) = chars.next() {
-        let opens = |next: &char| next.is_ascii_alphabetic() || matches!(next, '/' | '!');
-        match ch {
-            '<' if chars.peek().is_some_and(opens) => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            _ if !in_tag => text.push(ch),
-            _ => {}
-        }
-    }
-    let text = text
-        .replace("&nbsp;", " ")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&");
+    let text = crate::invite::without_html(notes);
     let text = text.trim();
     match text.char_indices().nth(LONGEST) {
         Some((cut, _)) => format!("{}…", text[..cut].trim_end()),

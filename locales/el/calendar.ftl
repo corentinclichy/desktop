@@ -679,3 +679,7 @@ calendar-color-blueberry = Μύρτιλο
 calendar-color-lavender = Λεβάντα
 calendar-color-grape = Σταφύλι
 calendar-color-graphite = Γραφίτης
+
+calendar-file-zone-unknown = Το αρχείο δεν αναφέρει καθαρά τη ζώνη ώρας. Ελέγξτε την ώρα.
+calendar-file-other-times = Το αρχείο έχει και άλλες ημερομηνίες που το Nimbra δεν μπορεί να κρατήσει ακριβώς. Συμπληρώθηκε μόνο αυτή.
+calendar-file-other-days = Στο { $service }, κάποιες ημερομηνίες δεν θα ήταν αυτές του αρχείου.

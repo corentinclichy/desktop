@@ -670,3 +670,7 @@ calendar-color-blueberry = Mustikka
 calendar-color-lavender = Laventeli
 calendar-color-grape = Viinirypäle
 calendar-color-graphite = Grafiitti
+
+calendar-file-zone-unknown = Tiedosto ei kerro selvästi aikavyöhykettä. Tarkista aika.
+calendar-file-other-times = Tiedostossa on muita päiviä, joita Nimbra ei voi säilyttää tarkasti. Vain tämä on täytetty.
+calendar-file-other-days = Palvelussa { $service } jotkin päivät eivät olisi samat kuin tiedostossa.

@@ -28,6 +28,8 @@ const BEHIND: Duration = Duration::from_secs(15 * 60);
 /// How far from today the calendar is read for an invitation in an email, in days: its date
 /// is whatever its sender wrote.
 const FAR: i64 = 2 * 366;
+/// And for how many of them: a file can have events all over the years.
+const MOST_DAYS: usize = 8;
 
 /// Why an account's calendars could not be read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -209,7 +211,7 @@ impl Nimbra {
     }
 
     /// The months around what is looked at: today, the page, the day beside the mail, and
-    /// the invitation in the email open.
+    /// the invitations in the email open.
     fn months_wanted(&self) -> BTreeSet<Month> {
         let days = self.calendar.days();
         let today = self.calendar.today();
@@ -218,7 +220,7 @@ impl Nimbra {
             .into_iter()
             .flatten()
             .chain([self.calendar.panel.day()])
-            .chain(self.mail_day().filter(near))
+            .chain(self.mail_days().into_iter().filter(near).take(MOST_DAYS))
             .flat_map(|day| Month::between(days_away(day, -7), days_away(day, 21)))
             .collect()
     }
@@ -1182,6 +1184,9 @@ impl Nimbra {
             .collect();
         for (change, made) in &told.done {
             self.keep_color_of(change, made.as_ref());
+            if let Some(made) = made {
+                self.follow_added(change, made);
+            }
         }
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);

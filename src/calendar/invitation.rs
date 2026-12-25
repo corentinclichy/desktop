@@ -15,13 +15,19 @@ use crate::invite;
 const ROOM_FOR_KEYS: f32 = 540.;
 
 impl Nimbra {
-    /// The copies of an invitation in the calendars, the next time of it first.
+    /// The copies of an invitation in the calendars, the next time of it first: its own, and
+    /// what the user added from it.
     fn calendar_copies_of(&self, invitation: &invite::Event) -> Vec<&Event> {
         let mut copies: Vec<&Event> = self
             .calendar
             .book
             .invited_to(&invitation.uid, named(invitation))
             .collect();
+        for added in self.added_from(invitation) {
+            if !copies.iter().any(|copy| std::ptr::eq(*copy, added)) {
+                copies.push(added);
+            }
+        }
         let now = self.calendar.now();
         copies.sort_by_key(|copy| {
             let over = copy.end.moment() <= now;
@@ -102,8 +108,14 @@ impl Nimbra {
 
     /// The day the open email's invitation is for.
     pub(super) fn mail_day(&self) -> Option<NaiveDate> {
-        let event = self.mail_invitations().into_iter().next()?;
-        Some(self.as_in_calendar(event).start.date())
+        self.mail_days().into_iter().next()
+    }
+
+    /// The day of each invitation in the open email.
+    pub(super) fn mail_days(&self) -> Vec<NaiveDate> {
+        let events = self.mail_invitations().into_iter();
+        let days = events.map(|event| self.as_in_calendar(event).start.date());
+        days.collect()
     }
 
     /// The invitation Y, M and N answer in the open email: the first that can be, of those

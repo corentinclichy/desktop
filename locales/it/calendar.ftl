@@ -685,3 +685,7 @@ calendar-color-blueberry = Mirtillo
 calendar-color-lavender = Lavanda
 calendar-color-grape = Uva
 calendar-color-graphite = Grafite
+
+calendar-file-zone-unknown = Il file non indica chiaramente il fuso orario. Controlla l’ora.
+calendar-file-other-times = Il file ha altre date che Nimbra non può mantenere esattamente. È inserita solo questa.
+calendar-file-other-days = In { $service }, alcune date non sarebbero quelle del file.
