@@ -166,6 +166,173 @@ calendar-repeat-weekdays = У будні
 calendar-repeat-weekly = Щотижня
 calendar-repeat-monthly = Щомісяця
 calendar-repeat-yearly = Щороку
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Налаштувати…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Раз на
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] день
+        [few] дні
+       *[other] днів
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] тиждень
+        [few] тижні
+       *[other] тижнів
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] місяць
+        [few] місяці
+       *[other] місяців
+    }
+calendar-repeat-unit-years =
+    { $n ->
+        [one] рік
+        [few] роки
+       *[other] років
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] понеділках
+        [1] вівторках
+        [2] середах
+        [3] четвергах
+        [4] п’ятницях
+        [5] суботах
+       *[6] неділях
+    }
+calendar-repeat-on-weekdays = по { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] останнього
+       *[other] { $date }-го
+    }
+calendar-repeat-on-dates = { $dates } числа
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+        [0] { $week ->
+                [1] перший
+                [2] другий
+                [3] третій
+                [4] четвертий
+               *[5] останній
+            }
+        [1] { $week ->
+                [1] перший
+                [2] другий
+                [3] третій
+                [4] четвертий
+               *[5] останній
+            }
+        [3] { $week ->
+                [1] перший
+                [2] другий
+                [3] третій
+                [4] четвертий
+               *[5] останній
+            }
+       *[other] { $week ->
+                [1] першу
+                [2] другу
+                [3] третю
+                [4] четверту
+               *[5] останню
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] у { $weeks } понеділок
+        [1] у { $weeks } вівторок
+        [2] у { $weeks } середу
+        [3] у { $weeks } четвер
+        [4] у { $weeks } п’ятницю
+        [5] у { $weeks } суботу
+       *[6] у { $weeks } неділю
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] січня
+        [2] лютого
+        [3] березня
+        [4] квітня
+        [5] травня
+        [6] червня
+        [7] липня
+        [8] серпня
+        [9] вересня
+        [10] жовтня
+        [11] листопада
+       *[12] грудня
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } і { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, { $n } раз
+        [few] { $repeat }, { $n } рази
+       *[other] { $repeat }, { $n } разів
+    }
+calendar-repeat-until = { $repeat }, до { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Дати
+calendar-repeat-by-weekday = Дні тижня
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1-й
+        [2] 2-й
+        [3] 3-й
+        [4] 4-й
+       *[5] останній
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = ост.
+calendar-repeat-last-a11y = Останній день місяця
+# When it ends.
+calendar-repeat-end = Кінець
+calendar-repeat-end-never = Ніколи
+calendar-repeat-end-date = У певний день
+calendar-repeat-end-times = Після кількох разів
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] раз
+        [few] рази
+       *[other] разів
+    }
+# The days it will be on.
+calendar-repeat-next = Наступні дати: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } дозволяє лише один день на місяць.
+calendar-repeat-one-day-choose = { $service } дозволяє лише один день на місяць. Залиште один або виберіть інший календар.
+calendar-repeat-no-last-day = { $service } не вміє повторювати в останній день місяця. Виберіть дату або інший календар.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Місяці без { $n }-го числа пропускаються.
+calendar-repeat-falls-back = У коротших місяцях це буде останній день.
+calendar-repeat-number-a11y = Проміжок між повторами
+calendar-repeat-times-a11y = Кількість повторів
 # How long an event is, beside its end.
 calendar-minutes = { $n } хв
 calendar-hours = { $n } год

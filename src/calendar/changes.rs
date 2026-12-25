@@ -216,9 +216,11 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
         if let Some(at) = maker {
             match (&mut left[at], change) {
                 (Change::Create { draft: made, .. }, Change::Update { draft, .. }) => {
+                    let days = [made.start, draft.start].map(|at| at.moment().date_naive());
+                    let repeat = made.repeat.as_ref();
                     *made = Draft {
+                        repeat: repeat.and_then(|r| super::repeat::moved(r, days[0], days[1])),
                         key: std::mem::take(&mut made.key),
-                        repeat: made.repeat,
                         video: made.video,
                         ..draft
                     };

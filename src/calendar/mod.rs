@@ -11,6 +11,7 @@
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
 //! - `reminders`: the notification before each meeting.
+//! - `repeat`: how a new event comes back, in its form.
 //! - `sample`: the sample calendar.
 //!
 //! With Spaces, the switcher in the sidebar filters the calendar without leaving it. It
@@ -32,6 +33,7 @@ mod page;
 mod panel;
 pub(in crate::app) mod prefs;
 mod reminders;
+mod repeat;
 mod sample;
 mod screens;
 mod side;

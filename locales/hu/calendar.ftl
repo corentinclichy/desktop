@@ -154,6 +154,170 @@ calendar-repeat-weekdays = Minden munkanap
 calendar-repeat-weekly = Minden héten
 calendar-repeat-monthly = Minden hónapban
 calendar-repeat-yearly = Minden évben
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Egyéni…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Ismétlődik
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] naponta
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] hetente
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] havonta
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] évente
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every =
+    { $before ->
+       *[other] { $n } { $unit }
+    }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] hétfőn
+        [1] kedden
+        [2] szerdán
+        [3] csütörtökön
+        [4] pénteken
+        [5] szombaton
+       *[6] vasárnap
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [1] 1-jén
+        [2] 2-án
+        [3] 3-án
+        [4] 4-én
+        [5] 5-én
+        [6] 6-án
+        [7] 7-én
+        [8] 8-án
+        [9] 9-én
+        [10] 10-én
+        [11] 11-én
+        [12] 12-én
+        [13] 13-án
+        [14] 14-én
+        [15] 15-én
+        [16] 16-án
+        [17] 17-én
+        [18] 18-án
+        [19] 19-én
+        [20] 20-án
+        [21] 21-én
+        [22] 22-én
+        [23] 23-án
+        [24] 24-én
+        [25] 25-én
+        [26] 26-án
+        [27] 27-én
+        [28] 28-án
+        [29] 29-én
+        [30] 30-án
+       *[other] { $date }-én
+        [32] az utolsó napon
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] az első
+                [2] a második
+                [3] a harmadik
+                [4] a negyedik
+               *[5] az utolsó
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } hétfőn
+        [1] { $weeks } kedden
+        [2] { $weeks } szerdán
+        [3] { $weeks } csütörtökön
+        [4] { $weeks } pénteken
+        [5] { $weeks } szombaton
+       *[6] { $weeks } vasárnapon
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] januárban
+        [2] februárban
+        [3] márciusban
+        [4] áprilisban
+        [5] májusban
+        [6] júniusban
+        [7] júliusban
+        [8] augusztusban
+        [9] szeptemberben
+        [10] októberben
+        [11] novemberben
+       *[12] decemberben
+    }
+calendar-repeat-year-weekday = { $month } { $weekday }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } és { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }, { $n } alkalommal
+calendar-repeat-until = { $repeat }, eddig: { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Dátumok
+calendar-repeat-by-weekday = A hét napjai
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] utolsó
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = utolsó
+calendar-repeat-last-a11y = A hónap utolsó napja
+# When it ends.
+calendar-repeat-end = Vége
+calendar-repeat-end-never = Soha
+calendar-repeat-end-date = Egy adott napon
+calendar-repeat-end-times = Adott számú alkalom után
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] alkalom
+    }
+# The days it will be on.
+calendar-repeat-next = Következő alkalmak: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = A { $service } havonta csak egy napot enged.
+calendar-repeat-one-day-choose = A { $service } havonta csak egy napot enged. Hagyjon meg egyet, vagy válasszon másik naptárt.
+calendar-repeat-no-last-day = A { $service } nem tud a hónap utolsó napján ismételni. Válasszon dátumot vagy másik naptárt.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Azok a hónapok kimaradnak, amelyekben nincs { $n }. nap.
+calendar-repeat-falls-back = A rövidebb hónapokban az utolsó napon lesz.
+calendar-repeat-number-a11y = Két alkalom közötti távolság
+calendar-repeat-times-a11y = Alkalmak száma
 # How long an event is, beside its end.
 calendar-minutes = { $n } perc
 calendar-hours = { $n } óra

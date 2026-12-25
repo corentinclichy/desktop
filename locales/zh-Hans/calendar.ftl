@@ -148,6 +148,137 @@ calendar-repeat-weekdays = 每个工作日
 calendar-repeat-weekly = 每周
 calendar-repeat-monthly = 每月
 calendar-repeat-yearly = 每年
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = 自定义…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] 每
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] 天
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] 周
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] 个月
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] 年
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] 周一
+        [1] 周二
+        [2] 周三
+        [3] 周四
+        [4] 周五
+        [5] 周六
+       *[6] 周日
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] 最后一天
+       *[other] { $date } 日
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] 第一个
+                [2] 第二个
+                [3] 第三个
+                [4] 第四个
+               *[5] 最后一个
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks }周一
+        [1] { $weeks }周二
+        [2] { $weeks }周三
+        [3] { $weeks }周四
+        [4] { $weeks }周五
+        [5] { $weeks }周六
+       *[6] { $weeks }周日
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] 1 月的
+        [2] 2 月的
+        [3] 3 月的
+        [4] 4 月的
+        [5] 5 月的
+        [6] 6 月的
+        [7] 7 月的
+        [8] 8 月的
+        [9] 9 月的
+        [10] 10 月的
+        [11] 11 月的
+       *[12] 12 月的
+    }
+calendar-repeat-year-weekday = { $month }{ $weekday }
+# How often, then when.
+calendar-repeat-on = { $every }，{ $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a }和{ $b }
+calendar-repeat-more = { $a }、{ $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }，共 { $n } 次
+calendar-repeat-until = { $repeat }，直到 { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = 日期
+calendar-repeat-by-weekday = 星期
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 第一
+        [2] 第二
+        [3] 第三
+        [4] 第四
+       *[5] 最后
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = 最后
+calendar-repeat-last-a11y = 每月最后一天
+# When it ends.
+calendar-repeat-end = 结束
+calendar-repeat-end-never = 永不
+calendar-repeat-end-date = 指定日期
+calendar-repeat-end-times = 指定次数后
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] 次
+    }
+# The days it will be on.
+calendar-repeat-next = 接下来：{ $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } 每月只能选一天。
+calendar-repeat-one-day-choose = { $service } 每月只能选一天。请只保留一天，或选择其他日历。
+calendar-repeat-no-last-day = { $service } 无法在每月最后一天重复。请选择一个日期或其他日历。
+# $n is 29, 30 or 31.
+calendar-repeat-skips = 没有 { $n } 日的月份会跳过。
+calendar-repeat-falls-back = 较短的月份会改在最后一天。
+calendar-repeat-number-a11y = 重复间隔
+calendar-repeat-times-a11y = 次数
 # How long an event is, beside its end.
 calendar-minutes = { $n } 分钟
 calendar-hours = { $n } 小时

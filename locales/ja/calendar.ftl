@@ -148,6 +148,140 @@ calendar-repeat-weekdays = 毎週平日
 calendar-repeat-weekly = 毎週
 calendar-repeat-monthly = 毎月
 calendar-repeat-yearly = 毎年
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = カスタマイズ…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] 繰り返し
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+       *[other] 日ごと
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+       *[other] 週間ごと
+    }
+calendar-repeat-unit-months =
+    { $n ->
+       *[other] か月ごと
+    }
+calendar-repeat-unit-years =
+    { $n ->
+       *[other] 年ごと
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every =
+    { $before ->
+       *[other] { $n }{ $unit }
+    }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] 月曜日
+        [1] 火曜日
+        [2] 水曜日
+        [3] 木曜日
+        [4] 金曜日
+        [5] 土曜日
+       *[6] 日曜日
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] 最終日
+       *[other] { $date }日
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] 第1
+                [2] 第2
+                [3] 第3
+                [4] 第4
+               *[5] 最終
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks }月曜日
+        [1] { $weeks }火曜日
+        [2] { $weeks }水曜日
+        [3] { $weeks }木曜日
+        [4] { $weeks }金曜日
+        [5] { $weeks }土曜日
+       *[6] { $weeks }日曜日
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] 1月の
+        [2] 2月の
+        [3] 3月の
+        [4] 4月の
+        [5] 5月の
+        [6] 6月の
+        [7] 7月の
+        [8] 8月の
+        [9] 9月の
+        [10] 10月の
+        [11] 11月の
+       *[12] 12月の
+    }
+calendar-repeat-year-weekday = { $month }{ $weekday }
+# How often, then when.
+calendar-repeat-on = { $every } { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a }と{ $b }
+calendar-repeat-more = { $a }、{ $b }
+# How it repeats, and when it ends.
+calendar-repeat-times = { $repeat }、{ $n }回
+calendar-repeat-until = { $repeat }、{ $date }まで
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = 日付
+calendar-repeat-by-weekday = 曜日
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 第1
+        [2] 第2
+        [3] 第3
+        [4] 第4
+       *[5] 最終
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = 最終
+calendar-repeat-last-a11y = 月の最終日
+# When it ends.
+calendar-repeat-end = 終了
+calendar-repeat-end-never = なし
+calendar-repeat-end-date = 日付を指定
+calendar-repeat-end-times = 回数を指定
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+       *[other] 回
+    }
+# The days it will be on.
+calendar-repeat-next = 次回以降：{ $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service }で指定できるのは月に1日だけです。
+calendar-repeat-one-day-choose = { $service }で指定できるのは月に1日だけです。1日だけ残すか、別のカレンダーを選んでください。
+calendar-repeat-no-last-day = { $service }では月の最終日に繰り返せません。日付か別のカレンダーを選んでください。
+# $n is 29, 30 or 31.
+calendar-repeat-skips = { $n }日がない月は飛ばされます。
+calendar-repeat-falls-back = 日数の少ない月は最終日になります。
+calendar-repeat-number-a11y = 繰り返しの間隔
+calendar-repeat-times-a11y = 回数
 # How long an event is, beside its end.
 calendar-minutes = { $n }分
 calendar-hours = { $n }時間

@@ -86,6 +86,11 @@ pub const FULL_DAY: Pattern = Pattern {
     template: "EEEEMMMMd",
     fallback: "date-format-full-day",
 };
+/// "November 21".
+pub const FULL_DATE: Pattern = Pattern {
+    template: "MMMMd",
+    fallback: "date-format-full-date",
+};
 /// "November 2026".
 pub const MONTH_YEAR: Pattern = Pattern {
     template: "MMMMy",
@@ -540,6 +545,7 @@ mod tests {
             WEEKDAY_TIME,
             WEEKDAY_DAY_TIME,
             FULL_DAY,
+            FULL_DATE,
             MONTH_YEAR,
             LONG,
             LONG_SECONDS,

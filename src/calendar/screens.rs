@@ -39,6 +39,11 @@ impl Nimbra {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
             }
+            "calendar-repeat" | "calendar-repeat-dates" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                self.show_sample_repeat(screen == "calendar-repeat-dates", cx);
+            }
             _ => {}
         }
         cx.notify();

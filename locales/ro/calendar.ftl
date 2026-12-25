@@ -160,6 +160,152 @@ calendar-repeat-weekdays = În fiecare zi lucrătoare
 calendar-repeat-weekly = În fiecare săptămână
 calendar-repeat-monthly = În fiecare lună
 calendar-repeat-yearly = În fiecare an
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Personalizează…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] La fiecare
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] zi
+        [few] zile
+       *[other] de zile
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] săptămână
+        [few] săptămâni
+       *[other] de săptămâni
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] lună
+        [few] luni
+       *[other] de luni
+    }
+calendar-repeat-unit-years =
+    { $n ->
+        [one] an
+        [few] ani
+       *[other] de ani
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] lunea
+        [1] marțea
+        [2] miercurea
+        [3] joia
+        [4] vinerea
+        [5] sâmbăta
+       *[6] duminica
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] în ultima zi
+       *[other] pe { $date }
+    }
+calendar-repeat-on-dates = { $dates }
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+       *[other] { $week ->
+                [1] în prima
+                [2] în a doua
+                [3] în a treia
+                [4] în a patra
+               *[5] în ultima
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] { $weeks } zi de luni
+        [1] { $weeks } zi de marți
+        [2] { $weeks } zi de miercuri
+        [3] { $weeks } zi de joi
+        [4] { $weeks } zi de vineri
+        [5] { $weeks } zi de sâmbătă
+       *[6] { $weeks } zi de duminică
+    }
+# Every year, on this date.
+calendar-repeat-year-date = pe { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] din ianuarie
+        [2] din februarie
+        [3] din martie
+        [4] din aprilie
+        [5] din mai
+        [6] din iunie
+        [7] din iulie
+        [8] din august
+        [9] din septembrie
+        [10] din octombrie
+        [11] din noiembrie
+       *[12] din decembrie
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } și { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, o dată
+        [few] { $repeat }, de { $n } ori
+       *[other] { $repeat }, de { $n } de ori
+    }
+calendar-repeat-until = { $repeat }, până pe { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Date
+calendar-repeat-by-weekday = Zilele săptămânii
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] ultima
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = ultima
+calendar-repeat-last-a11y = Ultima zi a lunii
+# When it ends.
+calendar-repeat-end = Sfârșit
+calendar-repeat-end-never = Niciodată
+calendar-repeat-end-date = La o dată
+calendar-repeat-end-times = După un număr de ori
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] dată
+        [few] ori
+       *[other] de ori
+    }
+# The days it will be on.
+calendar-repeat-next = Datele următoare: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } acceptă o singură zi pe lună.
+calendar-repeat-one-day-choose = { $service } acceptă o singură zi pe lună. Păstrează una sau alege alt calendar.
+calendar-repeat-no-last-day = { $service } nu poate repeta în ultima zi a lunii. Alege o dată sau alt calendar.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Lunile fără ziua de { $n } sunt sărite.
+calendar-repeat-falls-back = În lunile mai scurte va fi în ultima zi.
+calendar-repeat-number-a11y = Interval între două dăți
+calendar-repeat-times-a11y = Număr de ori
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h

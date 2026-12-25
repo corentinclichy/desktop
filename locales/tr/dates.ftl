@@ -27,6 +27,7 @@ date-format-month = %B
 date-format-weekday-time = %a %H:%M
 date-format-weekday-day-time = %-d %b %a, %H:%M
 date-format-full-day = %-d %B %A
+date-format-full-date = %-d %B
 date-format-month-year = %B %Y
 date-format-long = %-d %b %Y %a, %H:%M
 date-format-long-seconds = %-d %b %Y %a, %H:%M:%S

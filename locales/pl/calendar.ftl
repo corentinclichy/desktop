@@ -166,6 +166,170 @@ calendar-repeat-weekdays = W dni robocze
 calendar-repeat-weekly = Co tydzień
 calendar-repeat-monthly = Co miesiąc
 calendar-repeat-yearly = Co rok
+# The last of the ways an event repeats: opens its settings.
+calendar-repeat-custom = Dostosuj…
+# In the settings, before the number: "Every [2] weeks". $unit is day, week, month or year.
+# Where "every" goes after the number, a word that opens the line, such as "Repeats".
+calendar-repeat-before =
+    { $unit ->
+       *[other] Co
+    }
+# After that number, $n, which is not said again here.
+calendar-repeat-unit-days =
+    { $n ->
+        [one] dzień
+       *[other] dni
+    }
+calendar-repeat-unit-weeks =
+    { $n ->
+        [one] tydzień
+        [few] tygodnie
+       *[other] tygodni
+    }
+calendar-repeat-unit-months =
+    { $n ->
+        [one] miesiąc
+        [few] miesiące
+       *[other] miesięcy
+    }
+calendar-repeat-unit-years =
+    { $n ->
+        [one] rok
+        [few] lata
+       *[other] lat
+    }
+# The same in one sentence, from the messages above: "Every 2 weeks".
+calendar-repeat-every = { $before } { $n } { $unit }
+# Days of the week an event repeats on, 0 for Monday: "Every week on Tuesday and Thursday".
+calendar-repeat-weekday =
+    { $day ->
+        [0] w poniedziałki
+        [1] we wtorki
+        [2] w środy
+        [3] w czwartki
+        [4] w piątki
+        [5] w soboty
+       *[6] w niedziele
+    }
+calendar-repeat-on-weekdays = { $days }
+# Days of the month: "Every month on the 1st and the 15th". 32 is the last day.
+calendar-repeat-date =
+    { $date ->
+        [32] ostatniego
+       *[other] { $date }.
+    }
+calendar-repeat-on-dates = { $dates } dnia miesiąca
+# Which of a weekday in the month, 5 for the last: "on the first and third Tuesday". $day is the
+# weekday it goes with, 0 for Monday, for the languages where the word changes with it.
+calendar-repeat-nth =
+    { $day ->
+        [2] { $week ->
+                [1] pierwszą
+                [2] drugą
+                [3] trzecią
+                [4] czwartą
+               *[5] ostatnią
+            }
+        [5] { $week ->
+                [1] pierwszą
+                [2] drugą
+                [3] trzecią
+                [4] czwartą
+               *[5] ostatnią
+            }
+        [6] { $week ->
+                [1] pierwszą
+                [2] drugą
+                [3] trzecią
+                [4] czwartą
+               *[5] ostatnią
+            }
+       *[other] { $week ->
+                [1] pierwszy
+                [2] drugi
+                [3] trzeci
+                [4] czwarty
+               *[5] ostatni
+            }
+    }
+calendar-repeat-nth-weekday =
+    { $day ->
+        [0] w { $weeks } poniedziałek
+        [1] w { $weeks } wtorek
+        [2] w { $weeks } środę
+        [3] w { $weeks } czwartek
+        [4] w { $weeks } piątek
+        [5] w { $weeks } sobotę
+       *[6] w { $weeks } niedzielę
+    }
+# Every year, on this date.
+calendar-repeat-year-date = { $date }
+# Every year: "on the fourth Tuesday of December".
+calendar-repeat-of-month =
+    { $month ->
+        [1] stycznia
+        [2] lutego
+        [3] marca
+        [4] kwietnia
+        [5] maja
+        [6] czerwca
+        [7] lipca
+        [8] sierpnia
+        [9] września
+        [10] października
+        [11] listopada
+       *[12] grudnia
+    }
+calendar-repeat-year-weekday = { $weekday } { $month }
+# How often, then when.
+calendar-repeat-on = { $every }, { $on }
+# Two in a list, then more of them.
+calendar-repeat-two = { $a } i { $b }
+calendar-repeat-more = { $a }, { $b }
+# How it repeats, and when it ends.
+calendar-repeat-times =
+    { $n ->
+        [one] { $repeat }, { $n } raz
+       *[other] { $repeat }, { $n } razy
+    }
+calendar-repeat-until = { $repeat }, do { $date }
+# Which days of the month: by their dates, or by their days of the week.
+calendar-repeat-by-date = Daty
+calendar-repeat-by-weekday = Dni tygodnia
+# On small buttons: the first to the fourth of a weekday in the month, or the last (5).
+calendar-repeat-nth-short =
+    { $week ->
+        [1] 1.
+        [2] 2.
+        [3] 3.
+        [4] 4.
+       *[5] ostatni
+    }
+# On a small button after 31: the last day of the month. Eight letters at most.
+calendar-repeat-last = ostatni
+calendar-repeat-last-a11y = Ostatni dzień miesiąca
+# When it ends.
+calendar-repeat-end = Koniec
+calendar-repeat-end-never = Nigdy
+calendar-repeat-end-date = Określonego dnia
+calendar-repeat-end-times = Po określonej liczbie razy
+# After the number of times, $n, which is not said again here.
+calendar-repeat-times-after =
+    { $n ->
+        [one] raz
+       *[other] razy
+    }
+# The days it will be on.
+calendar-repeat-next = Następne razy: { $dates }
+# $service is Outlook or Zoho.
+calendar-repeat-one-day = { $service } przyjmuje tylko jeden dzień w miesiącu.
+calendar-repeat-one-day-choose = { $service } przyjmuje tylko jeden dzień w miesiącu. Zostaw jeden albo wybierz inny kalendarz.
+calendar-repeat-no-last-day = { $service } nie potrafi powtarzać w ostatni dzień miesiąca. Wybierz datę albo inny kalendarz.
+# $n is 29, 30 or 31.
+calendar-repeat-skips = Miesiące bez { $n }. dnia są pomijane.
+calendar-repeat-falls-back = W krótszych miesiącach będzie to ostatni dzień.
+calendar-repeat-number-a11y = Odstęp między dwoma razami
+calendar-repeat-times-a11y = Liczba razy
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } h
