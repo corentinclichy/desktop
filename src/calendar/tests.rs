@@ -1934,3 +1934,96 @@ fn a_request_goes_without_an_email_when_the_user_tells_the_organizer() {
         );
     });
 }
+
+/// The clock of the sample at another time of that day.
+fn at_time(nimbra: &Entity<Nimbra>, cx: &mut Cx, hour: u32, minute: u32) {
+    nimbra.update(cx, |n, cx| {
+        n.calendar.held_clock = Some(december(22, hour, minute));
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+#[test]
+fn the_band_over_the_day_joins_a_call_or_says_the_place() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_keystrokes("j d");
+    cx.run_until_parked();
+    let (join, place) = ("next-meeting-join", "next-meeting-place");
+    for (hour, minute, title, end) in [
+        (10, 24, None, None),
+        (10, 30, Some("Q4 launch review"), Some(join)),
+        (11, 40, Some("Q4 launch review"), Some(join)),
+        (12, 0, None, None),
+        (12, 30, Some("Lunch with Ana"), Some(place)),
+        (13, 59, Some("Lunch with Ana"), Some(place)),
+        // Neither a call nor a place.
+        (17, 10, Some("Pick up Luka"), None),
+    ] {
+        at_time(&nimbra, cx, hour, minute);
+        let next = nimbra.read_with(cx, |n, _| n.next_meeting());
+        assert_eq!(next.map(|e| e.title).as_deref(), title, "{hour}:{minute}");
+        for part in [join, place] {
+            let is_drawn = cx.debug_bounds(part).is_some();
+            assert_eq!(is_drawn, end == Some(part), "{part} {hour}:{minute}");
+        }
+    }
+    // Turned off in the view, it is not said either.
+    at_time(&nimbra, cx, 12, 45);
+    nimbra.update(cx, |n, cx| {
+        n.toggle_calendar_shown(sample::HELLO, "studio", cx)
+    });
+    assert!(nimbra.read_with(cx, |n, _| n.next_meeting().is_none()));
+}
+
+#[test]
+fn an_invitation_offers_its_day_unless_it_is_beside_it_already() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_invitation(&mut app);
+    cx.simulate_resize(gpui::size(gpui::px(1680.), gpui::px(920.)));
+    let is_offered = |cx: &mut Cx| {
+        nimbra.update(cx, |n, cx| {
+            let crit = event(n, CRIT).unwrap();
+            n.show_day_button(&n.theme(), &crit, cx).is_some()
+        })
+    };
+    assert!(is_offered(cx));
+    for (day, offered) in [(24, false), (22, true), (24, false)] {
+        let day = december(day, 9, 0).date_naive();
+        nimbra.update(cx, |n, cx| n.look_at_day(day, cx));
+        cx.run_until_parked();
+        assert!(nimbra.read_with(cx, |n, _| n.is_day_panel_shown()));
+        assert_eq!(is_offered(cx), offered, "{day}");
+    }
+    nimbra.update(cx, |n, cx| n.close_day_panel(cx));
+    assert!(is_offered(cx));
+}
+
+#[test]
+fn an_invitations_answers_stay_on_one_line_beside_the_day() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_invitation(&mut app);
+    let widths = |cx: &mut Cx, window: f32| {
+        cx.simulate_resize(gpui::size(gpui::px(window), gpui::px(920.)));
+        cx.run_until_parked();
+        let answers = [
+            "calendar-answer-0",
+            "calendar-answer-1",
+            "calendar-answer-2",
+        ];
+        let bounds = answers.map(|id| cx.debug_bounds(id).unwrap());
+        assert!(
+            bounds.iter().all(|b| b.top() == bounds[0].top()),
+            "{window}"
+        );
+        bounds.map(|b| b.size.width)
+    };
+    let alone = widths(cx, 1480.);
+    let day = december(24, 9, 0).date_naive();
+    nimbra.update(cx, |n, cx| n.look_at_day(day, cx));
+    widths(cx, 1680.);
+    let beside = widths(cx, 1480.);
+    // The keys give way, not the line.
+    assert!(beside[0] < alone[0], "{beside:?} {alone:?}");
+}

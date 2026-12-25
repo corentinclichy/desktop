@@ -112,7 +112,6 @@ calendar-asked-to-move = 已請對方改到 { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = 你這個時間有空
 calendar-busy-then = 你這個時間有安排
-calendar-overlaps = 與「{ $title }」衝突
 # Which times of a repeating event to delete.
 calendar-delete-which = 要刪除哪些？
 calendar-delete-this = 僅這一次

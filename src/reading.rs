@@ -3069,13 +3069,18 @@ impl Nimbra {
         )
     }
 
+    /// The reading pane's width: what the panes beside it leave.
+    pub(super) fn reading_pane_w(&self) -> f32 {
+        self.frame.map_or(0., |f| from_screen(f.size.width))
+            - self.pane_left()
+            - self.day_panel_room()
+    }
+
     pub(super) fn reading(&self, t: &Theme, cx: &mut Context<Self>) -> impl IntoElement {
         let m = &self.mails[self.selected];
         // The subject is broken into lines by hand (see `balance_title`), for the width the
         // reader gives it.
-        let pane_w = self.frame.map_or(0., |f| from_screen(f.size.width))
-            - self.pane_left()
-            - self.day_panel_room();
+        let pane_w = self.reading_pane_w();
         // Edit draft leaves no room for the day's button in the narrowest pane; its key still
         // opens it.
         let day_fits = self.mailbox.base() != View::Drafts || pane_w >= list::READER_MIN + 32.;

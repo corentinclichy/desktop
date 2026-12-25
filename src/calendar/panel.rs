@@ -15,8 +15,8 @@ pub(super) const WIDTH: f32 = 352.;
 const MIN_WIDTH: f32 = 280.;
 /// The height of an hour in the panel.
 pub const HOUR: f32 = 52.;
-/// The next meeting shows from this long before it starts, in minutes.
-const AHEAD: i64 = 4 * 60;
+/// The next meeting shows from this long before it starts.
+const AHEAD: chrono::Duration = chrono::Duration::minutes(30);
 
 pub struct DayPanel {
     day: NaiveDate,
@@ -42,6 +42,24 @@ impl DayPanel {
     pub fn day(&self) -> NaiveDate {
         self.day
     }
+}
+
+/// The meeting to say over the hours: one that starts soon, or that is on, to join late. Of
+/// several, the one whose start is the nearest: a long one that began a while ago gives way to
+/// the next, and one that has just begun does not.
+fn next_of(events: Vec<Event>, now: DateTime<Local>) -> Option<Event> {
+    events
+        .into_iter()
+        .filter(|event| !layout::is_long(event) && event.end.moment() > now)
+        .filter(|event| event.start.moment() - now <= AHEAD)
+        .min_by_key(|event| {
+            let away = event.start.moment() - now;
+            (
+                away.abs(),
+                away < chrono::Duration::zero(),
+                event.join.is_none(),
+            )
+        })
 }
 
 /// How wide the panel is in a window of `window` points with a sidebar `docked` that wide.
@@ -222,16 +240,11 @@ impl Nimbra {
         })
     }
 
-    /// The next meeting that can be joined, shown over today's hours.
-    fn next_meeting(&self) -> Option<Event> {
+    /// The next meeting, shown over today's hours: tomorrow's first one too, near midnight.
+    pub(super) fn next_meeting(&self) -> Option<Event> {
         let now = self.calendar.now();
-        self.shown_events(&[now.date_naive()])
-            .into_iter()
-            .filter(|event| !layout::is_long(event) && event.join.is_some())
-            .find(|event| {
-                let ahead = (event.start.moment() - now).num_minutes();
-                event.end.moment() > now && ahead <= AHEAD
-            })
+        let today = now.date_naive();
+        next_of(self.shown_events(&[today, days_away(today, 1)]), now)
     }
 
     pub(in crate::app) fn day_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -440,15 +453,40 @@ impl Nimbra {
     }
 
     fn next_meeting_card(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Div {
-        let minutes = (event.start.moment() - self.calendar.now()).num_minutes();
+        let left = event.start.moment() - self.calendar.now();
         let time = when::local(event.start.moment(), when::TIME);
-        let said = if minutes > 0 {
-            format!("{} · {time}", t!("calendar-starts-in", n = minutes))
+        let said = if left > chrono::Duration::zero() {
+            let soon = t!("calendar-starts-in", n = left.num_minutes());
+            format!("{soon} · {time}")
         } else {
             t!("calendar-under-way").to_string()
         };
-        let link = event.join.clone().unwrap_or_default();
         let key = EventKey::of(event);
+        let end = match &event.join {
+            Some(link) => {
+                let link = link.clone();
+                Some(
+                    button(t, ButtonKind::Primary, &t!("calendar-join"), None)
+                        .id("next-meeting-join")
+                        .debug_selector(|| "next-meeting-join".into())
+                        .a11y_button(t!("calendar-join"))
+                        .aria_description(link.clone())
+                        .tooltip(tip(t.dark, link.clone(), ""))
+                        .press_soft()
+                        .on_click(move |_, _, cx| cx.open_url(&link))
+                        .into_any_element(),
+                )
+            }
+            None => Some(event.place.trim())
+                .filter(|place| !place.is_empty())
+                .map(|place| {
+                    meta(place.to_string(), t.text2)
+                        .debug_selector(|| "next-meeting-place".into())
+                        .max_w(gpui::relative(0.45))
+                        .truncate()
+                        .into_any_element()
+                }),
+        };
         div().px(dp(14.)).pt(dp(12.)).pb(dp(4.)).child(
             div()
                 .flex()
@@ -479,22 +517,47 @@ impl Nimbra {
                             this.toggle_event_card(key.clone(), cx)
                         })),
                 )
-                .child(
-                    button(t, ButtonKind::Primary, &t!("calendar-join"), None)
-                        .id("next-meeting-join")
-                        .a11y_button(t!("calendar-join"))
-                        .aria_description(link.clone())
-                        .tooltip(tip(t.dark, link.clone(), ""))
-                        .press_soft()
-                        .on_click(move |_, _, cx| cx.open_url(&link)),
-                ),
+                .children(end),
         )
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::book::tests::{at, event};
     use super::*;
+
+    #[test]
+    fn the_next_meeting_shows_from_half_an_hour_before_until_it_ends() {
+        let review = event(("work", "team"), "review", at(22, 11, 0), at(22, 12, 0));
+        let is_shown = |now| next_of(vec![review.clone()], now).is_some();
+        assert!(!is_shown(at(22, 10, 29)));
+        assert!(!is_shown(at(22, 10, 30) - chrono::Duration::seconds(1)));
+        for now in [at(22, 10, 30), at(22, 11, 0), at(22, 11, 59)] {
+            assert!(is_shown(now), "{now}");
+        }
+        assert!(!is_shown(at(22, 12, 0)));
+        // A day away is not a meeting to go to.
+        let away = event(("work", "team"), "away", at(22, 0, 0), at(23, 0, 0));
+        assert!(next_of(vec![away], at(22, 10, 30)).is_none());
+    }
+
+    #[test]
+    fn a_long_meeting_gives_way_to_the_next_and_one_just_begun_does_not() {
+        let workshop = event(("work", "team"), "workshop", at(22, 9, 0), at(22, 13, 0));
+        let review = event(("work", "team"), "review", at(22, 11, 0), at(22, 11, 30));
+        let next = event(("work", "team"), "next", at(22, 11, 30), at(22, 12, 0));
+        let said = |now| {
+            let events = vec![workshop.clone(), review.clone(), next.clone()];
+            next_of(events, now).unwrap().title
+        };
+        assert_eq!(said(at(22, 10, 29)), "workshop");
+        assert_eq!(said(at(22, 10, 30)), "review");
+        // Two minutes late, it can still be joined.
+        assert_eq!(said(at(22, 11, 2)), "review");
+        assert_eq!(said(at(22, 11, 20)), "next");
+        assert_eq!(said(at(22, 12, 0)), "workshop");
+    }
 
     #[test]
     fn the_panel_gets_narrower_before_an_email_does_then_goes() {

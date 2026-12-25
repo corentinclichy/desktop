@@ -112,7 +112,6 @@ calendar-asked-to-move = 시간 변경 요청함: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = 이 시간은 비어 있습니다
 calendar-busy-then = 이 시간에는 다른 일정이 있습니다
-calendar-overlaps = “{ $title }” 일정과 겹칩니다
 # Which times of a repeating event to delete.
 calendar-delete-which = 어떤 회차를 삭제하겠습니까?
 calendar-delete-this = 이 회차만

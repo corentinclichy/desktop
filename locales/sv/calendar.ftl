@@ -118,7 +118,6 @@ calendar-asked-to-move = Ny tid föreslagen: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Då är du ledig
 calendar-busy-then = Då är du upptagen
-calendar-overlaps = Krockar med { $title }
 # Which times of a repeating event to delete.
 calendar-delete-which = Vilka?
 calendar-delete-this = Bara den här

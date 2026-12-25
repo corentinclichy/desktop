@@ -118,7 +118,6 @@ calendar-asked-to-move = Áthelyezés kérve: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Akkor ráér
 calendar-busy-then = Akkor nem ér rá
-calendar-overlaps = Ütközik ezzel: { $title }
 # Which times of a repeating event to delete.
 calendar-delete-which = Melyiket?
 calendar-delete-this = Csak ezt

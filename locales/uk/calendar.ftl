@@ -130,7 +130,6 @@ calendar-asked-to-move = Прохання перенести на { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = У цей час ви вільні
 calendar-busy-then = У цей час ви зайняті
-calendar-overlaps = Накладається на «{ $title }»
 # Which times of a repeating event to delete.
 calendar-delete-which = Які видалити?
 calendar-delete-this = Лише цю

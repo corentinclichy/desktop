@@ -118,7 +118,6 @@ calendar-asked-to-move = Novo horário pedido: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Você está livre nesse horário
 calendar-busy-then = Você já tem um compromisso nesse horário
-calendar-overlaps = Coincide com { $title }
 # Which times of a repeating event to delete.
 calendar-delete-which = Quais?
 calendar-delete-this = Só este

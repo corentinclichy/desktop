@@ -118,7 +118,6 @@ calendar-asked-to-move = U kërkua zhvendosja: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Në atë orë s’keni gjë tjetër
 calendar-busy-then = Në atë orë keni diçka tjetër
-calendar-overlaps = Mbivendoset me “{ $title }”
 # Which times of a repeating event to delete.
 calendar-delete-which = Cilat?
 calendar-delete-this = Vetëm këtë

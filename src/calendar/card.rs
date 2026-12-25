@@ -346,13 +346,15 @@ impl Nimbra {
         )
     }
 
-    /// Yes, Maybe and No, the one said marked. `keys`: they show their key.
+    /// Yes, Maybe and No, the one said marked. `keys`: their keys work, and show unless the
+    /// row is `tight`.
     pub(super) fn answer_buttons(
         &self,
         t: &Theme,
         event: &Event,
         times: Times,
         keys: bool,
+        tight: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let said = event.answer;
@@ -378,9 +380,11 @@ impl Nimbra {
                         let works = keys
                             && (self.on_calendar()
                                 || crate::shortcuts::is_free_in_mail(&key.to_lowercase()));
-                        let hint = (works && !on).then_some(key);
+                        let hint = (works && !on && !tight).then_some(key);
                         button(t, ButtonKind::Secondary, &label, hint)
                             .id(("calendar-answer", i))
+                            .debug_selector(move || format!("calendar-answer-{i}"))
+                            .when(tight, |d| d.px(dp(10.)))
                             .reader_stop(self.key_stop(("calendar-answer", i), cx), 9., t.violet)
                             .role(gpui::Role::RadioButton)
                             .aria_label(label)
@@ -460,11 +464,11 @@ impl Nimbra {
         )
     }
 
-    /// "Overlaps Pricing review", or that the user is busy when the view hides it.
+    /// "Conflict with Pricing review", or that the user is busy when the view hides it.
     pub(super) fn met_said(&self, met: &Event) -> SharedString {
         if self.calendar_shows(met) {
             let title = title_of(met);
-            t!("calendar-overlaps", title = title.as_ref())
+            t!("calendar-conflict", title = title.as_ref())
         } else {
             t!("calendar-busy-then")
         }
@@ -747,7 +751,7 @@ impl Nimbra {
                                 .child(meta(t!("calendar-going"), t.text2))
                                 .children(which.map(|which| meta(which, t.text2))),
                         )
-                        .child(self.answer_buttons(t, event, times, true, cx)),
+                        .child(self.answer_buttons(t, event, times, true, false, cx)),
                 )
             })
             .when(!self.calendar.deleting, |d| {

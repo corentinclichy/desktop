@@ -119,7 +119,6 @@ calendar-asked-to-move = Ζητήθηκε μεταφορά: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Είστε διαθέσιμοι τότε
 calendar-busy-then = Δεν είστε διαθέσιμοι τότε
-calendar-overlaps = Συμπίπτει με «{ $title }»
 # Which times of a repeating event to delete.
 calendar-delete-which = Ποια;
 calendar-delete-this = Μόνο αυτό

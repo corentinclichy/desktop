@@ -10,6 +10,10 @@ use super::solve::{Shown, Solving};
 use super::*;
 use crate::invite;
 
+/// The narrowest reading pane where Yes, Maybe and No fit on one line with their keys, in
+/// the languages with the longest words.
+const ROOM_FOR_KEYS: f32 = 540.;
+
 impl Nimbra {
     /// The copies of an invitation in the calendars, the next time of it first.
     fn calendar_copies_of(&self, invitation: &invite::Event) -> Vec<&Event> {
@@ -176,6 +180,7 @@ impl Nimbra {
             && self
                 .mail_answerable()
                 .is_some_and(|(first, _)| first.id == event.id);
+        let tight = self.reading_pane_w() < ROOM_FOR_KEYS;
         Some(
             rows()
                 .children(waiting.then(|| self.availability(t, event)).flatten())
@@ -186,14 +191,14 @@ impl Nimbra {
                         .items_center()
                         .gap(dp(6.))
                         .when(answerable, |d| {
-                            d.child(self.answer_buttons(t, event, times, has_keys, cx))
+                            d.child(self.answer_buttons(t, event, times, has_keys, tight, cx))
                         })
                         .when(!answerable && elsewhere.is_none(), |d| {
                             d.child(meta(t!("calendar-on-your-calendar"), t.text2))
                         })
                         .children(elsewhere)
                         .children(which.map(|which| meta(which, t.text2)))
-                        .child(show),
+                        .children(show),
                 )
                 .children(
                     self.way_out(t, event, times, cx)
@@ -202,20 +207,31 @@ impl Nimbra {
         )
     }
 
-    fn show_day_button(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Stateful<Div> {
+    /// `None` while the day beside the mail is that one already.
+    pub(super) fn show_day_button(
+        &self,
+        t: &Theme,
+        event: &Event,
+        cx: &mut Context<Self>,
+    ) -> Option<Stateful<Div>> {
         let day = event.start.moment().date_naive();
+        if self.is_day_panel_shown() && self.calendar.panel.day() == day {
+            return None;
+        }
         let key = EventKey::of(event);
         let label = t!("calendar-show-the-day");
-        button(t, ButtonKind::Ghost, &label, None)
-            .id("invitation-show-day")
-            .reader_stop(self.key_stop("invitation-show-day", cx), 9., t.violet)
-            .a11y_button(label)
-            .px(dp(10.))
-            .press_soft()
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.look_at_day(day, cx);
-                this.reveal_event(&key);
-            }))
+        Some(
+            button(t, ButtonKind::Ghost, &label, None)
+                .id("invitation-show-day")
+                .reader_stop(self.key_stop("invitation-show-day", cx), 9., t.violet)
+                .a11y_button(label)
+                .px(dp(10.))
+                .press_soft()
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.look_at_day(day, cx);
+                    this.reveal_event(&key);
+                })),
+        )
     }
 
     /// An invitation the calendar has, and that is not answered from this email: it is on
@@ -248,7 +264,7 @@ impl Nimbra {
                 .items_center()
                 .gap(dp(6.))
                 .child(meta(words, t.text2))
-                .child(self.show_day_button(t, copy, cx)),
+                .children(self.show_day_button(t, copy, cx)),
         )
     }
 

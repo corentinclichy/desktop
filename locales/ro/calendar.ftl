@@ -124,7 +124,6 @@ calendar-asked-to-move = Mutare cerută: { $time }
 # What the time of an event or a request meets. { $title } is an event's title.
 calendar-free-then = Nu aveți nimic la ora aceea
 calendar-busy-then = Aveți deja ceva la ora aceea
-calendar-overlaps = Se suprapune cu { $title }
 # Which times of a repeating event to delete.
 calendar-delete-which = Care dintre ele?
 calendar-delete-this = Doar acesta
