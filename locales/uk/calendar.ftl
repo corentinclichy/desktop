@@ -581,6 +581,14 @@ settings-calendar-space = Простір кожного облікового з�
 settings-calendar-space-detail = Його події видно в цьому просторі. В інших вони показуються лише як «Зайнято».
 settings-calendar-notify = Сповіщати перед зустрічами
 settings-calendar-notify-detail = У час нагадування, заданого в події. Без нагадування сповіщення не буде.
+settings-calendar-zone = Другий часовий пояс
+settings-calendar-zone-detail = Показується поруч із годинами календаря
+# The choice that shows no second time zone
+calendar-zone-none = Немає
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Місто
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Різниця в часі ({ $city }) зміниться: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = клавіша сторінки календаря

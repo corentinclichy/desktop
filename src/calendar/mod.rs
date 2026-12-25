@@ -18,6 +18,7 @@
 //! - `repeat`: how a new event comes back, in its form.
 //! - `search`: finding an event, in what is kept and at the providers.
 //! - `sample`: the sample calendar.
+//! - `zones`: a second time zone, beside the hours.
 //!
 //! With Spaces, the switcher in the sidebar filters the calendar without leaving it. It
 //! opens on every Space at once; one Space shows its own calendars, and the others' events
@@ -55,6 +56,7 @@ mod series;
 mod side;
 mod solve;
 mod sync;
+mod zones;
 
 #[cfg(test)]
 mod manage_tests;
@@ -89,6 +91,7 @@ pub(super) use names::service_logo;
 use prefs::{ALL_SPACES, CalendarPrefs, Span};
 use solve::Solving;
 pub(super) use sync::MailEnd;
+pub(super) use zones::{choices as zone_choices, name_of as zone_name};
 
 /// Everything about the calendar in the main window.
 pub(super) struct CalendarState {
@@ -110,6 +113,8 @@ pub(super) struct CalendarState {
     deleting: bool,
     /// The colours open on the card.
     coloring: Option<colors::Coloring>,
+    /// The list of cities open over the hours.
+    zone_picking: Option<zones::Picking>,
     form: Option<form::Form>,
     solving: Option<Solving>,
     /// Where a click would put the meeting being moved: the half hour under the pointer.
@@ -177,6 +182,7 @@ impl CalendarState {
             card: None,
             deleting: false,
             coloring: None,
+            zone_picking: None,
             form: None,
             solving: None,
             aimed: None,
@@ -234,6 +240,7 @@ impl CalendarState {
         self.card = None;
         self.deleting = false;
         self.coloring = None;
+        self.zone_picking = None;
         self.form = None;
         self.drag = None;
         self.visit = None;

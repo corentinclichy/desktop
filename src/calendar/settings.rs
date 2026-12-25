@@ -103,7 +103,8 @@ impl SettingsWindow {
         ));
         if !accounts.is_empty() {
             let row = self.calendar_notify_row(t, cx);
-            page.push(group(t, None, vec![row]));
+            let zone = self.calendar_zone_row(t, cx);
+            page.push(group(t, None, vec![row, zone]));
         }
         if self.owner.read(cx).settings.spaces_on() && !accounts.is_empty() {
             page.push(self.calendar_spaces_group(t, &accounts, cx));
@@ -205,6 +206,39 @@ impl SettingsWindow {
                     cx.notify();
                 })),
         )
+    }
+
+    fn calendar_zone_row(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let setting = setting!(
+            Calendar,
+            "calendar-second-zone",
+            "settings-calendar-zone",
+            "settings-calendar-zone-detail",
+            keywords = ["timezone", "clock", "hours", "city", "gmt", "utc"],
+            available = |n| !n.calendar_prefs().accounts.is_empty(),
+        );
+        let clocks = super::super::calendar::zone_choices();
+        let now = self.owner.read(cx).calendar_prefs().second_clock();
+        let selected = clocks.iter().position(|clock| *clock == now);
+        let names = clocks
+            .iter()
+            .copied()
+            .map(super::super::calendar::zone_name);
+        let names: Vec<SharedString> = names.collect();
+        let options: Vec<&str> = names.iter().map(|name| name.as_ref()).collect();
+        let control = self.choice_list(
+            t,
+            setting.id,
+            &options,
+            selected.unwrap_or(0),
+            cx,
+            move |this, i, cx| {
+                let clock = clocks[i];
+                this.owner.update(cx, |n, cx| n.set_second_clock(clock, cx));
+                cx.notify();
+            },
+        );
+        row(t, &setting.label(), &setting.detail(), control)
     }
 
     fn calendar_account_row(

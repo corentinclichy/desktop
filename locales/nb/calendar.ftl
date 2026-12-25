@@ -521,6 +521,14 @@ settings-calendar-space = Område for hver konto
 settings-calendar-space-detail = Hendelsene vises der. I de andre områdene vises de bare som «Opptatt».
 settings-calendar-notify = Varsle meg før møter
 settings-calendar-notify-detail = På tidspunktet for hendelsens egen påminnelse. Uten påminnelse kommer det ikke noe varsel.
+settings-calendar-zone = Andre tidssone
+settings-calendar-zone-detail = Vises ved siden av timene i kalenderen
+# The choice that shows no second time zone
+calendar-zone-none = Ingen
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = By
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Forskjellen til { $city } endres { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = en tast på kalendersiden

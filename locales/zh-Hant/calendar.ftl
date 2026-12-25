@@ -494,6 +494,14 @@ settings-calendar-space = 每個帳號所屬的空間
 settings-calendar-space-detail = 其行程會顯示在該空間中。在其他空間中只會顯示為「忙碌」。
 settings-calendar-notify = 會議前通知我
 settings-calendar-notify-detail = 在行程本身的提醒時間通知。沒有提醒則不通知。
+settings-calendar-zone = 第二時區
+settings-calendar-zone-detail = 顯示在行事曆時間旁邊
+# The choice that shows no second time zone
+calendar-zone-none = 無
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = 城市
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = 與 { $city } 的時差將於{ $day }改變。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 行事曆頁面的按鍵

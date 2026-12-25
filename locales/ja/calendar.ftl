@@ -497,6 +497,14 @@ settings-calendar-space = 各アカウントのスペース
 settings-calendar-space-detail = 予定はそのスペースに表示されます。ほかのスペースでは「予定あり」とだけ表示されます。
 settings-calendar-notify = 会議の前に通知
 settings-calendar-notify-detail = 予定に設定された通知の時刻にお知らせします。設定がなければ通知しません。
+settings-calendar-zone = 2 つ目のタイムゾーン
+settings-calendar-zone-detail = カレンダーの時刻の横に表示します
+# The choice that shows no second time zone
+calendar-zone-none = なし
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = 都市
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = { $city } との時差は { $day }に変わります。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = カレンダー画面のキー操作

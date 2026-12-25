@@ -80,6 +80,19 @@ impl Nimbra {
                 self.fill_sample_form(cx);
                 self.choose_calendar(cx);
             }
+            // A second time zone, one half an hour away, and the list of cities.
+            "calendar-zone" | "calendar-zone-half" | "calendar-zones" => {
+                let is_half = screen == "calendar-zone-half";
+                let name = if is_half {
+                    "Asia/Kolkata"
+                } else {
+                    "America/New_York"
+                };
+                self.calendar.prefs.second_zone = Some(name.into());
+                if screen == "calendar-zones" {
+                    self.pick_zone(cx);
+                }
+            }
             "calendar-event" => self.calendar.card = self.sample_key(CRIT),
             "calendar-ask" => {
                 self.calendar.card = self.sample_key(CRIT);

@@ -497,6 +497,14 @@ settings-calendar-space = 각 계정의 스페이스
 settings-calendar-space-detail = 일정은 해당 스페이스에 표시됩니다. 다른 스페이스에서는 ‘바쁨’으로만 표시됩니다.
 settings-calendar-notify = 회의 전에 알림 받기
 settings-calendar-notify-detail = 일정에 설정된 알림 시간에 알립니다. 설정된 알림이 없으면 알리지 않습니다.
+settings-calendar-zone = 두 번째 시간대
+settings-calendar-zone-detail = 캘린더 시간 옆에 표시됩니다
+# The choice that shows no second time zone
+calendar-zone-none = 없음
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = 도시
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = { $day }에 { $city }와의 시차가 바뀝니다.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 캘린더 페이지

@@ -519,6 +519,14 @@ settings-calendar-space = Espacio de cada cuenta
 settings-calendar-space-detail = Sus eventos se muestran ahí. En los demás espacios solo aparecen como «Ocupado».
 settings-calendar-notify = Avisarme antes de las reuniones
 settings-calendar-notify-detail = A la hora del recordatorio del evento. Si no tiene, no se avisa.
+settings-calendar-zone = Segunda zona horaria
+settings-calendar-zone-detail = Se muestra junto a las horas del calendario
+# The choice that shows no second time zone
+calendar-zone-none = Ninguna
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Ciudad
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = La diferencia con { $city } cambia el { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = una tecla de la página del calendario

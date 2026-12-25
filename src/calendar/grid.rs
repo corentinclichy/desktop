@@ -12,6 +12,7 @@ use nimbra_core::calendar::{Answer, When, midnight};
 
 use super::book::Stretch;
 use super::layout::{self, Place, is_weekend, minutes_in, quarter};
+use super::zones::{self, Beside};
 use super::*;
 use crate::a11y::spoken_join;
 use crate::theme::{mixed, over, readable_text_on};
@@ -364,6 +365,27 @@ impl Nimbra {
         };
         let y = |minute: u32| minute as f32 / 60. * look.hour + TOP;
         let shows_now = days.contains(&today);
+        // The panel beside the mail is too narrow for a second time zone.
+        let clock = self.calendar.prefs.second_clock();
+        let beside = clock.filter(|_| look.names);
+        let beside = beside.and_then(|clock| Beside::on(clock, days, today));
+        let beside = beside.as_ref();
+        let other_names = beside.map(|beside| {
+            let name = |hour: u32| {
+                mono(beside.hour_name(hour), t.text2)
+                    .text_size(dp(9.5))
+                    .absolute()
+                    .right(dp(9.))
+                    .top(dp(y(hour * 60) - 7.))
+            };
+            div()
+                .relative()
+                .flex_none()
+                .w(dp(zones::WIDTH))
+                .h_full()
+                .bg(t.surface)
+                .children((0..24).map(name))
+        });
         let names = (0..24u32)
             // The time now is written over the hour it is next to.
             .filter(|hour| !shows_now || (hour * 60).abs_diff(minute_now) > 17)
@@ -461,6 +483,7 @@ impl Nimbra {
             .w_full()
             .h(dp(24. * look.hour + TOP))
             .children(lines)
+            .children(other_names)
             .child(
                 div()
                     .relative()
@@ -478,8 +501,9 @@ impl Nimbra {
             .flex_1()
             .min_h(dp(0.))
             .min_w(dp(0.))
-            .when(look.names, |d| d.child(self.day_names(t, days, cx)))
-            .children(self.long_events(t, &shown, look, cx))
+            .when(look.names, |d| d.child(self.day_names(t, days, beside, cx)))
+            .children(self.zone_change(t, beside))
+            .children(self.long_events(t, &shown, look, beside.is_some(), cx))
             .child(
                 div()
                     .relative()
@@ -504,7 +528,13 @@ impl Nimbra {
     }
 
     /// "Mon 21", over each column: a click shows that day alone.
-    fn day_names(&self, t: &Theme, days: &[NaiveDate], cx: &mut Context<Self>) -> Div {
+    fn day_names(
+        &self,
+        t: &Theme,
+        days: &[NaiveDate],
+        beside: Option<&Beside>,
+        cx: &mut Context<Self>,
+    ) -> Div {
         use chrono::Datelike as _;
         let today = self.calendar.today();
         let first = days.first().copied().unwrap_or(today);
@@ -515,15 +545,7 @@ impl Nimbra {
             .flex_none()
             .items_center()
             .h(dp(44.))
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .justify_end()
-                    .w(dp(GUTTER))
-                    .pr(dp(9.))
-                    .child(mono(zone, t.text3).text_size(dp(9.5))),
-            )
+            .child(self.zone_names(t, beside, zone, cx))
             .children(days.iter().enumerate().map(|(i, &day)| {
                 let is_today = day == today;
                 let number = day.day().to_string();
@@ -580,6 +602,7 @@ impl Nimbra {
         t: &Theme,
         shown: &OnDays,
         look: Look,
+        beside: bool,
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         const ROW: f32 = 26.;
@@ -594,6 +617,7 @@ impl Nimbra {
         if rows.is_none() && !look.names {
             return None;
         }
+        let gutter = GUTTER + if beside { zones::WIDTH } else { 0. };
         let count = days.len() as f32;
         let placed = long.into_iter().zip(bars).enumerate();
         let placed: Vec<AnyElement> = placed
@@ -624,7 +648,7 @@ impl Nimbra {
                 .pb(dp(5.))
                 .border_b_1()
                 .border_color(t.border)
-                .child(div().flex_none().w(dp(GUTTER)))
+                .child(div().flex_none().w(dp(gutter)))
                 .child(
                     div()
                         .relative()

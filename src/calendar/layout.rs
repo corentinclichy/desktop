@@ -190,7 +190,11 @@ pub fn is_weekend(day: NaiveDate) -> bool {
 
 /// "GMT+1": the time zone of a moment here, summer time or not.
 pub fn zone_said(at: DateTime<Local>) -> String {
-    let offset = at.offset().local_minus_utc() / 60;
+    gmt_said(at.offset().local_minus_utc() / 60)
+}
+
+/// "GMT+5:30": a distance to GMT, in minutes.
+pub fn gmt_said(offset: i32) -> String {
     let sign = if offset < 0 { '-' } else { '+' };
     match (offset.abs() / 60, offset.abs() % 60) {
         (hours, 0) => format!("GMT{sign}{hours}"),

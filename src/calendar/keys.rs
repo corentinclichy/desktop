@@ -201,7 +201,7 @@ impl Nimbra {
     /// Esc: what is open over the calendar, then the day panel's, then the page itself.
     /// Whether there was something to close.
     pub(in crate::app) fn dismiss_calendar(&mut self, cx: &mut Context<Self>) -> bool {
-        if self.stop_renaming(false, cx) {
+        if self.stop_renaming(false, cx) || self.stop_picking_zone(cx) {
             return true;
         }
         let calendar = &mut self.calendar;

@@ -539,6 +539,14 @@ settings-calendar-space = Az egyes fiókok tere
 settings-calendar-space-detail = A fiók eseményei ebben a térben látszanak. A többi térben csak „Foglalt” jelzéssel jelennek meg.
 settings-calendar-notify = Értesítés a megbeszélések előtt
 settings-calendar-notify-detail = Az esemény saját emlékeztetőjekor. Emlékeztető nélkül nincs értesítés.
+settings-calendar-zone = Második időzóna
+settings-calendar-zone-detail = A naptár órái mellett jelenik meg
+# The choice that shows no second time zone
+calendar-zone-none = Nincs
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Város
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Az időeltolódás ({ $city }) megváltozik: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = a naptároldal billentyűje

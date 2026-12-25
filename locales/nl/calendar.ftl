@@ -516,6 +516,14 @@ settings-calendar-space = Ruimte van elk account
 settings-calendar-space-detail = De afspraken ervan zie je daar. In de andere ruimtes zie je ze alleen als “Bezet”.
 settings-calendar-notify = Melding vóór vergaderingen
 settings-calendar-notify-detail = Op het moment van de herinnering van de afspraak. Zonder herinnering komt er geen melding.
+settings-calendar-zone = Tweede tijdzone
+settings-calendar-zone-detail = Naast de uren van de agenda
+# The choice that shows no second time zone
+calendar-zone-none = Geen
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Stad
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Het verschil met { $city } verandert op { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = een toets van de agendapagina

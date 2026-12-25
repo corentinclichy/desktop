@@ -527,6 +527,14 @@ settings-calendar-space = Χώρος κάθε λογαριασμού
 settings-calendar-space-detail = Τα συμβάντα του εμφανίζονται εκεί. Στους άλλους χώρους εμφανίζονται μόνο ως «Δεσμευμένο».
 settings-calendar-notify = Ειδοποίηση για τις συναντήσεις
 settings-calendar-notify-detail = Την ώρα της υπενθύμισης του συμβάντος. Χωρίς υπενθύμιση δεν υπάρχει ειδοποίηση.
+settings-calendar-zone = Δεύτερη ζώνη ώρας
+settings-calendar-zone-detail = Εμφανίζεται δίπλα στις ώρες του ημερολογίου
+# The choice that shows no second time zone
+calendar-zone-none = Καμία
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Πόλη
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Η διαφορά ώρας ({ $city }) αλλάζει: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = πλήκτρο της σελίδας του ημερολογίου

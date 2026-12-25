@@ -511,6 +511,14 @@ settings-calendar-space = Hapësira e çdo llogarie
 settings-calendar-space-detail = Ngjarjet e saj shfaqen atje. Në hapësirat e tjera shfaqen vetëm si “I zënë”.
 settings-calendar-notify = Më njofto para takimeve
 settings-calendar-notify-detail = Në kohën e kujtesës së ngjarjes. Pa kujtesë nuk ka njoftim.
+settings-calendar-zone = Zona e dytë orare
+settings-calendar-zone-detail = Shfaqet pranë orëve të kalendarit
+# The choice that shows no second time zone
+calendar-zone-none = Asnjë
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Qyteti
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Ndryshimi me { $city } ndryshon: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = një tast i faqes së kalendarit

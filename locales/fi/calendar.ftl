@@ -518,6 +518,14 @@ settings-calendar-space = Kunkin tilin tila
 settings-calendar-space-detail = Tilin tapahtumat näkyvät siinä. Muissa tiloissa niistä näkyy vain ”Varattu”.
 settings-calendar-notify = Ilmoita ennen kokouksia
 settings-calendar-notify-detail = Tapahtuman oman muistutuksen aikaan. Ilman muistutusta ei ilmoiteta.
+settings-calendar-zone = Toinen aikavyöhyke
+settings-calendar-zone-detail = Näytetään kalenterin kellonaikojen vieressä
+# The choice that shows no second time zone
+calendar-zone-none = Ei mitään
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Kaupunki
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Aikaero ({ $city }) muuttuu: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = kalenterisivun näppäin

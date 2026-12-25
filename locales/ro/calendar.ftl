@@ -544,6 +544,14 @@ settings-calendar-space = Spațiul fiecărui cont
 settings-calendar-space-detail = Evenimentele lui apar acolo. În celelalte spații apar doar ca „Ocupat”.
 settings-calendar-notify = Anunță-mă înainte de întâlniri
 settings-calendar-notify-detail = La ora mementoului evenimentului. Fără memento, nu se trimite nicio notificare.
+settings-calendar-zone = Al doilea fus orar
+settings-calendar-zone-detail = Afișat lângă orele calendarului
+# The choice that shows no second time zone
+calendar-zone-none = Niciunul
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Oraș
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Diferența față de { $city } se schimbă: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = rezervat pentru pagina calendarului

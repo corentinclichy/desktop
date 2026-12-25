@@ -494,6 +494,14 @@ settings-calendar-space = 每个账户所属的空间
 settings-calendar-space-detail = 其日程会显示在该空间中。在其他空间中只显示为“忙碌”。
 settings-calendar-notify = 会议前通知我
 settings-calendar-notify-detail = 在日程自带的提醒时间通知。没有提醒则不通知。
+settings-calendar-zone = 第二时区
+settings-calendar-zone-detail = 显示在日历时间旁边
+# The choice that shows no second time zone
+calendar-zone-none = 无
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = 城市
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = 与 { $city } 的时差将在{ $day }发生变化。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 日历页面操作

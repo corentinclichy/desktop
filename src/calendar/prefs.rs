@@ -45,6 +45,8 @@ pub struct CalendarPrefs {
     pub span: Span,
     /// A notification before each meeting (`reminders`).
     pub notifies: bool,
+    /// The time zone shown beside the hours, by its name (`zones`).
+    pub second_zone: Option<String>,
 }
 
 impl Default for CalendarPrefs {
@@ -59,6 +61,7 @@ impl Default for CalendarPrefs {
             folded: BTreeSet::new(),
             span: Span::default(),
             notifies: true,
+            second_zone: None,
         }
     }
 }
@@ -161,6 +164,7 @@ impl CalendarPrefs {
         let mut restored = CalendarPrefs {
             span: self.span,
             notifies: self.notifies,
+            second_zone: self.second_zone.or_else(|| here.second_zone.clone()),
             ..here.clone()
         };
         let mut ids = BTreeMap::new();
@@ -321,6 +325,19 @@ mod tests {
         assert!(prefs.spaces.is_empty());
         assert!(!prefs.shown.contains_key(ALL_SPACES));
         assert!(!prefs.shows("work", &calendar("ab", "team", true)));
+    }
+
+    #[test]
+    fn a_backup_brings_its_second_time_zone_and_keeps_the_one_here_without_one() {
+        let zone = |name: &str| CalendarPrefs {
+            second_zone: Some(name.into()),
+            ..CalendarPrefs::default()
+        };
+        let here = zone("Asia/Kolkata");
+        let of = |backup: CalendarPrefs| backup.restored_over(&here).second_zone;
+        assert_eq!(of(zone("Asia/Tokyo")).as_deref(), Some("Asia/Tokyo"));
+        let none = of(CalendarPrefs::default());
+        assert_eq!(none.as_deref(), Some("Asia/Kolkata"));
     }
 
     #[test]

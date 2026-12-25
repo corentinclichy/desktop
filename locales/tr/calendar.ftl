@@ -506,6 +506,14 @@ settings-calendar-space = Her hesabın alanı
 settings-calendar-space-detail = Etkinlikleri orada görünür. Diğer alanlarda yalnızca “Meşgul” olarak görünür.
 settings-calendar-notify = Toplantılardan önce bildir
 settings-calendar-notify-detail = Etkinliğin kendi anımsatma saatinde. Anımsatma yoksa bildirim gelmez.
+settings-calendar-zone = İkinci saat dilimi
+settings-calendar-zone-detail = Takvim saatlerinin yanında gösterilir
+# The choice that shows no second time zone
+calendar-zone-none = Yok
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Şehir
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = { $city } ile saat farkı şu gün değişiyor: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = takvim sayfası

@@ -579,6 +579,14 @@ settings-calendar-space = Prostor každého účtu
 settings-calendar-space-detail = Jeho události se zobrazují v tomto prostoru. V ostatních jsou vidět jen jako „Obsazeno“.
 settings-calendar-notify = Upozorňovat na schůzky
 settings-calendar-notify-detail = V čase připomenutí události. Bez připomenutí žádné oznámení nepřijde.
+settings-calendar-zone = Druhé časové pásmo
+settings-calendar-zone-detail = Zobrazuje se vedle hodin v kalendáři
+# The choice that shows no second time zone
+calendar-zone-none = Žádné
+# Placeholder of the field that finds a city in the list of time zones
+calendar-zone-city = Město
+# Under the days of a week during which summer time starts or ends in one of the two time zones. $city is a city and $day a full date such as Sunday 1 November
+calendar-zone-changes = Časový rozdíl ({ $city }) se změní: { $day }.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = klávesa stránky kalendáře
