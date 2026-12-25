@@ -123,6 +123,23 @@ calendar-delete-which = 要删除哪些？
 calendar-delete-this = 仅这一次
 calendar-delete-all = 全部
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = 要更改哪些？
+calendar-times-following = 这一次及以后
+calendar-times-checking = 正在检查重复日程…
+calendar-guests-get-change = 受邀者会收到一封有关此更改的邮件。
+calendar-guests-get-split = 受邀者会得知这组重复日程已结束，并收到新一组的邀请。
+calendar-times-lost = 单独更改或取消过的 { $n } 次会恢复为与其他各次相同。
+calendar-times-lost-some = 单独更改或取消过的各次会恢复为与其他各次相同。
+calendar-change-rule = 无法确定此日程之后会如何重复。没有进行任何更改。
+calendar-change-moved = 这一次是单独移动过的。要移动整组，请从另一次开始。
+calendar-change-guests = 这一次的受邀者与其他各次不同。没有进行任何更改。
+calendar-change-extras = 新的一组会丢失这一组的文件或视频通话。没有进行任何更改。
+calendar-change-loses = 在此期间，此日程的其他几次被单独更改过。没有进行任何更改：再次保存即可查看有几次。
+calendar-change-twice = 更改可能只完成了一半：从那天起，此日程可能会出现两次。请查看日历，并删除多余的那个。
+calendar-change-taken-back = 无法拆分这组重复日程，它保持原样。受邀者可能先收到了邀请，随后又收到了取消通知。
+
 ## An invitation in an email
 
 calendar-on-your-calendar = 已在你的日历中

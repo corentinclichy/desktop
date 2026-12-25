@@ -141,6 +141,29 @@ calendar-delete-which = Które usunąć?
 calendar-delete-this = Tylko to
 calendar-delete-all = Wszystkie
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Które zmienić?
+calendar-times-following = To i następne
+calendar-times-checking = Sprawdzanie serii…
+calendar-guests-get-change = Uczestnicy dostaną e-mail o zmianie.
+calendar-guests-get-split = Uczestnicy dowiedzą się, że ta seria się kończy, i dostaną zaproszenie na nową.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } termin zmieniony lub odwołany osobno będzie znów taki jak pozostałe.
+        [few] { $n } terminy zmienione lub odwołane osobno będą znów takie jak pozostałe.
+        [many] { $n } terminów zmienionych lub odwołanych osobno będzie znów takich jak pozostałe.
+       *[other] { $n } terminu zmienionego lub odwołanego osobno będzie znów takie jak pozostałe.
+    }
+calendar-times-lost-some = Terminy zmienione lub odwołane osobno będą znów takie jak pozostałe.
+calendar-change-rule = Nie ma pewności, jak to wydarzenie by się wtedy powtarzało. Nic nie zmieniono.
+calendar-change-moved = Ten termin przeniesiono osobno. Aby przenieść całą serię, zacznij od innego.
+calendar-change-guests = Ten termin nie ma tych samych uczestników co pozostałe. Nic nie zmieniono.
+calendar-change-extras = Nowa seria straciłaby pliki lub rozmowę wideo tej obecnej. Nic nie zmieniono.
+calendar-change-loses = W międzyczasie inne terminy tego wydarzenia zmieniono osobno. Nic nie zmieniono: zapisz ponownie, aby zobaczyć ile.
+calendar-change-twice = Zmiana mogła wykonać się tylko w połowie: od tego dnia wydarzenie może być w kalendarzu dwa razy. Zajrzyj do kalendarza i usuń to zbędne.
+calendar-change-taken-back = Nie udało się podzielić serii i jest taka jak przedtem. Uczestnicy mogli dostać zaproszenie, a potem jego odwołanie.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = W twoim kalendarzu

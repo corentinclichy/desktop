@@ -4,7 +4,9 @@
 use std::rc::Rc;
 
 use gpui::ScrollHandle;
-use nimbra_core::calendar::{Account, Answer, Draft, Guest, Reminds, Service, When, planning};
+use nimbra_core::calendar::{
+    Account, Answer, Draft, Guest, Reminds, Service, Times, When, planning,
+};
 
 use super::book::Stretch;
 use super::changes::Change;
@@ -105,6 +107,8 @@ pub struct Form {
     scroll: ScrollHandle,
     /// What was typed for a guest is nobody known, and no address.
     unknown: bool,
+    /// Which times of a repeating event it is for, being asked.
+    pub which: Option<series::Which>,
     _events: Vec<gpui::Subscription>,
 }
 
@@ -125,6 +129,12 @@ impl Form {
         self.title
             .update(cx, |field, cx| field.set(title, usize::MAX, cx));
         self.guests = guests.to_vec();
+    }
+
+    /// Moves the sample's event (`screens`).
+    pub fn put_off(&mut self, minutes: i64) {
+        self.start += chrono::Duration::minutes(minutes);
+        self.end += chrono::Duration::minutes(minutes);
     }
 
     #[cfg(test)]
@@ -186,7 +196,7 @@ impl Form {
         self.reminder.of(self.all_day, event, self.reminds)
     }
 
-    fn draft(&self, cx: &App) -> Draft {
+    pub fn draft(&self, cx: &App) -> Draft {
         if let Some(event) = self.event.as_ref().filter(|_| self.only_reminder) {
             return Draft {
                 reminder: self.reminder(),
@@ -215,6 +225,7 @@ impl Form {
             repeat: self.repeat.repeat(),
             reminder: self.reminder(),
             video: self.video,
+            agreed: 0,
         }
     }
 
@@ -549,11 +560,12 @@ impl Nimbra {
             month: layout::first_of_month(start.date_naive()),
             scroll: ScrollHandle::new(),
             unknown: false,
+            which: None,
             _events: events,
         }
     }
 
-    fn focus_form_title(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn focus_form_title(&mut self, cx: &mut Context<Self>) {
         use gpui::Focusable as _;
         if let Some(form) = &self.calendar.form {
             self.pending_focus = Some(match form.only_reminder {
@@ -887,7 +899,7 @@ impl Nimbra {
         }
     }
 
-    /// ⌘↩ and the button.
+    /// ⌘↩ and the button. Of an event that repeats, which of its times is asked first.
     pub(super) fn save_form(&mut self, cx: &mut Context<Self>) {
         if let Some(form) = &mut self.calendar.form {
             form.unknown = form.has_half_a_guest(cx);
@@ -906,6 +918,31 @@ impl Nimbra {
         let Some(calendar) = calendar else {
             return self.put_away_form(cx);
         };
+        if !self.ask_times(cx) {
+            self.save_form_in(calendar, Times::This, 0, cx);
+        }
+    }
+
+    /// The answer to which times it is for: those, whatever of the series' own `agreed`
+    /// times that loses.
+    pub(super) fn save_form_for(&mut self, times: Times, agreed: usize, cx: &mut Context<Self>) {
+        let calendar = self.calendar.form.as_ref().and_then(|form| {
+            let mut calendars = self.calendar.book.calendars.iter();
+            calendars.find(|calendar| form.is_on(calendar)).cloned()
+        });
+        match calendar {
+            Some(calendar) => self.save_form_in(calendar, times, agreed, cx),
+            None => self.put_away_form(cx),
+        }
+    }
+
+    fn save_form_in(
+        &mut self,
+        calendar: Calendar,
+        times: Times,
+        agreed: usize,
+        cx: &mut Context<Self>,
+    ) {
         let Some(form) = self.calendar.form.take() else {
             return;
         };
@@ -926,7 +963,8 @@ impl Nimbra {
                 t!("calendar-saved", title = title.as_ref()),
                 Change::Update {
                     event: Box::new(event),
-                    draft,
+                    draft: Draft { agreed, ..draft },
+                    times,
                 },
             ),
             None => {
@@ -957,8 +995,11 @@ impl Nimbra {
         self.change_calendar(done, cx);
     }
 
-    /// Esc: the open list closes, then the form.
+    /// Esc: which times it is for is no longer asked, the open list closes, then the form.
     pub(super) fn close_form(&mut self, cx: &mut Context<Self>) {
+        if self.take_back_times(cx) {
+            return;
+        }
         let Some(form) = &mut self.calendar.form else {
             return;
         };
@@ -1292,6 +1333,7 @@ impl Nimbra {
             many => t!("calendar-get-cancellations", n = many.len()),
         };
         let is_new = form.event.is_none();
+        let which = self.times_to_save(t, (!gone.is_empty()).then(|| said.clone()), cx);
         // Beside "Cancel" with a long name, the key is the first thing to have no room.
         let is_narrow = form.place == Where::Panel && self.day_panel_room() < panel::WIDTH;
         let key = (!is_narrow).then_some("⌘↵");
@@ -1480,10 +1522,14 @@ impl Nimbra {
                             .then(|| self.form_availability(t, &draft, form.event.as_ref()))
                             .flatten(),
                     )
-                    .when(!said.is_empty(), |d| {
-                        d.child(meta(said, t.text2).pl(dp(25.)))
-                    })
-                    .child(buttons),
+                    .map(|d| match which {
+                        Some(which) => d.child(which.pt(dp(8.))),
+                        None => d
+                            .when(!said.is_empty(), |d| {
+                                d.child(meta(said, t.text2).pl(dp(25.)))
+                            })
+                            .child(buttons),
+                    }),
             )
     }
 

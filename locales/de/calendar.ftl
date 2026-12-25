@@ -129,6 +129,27 @@ calendar-delete-which = Welche?
 calendar-delete-this = Nur diesen
 calendar-delete-all = Alle
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Welche ändern?
+calendar-times-following = Diesen und die folgenden
+calendar-times-checking = Serie wird geprüft…
+calendar-guests-get-change = Die Gäste bekommen eine E-Mail zur Änderung.
+calendar-guests-get-split = Die Gäste erfahren, dass diese Serie endet, und werden zu einer neuen eingeladen.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } einzeln geänderter oder abgesagter Termin wird wieder wie die anderen.
+       *[other] { $n } einzeln geänderte oder abgesagte Termine werden wieder wie die anderen.
+    }
+calendar-times-lost-some = Einzeln geänderte oder abgesagte Termine werden wieder wie die anderen.
+calendar-change-rule = Es ist nicht sicher, wie sich dieser Termin dann wiederholen würde. Es wurde nichts geändert.
+calendar-change-moved = Dieser Termin wurde einzeln verschoben. Um die ganze Serie zu verschieben, geh von einem anderen aus.
+calendar-change-guests = Dieser Termin hat nicht dieselben Gäste wie die anderen. Es wurde nichts geändert.
+calendar-change-extras = Eine neue Serie würde die Dateien oder den Videoanruf dieser Serie verlieren. Es wurde nichts geändert.
+calendar-change-loses = Andere Termine dieser Serie wurden inzwischen einzeln geändert. Es wurde nichts geändert: Speichere noch einmal, um zu sehen, wie viele.
+calendar-change-twice = Die Änderung ist vielleicht nur halb erledigt: Der Termin kann ab diesem Tag doppelt da sein. Sieh in den Kalender und lösche den überzähligen.
+calendar-change-taken-back = Die Serie konnte nicht geteilt werden und ist wie zuvor. Die Gäste haben vielleicht eine Einladung und dann eine Absage bekommen.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = In deinem Kalender

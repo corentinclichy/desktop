@@ -129,6 +129,23 @@ calendar-delete-which = Hangileri silinsin?
 calendar-delete-this = Yalnızca bu
 calendar-delete-all = Tümü
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Hangileri değiştirilsin?
+calendar-times-following = Bu ve sonrakiler
+calendar-times-checking = Dizi kontrol ediliyor…
+calendar-guests-get-change = Davetliler değişikliği bildiren bir e-posta alır.
+calendar-guests-get-split = Davetlilere bu dizinin bittiği bildirilir ve yeni bir diziye davet edilirler.
+calendar-times-lost = Ayrıca değiştirilen veya iptal edilen { $n } tekrar yeniden diğerleri gibi olur.
+calendar-times-lost-some = Ayrıca değiştirilen veya iptal edilen tekrarlar yeniden diğerleri gibi olur.
+calendar-change-rule = Bu etkinliğin o zaman nasıl yineleneceği kesin değil. Hiçbir şey değiştirilmedi.
+calendar-change-moved = Bu tekrar ayrıca taşınmış. Tüm diziyi taşımak için başka bir tekrardan başlayın.
+calendar-change-guests = Bu tekrarın davetlileri diğerleriyle aynı değil. Hiçbir şey değiştirilmedi.
+calendar-change-extras = Yeni bir dizi, bunun dosyalarını veya görüntülü görüşmesini kaybeder. Hiçbir şey değiştirilmedi.
+calendar-change-loses = Bu arada bu etkinliğin başka tekrarları ayrıca değiştirildi. Hiçbir şey değiştirilmedi: kaç tane olduğunu görmek için yeniden kaydedin.
+calendar-change-twice = Değişikliğin yalnızca yarısı yapılmış olabilir: etkinlik o günden sonra iki kez görünebilir. Takvime bakın ve fazla olanı silin.
+calendar-change-taken-back = Dizi bölünemedi ve eskisi gibi kaldı. Davetliler bir davet, ardından iptalini almış olabilir.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Takviminizde

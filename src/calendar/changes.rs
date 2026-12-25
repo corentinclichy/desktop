@@ -9,6 +9,8 @@ use nimbra_core::calendar::{
     kept::{Agenda, Month},
 };
 
+use super::series;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Change {
     Create {
@@ -19,6 +21,7 @@ pub enum Change {
     Update {
         event: Box<Event>,
         draft: Draft,
+        times: Times,
     },
     Delete {
         event: Box<Event>,
@@ -68,19 +71,24 @@ impl Change {
     }
 
     /// The event it is about, and which of its times. `None` for a new one.
-    fn about(&self) -> Option<(&Event, Times)> {
+    pub fn about(&self) -> Option<(&Event, Times)> {
         match self {
             Change::Create { .. } => None,
-            Change::Update { event, .. } => Some((event, Times::This)),
-            Change::Delete { event, times } | Change::Answer { event, times, .. } => {
-                Some((event, *times))
-            }
+            Change::Update { event, times, .. }
+            | Change::Delete { event, times }
+            | Change::Answer { event, times, .. } => Some((event, *times)),
         }
     }
 
     fn is_about(&self, other: &Event) -> bool {
         self.about()
             .is_some_and(|(event, times)| is_one_of(other, event, times))
+    }
+
+    /// Whether it changes the series `event` is one of, and that time with it.
+    pub fn changes_series_of(&self, event: &Event) -> bool {
+        matches!(self, Change::Update { times, .. } if *times != Times::This)
+            && self.is_about(event)
     }
 
     /// The event it makes, by the id that has here until its provider gives it one.
@@ -119,7 +127,11 @@ impl Change {
                 calendar,
                 draft,
             } => Some(made(account, calendar, draft)),
-            Change::Update { event, draft } => Some(rewritten(event, draft)),
+            Change::Update {
+                event,
+                draft,
+                times,
+            } => Some(series::given(event, draft, *times)),
             Change::Delete { .. } | Change::Answer { .. } => None,
         };
         self.settle(made, agendas);
@@ -130,6 +142,7 @@ impl Change {
         let Some(agenda) = agendas.get_mut(self.account()) else {
             return;
         };
+        let others = series::others(self, agenda);
         match self {
             Change::Create { .. } => {}
             Change::Update { .. } | Change::Delete { .. } => {
@@ -145,7 +158,7 @@ impl Change {
                 }
             }
         }
-        if let Some(event) = made {
+        for event in others.into_iter().chain(made) {
             let start = event.start.moment().to_utc().date_naive();
             let month = agenda.months.entry(Month::of(start)).or_default();
             month.push(event);
@@ -158,7 +171,11 @@ impl Change {
             Change::Create {
                 calendar, draft, ..
             } => provider.create(calendar, draft).map(Some),
-            Change::Update { event, draft } => provider.update(event, draft).map(Some),
+            Change::Update {
+                event,
+                draft,
+                times,
+            } => provider.update(event, draft, *times).map(Some),
             Change::Delete { event, times } => provider.delete(event, *times).map(|_| None),
             Change::Answer {
                 event,
@@ -193,12 +210,20 @@ pub fn written_over(draft: &Draft, before: &Event, now: &Event) -> Draft {
     }
 }
 
-/// `other` is `event`, or with every time meant, another time of it.
-fn is_one_of(other: &Event, event: &Event, times: Times) -> bool {
+/// `other` is `event`, or another time of it that is meant with it.
+pub fn is_one_of(other: &Event, event: &Event, times: Times) -> bool {
+    let is_meant = match times {
+        Times::This => false,
+        Times::Following => {
+            let at = |event: &Event| event.original.unwrap_or(event.start).moment();
+            at(other) >= at(event)
+        }
+        Times::All => true,
+    };
     other.calendar == event.calendar
         && other.account == event.account
         && (other.id == event.id
-            || (times == Times::All && event.series.is_some() && other.series == event.series))
+            || (is_meant && event.series.is_some() && other.series == event.series))
 }
 
 /// What is left to tell of `changes`, made one after the other: of several to one event, only
@@ -233,9 +258,14 @@ pub fn merged(changes: impl IntoIterator<Item = Change>) -> Vec<Change> {
             continue;
         }
         let same_kind = |before: &Change| match (&change, before) {
-            (Change::Update { event, .. }, Change::Update { event: first, .. }) => {
-                is_one_of(first, event, Times::This)
-            }
+            (
+                Change::Update { event, times, .. },
+                Change::Update {
+                    event: first,
+                    times: of_first,
+                    ..
+                },
+            ) => times == of_first && is_one_of(first, event, Times::This),
             (
                 Change::Answer { event, times, .. },
                 Change::Answer {
@@ -271,7 +301,12 @@ impl Change {
         let (Some((event, times)), Some((other, of_other))) = (self.about(), before.about()) else {
             return false;
         };
-        let covers = is_one_of(other, event, times) && (times == Times::All || of_other == times);
+        let covers = is_one_of(other, event, times)
+            && match times {
+                Times::All => true,
+                Times::Following => of_other != Times::All,
+                Times::This => of_other == Times::This,
+            };
         match self {
             Change::Delete { .. } => covers,
             Change::Answer { .. } => covers && matches!(before, Change::Answer { .. }),
@@ -282,7 +317,7 @@ impl Change {
     /// The event is as it was before.
     fn is_nothing(&self) -> bool {
         match self {
-            Change::Update { event, draft } => *draft == Draft::of(event),
+            Change::Update { event, draft, .. } => *draft == Draft::of(event),
             Change::Answer { event, answer, .. } => event.answer == Some(*answer),
             Change::Create { .. } | Change::Delete { .. } => false,
         }
@@ -316,7 +351,7 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
     rewritten(&blank, draft)
 }
 
-fn rewritten(event: &Event, draft: &Draft) -> Event {
+pub fn rewritten(event: &Event, draft: &Draft) -> Event {
     Event {
         title: draft.title.clone(),
         start: draft.start,
@@ -370,6 +405,7 @@ mod tests {
                 ..Draft::of(&events[1])
             },
             event: Box::new(events[1].clone()),
+            times: Times::This,
         };
         let told = merged([moved(11), yes.clone(), moved(12)]);
         assert_eq!(told, [moved(12), yes]);
@@ -391,6 +427,7 @@ mod tests {
         Change::Update {
             event: Box::new(event.clone()),
             draft,
+            times: Times::This,
         }
     }
 
@@ -548,7 +585,7 @@ mod tests {
             draft.end = When::At(at(22, 11, 0).to_utc())
         });
         let both = merged([renamed.clone(), moved]);
-        let [Change::Update { event, draft }] = &both[..] else {
+        let [Change::Update { event, draft, .. }] = &both[..] else {
             panic!("{both:?}")
         };
         assert_eq!(

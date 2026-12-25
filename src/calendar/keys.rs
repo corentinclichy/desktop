@@ -64,11 +64,14 @@ actions!(
 /// which shows it in its hints.
 pub fn page_bindings() -> Vec<KeyBinding> {
     let (page, side, form) = (Some(PAGE), Some(SIDE), Some(FORM));
-    let times = Some(TIMES);
+    let (times, which) = (Some(TIMES), Some(super::series::CONTEXT));
     vec![
         KeyBinding::new("1", PickFirst, times),
         KeyBinding::new("2", PickSecond, times),
         KeyBinding::new("3", PickThird, times),
+        KeyBinding::new("1", PickFirst, which),
+        KeyBinding::new("2", PickSecond, which),
+        KeyBinding::new("3", PickThird, which),
         KeyBinding::new("1", ShowMail, page),
         KeyBinding::new("2", PickSecond, page),
         KeyBinding::new("3", PickThird, page),
@@ -167,11 +170,6 @@ impl Nimbra {
         self.calendar.deleting && self.open_event().is_some()
     }
 
-    /// It asks which times of it.
-    fn is_choosing_times(&self) -> bool {
-        self.is_asking_to_delete() && self.open_event().is_some_and(|e| e.series.is_some())
-    }
-
     fn answer_key(&mut self, answer: Answer, cx: &mut Context<Self>) -> bool {
         if (self.is_plan_on_screen() && self.calendar.card.is_none()) || self.window_covered() {
             return false;
@@ -250,7 +248,7 @@ impl Nimbra {
         }))
         .on_action(cx.listener(|this, _: &ShowMail, _, cx| {
             if this.is_choosing_times() {
-                this.delete_open_event(Some(Times::This), cx)
+                this.take_times_at(0, cx)
             } else if this.is_solving_on_page() {
                 this.pick_time(0, cx)
             } else {
@@ -260,12 +258,18 @@ impl Nimbra {
         .on_action(cx.listener(|this, _: &PickFirst, _, cx| this.pick_time(0, cx)))
         .on_action(cx.listener(|this, _: &PickSecond, _, cx| {
             if this.is_choosing_times() {
-                this.delete_open_event(Some(Times::All), cx)
+                this.take_times_at(1, cx)
             } else {
                 this.pick_time(1, cx)
             }
         }))
-        .on_action(cx.listener(|this, _: &PickThird, _, cx| this.pick_time(2, cx)))
+        .on_action(cx.listener(|this, _: &PickThird, _, cx| {
+            if this.is_choosing_times() {
+                this.take_times_at(2, cx)
+            } else {
+                this.pick_time(2, cx)
+            }
+        }))
         .on_action(cx.listener(|this, _: &CalendarBefore, _, cx| this.step_calendar(-1, cx)))
         .on_action(cx.listener(|this, _: &CalendarAfter, _, cx| this.step_calendar(1, cx)))
         .on_action(cx.listener(|this, _: &CalendarToday, _, cx| this.go_today(cx)))

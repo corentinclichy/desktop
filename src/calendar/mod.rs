@@ -41,6 +41,7 @@ mod repeat;
 mod sample;
 mod screens;
 mod search;
+mod series;
 mod side;
 mod solve;
 mod sync;

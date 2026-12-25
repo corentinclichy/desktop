@@ -141,6 +141,29 @@ calendar-delete-which = Які видалити?
 calendar-delete-this = Лише цю
 calendar-delete-all = Усі
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Які змінити?
+calendar-times-following = Цю та наступні
+calendar-times-checking = Перевірка серії…
+calendar-guests-get-change = Учасники отримають лист про зміну.
+calendar-guests-get-split = Учасники дізнаються, що ця серія закінчується, і отримають запрошення на нову.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } зустріч, змінена або скасована окремо, знову стане як інші.
+        [few] { $n } зустрічі, змінені або скасовані окремо, знову стануть як інші.
+        [many] { $n } зустрічей, змінених або скасованих окремо, знову стануть як інші.
+       *[other] { $n } зустрічі, зміненої або скасованої окремо, знову стануть як інші.
+    }
+calendar-times-lost-some = Зустрічі, змінені або скасовані окремо, знову стануть як інші.
+calendar-change-rule = Не можна точно сказати, як ця подія тоді повторювалася б. Нічого не змінено.
+calendar-change-moved = Цю зустріч перенесено окремо. Щоб перенести всю серію, почніть з іншої.
+calendar-change-guests = У цієї зустрічі не ті самі учасники, що в інших. Нічого не змінено.
+calendar-change-extras = Нова серія втратила б файли або відеодзвінок цієї. Нічого не змінено.
+calendar-change-loses = Тим часом інші зустрічі цієї серії змінено окремо. Нічого не змінено: збережіть ще раз, щоб побачити скільки.
+calendar-change-twice = Можливо, зміну виконано лише наполовину: від того дня подія може бути в календарі двічі. Перегляньте календар і видаліть зайву.
+calendar-change-taken-back = Серію не вдалося розділити, вона залишилася такою, як була. Учасники могли отримати запрошення, а потім його скасування.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = У вашому календарі

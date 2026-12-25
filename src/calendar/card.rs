@@ -228,9 +228,14 @@ impl Nimbra {
     }
 
     /// A new event on its way to its provider: until it has an id there, nothing can be done
-    /// to it. Before it leaves, what is done to it goes with it.
+    /// to it. Before it leaves, what is done to it goes with it. Nor to a time of a series
+    /// being changed, which can have another id and another place in it once that is done.
     pub(super) fn is_calendar_event_leaving(&self, event: &Event) -> bool {
-        changes::is_not_made_yet(event) && !self.calendar.sync.outbox.holds_new(&event.id)
+        let outbox = &self.calendar.sync.outbox;
+        (changes::is_not_made_yet(event) && !outbox.holds_new(&event.id))
+            || outbox
+                .changes()
+                .any(|change| change.changes_series_of(event))
     }
 
     /// Whether its times can be changed here.
@@ -794,8 +799,11 @@ impl Nimbra {
     }
 
     /// What deleting an event does, before it is: its guests are told, and of one that
-    /// repeats, which times go. The other times can have more guests than this one.
+    /// repeats, which times go.
     fn before_deleting(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Div {
+        if self.is_choosing_times() {
+            return foot(t).child(self.times_to_delete(t, event, cx).flex_1());
+        }
         let guests = match event.guests.as_slice() {
             [] => None,
             [one] => Some(t!(
@@ -804,60 +812,35 @@ impl Nimbra {
             )),
             many => Some(t!("calendar-get-cancellations", n = many.len())),
         };
-        let choice = |id: &'static str, key: &'static str, label: SharedString, times: Times| {
-            let hint = self.calendar.open.then_some(key);
-            let guests = guests.clone().map(|guests| match times {
-                Times::This => guests,
-                Times::All => t!("calendar-all-get-cancellation"),
-            });
-            let said = match guests {
-                Some(guests) => format!("{label}. {guests}").into(),
-                None => label.clone(),
-            };
-            button(t, ButtonKind::Secondary, &label, hint)
-                .id(id)
-                .a11y_button(said)
-                .press_soft()
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    cx.stop_propagation();
-                    this.delete_open_event(Some(times), cx)
-                }))
+        let label = t!("calendar-delete");
+        let said = match &guests {
+            Some(guests) => format!("{label}. {guests}").into(),
+            None => label.clone(),
         };
-        let repeats = event.series.is_some();
         foot(t)
             .child(
                 div()
                     .flex_1()
                     .min_w(dp(if guests.is_some() { 160. } else { 64. }))
-                    .when(repeats, |d| {
-                        d.child(meta(t!("calendar-delete-which"), t.text2))
-                    })
-                    .children(guests.clone().map(|guests| {
-                        let words = match repeats {
-                            true => t!("calendar-all-get-cancellation"),
-                            false => guests,
-                        };
-                        meta(words, t.text2)
-                    })),
+                    .children(guests.map(|guests| meta(guests, t.text2))),
             )
-            .child(div().flex().flex_none().ml_auto().gap(dp(8.)).map(|d| {
-                if repeats {
-                    d.child(choice(
-                        "delete-this",
-                        "1",
-                        t!("calendar-delete-this"),
-                        Times::This,
-                    ))
-                    .child(choice(
-                        "delete-all",
-                        "2",
-                        t!("calendar-delete-all"),
-                        Times::All,
-                    ))
-                } else {
-                    d.child(choice("delete-it", "↵", t!("calendar-delete"), Times::This))
-                }
-            }))
+            .child(
+                button(
+                    t,
+                    ButtonKind::Secondary,
+                    &label,
+                    self.calendar.open.then_some("↵"),
+                )
+                .id("delete-it")
+                .flex_none()
+                .ml_auto()
+                .a11y_button(said)
+                .press_soft()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.delete_open_event(Some(Times::This), cx)
+                })),
+            )
     }
 
     /// Who comes, with what each said.
@@ -956,6 +939,7 @@ fn foot(t: &Theme) -> Div {
 pub fn said_times(event: &Event, times: Times) -> Option<SharedString> {
     event.series.as_ref().map(|_| match times {
         Times::All => t!("calendar-every-time"),
+        Times::Following => t!("calendar-times-following"),
         Times::This => t!("calendar-this-time"),
     })
 }

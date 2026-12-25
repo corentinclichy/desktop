@@ -130,6 +130,27 @@ calendar-delete-which = Ποια;
 calendar-delete-this = Μόνο αυτό
 calendar-delete-all = Όλα
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Ποια να αλλάξουν;
+calendar-times-following = Αυτό και τα επόμενα
+calendar-times-checking = Έλεγχος της σειράς…
+calendar-guests-get-change = Οι προσκεκλημένοι λαμβάνουν ένα email για την αλλαγή.
+calendar-guests-get-split = Οι προσκεκλημένοι μαθαίνουν ότι αυτή η σειρά τελειώνει και προσκαλούνται σε μια νέα.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } φορά που άλλαξε ή ακυρώθηκε ξεχωριστά θα γίνει ξανά όπως οι άλλες.
+       *[other] { $n } φορές που άλλαξαν ή ακυρώθηκαν ξεχωριστά θα γίνουν ξανά όπως οι άλλες.
+    }
+calendar-times-lost-some = Οι φορές που άλλαξαν ή ακυρώθηκαν ξεχωριστά θα γίνουν ξανά όπως οι άλλες.
+calendar-change-rule = Δεν είναι βέβαιο πώς θα επαναλαμβανόταν τότε αυτό το συμβάν. Δεν άλλαξε τίποτα.
+calendar-change-moved = Αυτή η φορά μετακινήθηκε ξεχωριστά. Για να μετακινήσετε όλη τη σειρά, ξεκινήστε από μια άλλη.
+calendar-change-guests = Αυτή η φορά δεν έχει τους ίδιους προσκεκλημένους με τις άλλες. Δεν άλλαξε τίποτα.
+calendar-change-extras = Μια νέα σειρά θα έχανε τα αρχεία ή τη βιντεοκλήση αυτής. Δεν άλλαξε τίποτα.
+calendar-change-loses = Στο μεταξύ άλλαξαν ξεχωριστά και άλλες φορές αυτού του συμβάντος. Δεν άλλαξε τίποτα: αποθηκεύστε ξανά για να δείτε πόσες.
+calendar-change-twice = Η αλλαγή ίσως έγινε μόνο κατά το ήμισυ: το συμβάν μπορεί να υπάρχει δύο φορές από εκείνη την ημέρα. Δείτε το ημερολόγιο και διαγράψτε το περιττό.
+calendar-change-taken-back = Η σειρά δεν μπόρεσε να χωριστεί και έμεινε όπως ήταν. Οι προσκεκλημένοι ίσως έλαβαν μια πρόσκληση και μετά την ακύρωσή της.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Στο ημερολόγιό σας

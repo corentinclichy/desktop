@@ -129,6 +129,27 @@ calendar-delete-which = Lesquels ?
 calendar-delete-this = Celui-ci
 calendar-delete-all = Tous
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Modifier lesquels ?
+calendar-times-following = Celui-ci et les suivants
+calendar-times-checking = Vérification de la série…
+calendar-guests-get-change = Ses invités reçoivent un e-mail avec le changement.
+calendar-guests-get-split = Ses invités apprennent que cette série s’arrête et sont invités à une nouvelle.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } date modifiée ou annulée à part redeviendra comme les autres.
+       *[other] { $n } dates modifiées ou annulées à part redeviendront comme les autres.
+    }
+calendar-times-lost-some = Les dates modifiées ou annulées à part redeviendront comme les autres.
+calendar-change-rule = Impossible de savoir à coup sûr comment cet événement se répéterait alors. Rien n’a été modifié.
+calendar-change-moved = Cette date a été déplacée à part. Pour déplacer toute la série, partez d’une autre.
+calendar-change-guests = Cette date n’a pas les mêmes invités que les autres. Rien n’a été modifié.
+calendar-change-extras = Une nouvelle série perdrait les fichiers ou l’appel vidéo de celle-ci. Rien n’a été modifié.
+calendar-change-loses = D’autres dates de cet événement ont été modifiées à part entre-temps. Rien n’a été modifié : enregistrez de nouveau pour voir combien.
+calendar-change-twice = Le changement n’est peut-être fait qu’à moitié : l’événement peut être en double à partir de ce jour. Regardez le calendrier et supprimez celui en trop.
+calendar-change-taken-back = La série n’a pas pu être coupée et reste comme avant. Ses invités ont pu recevoir une invitation, puis son annulation.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = Dans votre calendrier

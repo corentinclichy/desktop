@@ -129,6 +129,27 @@ calendar-delete-which = Hvilke?
 calendar-delete-this = Bare denne
 calendar-delete-all = Alle
 
+# A repeating event, changed or deleted: which of its times, and what comes of each.
+# $n is how many of its times were changed or cancelled one by one.
+calendar-change-which = Hvilke skal endres?
+calendar-times-following = Denne og de følgende
+calendar-times-checking = Sjekker serien…
+calendar-guests-get-change = Gjestene får en e-post om endringen.
+calendar-guests-get-split = Gjestene får beskjed om at denne serien slutter, og inviteres til en ny.
+calendar-times-lost =
+    { $n ->
+        [one] { $n } gang som er endret eller avlyst for seg, blir som de andre igjen.
+       *[other] { $n } ganger som er endret eller avlyst for seg, blir som de andre igjen.
+    }
+calendar-times-lost-some = Ganger som er endret eller avlyst for seg, blir som de andre igjen.
+calendar-change-rule = Det er ikke sikkert hvordan hendelsen da ville blitt gjentatt. Ingenting ble endret.
+calendar-change-moved = Denne gangen er flyttet for seg. Start fra en annen for å flytte hele serien.
+calendar-change-guests = Denne gangen har ikke de samme gjestene som de andre. Ingenting ble endret.
+calendar-change-extras = En ny serie ville mistet filene eller videosamtalen til denne. Ingenting ble endret.
+calendar-change-loses = Andre ganger av hendelsen er endret for seg i mellomtiden. Ingenting ble endret: lagre igjen for å se hvor mange.
+calendar-change-twice = Endringen er kanskje bare halvveis gjort: hendelsen kan være der to ganger fra den dagen. Se i kalenderen, og slett den som er til overs.
+calendar-change-taken-back = Serien kunne ikke deles og er som før. Gjestene kan ha fått en invitasjon og deretter en avlysning.
+
 ## An invitation in an email
 
 calendar-on-your-calendar = I kalenderen din
