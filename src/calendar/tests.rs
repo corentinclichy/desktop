@@ -608,6 +608,36 @@ fn a_meeting_that_moves_goes_where_the_calendar_is_clicked_or_it_is_dragged() {
 }
 
 #[test]
+fn an_event_is_made_over_another_from_the_edge_it_leaves_free() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let (day, hour) = a_day_and_an_hour(&nimbra, cx);
+    let contract = cx.debug_bounds("event Contract v3 sign-off").unwrap();
+    assert!(contract.size.width < day - gpui::px(10.));
+    let edge = gpui::point(contract.right() + gpui::px(6.), contract.top() + hour / 4.);
+    cx.simulate_click(edge, Default::default());
+    cx.run_until_parked();
+    let times = nimbra.read_with(cx, |n, _| {
+        assert!(n.calendar.card.is_none());
+        n.calendar.form.as_ref().and_then(|form| form.times())
+    });
+    assert_eq!(times, Some((december(23, 15, 0), december(23, 16, 0))));
+    // Made, the two are side by side, and still leave the edge free.
+    nimbra.update(cx, |n, cx| {
+        n.calendar.form.as_mut().unwrap().fill("Rdv", &[], cx);
+        n.save_form(cx);
+    });
+    cx.run_until_parked();
+    let [one, other] = ["event Contract v3 sign-off", "event Rdv"].map(|name| {
+        let drawn = cx.debug_bounds(name).unwrap();
+        (drawn.left(), drawn.right())
+    });
+    let right = one.1.max(other.1);
+    assert!((right - contract.right()).abs() < gpui::px(2.));
+    assert!(one.1 <= other.0 + gpui::px(1.) || other.1 <= one.0 + gpui::px(1.));
+}
+
+#[test]
 fn a_new_event_is_dragged_while_it_can_still_be_undone_and_is_made_where_it_is_left() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);

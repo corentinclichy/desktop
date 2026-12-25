@@ -33,6 +33,9 @@ const LEAST: u32 = 15;
 const CLICKED: i64 = 60;
 /// The narrowest a day's column has room for more than its events' titles.
 const ROOMY_COLUMN: f32 = 120.;
+/// What events leave free at the right of their day, however many there are: a press there
+/// makes another one over them.
+const FREE_EDGE: f32 = 14.;
 /// Under this height an event is one line.
 const ONE_LINE: f32 = 38.;
 /// How much shows of the other events while a meeting is being moved.
@@ -760,7 +763,7 @@ impl Nimbra {
         let places = layout::arrange(&minutes);
         let ended = |to: u32| minute_of(day, to) <= self.calendar.now();
         let planning = self.plan_on(look.place).is_some();
-        let mut blocks: Vec<AnyElement> = times
+        let blocks: Vec<AnyElement> = times
             .iter()
             .zip(places)
             .enumerate()
@@ -779,6 +782,14 @@ impl Nimbra {
                     .into_any_element(),
             })
             .collect();
+        let events = div()
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .left_0()
+            .right(dp(FREE_EDGE))
+            .children(blocks);
+        let mut blocks = vec![events.into_any_element()];
         blocks.extend(self.plan_blocks(t, day, look, cx));
         blocks.extend(self.aimed_block(t, day, look));
         blocks.extend(self.draft_block(t, day, column, look, cx));
@@ -1258,8 +1269,15 @@ impl Nimbra {
         let host = (day == start.date_naive() && look.place == Where::Page)
             .then(|| self.form_popover(t, column, cx));
         let height = height_of(whole(from, to), look.hour);
+        let is_over = self.calendar.book.events.iter().any(|event| {
+            let is_itself = form.event().is_some_and(|own| EventKey::of(own).is(event));
+            let there = (event.start.moment(), event.end.moment());
+            !is_itself && !layout::is_long(event) && overlap(there, (start, end))
+        });
         Some(
             block(whole(from, to), look.hour)
+                // Over others, it leaves their start in sight.
+                .when(is_over, |d| d.left(relative(0.35)).w(relative(0.65)))
                 .id("calendar-draft")
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(being_placed(t, tone, false, title, (start, end), height))

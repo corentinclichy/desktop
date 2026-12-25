@@ -900,8 +900,7 @@ impl Nimbra {
             .when(solving.times.len() > 1, |d| {
                 d.child(self.time_chips(t, solving, cx))
             });
-        let is_last = !request.as_ref().is_some_and(|_| is_asked(moving));
-        let conflict = met.map(|met| self.conflict_strip(t, solving, met, is_last, cx));
+        let conflict = met.map(|met| self.conflict_strip(t, solving, met, cx));
         let mut cards = vec![
             self.plan_card(t, moving, Some(solving.picked()))
                 .border_color(accent())
@@ -912,14 +911,11 @@ impl Nimbra {
         if let Some(kept) = kept {
             cards.push(self.plan_card(t, kept, solving.kept_at()));
         }
+        // The message is a card of its own, under the meeting it is about.
         if let Some(request) = &request {
-            let at = usize::from(!is_asked(moving));
-            if let Some(card) = cards.pop_if(|_| at == 1) {
-                cards.push(card.child(self.asking_message(t, solving, request, cx)));
-            } else {
-                let card = cards.remove(0);
-                cards.insert(0, card.child(self.asking_message(t, solving, request, cx)));
-            }
+            let at = if is_asked(moving) { 1 } else { cards.len() };
+            let message = self.asking_message(t, solving, request, cx);
+            cards.insert(at, message.flex_none());
         }
         let close = icon_button(t, "x")
             .id("calendar-ask-close")
@@ -1038,14 +1034,13 @@ impl Nimbra {
         )
     }
 
-    /// What the time picked runs into, in one line, and the way out of it. `is_last`: it ends
-    /// its card, from edge to edge.
+    /// What the time picked runs into, in one line that ends its card from edge to edge, and
+    /// the way out of it.
     fn conflict_strip(
         &self,
         t: &Theme,
         solving: &Solving,
         met: &Event,
-        is_last: bool,
         cx: &mut Context<Self>,
     ) -> Div {
         let bg = mixed(t.surface, t.amber, 0.14);
@@ -1063,7 +1058,7 @@ impl Nimbra {
                 .id("calendar-solve")
                 .debug_selector(|| "calendar-solve".into())
                 .reader_stop(self.key_stop("calendar-solve", cx), 6., t.violet)
-                .a11y_button(said)
+                .a11y_button(said.clone())
                 .flex()
                 .flex_none()
                 .items_center()
@@ -1078,9 +1073,7 @@ impl Nimbra {
                 .hover(move |s| s.bg(hover))
                 .press_soft()
                 .child(t!("calendar-move-other"))
-                .when(self.calendar.card.is_none(), |d| {
-                    d.child(crate::ui::kbd(t, "↵"))
-                })
+                .tooltip(tip(t.dark, said, "↵"))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
                     this.solve(keep.clone(), moving.clone(), cx)
@@ -1090,25 +1083,20 @@ impl Nimbra {
             .flex()
             .items_center()
             .gap(dp(10.))
-            .min_h(dp(40.))
+            .h(dp(40.))
             .px(dp(12.))
-            .py(dp(6.))
-            .mt(dp(4.))
+            .mt(dp(6.))
             .bg(bg)
             .border_color(mixed(t.surface, t.amber, 0.3))
-            .map(|d| {
-                if is_last {
-                    d.mx(dp(-12.)).mb(dp(-12.)).border_t_1().rounded_b(dp(9.))
-                } else {
-                    d.border_1().rounded(dp(9.))
-                }
-            })
+            .mx(dp(-12.))
+            .mb(dp(-12.))
+            .border_t_1()
+            .rounded_b(dp(9.))
             .child(
                 div()
                     .flex_1()
                     .min_w(dp(0.))
-                    .line_clamp(2)
-                    .text_ellipsis()
+                    .truncate()
                     .text_color(ink)
                     .child(words),
             )
