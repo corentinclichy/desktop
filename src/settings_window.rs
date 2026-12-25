@@ -36,6 +36,8 @@ pub(super) use settings_backup::listed;
 mod settings_openpgp;
 #[path = "settings_smime.rs"]
 mod settings_smime;
+#[path = "settings_theme_json.rs"]
+mod settings_theme_json;
 // Settings › Diagnostics: the report as a page (`super::diagnostics`).
 #[path = "settings_diagnostics.rs"]
 mod settings_diagnostics;
@@ -487,6 +489,8 @@ pub(super) struct SettingsWindow {
     copied: Option<&'static str>,
     /// Backup: what Export or Import did last, or why it could not.
     backup_note: Option<SharedString>,
+    /// Appearance › Colors › Theme as JSON: what Copy or Paste did last.
+    theme_note: Option<settings_theme_json::ThemeNote>,
     /// Why the folder picker of "Save attachments to" did not open (`picker::answer`).
     save_to_note: Option<SharedString>,
     #[cfg(target_os = "macos")]
@@ -964,6 +968,7 @@ impl SettingsWindow {
             diagnostics_note: None,
             copied: None,
             backup_note: None,
+            theme_note: None,
             save_to_note: None,
             #[cfg(target_os = "macos")]
             guide: Default::default(),
@@ -5138,14 +5143,19 @@ impl SettingsWindow {
                     )
                     .label(),
                 ),
-                std::iter::once(colors_tiles)
-                    .chain(
-                        (colors == Colors::Custom)
-                            .then(|| self.custom_editor(t, cx))
-                            .into_iter()
-                            .flatten(),
-                    )
-                    .collect(),
+                [
+                    colors_tiles,
+                    self.community_themes_row(t, cx),
+                    self.theme_json_row(t, cx),
+                ]
+                .into_iter()
+                .chain(
+                    (colors == Colors::Custom)
+                        .then(|| self.custom_editor(t, cx))
+                        .into_iter()
+                        .flatten(),
+                )
+                .collect(),
             ),
             group(
                 t,

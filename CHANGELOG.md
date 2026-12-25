@@ -4,6 +4,7 @@
 
 ### New
 
+- **Share your colors as a theme.** In Settings › Appearance › Colors, Theme as JSON has Copy, which puts the colors you see on the clipboard, and Paste, which makes a theme someone shared your Custom colors, with Undo. Community themes opens a gallery to pick one from. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **Drafts are kept on your computer while the server can't be reached.** Closing a draft with no connection, or when the server didn't answer, put it back on screen with an error. It now stays closed and shows in Drafts, and in its conversation if it is a reply, with a struck-through cloud. You can open, edit, send or delete it as usual, quitting doesn't lose it, and Nimbra saves it to your account once the server answers. Thanks, [kwinchester531](https://github.com/kwinchester531).
 
 ### Changed
@@ -20,6 +21,7 @@
 
 - **A bank's tax number is no longer shown as a verification code.** Emails from OTP Bank could show the Verification code card with the company number from their footer, as the bank's name was read as "one-time password". Real codes still show.
 - **Cancel stays inside the progress pill.** While many emails were being marked as read or starred, the Cancel button stuck out past the pill's edge. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Windows snap to the screen's edges on macOS 27.** Dragging a Nimbra window to the left, right or top edge didn't snap it into place. Thanks, [kwinchester531](https://github.com/kwinchester531).
 - **The Draft label on an open message is no longer cut off.** When there was little room beside the sender's name, only part of the label showed. The name now fades out in front of it, and in a very narrow window the label shrinks to its icon.
 - **A draft in a conversation can be discarded, like any draft.** Outside Drafts, a draft's ⋯ menu had Delete this message, which moved it to Trash, and actions that make no sense for a message not sent yet. It now has the same menu as in Drafts, with Discard draft, which deletes it for good after a few seconds to undo. In Drafts, the Delete button and menu item now say Discard too. Thanks, [kwinchester531](https://github.com/kwinchester531).
 - **Nimbra stays where it is when an assistant starts.** With Let assistants use Nimbra off and its window closed, an assistant set up to use Nimbra opened the window and put it in front of what you were doing, each time it started. Thanks, [nils-fl](https://github.com/nils-fl).
