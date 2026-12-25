@@ -195,14 +195,13 @@ calendar-none-writable = Do žádného z tvých kalendářů nejde přidat udál
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Ano, a přesunout tu druhou
 calendar-say-yes-and-move = Přijmout a přesunout „{ $title }“
 calendar-say-yes-and-ask = Přijmout a požádat o přesun „{ $title }“
 calendar-suggest-another-time = Navrhnout jiný čas ({ $name })
 calendar-ask-title = Požádat o přesun „{ $title }“ ({ $name })
 calendar-move-title = Přesunout „{ $title }“
 calendar-next-free-times = Nejbližší volné termíny podle všech tvých kalendářů
-calendar-still-overlaps = Pořád se kryje s „{ $title }“
-calendar-show-on-week = Zobrazit týden
 calendar-pick-room-for-both = Vyber čas, kdy se dá stihnout obojí.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } dostane e-mail s prosbou o termín { $time }.
@@ -236,12 +235,18 @@ calendar-gets-yes = Dostane tvé „ano“
 calendar-plan-drop = Zahodit
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = místo { $time }
+# Beside it: another one is picked.
+calendar-change-time = Změnit
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Klikněte na nový čas pro { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Neposílat
 calendar-gets-nothing = { $name } nic nedostane
 calendar-untold = Dát vědět musíš ty: { $name }. Schůzka zůstane, kde je, dokud ji { $name } nepřesune.
 calendar-write-to = Napsat: { $name }
 calendar-finish-untold = Dokončit bez e-mailu
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Přijmout bez e-mailu
 calendar-send = Odeslat
 calendar-move = Přesunout
 calendar-yes-and-move = Přijmout a přesunout
@@ -257,18 +262,20 @@ calendar-ask-silent = Ve zprávě není uvedený čas { $time }.
 calendar-no-free-time = Kolem tohoto termínu není nic volného.
 calendar-not-all-read = Pro tento den se nepodařilo načíst všechny tvé kalendáře.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Můžeme přesunout „{ $title }“?
 calendar-ask-hello = Ahoj { $name },
-calendar-ask-invited = díky za pozvánku na „{ $title }“ ({ $day }, { $time }). V tu dobu už ale něco mám.
-calendar-ask-accepted = něco mi do toho přišlo, zrovna v době, kdy je „{ $title }“ ({ $day }, { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = „{ $title }“ je v plánu na { $day } v { $time }.
-calendar-ask-offer = Hodil by se ti jiný termín: { $day }, { $time }?
-calendar-ask-offer-same-day = Hodil by se ti ve stejný den jiný čas: { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = koliduje mi to s něčím jiným ({ $day }, { $time }).
+calendar-ask-offer = Nepřesuneme naši schůzku na jiný termín ({ $day }, { $time })?
+calendar-ask-offer-same-day = Nepřesuneme naši schůzku na { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = nepřesuneme naši schůzku ({ $from }, { $was }) na jiný termín ({ $day }, { $time })?
+calendar-ask-move-same-day = nepřesuneme naši schůzku ({ $day }, { $was }) na { $time }?
 calendar-ask-thanks = Předem díky
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Přesouvám schůzku „{ $title }“: nový termín je { $day } v { $time }.
+calendar-tell-moved = přesouvám naši schůzku ({ $from }, { $was }) na nový termín ({ $day }, { $time }).
+calendar-tell-moved-same-day = přesouvám naši schůzku ({ $day }, { $was }) na { $time }.
 
 ## The Undo pill, and what went wrong
 

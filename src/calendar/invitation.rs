@@ -6,7 +6,7 @@ use nimbra_core::calendar::{Answer, Times, When, last_day};
 
 use super::card::said_times;
 use super::grid::Where;
-use super::solve::{Shown, Solving};
+use super::solve::Shown;
 use super::*;
 use crate::invite;
 
@@ -167,9 +167,9 @@ impl Nimbra {
         if event.end.moment() <= self.calendar.now() {
             return None;
         }
-        // The request under it is what is answered now.
-        if self.ask_under(invitation).is_some() {
-            return None;
+        // It is answered with what is beside it.
+        if self.is_plan_on_screen() && self.is_plan_for(event) {
+            return self.availability(t, event).map(|said| rows().child(said));
         }
         let waiting = event.answer == Some(Answer::Waiting);
         let show = self.show_day_button(t, event, cx);
@@ -268,68 +268,42 @@ impl Nimbra {
         )
     }
 
-    /// The request to move a meeting, under the invitation it makes room for.
-    pub(in crate::app) fn invitation_ask(
-        &self,
-        t: &Theme,
-        invitation: &invite::Event,
-        cx: &mut Context<Self>,
-    ) -> Option<Div> {
-        let ask = self.ask_box(t, self.ask_under(invitation)?, cx)?;
-        Some(
-            div()
-                .p(dp(16.))
-                .border_t_1()
-                .border_color(t.border)
-                .child(ask),
-        )
+    /// The meetings being moved are for `event`, an invitation: they make room for it, or it
+    /// is the one that moves.
+    fn is_plan_for(&self, event: &Event) -> bool {
+        let solving = self.calendar.solving.as_ref();
+        solving.is_some_and(|solving| match &solving.keep {
+            Some((keep, _)) => keep.is(event),
+            None => solving.moving.is(event),
+        })
     }
 
-    /// The request being prepared, when it shows under `invitation`: the one it was opened
-    /// from, as it still is. That is the meeting it says yes to, or else the one it moves.
-    /// What is drawn there and what a key sends are both this.
-    fn ask_under(&self, invitation: &invite::Event) -> Option<&Solving> {
-        let ask = self.calendar.solving.as_ref()?;
-        if invitation.cancelled || !matches!(ask.shown, Shown::Email(_)) {
-            return None;
-        }
-        let (event, times) = self.invited_event(invitation)?;
-        let is_from_it = match &ask.keep {
-            Some((keep, gets)) => keep.is(event) && *gets == solve::Gets::Yes(times),
-            None => ask.moving.is(event),
-        };
-        is_from_it.then_some(ask)
+    /// The meetings being moved are in front of the user: beside the page, or in the day
+    /// panel.
+    pub(in crate::app) fn is_plan_on_screen(&self) -> bool {
+        let calendar = &self.calendar;
+        calendar.solving.as_ref().is_some_and(|solving| {
+            if solving.shown == Shown::Page {
+                calendar.open
+            } else {
+                self.is_day_panel_shown() && calendar.form.is_none()
+            }
+        })
     }
 
-    /// Whether the request being prepared is where the user can read it: nothing goes out
+    /// Whether what is about to be sent is where the user can read it: nothing goes out
     /// otherwise.
     pub(in crate::app) fn is_ask_on_screen(&self) -> bool {
-        let ask = self.calendar.solving.as_ref();
-        let in_mail = ask.is_some_and(|ask| matches!(ask.shown, Shown::Email(_)));
-        let is_drawn = || {
-            let mut invitations = self.mail_invitations().into_iter();
-            self.reads_mail() && invitations.any(|one| self.ask_under(one).is_some())
-        };
-        self.is_ask_in_place() && (!in_mail || is_drawn())
+        let solving = self.calendar.solving.as_ref();
+        self.is_plan_on_screen() && solving.is_some_and(|solving| solving.shown != Shown::Hours)
     }
 
-    /// Whether the request being prepared is with what it is about, seen or not: in a window
-    /// too narrow for both, the list may be over the email.
-    fn is_ask_in_place(&self) -> bool {
-        let Some(ask) = &self.calendar.solving else {
-            return false;
-        };
-        let calendar = &self.calendar;
-        match &ask.shown {
-            Shown::Page => calendar.open,
-            Shown::Panel => self.is_day_panel_shown(),
-            Shown::Email(thread) => {
-                let invitations = self.mail_invitations();
-                let mut under = invitations.iter().map(|one| self.ask_under(one));
-                // Not read yet, the email may still have it.
-                let is_there = invitations.is_empty() || under.any(|ask| ask.is_some());
-                !calendar.open && *thread == self.thread_read() && is_there
-            }
+    /// The calendar's page takes over what was being moved beside the mail.
+    pub(in crate::app) fn bring_plan_along(&mut self) {
+        if self.calendar.open
+            && let Some(solving) = &mut self.calendar.solving
+        {
+            solving.shown = Shown::Page;
         }
     }
 
@@ -337,23 +311,6 @@ impl Nimbra {
     /// is not.
     pub(super) fn reads_mail(&self) -> bool {
         !self.calendar.open && !self.list_fills() && !self.reader_waits()
-    }
-
-    /// The conversation open beside the list.
-    pub(super) fn thread_read(&self) -> Option<ThreadKey> {
-        self.open_mail().map(|mail| self.thread_key(&mail))
-    }
-
-    /// A request left behind, in an email no longer open, is put away.
-    pub(in crate::app) fn drop_unseen_ask(&mut self) {
-        if self.calendar.solving.is_some()
-            && !self.calendar.is_planning()
-            && !self.is_ask_in_place()
-        {
-            self.calendar.solving = None;
-            self.calendar.message = None;
-            self.calendar.writing.clear();
-        }
     }
 
     /// The hours of an event in view, where its day shows.
@@ -364,7 +321,13 @@ impl Nimbra {
         let (start, end) = (event.start.moment(), event.end.moment());
         if self.calendar.open {
             self.reveal_on_page(start, end);
-        } else if let Some((from, to)) = layout::minutes_in(start.date_naive(), start, end) {
+        } else {
+            self.reveal_in_panel(start, end);
+        }
+    }
+
+    pub(super) fn reveal_in_panel(&self, start: DateTime<Local>, end: DateTime<Local>) {
+        if let Some((from, to)) = layout::minutes_in(start.date_naive(), start, end) {
             self.calendar.panel.hours.reveal(from, to, panel::HOUR);
         }
     }

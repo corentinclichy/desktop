@@ -168,14 +168,13 @@ calendar-none-writable = 新しい予定を追加できるカレンダーがあ�
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = 出席し、もう一方を変更
 calendar-say-yes-and-move = 出席と回答して「{ $title }」の時間を変更
 calendar-say-yes-and-ask = 出席と回答して「{ $title }」の時間変更を依頼
 calendar-suggest-another-time = { $name }さんに別の時間を依頼
 calendar-ask-title = { $name }さんに「{ $title }」の時間変更を依頼
 calendar-move-title = 「{ $title }」の時間を変更
 calendar-next-free-times = 次に空いている時間（すべてのカレンダーを確認済み）
-calendar-still-overlaps = まだ「{ $title }」と重なっています
-calendar-show-on-week = 週の表示で見る
 calendar-pick-room-for-both = 両方の予定が重ならない時間を選んでください。
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name }さんに、{ $time }への変更をお願いするメールが届きます。
@@ -206,12 +205,18 @@ calendar-gets-yes = 出席の回答が届きます
 calendar-plan-drop = 破棄
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = 変更前：{ $time }
+# Beside it: another one is picked.
+calendar-change-time = 変更
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = 「{ $title }」の新しい時間をクリック
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = 送信しない
 calendar-gets-nothing = { $name }さんには何も届きません
 calendar-untold = { $name }さんにはご自身で伝えてください。{ $name }さんが変更するまで、予定は元の時間のままです。
 calendar-write-to = { $name }さんに書く
 calendar-finish-untold = メールなしで完了
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = メールなしで出席と回答
 calendar-send = 送信
 calendar-move = 時間を変更
 calendar-yes-and-move = 出席と回答して変更
@@ -227,18 +232,20 @@ calendar-ask-silent = メッセージに{ $time }が書かれていません。
 calendar-no-free-time = その前後に空いている時間はありません。
 calendar-not-all-read = その日の予定を読み込めなかったカレンダーがあります。
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = 「{ $title }」の日程変更のお願い
 calendar-ask-hello = { $name }さん、お疲れさまです。
-calendar-ask-invited = { $day } { $time }の「{ $title }」にご招待いただき、ありがとうございます。あいにく、その時間は先約があります。
-calendar-ask-accepted = { $day } { $time }に別の予定が入り、「{ $title }」と重なってしまいました。
-# Moved by choice, with nothing else then.
-calendar-ask-planned = 「{ $title }」は{ $day } { $time }に予定されています。
-calendar-ask-offer = 代わりに、{ $day } { $time }ではいかがでしょうか。
-calendar-ask-offer-same-day = 代わりに、同じ日の{ $time }ではいかがでしょうか。
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = { $day } { $time }は別の予定と重なっています。
+calendar-ask-offer = 打ち合わせを{ $day } { $time }に変更できますか？
+calendar-ask-offer-same-day = 打ち合わせを{ $time }に変更できますか？
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = { $from } { $was }の打ち合わせを{ $day } { $time }に変更できますか？
+calendar-ask-move-same-day = { $day } { $was }の打ち合わせを{ $time }に変更できますか？
 calendar-ask-thanks = よろしくお願いいたします。
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = 「{ $title }」の日時を変更しました。新しい日時は{ $day } { $time }です。
+calendar-tell-moved = { $from } { $was }の打ち合わせを{ $day } { $time }に変更しました。
+calendar-tell-moved-same-day = { $day } { $was }の打ち合わせを{ $time }に変更しました。
 
 ## The Undo pill, and what went wrong
 

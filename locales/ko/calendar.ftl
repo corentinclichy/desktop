@@ -168,14 +168,13 @@ calendar-none-writable = 새로운 일정을 추가할 수 있는 캘린더가 �
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = 참석하고 다른 일정 옮기기
 calendar-say-yes-and-move = 참석으로 응답하고 “{ $title }” 시간 변경
 calendar-say-yes-and-ask = 참석으로 응답하고 “{ $title }” 시간 변경 요청
 calendar-suggest-another-time = { $name }님에게 다른 시간 요청
 calendar-ask-title = { $name }님에게 “{ $title }” 시간 변경 요청
 calendar-move-title = “{ $title }” 시간 변경
 calendar-next-free-times = 다음 빈 시간(모든 캘린더 확인됨)
-calendar-still-overlaps = 아직 “{ $title }” 일정과 겹칩니다
-calendar-show-on-week = 주간 보기로 표시
 calendar-pick-room-for-both = 두 일정이 겹치지 않는 시간을 선택하십시오.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name }님에게 { $time }에 가능한지 묻는 이메일을 보냅니다.
@@ -206,12 +205,18 @@ calendar-gets-yes = 참석 응답을 받습니다
 calendar-plan-drop = 폐기
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = 변경 전: { $time }
+# Beside it: another one is picked.
+calendar-change-time = 변경
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = { $title }의 새 시간을 클릭하세요
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = 보내지 않기
 calendar-gets-nothing = { $name }님에게 아무것도 보내지 않음
 calendar-untold = { $name }님에게 직접 알려 주세요. { $name }님이 옮길 때까지 일정은 그대로 유지됩니다.
 calendar-write-to = { $name }님에게 쓰기
 calendar-finish-untold = 이메일 없이 완료
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = 이메일 없이 참석
 calendar-send = 보내기
 calendar-move = 시간 변경
 calendar-yes-and-move = 참석으로 응답하고 변경
@@ -227,18 +232,20 @@ calendar-ask-silent = 메시지에 제안한 시간({ $time })이 없습니다.
 calendar-no-free-time = 그 무렵에는 빈 시간이 없습니다.
 calendar-not-all-read = 해당 날짜의 일정을 불러오지 못한 캘린더가 있습니다.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = “{ $title }” 시간을 변경할 수 있을까요?
 calendar-ask-hello = { $name }님, 안녕하세요.
-calendar-ask-invited = { $day } { $time } “{ $title }”에 초대해 주셔서 감사합니다. 그런데 그 시간에는 이미 다른 일정이 있습니다.
-calendar-ask-accepted = { $day } { $time }에 다른 일정이 생겨 “{ $title }” 일정과 겹치게 되었습니다.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = “{ $title }” 일정이 { $day } { $time }에 예정되어 있습니다.
-calendar-ask-offer = 대신 { $day } { $time }에 가능하실까요?
-calendar-ask-offer-same-day = 대신 같은 날 { $time }에 가능하실까요?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = { $day } { $time }에 다른 일정과 겹칩니다.
+calendar-ask-offer = 저희 미팅을 { $day } { $time }(으)로 옮길 수 있을까요?
+calendar-ask-offer-same-day = 저희 미팅을 { $time }(으)로 옮길 수 있을까요?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = { $from } { $was } 미팅을 { $day } { $time }(으)로 옮길 수 있을까요?
+calendar-ask-move-same-day = { $day } { $was } 미팅을 { $time }(으)로 옮길 수 있을까요?
 calendar-ask-thanks = 감사합니다.
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = “{ $title }” 일정을 옮겼습니다. 새 시간은 { $day } { $time }입니다.
+calendar-tell-moved = { $from } { $was } 미팅을 { $day } { $time }(으)로 옮겼습니다.
+calendar-tell-moved-same-day = { $day } { $was } 미팅을 { $time }(으)로 옮겼습니다.
 
 ## The Undo pill, and what went wrong
 

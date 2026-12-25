@@ -761,47 +761,135 @@ fn the_meeting_under_the_one_put_on_top_is_dragged_away() {
     });
 }
 
-/// The request open under the invitation it makes room for, in the email.
-fn asking_in_the_mail(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
+/// The day beside an invitation, for the meeting it falls on to be given another time.
+fn picking_in_the_mail(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
     nimbra.update(cx, |n, cx| {
         n.show_calendar_screen("calendar-invitation-ask", cx);
     });
     cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.is_plan_on_screen() && !n.is_ask_on_screen());
+        assert_eq!(n.calendar.panel.day(), december(24, 0, 0).date_naive());
+    });
+}
+
+/// The same, with what is sent in place of the day.
+fn asking_in_the_mail(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
+    picking_in_the_mail(nimbra, cx);
+    cx.simulate_keystrokes("2");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.is_ask_on_screen()));
+}
+
+/// The middle of the half hour from `hour`:`minute`, in the day panel.
+fn in_the_day(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut Cx,
+    day: u32,
+    (hour, minute): (u32, u32),
+) -> gpui::Point<gpui::Pixels> {
+    let start = december(day, hour, minute);
+    let time = (start, start + chrono::Duration::minutes(30));
+    let drawn = nimbra.read_with(cx, |n, _| n.place_in_panel(time));
+    drawn.expect("drawn").center()
+}
+
+#[test]
+fn a_new_time_is_picked_beside_the_mail_and_opens_into_what_is_sent() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    picking_in_the_mail(&nimbra, cx);
+    let shows = |cx: &mut Cx, name: &'static str| cx.debug_bounds(name).is_some();
+    assert!(!shows(cx, "calendar-plan") && !shows(cx, "calendar-solve"));
+    // Nothing is sent before a time is picked.
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    assert!(!nimbra.read_with(cx, |n, _| n.calendar.sync.is_holding()));
+    // Not over the invitation, which gets a yes; the meeting follows the pointer elsewhere.
+    let over = |cx: &mut Cx, at| {
+        let at = in_the_day(&nimbra, cx, 24, at);
+        cx.simulate_mouse_move(at, None, Default::default());
+        cx.run_until_parked();
+        nimbra.read_with(cx, |n, _| n.calendar.aimed)
+    };
+    assert_eq!(over(cx, (14, 0)), None);
+    let crit = in_the_day(&nimbra, cx, 24, (14, 0));
+    cx.simulate_click(crit, Default::default());
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.is_ask_on_screen() && n.calendar.card.is_none());
+    });
+    assert_eq!(over(cx, (15, 30)), Some(december(24, 15, 30)));
+    assert!(shows(cx, "calendar-aimed"));
+    let at = in_the_day(&nimbra, cx, 24, (15, 30));
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert!(shows(cx, "calendar-plan") && shows(cx, "calendar-ask-words"));
+    let picked = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().expect("kept");
+            solving.picked().0
+        })
+    };
+    assert_eq!(picked(cx), december(24, 15, 30));
+    // "Change" goes back to the hours, with what was written.
+    nimbra.update(cx, |n, cx| {
+        let pricing = EventKey::of(&event(n, PRICING).unwrap());
+        let time = crate::when::local(december(24, 15, 30), crate::when::TIME);
+        let words = format!("Sorry, {time}?");
+        n.calendar.solving.as_mut().unwrap().write(&pricing, words);
+        cx.notify();
+    });
+    let change = cx
+        .debug_bounds("calendar-change-time")
+        .expect("the way back");
+    cx.simulate_click(change.center(), Default::default());
+    cx.run_until_parked();
+    assert!(!shows(cx, "calendar-plan"));
+    // Another email, and it is all still there.
+    cx.simulate_keystrokes("j");
+    cx.run_until_parked();
+    let at = in_the_day(&nimbra, cx, 24, (16, 0));
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert_eq!(picked(cx), december(24, 16, 0));
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        let pricing = event(n, PRICING).unwrap();
+        assert_eq!(n.calendar.asked_of(&pricing), Some(december(24, 16, 0)));
+        assert!(n.is_day_panel_shown());
+    });
+    assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Yes));
+}
+
+#[test]
+fn the_calendar_takes_over_what_was_being_moved_beside_the_mail() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    picking_in_the_mail(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.open_calendar(cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("calendar-plan").is_some());
     assert!(nimbra.read_with(cx, |n, _| n.is_ask_on_screen()));
 }
 
 #[test]
-fn a_request_in_an_email_goes_away_with_it() {
+fn escape_goes_back_to_the_hours_then_drops_what_moves() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = open(&mut app);
     asking_in_the_mail(&nimbra, cx);
-    cx.simulate_keystrokes("j");
-    cx.run_until_parked();
-    cx.simulate_keystrokes("cmd-enter");
-    cx.run_until_parked();
-    nimbra.read_with(cx, |n, _| {
-        assert!(n.calendar.solving.is_none());
-        assert!(!n.calendar.sync.is_holding());
-    });
-}
-
-#[test]
-fn the_times_of_a_request_have_their_keys_in_an_email_too() {
-    let mut app = gpui::TestAppContext::single();
-    let (_one, nimbra, cx) = open(&mut app);
-    asking_in_the_mail(&nimbra, cx);
-    let pick =
-        |cx: &mut Cx| nimbra.read_with(cx, |n, _| n.calendar.solving.as_ref().map(|ask| ask.pick));
-    for (key, picked) in [("3", 2), ("2", 1), ("1", 0)] {
-        cx.simulate_keystrokes(key);
-        cx.run_until_parked();
-        assert_eq!(pick(cx), Some(picked), "{key}");
-        assert!(!nimbra.read_with(cx, |n, _| n.on_calendar()));
-    }
-    // Put away, they are the mail's again.
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
-    assert_eq!(pick(cx), None);
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.is_plan_on_screen() && !n.is_ask_on_screen());
+    });
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.calendar.solving.is_none() && n.is_day_panel_shown());
+    });
+    // Its keys are the mail's again.
     cx.simulate_keystrokes("2");
     cx.run_until_parked();
     assert!(nimbra.read_with(cx, |n, _| n.on_calendar()));
@@ -824,9 +912,9 @@ fn an_invitation_behind_the_list_is_neither_answered_nor_its_request_sent() {
     cx.run_until_parked();
     nimbra.read_with(cx, |n, _| {
         assert!(!n.calendar.sync.is_holding());
-        assert!(n.calendar.solving.is_some(), "it is there with the email");
+        assert!(n.calendar.solving.is_some(), "it is there with the day");
     });
-    nimbra.update(cx, |n, _| n.calendar.close_over());
+    nimbra.update(cx, |n, _| n.calendar.drop_plan());
     cx.simulate_keystrokes("y");
     cx.run_until_parked();
     assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Waiting));
@@ -841,15 +929,14 @@ fn a_yes_with_a_request_is_to_the_times_the_email_is_about() {
     use crate::invite::Occurrence;
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_invitation(&mut app);
-    nimbra.update(cx, |n, _| {
-        n.with_sample_events(|event| {
-            if event.id == CRIT.1 {
-                event.series = Some("crits".into());
-            }
-        })
-    });
     let names = |occurrence: fn(crate::invite::When) -> Occurrence, cx: &mut Cx| {
         nimbra.update(cx, |n, cx| {
+            // Read again with each day looked at.
+            n.with_sample_events(|event| {
+                if event.id == CRIT.1 {
+                    event.series = Some("crits".into());
+                }
+            });
             // The sample's email has the time from before the meeting moved.
             let now = event(n, CRIT).unwrap().start.moment();
             let invitations = n.invites.values_mut().flatten().flatten();
@@ -866,6 +953,7 @@ fn a_yes_with_a_request_is_to_the_times_the_email_is_about() {
         cx.run_until_parked();
         nimbra.update(cx, |n, _| {
             let ask = n.calendar.solving.clone().expect("the request");
+            n.calendar.drop_plan();
             n.calendar.close_over();
             match ask.keep {
                 Some((_, solve::Gets::Yes(times))) => times,
@@ -891,60 +979,6 @@ fn a_yes_with_a_request_is_to_the_times_the_email_is_about() {
         cx.run_until_parked();
         assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Waiting));
     }
-}
-
-#[test]
-fn a_request_goes_away_when_its_invitation_is_not_the_same_anymore() {
-    use crate::invite::{Event as Invitation, Occurrence, When as Then};
-    fn another_time(invitation: &mut Invitation) {
-        invitation.occurrence = Occurrence::At(Then::At(Local::now()));
-    }
-    let changes: [fn(&mut Invitation); 4] = [
-        another_time,
-        |invitation| invitation.occurrence = Occurrence::Unread,
-        |invitation| invitation.cancelled = true,
-        |invitation| invitation.uid = "another".into(),
-    ];
-    for (i, change) in changes.into_iter().enumerate() {
-        let mut app = gpui::TestAppContext::single();
-        let (_one, nimbra, cx) = open(&mut app);
-        asking_in_the_mail(&nimbra, cx);
-        nimbra.update(cx, |n, _| {
-            let invitations = n.invites.values_mut().flatten().flatten();
-            invitations.for_each(change);
-            assert!(!n.is_ask_on_screen(), "at once, before it is drawn");
-        });
-        cx.simulate_keystrokes("cmd-enter");
-        cx.run_until_parked();
-        nimbra.update(cx, |n, cx| {
-            n.send_ask(cx);
-            assert!(!n.calendar.sync.is_holding(), "{i}");
-        });
-        assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Waiting));
-        assert!(cx.debug_bounds("calendar-send").is_none());
-    }
-}
-
-#[test]
-fn a_request_does_not_move_to_another_invitation_of_the_email() {
-    let mut app = gpui::TestAppContext::single();
-    let (_one, nimbra, cx) = open(&mut app);
-    asking_in_the_mail(&nimbra, cx);
-    nimbra.update(cx, |n, _| {
-        let pricing = event(n, PRICING).unwrap().uid;
-        let there = n.invites.values_mut().flatten();
-        for invitations in there.filter(|there| !there.is_empty()) {
-            let mut other = invitations[0].clone();
-            other.uid = pricing.clone();
-            invitations[0].cancelled = true;
-            invitations.push(other);
-        }
-        assert!(!n.is_ask_on_screen());
-    });
-    cx.simulate_keystrokes("cmd-enter");
-    cx.run_until_parked();
-    nimbra.read_with(cx, |n, _| assert!(!n.calendar.sync.is_holding()));
-    assert_eq!(answer_to(&nimbra, cx, CRIT), Some(Answer::Waiting));
 }
 
 #[test]
@@ -1866,7 +1900,7 @@ fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
         })
     };
     let words = written(cx);
-    assert!(words.contains("is planned for"), "{words}");
+    assert!(!words.contains("conflict"), "{words}");
     let button = cx.debug_bounds("calendar-solve").expect("the way out");
     cx.simulate_click(button.center(), Default::default());
     cx.run_until_parked();

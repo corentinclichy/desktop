@@ -496,7 +496,14 @@ impl Nimbra {
         has_key: bool,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        button_wrapping(t, ButtonKind::Secondary, &label, has_key.then_some("↵"))
+        // Which one it moves is said right over it.
+        let is_yes = matches!(keep, Some((_, solve::Gets::Yes(_))));
+        let words = if is_yes {
+            t!("calendar-yes-and-move-other")
+        } else {
+            label.clone()
+        };
+        button_wrapping(t, ButtonKind::Secondary, &words, has_key.then_some("↵"))
             .id("calendar-solve")
             .debug_selector(|| "calendar-solve".into())
             .reader_stop(self.key_stop("calendar-solve", cx), 9., t.violet)

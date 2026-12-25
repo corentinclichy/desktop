@@ -3,26 +3,24 @@
 use std::collections::HashSet;
 
 use chrono::{DateTime, Duration, Local, NaiveDate};
-use nimbra_core::calendar::{Answer, Event, Guest, Times, When, planning};
+use nimbra_core::calendar::{Event, Guest, Times, When, planning};
 
-use super::ThreadKey;
 use super::book::{Book, EventKey, Stretch};
-use super::layout::zone_said;
-use crate::when::{self, Pattern};
+use crate::when;
 
 /// How many times are offered at once: keys 1, 2 and 3 pick one.
 pub const CHOICES: usize = 3;
 
-/// Where the request shows: the user reads what they send.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// Where the meetings being moved show: the user reads what they send.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Shown {
     /// Beside the time picked, on the calendar's page.
     #[default]
     Page,
-    /// Over the day beside the mail, where the meeting was put at another time.
+    /// The day beside the mail, for the new time to be picked there.
+    Hours,
+    /// In place of that day, once it is.
     Panel,
-    /// Under the invitation, in this conversation.
-    Email(Option<ThreadKey>),
 }
 
 /// What the meeting that stays gets, with the other out of its way.
@@ -168,14 +166,13 @@ impl Solving {
             .is_some_and(|words| words.trim().is_empty())
     }
 
-    /// What was written names `now`, in place of `was`. When it does not say it in the words
-    /// made here, it is left as it is, and is `outdated`; the help's own are let go of.
-    /// `tells`: it is word to the guests, not a request.
-    pub fn say_new_time(&mut self, event: &Event, was: Stretch, now: Stretch, tells: bool) {
-        let said = if tells { told } else { offer };
-        let about = EventKey::of(event);
+    /// What was written names the time of `now`, in place of that of `was`. When it does not
+    /// say it in the words made here, it is left as it is, and is `outdated`; the help's own
+    /// are let go of.
+    pub fn say_new_time(&mut self, was: Said, now: Said) {
+        let about = EventKey::of(now.event);
         let written = self.written.iter_mut().find(|w| w.about == about);
-        let Some(written) = written.filter(|_| now != was) else {
+        let Some(written) = written.filter(|_| now.to != was.to) else {
             return;
         };
         if written.by_help {
@@ -187,9 +184,9 @@ impl Solving {
         let Some(words) = written.words.as_mut() else {
             return;
         };
-        let before = said(event, was);
+        let before = was.new_time();
         if words.contains(&before) {
-            *words = words.replace(&before, &said(event, now));
+            *words = words.replace(&before, &now.new_time());
             written.outdated = false;
         } else {
             written.outdated = true;
@@ -295,94 +292,154 @@ pub fn who_is_told(event: &Event) -> Vec<&Guest> {
     }
 }
 
-/// The words that ask for `to`, on another day or the same one.
-fn offer(moving: &Event, to: Stretch) -> String {
-    let time = when::local(to.0, when::TIME);
-    let time = format!("{time} ({})", zone_said(to.0));
-    if to.0.date_naive() == moving.start.moment().date_naive() {
-        t!("calendar-ask-offer-same-day", time = time).to_string()
+/// A day as people say it in an email: "Thursday" when it is in the next six, "Monday,
+/// December 28" when it is not.
+pub fn day_said(day: NaiveDate, now: DateTime<Local>) -> String {
+    let away = (day - now.date_naive()).num_days();
+    let pattern = if (1..7).contains(&away) {
+        when::FULL_WEEKDAY
     } else {
-        let day = when::local(to.0, when::FULL_DAY);
-        t!("calendar-ask-offer", day = day, time = time).to_string()
+        when::FULL_DAY
+    };
+    when::day(day, pattern)
+}
+
+/// What an email about a meeting that moves is written from.
+#[derive(Clone, Copy, Debug)]
+pub struct Said<'a> {
+    pub event: &'a Event,
+    pub to: Stretch,
+    /// Something else is on where it is: that is why it is asked for.
+    pub conflict: bool,
+    /// To the guests of the user's own meeting: it is moved, and nothing is asked.
+    pub tells: bool,
+    pub now: DateTime<Local>,
+}
+
+impl Said<'_> {
+    /// The sentence that names the new time. The meeting's title is the email's subject.
+    pub fn new_time(&self) -> String {
+        let was = self.event.start.moment();
+        let (from, day) = (was.date_naive(), self.to.0.date_naive());
+        let hour = |at| when::local(at, when::TIME);
+        let (was, time) = (hour(was), hour(self.to.0));
+        let same_day = from == day;
+        let (from, day) = (day_said(from, self.now), day_said(day, self.now));
+        match (self.tells, self.conflict, same_day) {
+            (true, _, true) => {
+                t!(
+                    "calendar-tell-moved-same-day",
+                    day = day,
+                    was = was,
+                    time = time
+                )
+            }
+            (true, _, false) => {
+                t!(
+                    "calendar-tell-moved",
+                    from = from,
+                    was = was,
+                    day = day,
+                    time = time
+                )
+            }
+            (false, true, true) => t!("calendar-ask-offer-same-day", time = time),
+            (false, true, false) => t!("calendar-ask-offer", day = day, time = time),
+            (false, false, true) => {
+                t!(
+                    "calendar-ask-move-same-day",
+                    day = day,
+                    was = was,
+                    time = time
+                )
+            }
+            (false, false, false) => {
+                t!(
+                    "calendar-ask-move",
+                    from = from,
+                    was = was,
+                    day = day,
+                    time = time
+                )
+            }
+        }
+        .to_string()
     }
-}
 
-/// The words that say `event` is at `to` now.
-fn told(event: &Event, to: Stretch) -> String {
-    let time = when::local(to.0, when::TIME);
-    let time = format!("{time} ({})", zone_said(to.0));
-    let day = when::local(to.0, when::FULL_DAY);
-    let title = event.title.as_str();
-    t!("calendar-tell-moved", title = title, day = day, time = time).to_string()
-}
+    /// The whole email, a plain one, in the language shown, signed `me`.
+    pub fn words(&self, me: &str) -> String {
+        let to = if self.tells {
+            who_is_told(self.event)
+        } else {
+            self.event.organizer.iter().collect()
+        };
+        let names: Vec<String> = to.into_iter().map(first_name).collect();
+        // A longer line of names is no greeting.
+        let hello = (1..=3)
+            .contains(&names.len())
+            .then(|| t!("calendar-ask-hello", name = names.join(", ")).to_string());
+        let why = (self.conflict && !self.tells).then(|| {
+            let at = self.event.start.moment();
+            let day = day_said(at.date_naive(), self.now);
+            let time = when::local(at, when::TIME);
+            t!("calendar-ask-conflict", day = day, time = time).to_string()
+        });
+        let body = match why {
+            Some(why) => format!("{why} {}", self.new_time()),
+            None => self.new_time(),
+        };
+        let thanks = t!("calendar-ask-thanks");
+        let end = match (self.tells, me.is_empty()) {
+            (true, _) => me.to_string(),
+            // With nobody to sign it, it ends there.
+            (false, true) => thanks.trim_end_matches([',', '，', '、']).to_string(),
+            (false, false) => format!("{thanks}\n{me}"),
+        };
+        let parts = [hello.unwrap_or_default(), body, end];
+        let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+        parts.join("\n\n")
+    }
 
-/// The message to the guests of the user's own `event`, beside their calendar's update.
-pub fn words_to_guests(event: &Event, to: Stretch, me: &str) -> String {
-    let names: Vec<String> = who_is_told(event).into_iter().map(first_name).collect();
-    // A longer line of names is no greeting.
-    let hello = (1..=3)
-        .contains(&names.len())
-        .then(|| t!("calendar-ask-hello", name = names.join(", ")).to_string());
-    let parts = [hello.unwrap_or_default(), told(event, to), me.to_string()];
-    let parts: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
-    parts.join("\n\n")
-}
-
-/// The message that asks the organizer of `moving` for another time: a plain one, in the
-/// language shown, signed `me`. It says the time zone of the time asked for: whoever reads it
-/// may be in another. `by_choice`: nothing is in the way of where it is.
-pub fn words(moving: &Event, to: Stretch, by_choice: bool, me: &str) -> String {
-    let name = moving
-        .organizer
-        .as_ref()
-        .map(first_name)
-        .unwrap_or_default();
-    let at = |at: DateTime<Local>, pattern: Pattern| when::local(at, pattern);
-    let start = moving.start.moment();
-    let (then_day, then) = (at(start, when::FULL_DAY), at(start, when::TIME));
-    let ask = if by_choice {
-        t!(
-            "calendar-ask-planned",
-            title = moving.title.as_str(),
-            day = then_day,
-            time = then
-        )
-    } else if moving.answer == Some(Answer::Waiting) {
-        t!(
-            "calendar-ask-invited",
-            title = moving.title.as_str(),
-            day = then_day,
-            time = then
-        )
-    } else {
-        t!(
-            "calendar-ask-accepted",
-            title = moving.title.as_str(),
-            day = then_day,
-            time = then
-        )
-    };
-    let offer = offer(moving, to);
-    let hello = t!("calendar-ask-hello", name = name);
-    let thanks = t!("calendar-ask-thanks");
-    // With nobody to sign it, it ends there.
-    let thanks = if me.is_empty() {
-        thanks.trim_end_matches([',', '，', '、'])
-    } else {
-        thanks.as_ref()
-    };
-    [
-        hello.to_string(),
-        format!("{ask} {offer}"),
-        format!("{thanks}\n{me}").trim().to_string(),
-    ]
-    .join("\n\n")
+    /// The same for writing help, as facts: from an email made here, models keep the
+    /// greeting and the sentences, which are not the user's.
+    pub fn facts(&self) -> String {
+        let to = if self.tells {
+            who_is_told(self.event)
+        } else {
+            self.event.organizer.iter().collect()
+        };
+        let names: Vec<String> = to.into_iter().map(first_name).collect();
+        let at = |at: DateTime<Local>| {
+            let day = day_said(at.date_naive(), self.now);
+            format!("{day}, {}", when::local(at, when::TIME))
+        };
+        let was = self.event.start.moment();
+        let new = if was.date_naive() == self.to.0.date_naive() {
+            when::local(self.to.0, when::TIME)
+        } else {
+            at(self.to.0)
+        };
+        // Left out, a reason is made up.
+        let why = if self.conflict && !self.tells {
+            format!("I have a conflict {}", at(was))
+        } else {
+            "not said, so say nothing about why".into()
+        };
+        [
+            format!("To: {}", names.join(", ")),
+            format!("Our meeting is: {}", at(was)),
+            format!("New time: {new}"),
+            format!("Why: {why}"),
+        ]
+        .join("\n")
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::super::book::tests::{at, calendar, event};
     use super::*;
+    use nimbra_core::calendar::Answer;
 
     fn book() -> Book {
         let mut crit = event(
@@ -492,53 +549,69 @@ mod tests {
             let written = solving.written(&key).unwrap();
             (written.words.clone().unwrap_or_default(), written.outdated)
         };
-        solving.write(
-            &key,
-            format!("{}\n\nSorry!", words(moving, at(16), false, "Mira")),
-        );
+        let said = |to| Said {
+            event: moving,
+            to,
+            conflict: true,
+            tells: false,
+            now: super::super::book::tests::at(22, 10, 24),
+        };
+        solving.write(&key, format!("{}\n\nSorry!", said(at(16)).words("Mira")));
         solving.place(at(17));
-        solving.say_new_time(moving, at(16), at(17), false);
-        let (said, outdated) = left(&solving);
-        assert_eq!(
-            said,
-            format!("{}\n\nSorry!", words(moving, at(17), false, "Mira"))
-        );
+        solving.say_new_time(said(at(16)), said(at(17)));
+        let (now, outdated) = left(&solving);
+        assert_eq!(now, format!("{}\n\nSorry!", said(at(17)).words("Mira")));
         assert!(!outdated);
         // In words of the user's own, the time is theirs to change.
         solving.write(&key, "Could we do 5 PM?".into());
         solving.place(at(15));
-        solving.say_new_time(moving, at(17), at(15), false);
+        solving.say_new_time(said(at(17)), said(at(15)));
         assert_eq!(left(&solving), ("Could we do 5 PM?".into(), true));
         solving.write(&key, " \n".into());
         assert!(solving.is_blank(&key) && !left(&solving).1);
         // The help's own words are not patched: they are written again.
         solving.writing(&key).by_help = true;
-        solving.say_new_time(moving, at(15), at(16), false);
+        solving.say_new_time(said(at(15)), said(at(16)));
         assert_eq!(solving.written(&key).unwrap().words, None);
     }
 
     #[test]
-    fn the_message_names_the_meeting_and_the_time_asked_for() {
+    fn an_email_says_each_day_once_and_a_reason_only_when_there_is_one() {
         let book = book();
-        let said = words(
-            &book.events[1],
-            (at(24, 16, 0), at(24, 16, 30)),
-            false,
-            "Mira",
+        let time = |hour, minute| when::local(at(24, hour, minute), when::TIME);
+        let said = |to, conflict, tells| Said {
+            event: &book.events[1],
+            to,
+            conflict,
+            tells,
+            now: at(22, 10, 24),
+        };
+        let later = (at(24, 15, 30), at(24, 16, 0));
+        let (was, new) = (time(14, 30), time(15, 30));
+        assert_eq!(
+            said(later, true, false).words("Mira"),
+            format!(
+                "Hi Jonah,\n\nI have a conflict on Thursday at {was}. \
+                 Can we move our meeting to {new}?\n\nThank you,\nMira"
+            )
         );
-        assert!(said.starts_with("Hi Jonah,"), "{said}");
-        assert!(said.contains("“Pricing”"), "{said}");
-        let time = when::local(at(24, 16, 0), when::TIME);
-        let zone = zone_said(at(24, 16, 0));
-        assert!(said.contains(&format!("{time} ({zone})")), "{said}");
-        assert!(said.ends_with("Mira"), "{said}");
-        let another_day = words(
-            &book.events[1],
-            (at(28, 9, 0), at(28, 9, 30)),
-            false,
-            "Mira",
+        assert_eq!(
+            said(later, false, false).words(""),
+            format!(
+                "Hi Jonah,\n\nCan we move our Thursday meeting from {was} to {new}?\n\nThank you"
+            )
         );
-        assert!(another_day.contains(&when::local(at(28, 9, 0), when::FULL_DAY)));
+        assert_eq!(
+            said(later, true, true).words("Mira"),
+            format!("Hi Jonah,\n\nI moved our Thursday meeting from {was} to {new}.\n\nMira")
+        );
+        // Further than a week away, a weekday alone would be another one.
+        let next = (at(29, 9, 0), at(29, 9, 30));
+        let day = when::day(next.0.date_naive(), when::FULL_DAY);
+        assert!(said(next, true, false).words("Mira").contains(&day));
+        let facts = said(later, true, false).facts();
+        assert!(facts.contains("Jonah") && facts.contains(&new) && facts.contains("conflict"));
+        assert!(!facts.contains("Pricing") && !facts.contains("Hi "));
     }
 
     #[test]

@@ -176,14 +176,13 @@ calendar-none-writable = Κανένα από τα ημερολόγιά σας δ
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Ναι, και μεταφορά του άλλου
 calendar-say-yes-and-move = Αποδοχή και μεταφορά του «{ $title }»
 calendar-say-yes-and-ask = Αποδοχή και αίτημα μεταφοράς του «{ $title }»
 calendar-suggest-another-time = Αίτημα για άλλη ώρα: { $name }
 calendar-ask-title = Αίτημα μεταφοράς: «{ $title }» ({ $name })
 calendar-move-title = Μεταφορά του «{ $title }»
 calendar-next-free-times = Οι επόμενες ελεύθερες ώρες σας, σε όλα τα ημερολόγια
-calendar-still-overlaps = Συμπίπτει ακόμη με «{ $title }»
-calendar-show-on-week = Εμφάνιση στην εβδομάδα
 calendar-pick-room-for-both = Επιλέξτε μια ώρα που να χωράει και τα δύο.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } θα λάβει ένα email με την ώρα που προτείνετε: { $time }.
@@ -215,12 +214,18 @@ calendar-gets-yes = Λαμβάνει το «ναι» σας
 calendar-plan-drop = Απόρριψη
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = αντί για { $time }
+# Beside it: another one is picked.
+calendar-change-time = Αλλαγή
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Κάντε κλικ στη νέα ώρα για { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Χωρίς αποστολή
 calendar-gets-nothing = Δεν στέλνεται τίποτα: { $name }
 calendar-untold = Η ενημέρωση γίνεται από εσάς: { $name }. Η συνάντηση μένει στην ώρα της μέχρι να μετακινηθεί από: { $name }.
 calendar-write-to = Μήνυμα προς: { $name }
 calendar-finish-untold = Ολοκλήρωση χωρίς email
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Αποδοχή χωρίς email
 calendar-send = Αποστολή
 calendar-move = Μεταφορά
 calendar-yes-and-move = Αποδοχή και μεταφορά
@@ -236,18 +241,20 @@ calendar-ask-silent = Το μήνυμα δεν αναφέρει την ώρα { 
 calendar-no-free-time = Δεν υπάρχει ελεύθερη ώρα εκείνο το διάστημα.
 calendar-not-all-read = Δεν ήταν δυνατή η ανάγνωση όλων των ημερολογίων σας για εκείνη την ημέρα.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Μπορούμε να μεταφέρουμε τη συνάντηση «{ $title }»;
 calendar-ask-hello = Γεια σας { $name },
-calendar-ask-invited = Ευχαριστώ για την πρόσκληση στη συνάντηση «{ $title }» ({ $day }, { $time }). Έχω ήδη κάτι άλλο εκείνη την ώρα.
-calendar-ask-accepted = Μου προέκυψε κάτι άλλο ακριβώς την ώρα της συνάντησης «{ $title }» ({ $day }, { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = Το «{ $title }» είναι προγραμματισμένο για { $day } στις { $time }.
-calendar-ask-offer = Θα σας βόλευε να τη μεταφέρουμε για { $day }, στις { $time };
-calendar-ask-offer-same-day = Θα σας βόλευε να γίνει την ίδια ημέρα, στις { $time };
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Έχω κάτι άλλο εκείνη την ώρα ({ $day }, { $time }).
+calendar-ask-offer = Μπορούμε να μεταφέρουμε τη συνάντησή μας σε άλλη ώρα ({ $day }, { $time });
+calendar-ask-offer-same-day = Μπορούμε να μεταφέρουμε τη συνάντησή μας στις { $time };
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Μπορούμε να μεταφέρουμε τη συνάντησή μας ({ $from }, { $was }) σε άλλη ώρα ({ $day }, { $time });
+calendar-ask-move-same-day = Μπορούμε να μεταφέρουμε τη συνάντησή μας ({ $day }, { $was }) στις { $time };
 calendar-ask-thanks = Σας ευχαριστώ,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Μετέφερα τη συνάντηση «{ $title }»: η νέα ώρα είναι { $day } στις { $time }.
+calendar-tell-moved = Μετέφερα τη συνάντησή μας ({ $from }, { $was }) σε νέα ώρα ({ $day }, { $time }).
+calendar-tell-moved-same-day = Μετέφερα τη συνάντησή μας ({ $day }, { $was }) στις { $time }.
 
 ## The Undo pill, and what went wrong
 

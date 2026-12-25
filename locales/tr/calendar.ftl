@@ -175,14 +175,13 @@ calendar-none-writable = Takvimlerinizin hiçbirine yeni etkinlik eklenemiyor.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Evet, ve diğerini taşı
 calendar-say-yes-and-move = Evet de ve “{ $title }” etkinliğini taşı
 calendar-say-yes-and-ask = Evet de ve “{ $title }” için yeni zaman iste
 calendar-suggest-another-time = { $name } kişisinden başka bir zaman iste
 calendar-ask-title = { $name } kişisinden “{ $title }” için yeni zaman iste
 calendar-move-title = “{ $title }” etkinliğini taşı
 calendar-next-free-times = Sıradaki boş zamanlarınız (tüm takvimlere bakıldı)
-calendar-still-overlaps = Hâlâ “{ $title }” ile çakışıyor
-calendar-show-on-week = Haftada göster
 calendar-pick-room-for-both = İkisine de yer bırakan bir zaman seçin.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name }, yeni zaman olarak { $time } öneren bir e-posta alır.
@@ -214,12 +213,18 @@ calendar-gets-yes = Evet yanıtınızı alır
 calendar-plan-drop = Sil
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = önceki: { $time }
+# Beside it: another one is picked.
+calendar-change-time = Değiştir
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = { $title } için yeni saate tıklayın
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Gönderme
 calendar-gets-nothing = { $name } hiçbir şey almaz
 calendar-untold = Haber vermek size kalıyor: { $name }. { $name } taşıyana kadar toplantı yerinde kalır.
 calendar-write-to = Yaz: { $name }
 calendar-finish-untold = E-posta göndermeden bitir
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = E-posta göndermeden evet de
 calendar-send = Gönder
 calendar-move = Taşı
 calendar-yes-and-move = Evet de ve taşı
@@ -235,18 +240,20 @@ calendar-ask-silent = İletide { $time } geçmiyor.
 calendar-no-free-time = O sıralarda boş zaman yok.
 calendar-not-all-read = O gün için takvimlerinizin tümü okunamadı.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = “{ $title }” başka bir zamana alınabilir mi?
 calendar-ask-hello = Merhaba { $name },
-calendar-ask-invited = { $day } saat { $time } için “{ $title }” davetinize teşekkür ederim. Ne yazık ki o saatte başka bir işim var.
-calendar-ask-accepted = { $day } saat { $time } için başka bir işim çıktı ve “{ $title }” ile çakışıyor.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = “{ $title }”, { $day } saat { $time } için planlandı.
-calendar-ask-offer = Bunun yerine { $day } saat { $time } size uyar mı?
-calendar-ask-offer-same-day = Bunun yerine aynı gün saat { $time } size uyar mı?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = { $day } saat { $time } için bir çakışmam var.
+calendar-ask-offer = Toplantımızı { $day } saat { $time } olarak değiştirebilir miyiz?
+calendar-ask-offer-same-day = Toplantımızın saatini { $time } yapabilir miyiz?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = { $from } saat { $was } toplantımızı { $day } saat { $time } olarak değiştirebilir miyiz?
+calendar-ask-move-same-day = { $day } saat { $was } toplantımızın saatini { $time } yapabilir miyiz?
 calendar-ask-thanks = Teşekkürler,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = “{ $title }” toplantısını taşıdım: yeni zaman { $day }, { $time }.
+calendar-tell-moved = { $from } saat { $was } toplantımızı { $day } saat { $time } olarak değiştirdim.
+calendar-tell-moved-same-day = { $day } saat { $was } toplantımızın saatini { $time } yaptım.
 
 ## The Undo pill, and what went wrong
 

@@ -175,14 +175,13 @@ calendar-none-writable = Egyik naptárába sem vehető fel új esemény.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Igen, és a másik áthelyezése
 calendar-say-yes-and-move = Igen, és { $title } áthelyezése
 calendar-say-yes-and-ask = Igen, és { $title } áthelyezésének kérése
 calendar-suggest-another-time = Másik időpont kérése: { $name }
 calendar-ask-title = Áthelyezés kérése: { $title } ({ $name })
 calendar-move-title = { $title } áthelyezése
 calendar-next-free-times = A következő szabad időpontjai, az összes naptára alapján
-calendar-still-overlaps = Még mindig ütközik ezzel: { $title }
-calendar-show-on-week = Megjelenítés a heti nézetben
 calendar-pick-room-for-both = Válasszon olyan időpontot, amikor mindkettő elfér.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } e-mailben megkapja a javasolt időpontot: { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Megkapja a válaszát: igen
 calendar-plan-drop = Elvetés
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = eredetileg: { $time }
+# Beside it: another one is picked.
+calendar-change-time = Módosítás
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Kattintson az új időpontra: { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Ne küldje el
 calendar-gets-nothing = { $name } nem kap semmit
 calendar-untold = Önnek kell szólnia neki: { $name }. A találkozó a helyén marad, amíg { $name } át nem helyezi.
 calendar-write-to = Üzenet neki: { $name }
 calendar-finish-untold = Befejezés e-mail nélkül
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Igen, e-mail nélkül
 calendar-send = Küldés
 calendar-move = Áthelyezés
 calendar-yes-and-move = Igen, és áthelyezés
@@ -235,18 +240,20 @@ calendar-ask-silent = Az üzenet nem említi ezt az időpontot: { $time }.
 calendar-no-free-time = Akkortájt nincs szabad időpont.
 calendar-not-all-read = Erre a napra nem sikerült az összes naptárát beolvasni.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = { $title }: áthelyezhetnénk?
 calendar-ask-hello = Kedves { $name }!
-calendar-ask-invited = Köszönöm a meghívást: „{ $title }” ({ $day }, { $time }). Akkorra sajnos már van programom.
-calendar-ask-accepted = Sajnos közbejött valami, ami épp ütközik ezzel: „{ $title }” ({ $day }, { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = A(z) „{ $title }” tervezett időpontja: { $day }, { $time }.
-calendar-ask-offer = Megfelelne helyette ez az időpont: { $day }, { $time }?
-calendar-ask-offer-same-day = Megfelelne helyette ugyanaznap ez az időpont: { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Ütközik valamivel az időpontunk ({ $day }, { $time }).
+calendar-ask-offer = Áttehetjük a megbeszélésünket egy másik időpontra ({ $day }, { $time })?
+calendar-ask-offer-same-day = Áttehetjük a megbeszélésünket erre az időpontra: { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Áttehetjük a megbeszélésünket ({ $from }, { $was }) egy másik időpontra ({ $day }, { $time })?
+calendar-ask-move-same-day = Áttehetjük a megbeszélésünket ({ $day }, { $was }) erre az időpontra: { $time }?
 calendar-ask-thanks = Köszönettel,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Áthelyeztem ezt: „{ $title }”. Az új időpont: { $day }, { $time }.
+calendar-tell-moved = Áttettem a megbeszélésünket ({ $from }, { $was }) egy új időpontra ({ $day }, { $time }).
+calendar-tell-moved-same-day = Áttettem a megbeszélésünket ({ $day }, { $was }) erre az időpontra: { $time }.
 
 ## The Undo pill, and what went wrong
 

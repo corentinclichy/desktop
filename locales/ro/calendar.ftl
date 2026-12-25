@@ -187,14 +187,13 @@ calendar-none-writable = Niciunul dintre calendarele dvs. nu acceptă evenimente
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Da, și mută cealaltă
 calendar-say-yes-and-move = Acceptă și mută { $title }
 calendar-say-yes-and-ask = Acceptă și cere mutarea: { $title }
 calendar-suggest-another-time = Stabilește altă oră cu { $name }
 calendar-ask-title = Cerere către { $name }: altă oră pentru { $title }
 calendar-move-title = Mută { $title }
 calendar-next-free-times = Următoarele ore libere, în toate calendarele
-calendar-still-overlaps = Încă se suprapune cu { $title }
-calendar-show-on-week = Afișează în săptămână
 calendar-pick-room-for-both = Alegeți o oră care lasă loc pentru amândouă.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } va primi un e-mail care propune { $time }.
@@ -227,12 +226,18 @@ calendar-gets-yes = Primește răspunsul „da”
 calendar-plan-drop = Renunță
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = în loc de { $time }
+# Beside it: another one is picked.
+calendar-change-time = Schimbă
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Faceți clic pe noua oră pentru { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Nu trimite
 calendar-gets-nothing = { $name } nu primește nimic
 calendar-untold = Dvs. trebuie să anunțați: { $name }. Întâlnirea rămâne la ora ei până când { $name } o mută.
 calendar-write-to = Scrie-i: { $name }
 calendar-finish-untold = Finalizează fără e-mail
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Acceptă fără e-mail
 calendar-send = Trimite
 calendar-move = Mută
 calendar-yes-and-move = Acceptă și mută
@@ -248,18 +253,20 @@ calendar-ask-silent = Mesajul nu menționează ora { $time }.
 calendar-no-free-time = Nu există ore libere în jurul acelei date.
 calendar-not-all-read = Nu toate calendarele dvs. au putut fi citite pentru ziua aceea.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Am putea muta { $title }?
 calendar-ask-hello = Bună, { $name },
-calendar-ask-invited = Mulțumesc pentru invitația la „{ $title }”, { $day }, la { $time }. Am deja altceva la ora aceea.
-calendar-ask-accepted = Mi-a apărut altceva { $day }, la { $time }, exact în același timp cu „{ $title }”.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = „{ $title }” este programat { $day } la { $time }.
-calendar-ask-offer = Am putea muta întâlnirea pe { $day }, la { $time }?
-calendar-ask-offer-same-day = Am putea muta întâlnirea în aceeași zi, la { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Am un conflict { $day }, la { $time }.
+calendar-ask-offer = Putem muta întâlnirea noastră pe { $day }, la { $time }?
+calendar-ask-offer-same-day = Putem muta întâlnirea noastră la { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Putem muta întâlnirea noastră de { $from }, { $was }, pe { $day }, la { $time }?
+calendar-ask-move-same-day = Putem muta întâlnirea noastră de { $day } de la { $was } la { $time }?
 calendar-ask-thanks = Mulțumesc,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Am mutat „{ $title }”: noul termen este { $day }, la { $time }.
+calendar-tell-moved = Am mutat întâlnirea noastră de { $from }, { $was }, pe { $day }, la { $time }.
+calendar-tell-moved-same-day = Am mutat întâlnirea noastră de { $day } de la { $was } la { $time }.
 
 ## The Undo pill, and what went wrong
 

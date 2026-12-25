@@ -175,14 +175,13 @@ calendar-none-writable = Keiner deiner Kalender nimmt neue Termine an.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Ja, und den anderen verschieben
 calendar-say-yes-and-move = Zusagen und { $title } verschieben
 calendar-say-yes-and-ask = Zusagen und bitten, { $title } zu verschieben
 calendar-suggest-another-time = { $name } um eine andere Zeit bitten
 calendar-ask-title = { $name } bitten, { $title } zu verschieben
 calendar-move-title = { $title } verschieben
 calendar-next-free-times = Deine nächsten freien Zeiten, alle Kalender berücksichtigt
-calendar-still-overlaps = Überschneidet sich noch mit { $title }
-calendar-show-on-week = In der Woche zeigen
 calendar-pick-room-for-both = Wähle eine Zeit, die für beide Platz lässt.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } bekommt eine E-Mail mit deinem Vorschlag: { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Bekommt deine Zusage
 calendar-plan-drop = Verwerfen
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = statt { $time }
+# Beside it: another one is picked.
+calendar-change-time = Ändern
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Klicken Sie auf die neue Zeit für { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Nicht senden
 calendar-gets-nothing = { $name } bekommt nichts
 calendar-untold = Du sagst { $name } selbst Bescheid. Der Termin bleibt, wo er ist, bis { $name } ihn verschiebt.
 calendar-write-to = { $name } schreiben
 calendar-finish-untold = Ohne E-Mail abschließen
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Ohne E-Mail zusagen
 calendar-send = Senden
 calendar-move = Verschieben
 calendar-yes-and-move = Zusagen und verschieben
@@ -235,18 +240,20 @@ calendar-ask-silent = Die Nachricht erwähnt { $time } nicht.
 calendar-no-free-time = Um diese Zeit herum ist nichts frei.
 calendar-not-all-read = Nicht alle deine Kalender konnten für diesen Tag gelesen werden.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Könnten wir „{ $title }“ verschieben?
 calendar-ask-hello = Hallo { $name },
-calendar-ask-invited = danke für die Einladung zu „{ $title }“ am { $day } um { $time }. Da habe ich leider schon einen Termin.
-calendar-ask-accepted = mir ist am { $day } um { $time } etwas dazwischengekommen, genau zur selben Zeit wie „{ $title }“.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = „{ $title }“ ist für { $day } um { $time } geplant.
-calendar-ask-offer = Würde stattdessen { $day } um { $time } passen?
-calendar-ask-offer-same-day = Würde es am selben Tag auch um { $time } passen?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = ich habe am { $day } um { $time } einen Terminkonflikt.
+calendar-ask-offer = Können wir unseren Termin auf { $day } um { $time } verschieben?
+calendar-ask-offer-same-day = Können wir unseren Termin auf { $time } verschieben?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = können wir unseren Termin von { $from }, { $was } auf { $day }, { $time } verschieben?
+calendar-ask-move-same-day = können wir unseren Termin am { $day } von { $was } auf { $time } verschieben?
 calendar-ask-thanks = Vielen Dank und viele Grüße
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = ich habe „{ $title }“ verschoben: Der neue Termin ist { $day } um { $time }.
+calendar-tell-moved = ich habe unseren Termin von { $from }, { $was } auf { $day }, { $time } verschoben.
+calendar-tell-moved-same-day = ich habe unseren Termin am { $day } von { $was } auf { $time } verschoben.
 
 ## The Undo pill, and what went wrong
 

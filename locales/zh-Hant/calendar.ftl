@@ -168,14 +168,13 @@ calendar-none-writable = 你的行事曆都無法加入新行程。
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = 接受並移動另一個
 calendar-say-yes-and-move = 接受並更改「{ $title }」的時間
 calendar-say-yes-and-ask = 接受並請對方更改「{ $title }」的時間
 calendar-suggest-another-time = 請 { $name } 換個時間
 calendar-ask-title = 請 { $name } 更改「{ $title }」的時間
 calendar-move-title = 更改「{ $title }」的時間
 calendar-next-free-times = 你接下來的空檔（已檢查所有行事曆）
-calendar-still-overlaps = 仍與「{ $title }」衝突
-calendar-show-on-week = 在週檢視中查看
 calendar-pick-room-for-both = 請選擇一個兩邊都不衝突的時間。
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } 會收到郵件，詢問能否改到 { $time }。
@@ -206,12 +205,18 @@ calendar-gets-yes = 會收到你參加的回覆
 calendar-plan-drop = 捨棄
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = 原定 { $time }
+# Beside it: another one is picked.
+calendar-change-time = 更改
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = 點一下「{ $title }」的新時間
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = 不寄出
 calendar-gets-nothing = { $name } 不會收到任何內容
 calendar-untold = 需要你自己告訴 { $name }。在 { $name } 更改之前，會議時間維持不變。
 calendar-write-to = 寫信給 { $name }
 calendar-finish-untold = 不寄郵件，完成
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = 接受，不寄郵件
 calendar-send = 寄出
 calendar-move = 更改時間
 calendar-yes-and-move = 接受並更改時間
@@ -227,18 +232,20 @@ calendar-ask-silent = 郵件中沒有提到 { $time }。
 calendar-no-free-time = 那段時間前後都沒有空檔。
 calendar-not-all-read = 那一天有些行事曆無法讀取。
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = 「{ $title }」可以改個時間嗎？
 calendar-ask-hello = { $name } 你好，
-calendar-ask-invited = 謝謝你邀請我參加 { $day } { $time } 的「{ $title }」。不過那個時間我已經有安排了。
-calendar-ask-accepted = { $day } { $time } 我臨時有別的安排，和「{ $title }」撞在一起了。
-# Moved by choice, with nothing else then.
-calendar-ask-planned = 「{ $title }」原定於 { $day } { $time }。
-calendar-ask-offer = 請問改到 { $day } { $time } 方便嗎？
-calendar-ask-offer-same-day = 請問改到同一天的 { $time } 方便嗎？
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = { $day } { $time } 我有個時間衝突。
+calendar-ask-offer = 我們的會議可以改到 { $day } { $time } 嗎？
+calendar-ask-offer-same-day = 我們的會議可以改到 { $time } 嗎？
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = 我們 { $from } { $was } 的會議可以改到 { $day } { $time } 嗎？
+calendar-ask-move-same-day = 我們 { $day } { $was } 的會議可以改到 { $time } 嗎？
 calendar-ask-thanks = 謝謝！
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = 我更改了「{ $title }」的時間：現在是 { $day } { $time }。
+calendar-tell-moved = 我把我們 { $from } { $was } 的會議改到了 { $day } { $time }。
+calendar-tell-moved-same-day = 我把我們 { $day } { $was } 的會議改到了 { $time }。
 
 ## The Undo pill, and what went wrong
 

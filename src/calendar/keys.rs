@@ -163,7 +163,7 @@ impl Nimbra {
     }
 
     fn answer_key(&mut self, answer: Answer, cx: &mut Context<Self>) -> bool {
-        if (self.is_ask_on_screen() && self.calendar.card.is_none()) || self.window_covered() {
+        if (self.is_plan_on_screen() && self.calendar.card.is_none()) || self.window_covered() {
             return false;
         }
         self.answer_open_event(answer, cx)
@@ -191,13 +191,21 @@ impl Nimbra {
             return true;
         }
         let calendar = &mut self.calendar;
-        let asks = calendar.solving.is_some() && !calendar.is_planning();
-        if asks || calendar.card.is_some() {
+        if calendar.card.is_some() {
             calendar.close_over();
             cx.notify();
             return true;
         }
-        if calendar.open {
+        // Beside the mail: back to the hours, then nothing moves.
+        if !calendar.open && self.is_plan_on_screen() {
+            if self.is_ask_on_screen() {
+                self.pick_beside_mail(cx);
+            } else {
+                self.drop_plan(cx);
+            }
+            return true;
+        }
+        if self.calendar.open {
             self.close_calendar(cx);
             return true;
         }

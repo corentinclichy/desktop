@@ -175,14 +175,13 @@ calendar-none-writable = None of your calendars can take a new event.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Yes, and move the other
 calendar-say-yes-and-move = Say yes and move { $title }
 calendar-say-yes-and-ask = Say yes and ask to move { $title }
 calendar-suggest-another-time = Ask { $name } for another time
 calendar-ask-title = Ask { $name } to move { $title }
 calendar-move-title = Move { $title }
 calendar-next-free-times = Your next free times, all calendars checked
-calendar-still-overlaps = Still overlaps { $title }
-calendar-show-on-week = Show on the week
 calendar-pick-room-for-both = Pick a time that leaves room for both.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } gets an email asking for { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Gets your yes
 calendar-plan-drop = Discard
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = instead of { $time }
+# Beside it: another one is picked.
+calendar-change-time = Change
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Click the new time for { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Don’t send
 calendar-gets-nothing = { $name } gets nothing
 calendar-untold = It’s up to you to tell { $name }. The meeting stays where it is until { $name } moves it.
 calendar-write-to = Write to { $name }
 calendar-finish-untold = Finish without email
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Say yes without email
 calendar-send = Send
 calendar-move = Move
 calendar-yes-and-move = Say yes and move
@@ -235,18 +240,20 @@ calendar-ask-silent = The message does not mention { $time }.
 calendar-no-free-time = No time is free around then.
 calendar-not-all-read = Not all your calendars could be read for that day.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Could we move { $title }?
 calendar-ask-hello = Hi { $name },
-calendar-ask-invited = Thanks for the invitation to “{ $title }” on { $day } at { $time }. I already have something then.
-calendar-ask-accepted = Something else has come up on { $day } at { $time }, right on top of “{ $title }”.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = “{ $title }” is planned for { $day } at { $time }.
-calendar-ask-offer = Would { $day } at { $time } work for you instead?
-calendar-ask-offer-same-day = Would { $time } the same day work for you instead?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = I have a conflict on { $day } at { $time }.
+calendar-ask-offer = Can we move our meeting to { $day } at { $time }?
+calendar-ask-offer-same-day = Can we move our meeting to { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Can we move our meeting from { $from } at { $was } to { $day } at { $time }?
+calendar-ask-move-same-day = Can we move our { $day } meeting from { $was } to { $time }?
 calendar-ask-thanks = Thank you,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = I moved “{ $title }”: it’s now on { $day } at { $time }.
+calendar-tell-moved = I moved our meeting from { $from } at { $was } to { $day } at { $time }.
+calendar-tell-moved-same-day = I moved our { $day } meeting from { $was } to { $time }.
 
 ## The Undo pill, and what went wrong
 

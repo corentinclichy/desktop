@@ -195,14 +195,13 @@ calendar-none-writable = До жодного з ваших календарів 
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Так, і перенести іншу
 calendar-say-yes-and-move = Прийняти й перенести «{ $title }»
 calendar-say-yes-and-ask = Прийняти й попросити перенести «{ $title }»
 calendar-suggest-another-time = Запропонувати інший час ({ $name })
 calendar-ask-title = Попросити перенести «{ $title }» ({ $name })
 calendar-move-title = Перенести «{ $title }»
 calendar-next-free-times = Найближчий вільний час з урахуванням усіх календарів
-calendar-still-overlaps = Досі накладається на «{ $title }»
-calendar-show-on-week = Показати тиждень
 calendar-pick-room-for-both = Виберіть час, щоб устигнути на обидві зустрічі.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } отримає лист із проханням перенести на { $time }.
@@ -236,12 +235,18 @@ calendar-gets-yes = Отримає ваше «так»
 calendar-plan-drop = Відхилити
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = замість { $time }
+# Beside it: another one is picked.
+calendar-change-time = Змінити
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Натисніть на новий час: { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Не надсилати
 calendar-gets-nothing = { $name } нічого не отримає
 calendar-untold = Повідомте самостійно: { $name }. Зустріч залишиться на своєму місці, доки { $name } її не перенесе.
 calendar-write-to = Написати: { $name }
 calendar-finish-untold = Завершити без листа
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Прийняти без листа
 calendar-send = Надіслати
 calendar-move = Перенести
 calendar-yes-and-move = Прийняти й перенести
@@ -257,18 +262,20 @@ calendar-ask-silent = У листі не вказано час { $time }.
 calendar-no-free-time = Поруч із цією датою немає вільного часу.
 calendar-not-all-read = Не вдалося прочитати всі ваші календарі за цей день.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Чи можна перенести «{ $title }»?
 calendar-ask-hello = Вітаю, { $name }!
-calendar-ask-invited = Дякую за запрошення на «{ $title }» ({ $day }, { $time }). На цей час у мене вже є плани.
-calendar-ask-accepted = У мене з’явилася інша справа, і вона збігається в часі з «{ $title }» ({ $day }, { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = «{ $title }» заплановано на { $day } о { $time }.
-calendar-ask-offer = Чи підійде вам інший час: { $day }, { $time }?
-calendar-ask-offer-same-day = Чи підійде вам інший час того самого дня: { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = У мене накладка в цей час ({ $day }, { $time }).
+calendar-ask-offer = Чи можемо перенести нашу зустріч на інший час ({ $day }, { $time })?
+calendar-ask-offer-same-day = Чи можемо перенести нашу зустріч на { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Чи можемо перенести нашу зустріч ({ $from }, { $was }) на інший час ({ $day }, { $time })?
+calendar-ask-move-same-day = Чи можемо перенести нашу зустріч ({ $day }, { $was }) на { $time }?
 calendar-ask-thanks = Заздалегідь дякую,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Переношу зустріч «{ $title }»: новий час { $day }, { $time }.
+calendar-tell-moved = Переношу нашу зустріч ({ $from }, { $was }) на новий час ({ $day }, { $time }).
+calendar-tell-moved-same-day = Переношу нашу зустріч ({ $day }, { $was }) на { $time }.
 
 ## The Undo pill, and what went wrong
 

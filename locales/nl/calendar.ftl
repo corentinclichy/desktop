@@ -175,14 +175,13 @@ calendar-none-writable = In geen van je agenda’s kun je een nieuwe afspraak ze
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Ja, en verplaats de andere
 calendar-say-yes-and-move = Zeg ja en verplaats { $title }
 calendar-say-yes-and-ask = Zeg ja en vraag om { $title } te verplaatsen
 calendar-suggest-another-time = Vraag { $name } om een andere tijd
 calendar-ask-title = Vraag { $name } om { $title } te verplaatsen
 calendar-move-title = Verplaats { $title }
 calendar-next-free-times = Je eerstvolgende vrije momenten, alle agenda’s meegerekend
-calendar-still-overlaps = Overlapt nog met { $title }
-calendar-show-on-week = Toon in de week
 calendar-pick-room-for-both = Kies een tijd waarop ze allebei passen.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } krijgt een e-mail met je voorstel: { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Krijgt je “Ja”
 calendar-plan-drop = Gooi weg
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = in plaats van { $time }
+# Beside it: another one is picked.
+calendar-change-time = Wijzigen
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Klik op de nieuwe tijd voor { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Niet versturen
 calendar-gets-nothing = { $name } krijgt niets
 calendar-untold = Je laat het { $name } zelf weten. De afspraak blijft staan tot { $name } die verzet.
 calendar-write-to = Schrijf { $name }
 calendar-finish-untold = Afronden zonder e-mail
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Zeg ja zonder e-mail
 calendar-send = Verstuur
 calendar-move = Verplaats
 calendar-yes-and-move = Zeg ja en verplaats
@@ -235,18 +240,20 @@ calendar-ask-silent = In het bericht staat { $time } niet.
 calendar-no-free-time = Rond die tijd is er niets vrij.
 calendar-not-all-read = Niet al je agenda’s konden voor die dag worden gelezen.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Kunnen we “{ $title }” verplaatsen?
 calendar-ask-hello = Hallo { $name },
-calendar-ask-invited = Bedankt voor de uitnodiging voor “{ $title }” op { $day } om { $time }. Dan heb ik helaas al iets staan.
-calendar-ask-accepted = Er is op { $day } om { $time } iets tussengekomen, precies tijdens “{ $title }”.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = “{ $title }” staat gepland op { $day } om { $time }.
-calendar-ask-offer = Zou het in plaats daarvan op { $day } om { $time } kunnen?
-calendar-ask-offer-same-day = Zou het diezelfde dag ook om { $time } kunnen?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Ik heb een conflict op { $day } om { $time }.
+calendar-ask-offer = Kunnen we onze afspraak verzetten naar { $day } om { $time }?
+calendar-ask-offer-same-day = Kunnen we onze afspraak verzetten naar { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Kunnen we onze afspraak van { $from } om { $was } verzetten naar { $day } om { $time }?
+calendar-ask-move-same-day = Kunnen we onze afspraak van { $day } om { $was } verzetten naar { $time }?
 calendar-ask-thanks = Alvast bedankt,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Ik heb ‘{ $title }’ verzet: het is nu op { $day } om { $time }.
+calendar-tell-moved = Ik heb onze afspraak van { $from } om { $was } verzet naar { $day } om { $time }.
+calendar-tell-moved-same-day = Ik heb onze afspraak van { $day } om { $was } verzet naar { $time }.
 
 ## The Undo pill, and what went wrong
 

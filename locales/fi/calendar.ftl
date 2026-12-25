@@ -175,14 +175,13 @@ calendar-none-writable = Mihinkään kalentereistasi ei voi lisätä tapahtumia.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Kyllä, ja siirrä toinen
 calendar-say-yes-and-move = Vastaa kyllä ja siirrä { $title }
 calendar-say-yes-and-ask = Vastaa kyllä ja pyydä siirtämään { $title }
 calendar-suggest-another-time = Pyydä toista aikaa: { $name }
 calendar-ask-title = Siirtopyyntö: { $title } ({ $name })
 calendar-move-title = Siirrä { $title }
 calendar-next-free-times = Seuraavat vapaat aikasi, kaikki kalenterit tarkistettu
-calendar-still-overlaps = Yhä samaan aikaan: { $title }
-calendar-show-on-week = Näytä viikkonäkymässä
 calendar-pick-room-for-both = Valitse aika, jolloin molemmat mahtuvat.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } saa sähköpostin, jossa ehdotetaan aikaa { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Saa vastauksesi: kyllä
 calendar-plan-drop = Hylkää
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = aiemmin { $time }
+# Beside it: another one is picked.
+calendar-change-time = Muuta
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Napsauta uutta aikaa: { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Älä lähetä
 calendar-gets-nothing = { $name } ei saa viestiä
 calendar-untold = Kerro itse: { $name }. Tapaaminen pysyy paikallaan, kunnes { $name } siirtää sen.
 calendar-write-to = Kirjoita: { $name }
 calendar-finish-untold = Valmis ilman sähköpostia
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Vastaa kyllä ilman sähköpostia
 calendar-send = Lähetä
 calendar-move = Siirrä
 calendar-yes-and-move = Vastaa kyllä ja siirrä
@@ -235,18 +240,20 @@ calendar-ask-silent = Viestissä ei mainita kellonaikaa { $time }.
 calendar-no-free-time = Niihin aikoihin ei ole yhtään vapaata aikaa.
 calendar-not-all-read = Kaikkia kalentereitasi ei voitu lukea tältä päivältä.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Voitaisiinko { $title } siirtää?
 calendar-ask-hello = Hei { $name },
-calendar-ask-invited = Kiitos kutsusta: ”{ $title }” ({ $day } klo { $time }). Minulla on silloin jo muuta.
-calendar-ask-accepted = Minulle tuli muuta juuri samaan aikaan kuin ”{ $title }” ({ $day } klo { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = ”{ $title }” on suunniteltu ajalle { $day } klo { $time }.
-calendar-ask-offer = Sopisiko sinulle sen sijaan { $day } klo { $time }?
-calendar-ask-offer-same-day = Sopisiko sinulle sen sijaan samana päivänä klo { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Minulla on päällekkäinen meno ({ $day } klo { $time }).
+calendar-ask-offer = Voisimmeko siirtää tapaamisemme toiseen aikaan ({ $day } klo { $time })?
+calendar-ask-offer-same-day = Voisimmeko siirtää tapaamisemme alkamaan klo { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Voisimmeko siirtää tapaamisemme ({ $from } klo { $was }) toiseen aikaan ({ $day } klo { $time })?
+calendar-ask-move-same-day = Voisimmeko siirtää tapaamisemme ({ $day } klo { $was }) alkamaan klo { $time }?
 calendar-ask-thanks = Kiitos,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Siirsin tapaamisen ”{ $title }”: uusi aika on { $day } klo { $time }.
+calendar-tell-moved = Siirsin tapaamisemme ({ $from } klo { $was }) uuteen aikaan ({ $day } klo { $time }).
+calendar-tell-moved-same-day = Siirsin tapaamisemme ({ $day } klo { $was }) alkamaan klo { $time }.
 
 ## The Undo pill, and what went wrong
 

@@ -175,14 +175,13 @@ calendar-none-writable = Ingen av dina kalendrar kan ta emot en ny händelse.
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Ja, och flytta det andra
 calendar-say-yes-and-move = Tacka ja och flytta { $title }
 calendar-say-yes-and-ask = Tacka ja och be om att få flytta { $title }
 calendar-suggest-another-time = Be { $name } om en annan tid
 calendar-ask-title = Be { $name } att flytta { $title }
 calendar-move-title = Flytta { $title }
 calendar-next-free-times = Dina närmaste lediga tider, alla kalendrar inräknade
-calendar-still-overlaps = Krockar fortfarande med { $title }
-calendar-show-on-week = Visa i veckan
 calendar-pick-room-for-both = Välj en tid som ger plats för båda.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } får ett mejl med ditt förslag: { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Får ditt ja
 calendar-plan-drop = Släng
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = i stället för { $time }
+# Beside it: another one is picked.
+calendar-change-time = Ändra
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Klicka på den nya tiden för { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Skicka inte
 calendar-gets-nothing = { $name } får inget
 calendar-untold = Du får själv säga till { $name }. Mötet ligger kvar tills { $name } flyttar det.
 calendar-write-to = Skriv till { $name }
 calendar-finish-untold = Slutför utan mejl
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Tacka ja utan mejl
 calendar-send = Skicka
 calendar-move = Flytta
 calendar-yes-and-move = Tacka ja och flytta
@@ -235,18 +240,20 @@ calendar-ask-silent = Meddelandet nämner inte { $time }.
 calendar-no-free-time = Det finns ingen ledig tid däromkring.
 calendar-not-all-read = Det gick inte att läsa in alla dina kalendrar för den dagen.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = Kan vi flytta ”{ $title }”?
 calendar-ask-hello = Hej { $name },
-calendar-ask-invited = Tack för inbjudan till ”{ $title }” { $day } kl. { $time }. Då har jag tyvärr redan något inbokat.
-calendar-ask-accepted = Något annat har dykt upp { $day } kl. { $time }, precis samtidigt som ”{ $title }”.
-# Moved by choice, with nothing else then.
-calendar-ask-planned = ”{ $title }” är planerat till { $day } kl. { $time }.
-calendar-ask-offer = Skulle { $day } kl. { $time } passa i stället?
-calendar-ask-offer-same-day = Skulle kl. { $time } samma dag passa i stället?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Jag har en krock { $day } kl. { $time }.
+calendar-ask-offer = Kan vi flytta vårt möte till { $day } kl. { $time }?
+calendar-ask-offer-same-day = Kan vi flytta vårt möte till kl. { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = Kan vi flytta vårt möte från { $from } kl. { $was } till { $day } kl. { $time }?
+calendar-ask-move-same-day = Kan vi flytta vårt möte { $day } från kl. { $was } till kl. { $time }?
 calendar-ask-thanks = Tack på förhand
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = Jag har flyttat ”{ $title }”: den nya tiden är { $day } kl. { $time }.
+calendar-tell-moved = Jag har flyttat vårt möte från { $from } kl. { $was } till { $day } kl. { $time }.
+calendar-tell-moved-same-day = Jag har flyttat vårt möte { $day } från kl. { $was } till kl. { $time }.
 
 ## The Undo pill, and what went wrong
 

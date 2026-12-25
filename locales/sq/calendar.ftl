@@ -175,14 +175,13 @@ calendar-none-writable = Asnjë nga kalendarët tuaj nuk pranon ngjarje të reja
 ## Moving a meeting that overlaps another
 
 # On the event that overlaps: the way out. { $title } is the meeting to move.
+calendar-yes-and-move-other = Po, dhe zhvendos tjetrin
 calendar-say-yes-and-move = Prano dhe zhvendos “{ $title }”
 calendar-say-yes-and-ask = Prano dhe kërko zhvendosjen e “{ $title }”
 calendar-suggest-another-time = Kërko një orar tjetër nga { $name }
 calendar-ask-title = Kërko nga { $name } të zhvendosë “{ $title }”
 calendar-move-title = Zhvendos “{ $title }”
 calendar-next-free-times = Oraret tuaja të ardhshme të lira, sipas të gjithë kalendarëve
-calendar-still-overlaps = Ende mbivendoset me “{ $title }”
-calendar-show-on-week = Shfaq te java
 calendar-pick-room-for-both = Zgjidhni një orar që lë vend për të dyja.
 # What sending does. { $time } is "Thu, Dec 24, 3:00 PM".
 calendar-will-be-asked = { $name } merr një email që propozon këtë orar: { $time }.
@@ -214,12 +213,18 @@ calendar-gets-yes = Merr përgjigjen tuaj: po
 calendar-plan-drop = Hidh
 # Under the new time of a meeting that moves: the one it has.
 calendar-instead-of = në vend të { $time }
+# Beside it: another one is picked.
+calendar-change-time = Ndrysho
+# Under the hours of a day, while a new time is picked there.
+calendar-click-new-time = Klikoni orën e re për { $title }
 # On the email to an organizer: none goes, and what is said then.
 calendar-dont-send = Mos dërgo
 calendar-gets-nothing = { $name } nuk merr asgjë
 calendar-untold = Ju takon ta njoftoni vetë: { $name }. Takimi mbetet aty ku është derisa { $name } ta zhvendosë.
 calendar-write-to = Shkruaj për { $name }
 calendar-finish-untold = Përfundo pa email
+# The same, when the invitation it makes room for gets a yes.
+calendar-yes-untold = Prano pa email
 calendar-send = Dërgo
 calendar-move = Zhvendos
 calendar-yes-and-move = Prano dhe zhvendos
@@ -235,18 +240,20 @@ calendar-ask-silent = Mesazhi nuk e përmend orën { $time }.
 calendar-no-free-time = Nuk ka asnjë orar të lirë rreth asaj kohe.
 calendar-not-all-read = Disa nga kalendarët tuaj nuk u lexuan dot për atë ditë.
 
-# The email itself, signed with the user's name. { $day } is "Thursday, December 24".
+# The email itself, signed with the user's name.
 calendar-ask-subject = A mund ta zhvendosim “{ $title }”?
 calendar-ask-hello = Përshëndetje { $name },
-calendar-ask-invited = Faleminderit për ftesën për “{ $title }” ({ $day }, { $time }). Në atë orë kam tashmë diçka tjetër.
-calendar-ask-accepted = Më doli diçka tjetër pikërisht në të njëjtën kohë me “{ $title }” ({ $day }, { $time }).
-# Moved by choice, with nothing else then.
-calendar-ask-planned = “{ $title }” është planifikuar për { $day } në { $time }.
-calendar-ask-offer = A do t’ju përshtatej ky orar tjetër: { $day }, { $time }?
-calendar-ask-offer-same-day = A do t’ju përshtatej po atë ditë, në { $time }?
+# { $day } is a weekday when it is near, "Monday, December 28" when it is not.
+calendar-ask-conflict = Kam një përplasje në atë orë ({ $day }, { $time }).
+calendar-ask-offer = A mund ta zhvendosim takimin tonë në një orar tjetër ({ $day }, { $time })?
+calendar-ask-offer-same-day = A mund ta zhvendosim takimin tonë në { $time }?
+# With no conflict to say first: from { $from } at { $was }, or on { $day } from { $was }.
+calendar-ask-move = A mund ta zhvendosim takimin tonë ({ $from }, { $was }) në një orar tjetër ({ $day }, { $time })?
+calendar-ask-move-same-day = A mund ta zhvendosim takimin tonë ({ $day }, { $was }) në { $time }?
 calendar-ask-thanks = Faleminderit,
 # To the guests of the user's own meeting, which has moved.
-calendar-tell-moved = E zhvendosa “{ $title }”: tani është { $day } në { $time }.
+calendar-tell-moved = E zhvendosa takimin tonë ({ $from }, { $was }) në një orar të ri ({ $day }, { $time }).
+calendar-tell-moved-same-day = E zhvendosa takimin tonë ({ $day }, { $was }) në { $time }.
 
 ## The Undo pill, and what went wrong
 

@@ -63,13 +63,17 @@ impl Nimbra {
                     self.reader_idle = false;
                 }
                 self.read_calendars(cx);
-                if screen == "calendar-invitation-ask"
+                let asks = ["calendar-invitation-ask", "calendar-invitation-email"];
+                if asks.contains(&screen)
                     && let (Some(keep), Some(moving)) = (
                         self.sample_key(CRIT),
                         self.sample_key(("mira", "pricing-review")),
                     )
                 {
                     self.solve(Some((keep, Gets::Yes(Times::This))), moving, cx);
+                    if screen == asks[1] {
+                        self.pick_time(1, cx);
+                    }
                 }
             }
         }

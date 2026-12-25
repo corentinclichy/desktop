@@ -5956,7 +5956,6 @@ impl Nimbra {
             )
         });
         let calendar_rows = self.invitation_rows(t, event, cx);
-        let ask = self.invitation_ask(t, event, cx);
         let addable = !self.has_invitation(event);
         let joinable = event.link.is_some();
         let page = div()
@@ -6119,7 +6118,6 @@ impl Nimbra {
             .flex()
             .flex_col()
             .child(page)
-            .children(ask)
     }
 
     /// Reads a calendar invitation's events (`event_cards`), through the account of the

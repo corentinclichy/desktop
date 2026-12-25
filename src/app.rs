@@ -5786,7 +5786,7 @@ impl Nimbra {
         // Every window draws at the interface zoom.
         crate::ui::apply_zoom(window);
         self.fit_panes(window, cx);
-        self.drop_unseen_ask();
+        self.bring_plan_along();
         if self._stop_lost.is_none() {
             self._stop_lost = Some(cx.on_focus_lost(window, |this, window, cx| {
                 if window
@@ -6159,7 +6159,7 @@ impl Nimbra {
                 "Calendar"
             } else if self.pane == Pane::Sidebar {
                 "Mail Sidebar"
-            } else if self.is_ask_on_screen() {
+            } else if self.is_plan_on_screen() {
                 calendar::ASKING
             } else {
                 "Mail"

@@ -187,23 +187,18 @@ impl CalendarState {
         drag.is_some_and(|drag| drag.holds(event))
     }
 
-    /// Puts away what is open over the calendar. The meetings being moved, beside the page,
-    /// are not: only the user drops those (`drop_plan`).
+    /// Puts away what is open over the calendar. The meetings being moved are not: only the
+    /// user drops those (`drop_plan`).
     fn close_over(&mut self) {
         self.card = None;
         self.deleting = false;
         self.form = None;
         self.drag = None;
-        if !self.is_planning() {
-            self.drop_plan();
-        }
     }
 
-    /// Meetings are being moved beside the page, seen or not.
+    /// Meetings are being moved, seen or not.
     fn is_planning(&self) -> bool {
-        self.solving
-            .as_ref()
-            .is_some_and(|solving| solving.shown == solve::Shown::Page)
+        self.solving.is_some()
     }
 
     /// Forgets the meetings being moved, and what was written about them.
