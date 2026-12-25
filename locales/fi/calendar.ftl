@@ -203,20 +203,22 @@ calendar-gets-update = { $name } saa päivityksen.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Lähetettävät muutokset
 calendar-free = Vapaa
-calendar-plan-how = Napsauta vapaata aikaa tai vedä tapaaminen toiseen aikaan.
 calendar-plan-first = Lähetä tai peru ensin kalenterin muutokset.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Ristiriita: { $title }
 calendar-move-other = Siirrä toinen
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Saa sähköpostisi
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Kalenteri päivittyy
+calendar-gets-new-time = Saa kalenteripäivityksen
 calendar-gets-yes = Saa vastauksesi: kyllä
-calendar-only-you = Vain sinä
-calendar-plan-undo = Kumoa heti perään: { $key }
 calendar-plan-drop = Hylkää
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = aiemmin { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Älä lähetä
+calendar-gets-nothing = { $name } ei saa viestiä
+calendar-untold = Kerro itse: { $name }. Tapaaminen pysyy paikallaan, kunnes { $name } siirtää sen.
+calendar-write-to = Kirjoita: { $name }
+calendar-finish-untold = Valmis ilman sähköpostia
 calendar-send = Lähetä
 calendar-move = Siirrä
 calendar-yes-and-move = Vastaa kyllä ja siirrä

@@ -203,20 +203,22 @@ calendar-gets-update = { $name } får oppdateringen.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Endringer som skal sendes
 calendar-free = Ledig
-calendar-plan-how = Klikk på et ledig tidspunkt, eller dra et møte dit.
 calendar-plan-first = Send eller avbryt endringene i kalenderen først.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Konflikt med { $title }
 calendar-move-other = Flytt den andre
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Får e-posten din
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Kalenderen oppdateres
+calendar-gets-new-time = Får kalenderoppdateringen
 calendar-gets-yes = Får ditt ja
-calendar-only-you = Bare deg
-calendar-plan-undo = Kan angres rett etterpå med { $key }
 calendar-plan-drop = Forkast
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = i stedet for { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Ikke send
+calendar-gets-nothing = { $name } får ingen beskjed
+calendar-untold = Du må selv gi { $name } beskjed. Møtet blir der det er til { $name } flytter det.
+calendar-write-to = Skriv til { $name }
+calendar-finish-untold = Fullfør uten e-post
 calendar-send = Send
 calendar-move = Flytt
 calendar-yes-and-move = Si ja og flytt

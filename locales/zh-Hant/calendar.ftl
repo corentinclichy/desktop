@@ -195,20 +195,22 @@ calendar-gets-update = { $name } 會收到更新。
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = 待傳送的變更
 calendar-free = 空閒
-calendar-plan-how = 點按空閒時間，或將會議拖到其他時間。
 calendar-plan-first = 請先傳送或取消行事曆中的變更。
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = 與「{ $title }」衝突
 calendar-move-other = 移動另一個
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = 會收到你的郵件
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }？
-calendar-gets-new-time = 行事曆已更新
+calendar-gets-new-time = 會收到行事曆更新
 calendar-gets-yes = 會收到你參加的回覆
-calendar-only-you = 僅你自己
-calendar-plan-undo = 傳送後可按 { $key } 還原
 calendar-plan-drop = 捨棄
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = 原定 { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = 不寄出
+calendar-gets-nothing = { $name } 不會收到任何內容
+calendar-untold = 需要你自己告訴 { $name }。在 { $name } 更改之前，會議時間維持不變。
+calendar-write-to = 寫信給 { $name }
+calendar-finish-untold = 不寄郵件，完成
 calendar-send = 寄出
 calendar-move = 更改時間
 calendar-yes-and-move = 接受並更改時間

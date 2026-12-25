@@ -195,20 +195,22 @@ calendar-gets-update = { $name }さんに変更が通知されます。
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = 送信前の変更
 calendar-free = 空き
-calendar-plan-how = 空いている時間をクリックするか、予定をドラッグしてください。
 calendar-plan-first = 先にカレンダーの変更を送信するか、キャンセルしてください。
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = 「{ $title }」と重複
 calendar-move-other = もう一方を移動
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = メールが届きます
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }？
-calendar-gets-new-time = カレンダーを更新
+calendar-gets-new-time = カレンダーの更新が届きます
 calendar-gets-yes = 出席の回答が届きます
-calendar-only-you = 自分のみ
-calendar-plan-undo = 直後なら { $key } で取り消せます
 calendar-plan-drop = 破棄
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = 変更前：{ $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = 送信しない
+calendar-gets-nothing = { $name }さんには何も届きません
+calendar-untold = { $name }さんにはご自身で伝えてください。{ $name }さんが変更するまで、予定は元の時間のままです。
+calendar-write-to = { $name }さんに書く
+calendar-finish-untold = メールなしで完了
 calendar-send = 送信
 calendar-move = 時間を変更
 calendar-yes-and-move = 出席と回答して変更

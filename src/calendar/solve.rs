@@ -52,6 +52,8 @@ pub struct Solving {
     pub words: Option<String>,
     /// Those words were for another time, and do not name the one picked since.
     pub outdated: bool,
+    /// The meeting whose organizer gets no email: the user tells them.
+    pub untold: Option<EventKey>,
 }
 
 impl Solving {
@@ -86,6 +88,7 @@ impl Solving {
             shown: Shown::Page,
             words: None,
             outdated: false,
+            untold: None,
         })
     }
 
@@ -100,6 +103,7 @@ impl Solving {
             shown,
             words: None,
             outdated: false,
+            untold: None,
         }
     }
 

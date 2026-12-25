@@ -1881,3 +1881,46 @@ fn someone_elses_meeting_put_on_top_of_the_users_own_moves_both() {
     cx.run_until_parked();
     assert_eq!(when_is(&nimbra, cx, contract).0, december(23, 15, 0));
 }
+
+#[test]
+fn a_request_goes_without_an_email_when_the_user_tells_the_organizer() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let put = (december(23, 15, 30), december(23, 16, 0));
+    nimbra.update(cx, |n, cx| {
+        let pricing = event(n, PRICING).unwrap();
+        n.move_event(pricing, put, cx);
+    });
+    cx.run_until_parked();
+    let press = |cx: &mut Cx, name: &'static str| {
+        let button = cx.debug_bounds(name).expect(name);
+        cx.simulate_click(button.center(), Default::default());
+        cx.run_until_parked();
+    };
+    let shows = |cx: &mut Cx, name: &'static str| cx.debug_bounds(name).is_some();
+    press(cx, "calendar-tell-nobody");
+    assert!(!shows(cx, "calendar-ask-words"));
+    press(cx, "calendar-tell");
+    assert!(shows(cx, "calendar-ask-words"));
+    // Kept while the other meeting makes room, and once that one stays after all.
+    press(cx, "calendar-tell-nobody");
+    press(cx, "calendar-solve");
+    assert!(!shows(cx, "calendar-ask-words"));
+    press(cx, "calendar-keep-other");
+    nimbra.read_with(cx, |n, _| {
+        let solving = n.calendar.solving.as_ref().expect("still open");
+        assert!(solving.moving.is(&event(n, PRICING).unwrap()));
+        assert!(solving.keep.is_none() && solving.untold.is_some());
+        assert_eq!(solving.picked(), put);
+    });
+    cx.simulate_keystrokes("cmd-enter");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.calendar.solving.is_none());
+        // What is waited for still shows on it.
+        assert_eq!(
+            n.calendar.asked_of(&event(n, PRICING).unwrap()),
+            Some(put.0)
+        );
+    });
+}

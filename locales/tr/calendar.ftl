@@ -203,20 +203,22 @@ calendar-gets-update = { $name } güncellemeyi alır.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Gönderilecek değişiklikler
 calendar-free = Boş
-calendar-plan-how = Boş bir zamana tıklayın veya bir toplantıyı başka bir zamana sürükleyin.
 calendar-plan-first = Önce takvimdeki değişiklikleri gönderin veya iptal edin.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = “{ $title }” ile çakışma
 calendar-move-other = Diğerini taşı
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = E-postanızı alır
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Takvim güncellenir
+calendar-gets-new-time = Takvim güncellemesini alır
 calendar-gets-yes = Evet yanıtınızı alır
-calendar-only-you = Yalnızca siz
-calendar-plan-undo = Hemen ardından { $key } ile geri alınabilir
 calendar-plan-drop = Sil
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = önceki: { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Gönderme
+calendar-gets-nothing = { $name } hiçbir şey almaz
+calendar-untold = Haber vermek size kalıyor: { $name }. { $name } taşıyana kadar toplantı yerinde kalır.
+calendar-write-to = Yaz: { $name }
+calendar-finish-untold = E-posta göndermeden bitir
 calendar-send = Gönder
 calendar-move = Taşı
 calendar-yes-and-move = Evet de ve taşı

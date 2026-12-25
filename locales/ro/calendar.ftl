@@ -216,20 +216,22 @@ calendar-gets-update = { $name } va primi actualizarea.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Modificări de trimis
 calendar-free = Liber
-calendar-plan-how = Faceți clic pe o oră liberă sau trageți o întâlnire în altă parte.
 calendar-plan-first = Mai întâi trimiteți sau anulați modificările din calendar.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Conflict cu { $title }
 calendar-move-other = Mută celălalt
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Primește e-mailul dvs.
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Calendar actualizat
+calendar-gets-new-time = Primește actualizarea calendarului
 calendar-gets-yes = Primește răspunsul „da”
-calendar-only-you = Doar dvs.
-calendar-plan-undo = Se poate anula imediat după cu { $key }
 calendar-plan-drop = Renunță
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = în loc de { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Nu trimite
+calendar-gets-nothing = { $name } nu primește nimic
+calendar-untold = Dvs. trebuie să anunțați: { $name }. Întâlnirea rămâne la ora ei până când { $name } o mută.
+calendar-write-to = Scrie-i: { $name }
+calendar-finish-untold = Finalizează fără e-mail
 calendar-send = Trimite
 calendar-move = Mută
 calendar-yes-and-move = Acceptă și mută

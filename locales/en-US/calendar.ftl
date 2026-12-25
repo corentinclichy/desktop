@@ -203,20 +203,22 @@ calendar-gets-update = { $name } gets the update.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Changes to send
 calendar-free = Free
-calendar-plan-how = Click a free time, or drag a meeting to another one.
 calendar-plan-first = Send or cancel the changes on the calendar first.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Conflict with { $title }
 calendar-move-other = Move the other
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Gets your email
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Calendar updated
+calendar-gets-new-time = Gets the calendar update
 calendar-gets-yes = Gets your yes
-calendar-only-you = Only you
-calendar-plan-undo = Undo right after with { $key }
 calendar-plan-drop = Discard
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = instead of { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Don’t send
+calendar-gets-nothing = { $name } gets nothing
+calendar-untold = It’s up to you to tell { $name }. The meeting stays where it is until { $name } moves it.
+calendar-write-to = Write to { $name }
+calendar-finish-untold = Finish without email
 calendar-send = Send
 calendar-move = Move
 calendar-yes-and-move = Say yes and move

@@ -203,20 +203,22 @@ calendar-gets-update = { $name } megkapja a frissítést.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Elküldendő módosítások
 calendar-free = Szabad
-calendar-plan-how = Kattintson egy szabad időpontra, vagy húzzon át egy eseményt.
 calendar-plan-first = Előbb küldje el vagy vesse el a naptár módosításait.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Ütközés: { $title }
 calendar-move-other = A másik áthelyezése
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Megkapja az e-mailjét
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = A naptár frissül
+calendar-gets-new-time = Megkapja a naptárfrissítést
 calendar-gets-yes = Megkapja a válaszát: igen
-calendar-only-you = Csak Ön
-calendar-plan-undo = Utána visszavonható: { $key }
 calendar-plan-drop = Elvetés
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = eredetileg: { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Ne küldje el
+calendar-gets-nothing = { $name } nem kap semmit
+calendar-untold = Önnek kell szólnia neki: { $name }. A találkozó a helyén marad, amíg { $name } át nem helyezi.
+calendar-write-to = Üzenet neki: { $name }
+calendar-finish-untold = Befejezés e-mail nélkül
 calendar-send = Küldés
 calendar-move = Áthelyezés
 calendar-yes-and-move = Igen, és áthelyezés

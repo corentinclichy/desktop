@@ -225,20 +225,22 @@ calendar-gets-update = { $name } dostane aktualizaci.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Změny k odeslání
 calendar-free = Volno
-calendar-plan-how = Klikni na volný čas nebo událost přetáhni jinam.
 calendar-plan-first = Nejdřív odešli nebo zruš změny v kalendáři.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Konflikt s „{ $title }“
 calendar-move-other = Přesunout tu druhou
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Dostane tvůj e-mail
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Kalendář se aktualizuje
+calendar-gets-new-time = Dostane aktualizaci kalendáře
 calendar-gets-yes = Dostane tvé „ano“
-calendar-only-you = Jen ty
-calendar-plan-undo = Hned potom lze vrátit: { $key }
 calendar-plan-drop = Zahodit
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = místo { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Neposílat
+calendar-gets-nothing = { $name } nic nedostane
+calendar-untold = Dát vědět musíš ty: { $name }. Schůzka zůstane, kde je, dokud ji { $name } nepřesune.
+calendar-write-to = Napsat: { $name }
+calendar-finish-untold = Dokončit bez e-mailu
 calendar-send = Odeslat
 calendar-move = Přesunout
 calendar-yes-and-move = Přijmout a přesunout

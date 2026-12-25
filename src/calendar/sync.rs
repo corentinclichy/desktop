@@ -710,9 +710,12 @@ impl Nimbra {
             self.close_undo(cx);
         }
         let mails: Vec<Arc<Job>> = group.iter().filter_map(|e| e.mail.clone()).collect();
-        if self.is_demo() {
-            let asked = group.iter().filter_map(|entry| entry.asked.clone());
+        // With no email to wait for: the sample's, or one the user tells themselves.
+        let unmailed = group.iter().filter(|entry| entry.mail.is_none());
+        let asked: Vec<_> = unmailed.filter_map(|entry| entry.asked.clone()).collect();
+        if !asked.is_empty() {
             self.calendar.asked.extend(asked);
+            self.save_asked();
         }
         let ready = self.calendar.sync.outbox.let_go(group);
         for mail in mails {

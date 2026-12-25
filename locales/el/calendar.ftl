@@ -204,20 +204,22 @@ calendar-gets-update = { $name } θα λάβει την ενημέρωση.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Αλλαγές προς αποστολή
 calendar-free = Ελεύθερο
-calendar-plan-how = Κάντε κλικ σε μια ελεύθερη ώρα ή σύρετε μια συνάντηση εκεί.
 calendar-plan-first = Στείλτε ή ακυρώστε πρώτα τις αλλαγές στο ημερολόγιο.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Σύγκρουση με «{ $title }»
 calendar-move-other = Μεταφορά του άλλου
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Λαμβάνει το email σας
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time };
-calendar-gets-new-time = Το ημερολόγιο ενημερώνεται
+calendar-gets-new-time = Λαμβάνει την ενημέρωση ημερολογίου
 calendar-gets-yes = Λαμβάνει το «ναι» σας
-calendar-only-you = Μόνο εσείς
-calendar-plan-undo = Αναίρεση αμέσως μετά με { $key }
 calendar-plan-drop = Απόρριψη
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = αντί για { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Χωρίς αποστολή
+calendar-gets-nothing = Δεν στέλνεται τίποτα: { $name }
+calendar-untold = Η ενημέρωση γίνεται από εσάς: { $name }. Η συνάντηση μένει στην ώρα της μέχρι να μετακινηθεί από: { $name }.
+calendar-write-to = Μήνυμα προς: { $name }
+calendar-finish-untold = Ολοκλήρωση χωρίς email
 calendar-send = Αποστολή
 calendar-move = Μεταφορά
 calendar-yes-and-move = Αποδοχή και μεταφορά

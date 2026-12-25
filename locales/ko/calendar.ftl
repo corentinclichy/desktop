@@ -195,20 +195,22 @@ calendar-gets-update = { $name }님에게 변경 내용이 전달됩니다.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = 보낼 변경 사항
 calendar-free = 비어 있음
-calendar-plan-how = 비어 있는 시간을 클릭하거나 일정을 다른 시간으로 드래그하십시오.
 calendar-plan-first = 먼저 캘린더의 변경 사항을 보내거나 취소하십시오.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = “{ $title }” 일정과 충돌
 calendar-move-other = 다른 일정 옮기기
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = 이메일을 받습니다
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = 캘린더 업데이트
+calendar-gets-new-time = 캘린더 업데이트를 받습니다
 calendar-gets-yes = 참석 응답을 받습니다
-calendar-only-you = 나만
-calendar-plan-undo = 직후 { $key } 키로 실행 취소
 calendar-plan-drop = 폐기
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = 변경 전: { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = 보내지 않기
+calendar-gets-nothing = { $name }님에게 아무것도 보내지 않음
+calendar-untold = { $name }님에게 직접 알려 주세요. { $name }님이 옮길 때까지 일정은 그대로 유지됩니다.
+calendar-write-to = { $name }님에게 쓰기
+calendar-finish-untold = 이메일 없이 완료
 calendar-send = 보내기
 calendar-move = 시간 변경
 calendar-yes-and-move = 참석으로 응답하고 변경

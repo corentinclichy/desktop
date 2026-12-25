@@ -203,20 +203,22 @@ calendar-gets-update = { $name } merr përditësimin.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Ndryshime për t’u dërguar
 calendar-free = I lirë
-calendar-plan-how = Klikoni një orar të lirë ose tërhiqni një takim diku tjetër.
 calendar-plan-first = Së pari dërgoni ose anuloni ndryshimet në kalendar.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Konflikt me “{ $title }”
 calendar-move-other = Zhvendos tjetrin
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Merr email-in tuaj
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Kalendari përditësohet
+calendar-gets-new-time = Merr përditësimin e kalendarit
 calendar-gets-yes = Merr përgjigjen tuaj: po
-calendar-only-you = Vetëm ju
-calendar-plan-undo = Zhbëhet menjëherë pas me { $key }
 calendar-plan-drop = Hidh
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = në vend të { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Mos dërgo
+calendar-gets-nothing = { $name } nuk merr asgjë
+calendar-untold = Ju takon ta njoftoni vetë: { $name }. Takimi mbetet aty ku është derisa { $name } ta zhvendosë.
+calendar-write-to = Shkruaj për { $name }
+calendar-finish-untold = Përfundo pa email
 calendar-send = Dërgo
 calendar-move = Zhvendos
 calendar-yes-and-move = Prano dhe zhvendos

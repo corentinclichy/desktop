@@ -2,7 +2,7 @@
 //! that asks its organizer for one of them. Nothing goes out before Send, and Undo takes it
 //! back as it does a message.
 
-use nimbra_core::calendar::{Answer, Draft};
+use nimbra_core::calendar::{Answer, Draft, Guest};
 
 use super::book::Stretch;
 use super::card::said_times;
@@ -20,6 +20,7 @@ use crate::ai::{
 };
 use crate::input::{InputEvent, TextInput};
 use crate::theme::mixed;
+use crate::ui::sentence;
 use crate::when;
 
 /// What an organizer is asked.
@@ -91,6 +92,7 @@ impl Nimbra {
             if let Some(before) = self.calendar.solving.as_ref().filter(|_| on_top) {
                 solving.words = before.words.clone();
                 solving.outdated = before.outdated;
+                solving.untold = before.untold.clone();
             }
             solving
         });
@@ -410,6 +412,51 @@ impl Nimbra {
         })
     }
 
+    /// Whether the user tells the organizer themselves: no email goes.
+    fn is_untold(&self, solving: &Solving, request: &Request) -> bool {
+        let untold = solving.untold.as_ref();
+        untold.is_some_and(|untold| untold.is(&request.event))
+    }
+
+    /// "Don't send", and the way back.
+    fn tell_organizer(&mut self, tells: bool, cx: &mut Context<Self>) {
+        let solving = self.calendar.solving.as_ref();
+        let Some(request) = solving.and_then(|solving| self.request_of(solving)) else {
+            return;
+        };
+        self.calendar.writing = None;
+        self.calendar.message = None;
+        if let Some(solving) = &mut self.calendar.solving {
+            solving.untold = (!tells).then(|| EventKey::of(&request.event));
+        }
+        self.pending_focus = Some(self.focus.clone());
+        cx.notify();
+    }
+
+    /// The meeting that made room goes back where it is, and the one put on top of it stays
+    /// where it was put.
+    fn keep_the_other(&mut self, cx: &mut Context<Self>) {
+        let Some(solving) = &self.calendar.solving else {
+            return;
+        };
+        let Some((kept, at)) = solving.kept(&self.calendar.book).zip(solving.kept_at()) else {
+            return;
+        };
+        let mut placed = Solving::placed(kept, at, solving.shown.clone());
+        // What was written to its organizer is kept.
+        if !self.is_editable(kept) {
+            placed.words = solving.words.clone();
+            placed.outdated = solving.outdated;
+            placed.untold = solving.untold.clone();
+        }
+        self.calendar.solving = Some(placed);
+        self.calendar.message = None;
+        self.calendar.writing = None;
+        self.calendar.aimed = None;
+        self.pending_focus = Some(self.focus.clone());
+        cx.notify();
+    }
+
     /// ⌘↩ and the button: the meeting moves, or its organizer is asked to move it, and the
     /// one it made room for gets its yes, or the time it was put at.
     pub(super) fn send_ask(&mut self, cx: &mut Context<Self>) {
@@ -423,9 +470,7 @@ impl Nimbra {
         let Some(moving) = book.find(&solving.moving).cloned() else {
             return;
         };
-        // The help is still writing, the time is no better than the one it has, or there is
-        // nothing to read.
-        if solving.is_stuck(book) || self.calendar.writing.is_some() || solving.is_blank() {
+        if self.is_send_blocked(&solving) {
             return;
         }
         let kept = solving.keep.as_ref();
@@ -459,13 +504,18 @@ impl Nimbra {
         } else {
             with_it
         };
-        let words = self.asking_words(&solving, &request);
-        let mail = match self.asking_mail(&request.event, &words) {
-            Ok(mail) => mail,
-            Err(why) => {
-                self.notice = Some(why);
-                cx.notify();
-                return;
+        let untold = self.is_untold(&solving, &request);
+        let mail = if untold {
+            None
+        } else {
+            let words = self.asking_words(&solving, &request);
+            match self.asking_mail(&request.event, &words) {
+                Ok(mail) => mail,
+                Err(why) => {
+                    self.notice = Some(why);
+                    cx.notify();
+                    return;
+                }
             }
         };
         if let Some(job) = &mail {
@@ -476,15 +526,31 @@ impl Nimbra {
                 .detach();
         }
         let name = request.event.organizer.as_ref().map(solve::first_name);
+        let name = name.unwrap_or_default();
         self.calendar.drop_plan();
         self.calendar.close_over();
         let done = Done {
-            label: t!("calendar-asked", name = name.unwrap_or_default()),
+            label: match with_it.as_ref().filter(|_| untold) {
+                Some(Change::Update { event, .. }) => {
+                    let title = title_of(event);
+                    t!("calendar-moved", title = title.as_ref())
+                }
+                _ if untold => t!("calendar-gets-nothing", name = name),
+                _ => t!("calendar-asked", name = name),
+            },
             changes: with_it.into_iter().collect(),
             asked: Some(asked(&request.event, request.at)),
             mail,
         };
         self.change_calendar(done, cx);
+    }
+
+    /// The help is still writing, the time is no better than the one it has, or there is
+    /// nothing to read.
+    fn is_send_blocked(&self, solving: &Solving) -> bool {
+        let goes = |request: &Request| !self.is_untold(solving, request);
+        let blank = solving.is_blank() && self.request_of(solving).as_ref().is_some_and(goes);
+        solving.is_stuck(&self.calendar.book) || self.calendar.writing.is_some() || blank
     }
 
     /// The email to the organizer, ready for the outbox. `None` with the sample: nothing is
@@ -847,14 +913,37 @@ impl Nimbra {
         } else {
             self.promised(solving, moving, &told, yes)
         };
+        let untold = request.as_ref().is_some_and(|r| self.is_untold(solving, r));
+        // The user's own meeting that moves with the one nobody is written about.
+        let own = [Some(moving), kept.filter(|_| solving.kept_at().is_some())];
+        let own = own
+            .into_iter()
+            .flatten()
+            .find(|event| self.is_editable(event));
         let action = match (request.is_none(), told.is_empty(), yes.is_some()) {
+            (false, ..) if untold && yes.is_none() => match own {
+                Some(own) => {
+                    let title = title_of(own);
+                    t!("calendar-move-title", title = title.as_ref())
+                }
+                None => t!("calendar-finish-untold"),
+            },
             (false, ..) => t!("calendar-send"),
             (true, false, _) => t!("calendar-send-update"),
             (true, true, true) => t!("calendar-yes-and-move"),
             (true, true, false) => t!("calendar-move"),
         };
-        let blocked = stuck || self.calendar.writing.is_some() || solving.is_blank();
-        let send = button(t, ButtonKind::Primary, &action, Some("⌘↵"))
+        let blocked = self.is_send_blocked(solving);
+        // Nothing goes to anyone: it is not lit as what sends is.
+        let sends = !untold || yes.is_some() || own.is_some();
+        let kind = if sends {
+            ButtonKind::Primary
+        } else {
+            ButtonKind::Secondary
+        };
+        // Beside the page it has a line of its own, with nothing but its words.
+        let key = (solving.shown != Shown::Page).then_some("⌘↵");
+        let send = button(t, kind, &action, key)
             .id("calendar-send")
             .reader_stop(self.key_stop("calendar-send", cx), 9., t.violet)
             .a11y_button(format!("{action}. {promise}"))
@@ -862,19 +951,22 @@ impl Nimbra {
                 if blocked {
                     d.opacity(0.45).cursor_default()
                 } else {
-                    crate::ui::glow(d, "calendar-send", true)
-                        .press_soft()
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            cx.stop_propagation();
-                            this.send_ask(cx)
-                        }))
+                    let d = if sends {
+                        crate::ui::glow(d, "calendar-send", true)
+                    } else {
+                        d
+                    };
+                    d.press_soft().on_click(cx.listener(|this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.send_ask(cx)
+                    }))
                 }
             });
         (send, promise)
     }
 
-    /// The meetings being moved, beside the page: each where it was and where it goes, and
-    /// the message to an organizer. It stays until it is sent or dropped.
+    /// The meetings being moved, beside the page: where each goes, and what its people get.
+    /// It stays until it is sent or dropped.
     pub(super) fn plan_side(
         &self,
         t: &Theme,
@@ -886,85 +978,114 @@ impl Nimbra {
         let moving = book.find(&solving.moving)?;
         let (send, promise) = self.send_button(t, solving, moving, cx);
         let (over_times, ink) = self.over_times(t, solving);
-        let request = self.request_of(solving);
         let met = solving.in_the_way(book);
-        let is_asked = |event: &Event| {
-            let request = request.as_ref();
-            request.is_some_and(|request| EventKey::of(event).is(&request.event))
-        };
-        let extra = div()
+        let conflict = met.map(|met| self.conflict_line(t, solving, met, cx));
+        let offers = solving.times.len() > 1;
+        let unsure = !self.knows_calendar_between(solving.picked());
+        // What there is to choose or to settle about the one that moves.
+        let choices = div()
             .flex()
             .flex_col()
             .gap(dp(8.))
-            .when(met.is_none(), |d| d.child(meta(over_times, ink)))
-            .when(solving.times.len() > 1, |d| {
-                d.child(self.time_chips(t, solving, cx))
-            });
-        let conflict = met.map(|met| self.conflict_strip(t, solving, met, cx));
-        let mut cards = vec![
-            self.plan_card(t, moving, Some(solving.picked()))
-                .border_color(accent())
-                .child(extra)
-                .children(conflict),
-        ];
+            .when(met.is_none() && (offers || unsure), |d| {
+                d.child(meta(over_times, ink))
+            })
+            .when(offers, |d| d.child(self.time_chips(t, solving, cx)))
+            .children(conflict);
         let kept = solving.kept(book);
-        if let Some(kept) = kept {
-            cards.push(self.plan_card(t, kept, solving.kept_at()));
-        }
-        // The message is a card of its own, under the meeting it is about.
-        if let Some(request) = &request {
-            let at = if is_asked(moving) { 1 } else { cards.len() };
-            let message = self.asking_message(t, solving, request, cx);
-            cards.insert(at, message.flex_none());
+        // The meeting put on top of another comes first: it is the one the user moved.
+        let first = kept.zip(solving.kept_at());
+        let head = first.map_or(moving, |(kept, _)| kept);
+        let block = || {
+            div()
+                .flex()
+                .flex_col()
+                .flex_none()
+                .gap(dp(14.))
+                .mt(dp(18.))
+                .pt(dp(18.))
+                .border_t_1()
+                .border_color(t.border)
+        };
+        let mut blocks = Vec::new();
+        match first {
+            Some((kept, at)) => {
+                blocks.push(self.plan_title(t, kept, at));
+                blocks.extend(
+                    self.who_hears(t, solving, kept, cx)
+                        .map(|d| block().child(d)),
+                );
+                let undo = self.quiet_button(
+                    t,
+                    "calendar-keep-other",
+                    t!("calendar-cancel"),
+                    t.text,
+                    cx.listener(|this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.keep_the_other(cx)
+                    }),
+                    cx,
+                );
+                let title = self.plan_second_title(t, moving, solving.picked());
+                blocks.push(
+                    block()
+                        .child(
+                            div()
+                                .flex()
+                                .items_start()
+                                .justify_between()
+                                .gap(dp(10.))
+                                .child(title)
+                                .child(undo),
+                        )
+                        .child(choices)
+                        .children(self.who_hears(t, solving, moving, cx)),
+                );
+            }
+            None => {
+                blocks.push(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_none()
+                        .gap(dp(12.))
+                        .child(self.plan_title(t, moving, solving.picked()))
+                        .child(choices),
+                );
+                blocks.extend(
+                    self.who_hears(t, solving, moving, cx)
+                        .map(|d| block().child(d)),
+                );
+                if let Some(kept) = kept {
+                    blocks.extend(self.who_hears(t, solving, kept, cx).map(|hears| {
+                        block()
+                            .child(
+                                div()
+                                    .text_size(dp(15.))
+                                    .line_height(dp(20.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(title_of(kept)),
+                            )
+                            .child(hears)
+                    }));
+                }
+            }
         }
         let close = icon_button(t, "x")
             .id("calendar-ask-close")
+            .debug_selector(|| "calendar-plan-cancel".into())
             .reader_stop(self.key_stop("calendar-ask-close", cx), 7., t.violet)
             .role(gpui::Role::Button)
-            .labelled_tip(t.dark, t!("calendar-cancel"), "")
+            .labelled_tip(t.dark, t!("calendar-plan-drop"), "")
             .press(t)
             .on_click(cx.listener(|this, _, _, cx| {
                 cx.stop_propagation();
                 this.drop_plan(cx)
             }));
-        let (hover, drop) = (t.text, t!("calendar-plan-drop"));
-        let cancel = meta(drop.clone(), t.text2)
-            .id("calendar-plan-cancel")
-            .debug_selector(|| "calendar-plan-cancel".into())
-            .reader_stop(self.key_stop("calendar-plan-cancel", cx), 6., t.violet)
-            .a11y_button(drop)
-            .flex_none()
-            .px(dp(6.))
-            .py(dp(4.))
-            .mx(dp(-6.))
-            .rounded(dp(6.))
-            .font_weight(FontWeight::MEDIUM)
-            .cursor_pointer()
-            .hover(move |s| s.text_color(hover).bg(t.hover))
-            .press_soft()
-            .on_click(cx.listener(|this, _, _, cx| {
-                cx.stop_propagation();
-                this.drop_plan(cx)
-            }));
-        // Undo's own key, when it has one: nothing leaves before the delay set for it.
-        let undo = (self.settings.undo_send > 0).then(|| {
-            let key = crate::shortcuts::label("undo");
-            let key = if key.is_empty() {
-                t!("list-undo-key").to_string()
-            } else {
-                key.to_string()
-            };
-            meta(t!("calendar-plan-undo", key = key), t.text2)
-                .min_w(dp(0.))
-                .truncate()
-        });
-        let hears = if solving.is_stuck(book) {
+        let stuck = solving.is_stuck(book).then(|| {
             let amber = crate::theme::readable_text_on(t.amber, t.raised, t.dark);
-            vec![meta(promise, amber).into_any_element()]
-        } else {
-            self.who_hears(t, solving, moving)
-        };
-        let bar = || div().flex().flex_none().items_center().px(dp(16.));
+            meta(promise, amber)
+        });
         Some(
             div()
                 .id("calendar-plan")
@@ -984,16 +1105,21 @@ impl Nimbra {
                 .line_height(dp(18.))
                 .when(over, |d| d.absolute().top_0().right_0())
                 .child(
-                    bar()
+                    div()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .gap(dp(8.))
                         .h(dp(48.))
+                        .pl(dp(20.))
+                        .pr(dp(12.))
                         .child(
                             div()
                                 .flex_1()
                                 .min_w(dp(0.))
                                 .truncate()
-                                .text_size(dp(15.))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child(t!("calendar-plan")),
+                                .text_color(t.text2)
+                                .child(title_of(head)),
                         )
                         .child(close),
                 )
@@ -1005,46 +1131,66 @@ impl Nimbra {
                         .flex_1()
                         .min_h(dp(0.))
                         .overflow_y_scroll()
-                        .gap(dp(10.))
-                        .px(dp(16.))
-                        .pb(dp(12.))
-                        .child(meta(t!("calendar-plan-how"), t.text2))
-                        .children(cards),
+                        .px(dp(20.))
+                        .pt(dp(6.))
+                        .pb(dp(20.))
+                        .children(blocks),
                 )
                 .child(
-                    bar()
+                    div()
+                        .flex()
                         .flex_col()
-                        .items_stretch()
+                        .flex_none()
                         .gap(dp(10.))
-                        .py(dp(12.))
-                        .border_t_1()
-                        .border_color(t.border)
-                        .children(hears)
-                        .child(send.w_full().justify_center().py(dp(9.)))
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .justify_between()
-                                .gap(dp(12.))
-                                .child(div().flex().flex_1().min_w(dp(0.)).children(undo))
-                                .child(cancel),
-                        ),
+                        .px(dp(20.))
+                        .pt(dp(14.))
+                        .pb(dp(18.))
+                        .children(stuck)
+                        .child(send.w_full().justify_center().py(dp(9.))),
                 ),
         )
     }
 
-    /// What the time picked runs into, in one line that ends its card from edge to edge, and
-    /// the way out of it.
-    fn conflict_strip(
+    /// Words that are a button, in a line of the panel: they end where the line does.
+    fn quiet_button(
+        &self,
+        t: &Theme,
+        id: &'static str,
+        label: SharedString,
+        ink: Hsla,
+        on_click: impl Fn(&gpui::ClickEvent, &mut Window, &mut App) + 'static,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let (hover, lit) = (t.hover, t.text);
+        div()
+            .id(id)
+            .debug_selector(move || id.into())
+            .reader_stop(self.key_stop(id, cx), 6., t.violet)
+            .a11y_button(label.clone())
+            .flex_none()
+            .px(dp(8.))
+            .py(dp(4.))
+            .my(dp(-4.))
+            .mr(dp(-8.))
+            .rounded(dp(6.))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(ink)
+            .cursor_pointer()
+            .hover(move |s| s.bg(hover).text_color(lit))
+            .press_soft()
+            .child(label)
+            .on_click(on_click)
+    }
+
+    /// What the time picked runs into, and the way out of it, in one line.
+    fn conflict_line(
         &self,
         t: &Theme,
         solving: &Solving,
         met: &Event,
         cx: &mut Context<Self>,
     ) -> Div {
-        let bg = mixed(t.surface, t.amber, 0.14);
-        let ink = crate::theme::readable_text_on(t.amber, bg, t.dark);
+        let ink = crate::theme::readable_text_on(t.amber, t.raised, t.dark);
         let words = if self.calendar_shows(met) {
             let title = title_of(met);
             t!("calendar-conflict", title = title.as_ref())
@@ -1053,45 +1199,24 @@ impl Nimbra {
         };
         let way = self.way_out_of_placed(solving);
         let button = way.map(|(keep, moving, said)| {
-            let hover = mixed(bg, t.amber, 0.16);
-            div()
-                .id("calendar-solve")
-                .debug_selector(|| "calendar-solve".into())
-                .reader_stop(self.key_stop("calendar-solve", cx), 6., t.violet)
-                .a11y_button(said.clone())
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap(dp(6.))
-                .px(dp(8.))
-                .py(dp(4.))
-                .mr(dp(-8.))
-                .rounded(dp(6.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(t.text)
-                .cursor_pointer()
-                .hover(move |s| s.bg(hover))
-                .press_soft()
-                .child(t!("calendar-move-other"))
-                .tooltip(tip(t.dark, said, "↵"))
-                .on_click(cx.listener(move |this, _, _, cx| {
+            self.quiet_button(
+                t,
+                "calendar-solve",
+                t!("calendar-move-other"),
+                t.text,
+                cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
                     this.solve(keep.clone(), moving.clone(), cx)
-                }))
+                }),
+                cx,
+            )
+            .a11y_button(said.clone())
+            .tooltip(tip(t.dark, said, "↵"))
         });
         div()
             .flex()
             .items_center()
             .gap(dp(10.))
-            .h(dp(40.))
-            .px(dp(12.))
-            .mt(dp(6.))
-            .bg(bg)
-            .border_color(mixed(t.surface, t.amber, 0.3))
-            .mx(dp(-12.))
-            .mb(dp(-12.))
-            .border_t_1()
-            .rounded_b(dp(9.))
             .child(
                 div()
                     .flex_1()
@@ -1103,148 +1228,121 @@ impl Nimbra {
             .children(button)
     }
 
-    /// One of them: its name, where it is, and where it goes when it moves.
-    fn plan_card(&self, t: &Theme, event: &Event, to: Option<Stretch>) -> Div {
-        let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
-        let was = grid::day_and_time(event.start.moment());
-        let times = div()
-            .flex()
-            .flex_wrap()
-            .gap_x(dp(6.))
-            .child(
-                div()
-                    .text_color(t.text2)
-                    .when(to.is_some(), |d| d.line_through())
-                    .child(was),
-            )
-            .children(to.map(|(start, _)| {
-                div()
-                    .text_color(t.accent_text)
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(format!("→ {}", grid::day_and_time(start)))
-            }));
+    /// Where the meeting goes, in large, over where it is.
+    fn plan_title(&self, t: &Theme, event: &Event, (start, _): Stretch) -> Div {
         div()
             .flex()
             .flex_col()
             .flex_none()
-            .gap(dp(6.))
-            .p(dp(12.))
-            .rounded(dp(10.))
-            .bg(t.surface)
-            .border_1()
-            .border_color(t.border_strong)
+            .gap(dp(4.))
             .child(
                 div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(8.))
-                    .child(div().flex_none().size(dp(10.)).rounded(dp(3.)).bg(tone))
-                    .child(
-                        div()
-                            .min_w(dp(0.))
-                            .truncate()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(title_of(event)),
-                    ),
+                    .text_size(dp(22.))
+                    .line_height(dp(27.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(sentence(day_then_time(start).into())),
             )
-            .child(times)
+            .child(instead_of(t, day_then_time(event.start.moment())))
     }
 
-    /// Who hears of the changes, a line each: what they get, and the time it is about.
-    fn who_hears(&self, t: &Theme, solving: &Solving, moving: &Event) -> Vec<AnyElement> {
-        let line = |face: AnyElement, name: String, gets: SharedString, time: String| {
-            div()
-                .flex()
-                .items_center()
-                .gap(dp(10.))
-                .child(div().flex_none().child(face))
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .flex_1()
-                        .min_w(dp(0.))
-                        .child(
-                            div()
-                                .truncate()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child(name),
-                        )
-                        .child(meta(gets, t.text2).truncate()),
-                )
-                .child(
-                    meta(time, t.accent_text)
-                        .flex_none()
-                        .font_weight(FontWeight::SEMIBOLD),
-                )
-                .into_any_element()
+    /// The same of the meeting that makes room, with its name: the panel is titled with the
+    /// other's.
+    fn plan_second_title(&self, t: &Theme, event: &Event, (start, _): Stretch) -> Div {
+        let was = event.start.moment();
+        let said = |at: DateTime<Local>| {
+            if start.date_naive() == was.date_naive() {
+                when::local(at, when::TIME)
+            } else {
+                day_then_time(at)
+            }
         };
-        let mut lines = Vec::new();
-        if let Some(request) = self.request_of(solving)
-            && let Some(organizer) = &request.event.organizer
-        {
-            let time = grid::day_and_time(request.at.0);
-            let time = t!("calendar-asked-time", time = time).to_string();
-            let (face, name) = (
-                self.guest_face(organizer, 28.),
-                solve::first_name(organizer),
-            );
-            lines.push(line(face, name, t!("calendar-gets-email"), time));
+        let title = title_of(event);
+        let goes = t!(
+            "calendar-goes-to",
+            title = title.as_ref(),
+            time = said(start)
+        );
+        let goes = goes.trim_end_matches(['.', '。']).to_string();
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w(dp(0.))
+            .gap(dp(2.))
+            .child(
+                div()
+                    .text_size(dp(15.))
+                    .line_height(dp(20.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(goes),
+            )
+            .child(instead_of(t, said(was)))
+    }
+
+    /// Who hears of what happens to `event`, and what they get: the email to its organizer,
+    /// or its calendar's own update. `None` when nobody does.
+    fn who_hears(
+        &self,
+        t: &Theme,
+        solving: &Solving,
+        event: &Event,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let request = self.request_of(solving);
+        let request = request.filter(|request| EventKey::of(event).is(&request.event));
+        if let Some(request) = request {
+            let message = self.asking_message(t, solving, &request, cx);
+            return Some(message.into_any_element());
         }
-        let kept = solving.kept(&self.calendar.book);
-        let moves = [
-            Some((moving, solving.picked())),
-            kept.zip(solving.kept_at()),
-        ];
-        for (event, (start, _)) in moves.into_iter().flatten() {
-            if !self.is_editable(event) {
-                continue;
-            }
-            let told = solve::told(event);
-            let time = grid::day_and_time(start);
-            match told.split_first() {
-                Some((first, others)) => {
-                    let mut name = solve::first_name(first);
-                    if !others.is_empty() {
-                        name = format!("{name} +{}", others.len());
-                    }
-                    let face = self.guest_face(first, 28.);
-                    lines.push(line(face, name, t!("calendar-gets-new-time"), time));
-                }
-                None => {
-                    let face = div()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .size(dp(28.))
-                        .rounded_full()
-                        .bg(t.hover)
-                        .child(icon("calendar", 14., t.text2))
-                        .into_any_element();
-                    let title = title_of(event).to_string();
-                    lines.push(line(face, title, t!("calendar-only-you"), time));
-                }
-            }
-        }
-        if let Some(kept) = kept
-            && solving.kept_at().is_none()
-            && kept.answer == Some(Answer::Waiting)
-            && let Some(organizer) = &kept.organizer
-        {
+        let stays = !solving.moving.is(event) && solving.kept_at().is_none();
+        if stays {
+            let waits = event.answer == Some(Answer::Waiting);
+            let organizer = event.organizer.as_ref().filter(|_| waits)?;
             let gets = t!("calendar-gets-yes");
             let gets = match &solving.keep {
-                Some((_, Gets::Yes(times))) => said_times(kept, *times)
+                Some((_, Gets::Yes(times))) => said_times(event, *times)
                     .map_or(gets.clone(), |which| format!("{gets} · {which}").into()),
                 _ => gets,
             };
-            let time = grid::day_and_time(kept.start.moment());
-            let (face, name) = (
-                self.guest_face(organizer, 28.),
-                solve::first_name(organizer),
-            );
-            lines.push(line(face, name, gets, time));
+            return Some(self.person(t, organizer, None, gets).into_any_element());
         }
-        lines
+        let told = solve::told(event);
+        let (first, others) = told.split_first()?;
+        let others = (!others.is_empty()).then_some(others.len());
+        let line = self.person(t, first, others, t!("calendar-gets-new-time"));
+        Some(line.into_any_element())
+    }
+
+    /// Someone, as over a message: their face, their name, and a line under it.
+    fn person(&self, t: &Theme, guest: &Guest, others: Option<usize>, under: SharedString) -> Div {
+        let name = if guest.name.trim().is_empty() {
+            guest.email.clone()
+        } else {
+            guest.name.clone()
+        };
+        let name = match others {
+            Some(others) => format!("{name} +{others}"),
+            None => name,
+        };
+        div()
+            .flex()
+            .items_center()
+            .gap(dp(10.))
+            .child(div().flex_none().child(self.guest_face(guest, 28.)))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w(dp(0.))
+                    .child(
+                        div()
+                            .truncate()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(name),
+                    )
+                    .child(div().truncate().text_color(t.text2).child(under)),
+            )
     }
 
     /// What sending does, in words: who is asked or told of what, and who gets a `yes`.
@@ -1261,7 +1359,11 @@ impl Nimbra {
         if let Some(request) = &request {
             let name = request.event.organizer.as_ref().map(solve::first_name);
             let (name, time) = (name.unwrap_or_default(), at(request.at));
-            said.push(t!("calendar-will-be-asked", name = name, time = time));
+            said.push(if self.is_untold(solving, request) {
+                t!("calendar-untold", name = name)
+            } else {
+                t!("calendar-will-be-asked", name = name, time = time)
+            });
         }
         // With one that moves alone, its time is over the button already.
         let kept = solving.kept(&self.calendar.book).zip(solving.kept_at());
@@ -1334,7 +1436,8 @@ impl Nimbra {
             }))
     }
 
-    /// The email as it will go: to whom, and what it says.
+    /// The email as it will go, laid out as a message that is read: to whom, and what it
+    /// says. A click on its words writes in it. Or that none goes.
     fn asking_message(
         &self,
         t: &Theme,
@@ -1343,9 +1446,50 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Div {
         let moving = &request.event;
-        let organizer = moving.organizer.as_ref();
-        let to = organizer.map(|who| who.email.clone()).unwrap_or_default();
-        let from = self.asks_as(moving);
+        let column = div().flex().flex_col().gap(dp(10.));
+        let Some(organizer) = moving.organizer.as_ref() else {
+            return column;
+        };
+        let name = solve::first_name(organizer);
+        if self.is_untold(solving, request) {
+            let back = self.quiet_button(
+                t,
+                "calendar-tell",
+                t!("calendar-write-to", name = name.clone()),
+                t.text,
+                cx.listener(|this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.tell_organizer(true, cx)
+                }),
+                cx,
+            );
+            return column
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(dp(10.))
+                        .child(
+                            div()
+                                .flex_none()
+                                .opacity(0.45)
+                                .child(self.guest_face(organizer, 28.)),
+                        )
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(dp(0.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(t!("calendar-gets-nothing", name = name.clone())),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_color(t.text2)
+                        .child(t!("calendar-untold", name = name)),
+                )
+                .child(div().flex().ml(dp(-8.)).py(dp(4.)).child(back));
+        }
         let settings = ai_settings::load();
         let helps = settings.ready() && !settings.needs_notice_for(&Help::Improve);
         let writing = self.calendar.writing.is_some();
@@ -1359,133 +1503,106 @@ impl Nimbra {
             time
         };
         let editing = self.calendar.message.as_ref();
-        let help_stop = self.key_stop("calendar-help", cx);
-        let edit_stop = self.key_stop("calendar-ask-edit", cx);
-        let link = |id: &'static str, stop, glyph: &'static str, label: SharedString| {
-            let hover = t.hover;
+        let from = self.asks_as(moving).filter(|from| !self.is_usual(from));
+        let silence = self.quiet_button(
+            t,
+            "calendar-tell-nobody",
+            t!("calendar-dont-send"),
+            t.text2,
+            cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.tell_organizer(false, cx)
+            }),
+            cx,
+        );
+        let hover = t.hover;
+        let label = t!("calendar-improve");
+        let help = (helps && !writing).then(|| {
             div()
-                .id(id)
-                .reader_stop(stop, 6., t.violet)
+                .id("calendar-help")
+                .reader_stop(self.key_stop("calendar-help", cx), 6., t.violet)
                 .a11y_button(label.clone())
                 .flex()
-                .flex_none()
                 .items_center()
                 .gap(dp(5.))
                 .h(dp(24.))
-                .px(dp(7.))
+                .px(dp(8.))
                 .rounded(dp(6.))
                 .cursor_pointer()
                 .hover(move |s| s.bg(hover))
                 .press(t)
-                .child(icon(glyph, 13., t.text2))
+                .child(icon("sparkles", 13., t.text2))
                 .child(meta(label, t.text2))
-        };
-        div()
-            .flex()
-            .flex_col()
-            .gap(dp(6.))
+                .on_click(cx.listener(|this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.help_ask(cx)
+                }))
+        });
+        let working = writing
+            .then(|| crate::ui::ai_working(t, meta(t!("calendar-improving"), t.text2)).px(dp(8.)));
+        column
+            .child(
+                self.person(t, organizer, None, organizer.email.clone().into())
+                    .child(silence),
+            )
+            .children(from.map(|address| {
+                meta(t!("calendar-ask-from", address = address), t.text2).truncate()
+            }))
             .child(
                 div()
-                    .rounded(dp(9.))
-                    .bg(t.surface)
-                    .border_1()
-                    .border_color(if editing.is_some() {
-                        accent()
-                    } else {
-                        t.border_strong
+                    .id("calendar-ask-words")
+                    .debug_selector(|| "calendar-ask-words".into())
+                    .reader_stop(self.key_stop("calendar-ask-words", cx), 8., t.violet)
+                    .when(editing.is_none(), |d| d.a11y_button(t!("calendar-edit")))
+                    .cursor_text()
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.edit_ask(cx)
+                    }))
+                    .mx(dp(-10.))
+                    .px(dp(10.))
+                    .py(dp(6.))
+                    .rounded(dp(8.))
+                    .text_size(dp(14.))
+                    .line_height(dp(22.))
+                    .text_color(t.text)
+                    .map(|d| match editing {
+                        Some(_) => d.bg(hover),
+                        None => d.hover(move |s| s.bg(hover)),
                     })
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(dp(4.))
-                            .pl(dp(12.))
-                            .pr(dp(6.))
-                            .min_h(dp(36.))
-                            .py(dp(6.))
-                            .border_b_1()
-                            .border_color(t.border)
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w(dp(0.))
-                                    .text_color(t.text2)
-                                    .child(
-                                        div().truncate().child(t!("calendar-ask-to", address = to)),
-                                    )
-                                    .children(from.map(|address| {
-                                        meta(t!("calendar-ask-from", address = address), t.text2)
-                                            .truncate()
-                                    })),
-                            )
-                            .when(helps && !writing, |d| {
-                                d.child(
-                                    link(
-                                        "calendar-help",
-                                        help_stop,
-                                        "sparkles",
-                                        t!("calendar-improve"),
-                                    )
-                                    .on_click(cx.listener(
-                                        |this, _, _, cx| {
-                                            cx.stop_propagation();
-                                            this.help_ask(cx)
-                                        },
-                                    )),
-                                )
-                            })
-                            .when(writing, |d| {
-                                d.child(
-                                    crate::ui::ai_working(
-                                        t,
-                                        meta(t!("calendar-improving"), t.text2),
-                                    )
-                                    .px(dp(7.)),
-                                )
-                            })
-                            .when(editing.is_none() && !writing, |d| {
-                                d.child(
-                                    link(
-                                        "calendar-ask-edit",
-                                        edit_stop,
-                                        "pencil",
-                                        t!("calendar-edit"),
-                                    )
-                                    .on_click(cx.listener(
-                                        |this, _, _, cx| {
-                                            cx.stop_propagation();
-                                            this.edit_ask(cx)
-                                        },
-                                    )),
-                                )
-                            }),
-                    )
-                    .child(
-                        div()
-                            .id("calendar-ask-words")
-                            .debug_selector(|| "calendar-ask-words".into())
-                            .cursor_text()
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                cx.stop_propagation();
-                                this.edit_ask(cx)
-                            }))
-                            .px(dp(12.))
-                            .py(dp(10.))
-                            .line_height(dp(20.))
-                            .when(writing, |d| d.opacity(0.5))
-                            .map(|d| match editing {
-                                Some(message) => d.child(message.input.clone()),
-                                None => d.child(words),
-                            })
-                            .children(signature.map(|signature| {
-                                div().pt(dp(10.)).text_color(t.text2).child(signature)
-                            })),
+                    .when(writing, |d| d.opacity(0.5))
+                    .map(|d| match editing {
+                        Some(message) => d.child(message.input.clone()),
+                        None => d.child(words),
+                    })
+                    .children(
+                        signature.map(|signature| {
+                            div().pt(dp(10.)).text_color(t.text2).child(signature)
+                        }),
                     ),
             )
+            .when(help.is_some() || writing, |d| {
+                let line = div().flex().ml(dp(-8.));
+                d.child(line.children(help).children(working))
+            })
             .when(silent, |d| {
                 let amber = crate::theme::readable_text_on(t.amber, t.raised, t.dark);
                 d.child(meta(t!("calendar-ask-silent", time = time), amber))
             })
+    }
+
+    /// Whether `address` is the one the user writes from as a rule, which is not worth saying.
+    fn is_usual(&self, address: &str) -> bool {
+        if self.is_demo() {
+            let first = self.calendar.prefs.accounts.first();
+            return first.is_some_and(|account| account.email.eq_ignore_ascii_case(address));
+        }
+        let first = self.settings.on_accounts().next();
+        first.is_some_and(|account| {
+            let from = account.default_from();
+            let usual = from.as_ref().map_or(&account.email, |from| &from.address);
+            usual.eq_ignore_ascii_case(address)
+        })
     }
 }
 
@@ -1497,6 +1614,19 @@ fn asked(moving: &Event, to: Stretch) -> Asked {
         was: moving.start.moment().to_utc(),
         to: to.0.to_utc(),
     }
+}
+
+/// "Saturday, Dec 26, 3:30 PM".
+fn day_then_time(at: DateTime<Local>) -> String {
+    let day = when::local(at, when::FULL_WEEKDAY_DAY_MONTH);
+    format!("{day}, {}", when::local(at, when::TIME))
+}
+
+/// Where a meeting is until it moves.
+fn instead_of(t: &Theme, was: String) -> Div {
+    div()
+        .text_color(t.text2)
+        .child(t!("calendar-instead-of", time = was))
 }
 
 /// The event at another time, everything else about it kept.

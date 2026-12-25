@@ -203,20 +203,22 @@ calendar-gets-update = { $name } bekommt die Aktualisierung.
 # Beside the calendar: the meetings being moved. The second is on the time under the pointer when it is free.
 calendar-plan = Änderungen zum Senden
 calendar-free = Frei
-calendar-plan-how = Klicke auf eine freie Zeit oder ziehe einen Termin dorthin.
 calendar-plan-first = Sende oder verwirf zuerst die Änderungen im Kalender.
 # On the meeting being moved, when another is there, and the button that moves that one too.
 calendar-conflict = Konflikt mit { $title }
 calendar-move-other = Den anderen verschieben
 # Under the changes, beside each person's name: what they get.
-calendar-gets-email = Bekommt deine E-Mail
-# The time they are asked for: they have not said yes yet.
-calendar-asked-time = { $time }?
-calendar-gets-new-time = Kalender wird aktualisiert
+calendar-gets-new-time = Bekommt die Kalenderaktualisierung
 calendar-gets-yes = Bekommt deine Zusage
-calendar-only-you = Nur du
-calendar-plan-undo = Danach widerrufbar mit { $key }
 calendar-plan-drop = Verwerfen
+# Under the new time of a meeting that moves: the one it has.
+calendar-instead-of = statt { $time }
+# On the email to an organizer: none goes, and what is said then.
+calendar-dont-send = Nicht senden
+calendar-gets-nothing = { $name } bekommt nichts
+calendar-untold = Du sagst { $name } selbst Bescheid. Der Termin bleibt, wo er ist, bis { $name } ihn verschiebt.
+calendar-write-to = { $name } schreiben
+calendar-finish-untold = Ohne E-Mail abschließen
 calendar-send = Senden
 calendar-move = Verschieben
 calendar-yes-and-move = Zusagen und verschieben
