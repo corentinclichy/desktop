@@ -570,6 +570,7 @@ impl Nimbra {
         let minutes = (event.start.moment() - now).num_minutes();
         let soon = !event.start.is_day() && (0..=SOON).contains(&minutes);
         let editable = self.is_editable(event);
+        let remindable = self.is_only_remindable(event);
         let title = title_of(event);
         let answerable = self.is_answerable(event);
         // The page's keys are the mail's own in the panel.
@@ -636,6 +637,19 @@ impl Nimbra {
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     cx.stop_propagation();
                                     this.delete_open_event(None, cx)
+                                })),
+                        )
+                    })
+                    .when(remindable, |d| {
+                        d.child(
+                            icon_button(t, "bell")
+                                .id("calendar-edit")
+                                .role(gpui::Role::Button)
+                                .labelled_tip(t.dark, t!("calendar-edit-reminder"), key("E"))
+                                .press(t)
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.edit_open_event(cx)
                                 })),
                         )
                     })
@@ -732,7 +746,11 @@ impl Nimbra {
             .children(
                 event
                     .reminder
-                    .map(|minutes| fact("bell", words(reminder_said(minutes)))),
+                    .map(|minutes| match event.start.is_day() {
+                        true => remind::said(Some(minutes), true).to_string(),
+                        false => reminder_said(minutes),
+                    })
+                    .map(|said| fact("bell", words(said))),
             )
             .children(self.people_of(t, event).map(|people| fact("users", people)))
             .children(

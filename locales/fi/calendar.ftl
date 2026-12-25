@@ -154,6 +154,24 @@ calendar-repeat-weekdays = Joka arkipäivä
 calendar-repeat-weekly = Joka viikko
 calendar-repeat-monthly = Joka kuukausi
 calendar-repeat-yearly = Joka vuosi
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Muistutus
+calendar-edit-reminder = Vaihda muistutusta
+calendar-remind-none = Ei muistutusta
+calendar-remind-start = Tapahtuman alkaessa
+calendar-remind-before = { $length } ennen
+calendar-remind-days =
+    { $n ->
+        [one] { $n } päivä ennen
+       *[other] { $n } päivää ennen
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Samana päivänä klo { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Edellisenä päivänä klo { $time }
+       *[other] { $n } päivää ennen klo { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } t
@@ -319,7 +337,7 @@ settings-calendar-zoho-detail = Zoho Mail- tai Zoho Workplace -tili
 settings-calendar-space = Kunkin tilin tila
 settings-calendar-space-detail = Tilin tapahtumat näkyvät siinä. Muissa tiloissa niistä näkyy vain ”Varattu”.
 settings-calendar-notify = Ilmoita ennen kokouksia
-settings-calendar-notify-detail = Tapahtuman oman muistutuksen aikaan tai 10 minuuttia ennen alkua.
+settings-calendar-notify-detail = Tapahtuman oman muistutuksen aikaan. Ilman muistutusta ei ilmoiteta.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = kalenterisivun näppäin

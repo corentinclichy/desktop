@@ -154,6 +154,24 @@ calendar-repeat-weekdays = Montag bis Freitag
 calendar-repeat-weekly = Jede Woche
 calendar-repeat-monthly = Jeden Monat
 calendar-repeat-yearly = Jedes Jahr
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Erinnerung
+calendar-edit-reminder = Erinnerung ändern
+calendar-remind-none = Keine Erinnerung
+calendar-remind-start = Zu Beginn
+calendar-remind-before = { $length } vorher
+calendar-remind-days =
+    { $n ->
+        [one] { $n } Tag vorher
+       *[other] { $n } Tage vorher
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Am selben Tag um { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Am Vortag um { $time }
+       *[other] { $n } Tage vorher um { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } Min.
 calendar-hours = { $n } Std.
@@ -319,7 +337,7 @@ settings-calendar-zoho-detail = Ein Konto von Zoho Mail oder Zoho Workplace
 settings-calendar-space = Bereich jedes Kontos
 settings-calendar-space-detail = Seine Termine erscheinen dort. In den anderen Bereichen erscheinen sie nur als „Beschäftigt“.
 settings-calendar-notify = Vor Besprechungen benachrichtigen
-settings-calendar-notify-detail = Zur Erinnerungszeit des Termins, sonst 10 Minuten vor Beginn.
+settings-calendar-notify-detail = Zur Erinnerungszeit des Termins. Ohne Erinnerung kommt keine Mitteilung.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = eine Taste der Kalenderseite

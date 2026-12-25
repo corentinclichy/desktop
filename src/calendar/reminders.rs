@@ -11,9 +11,6 @@ use sha2::Digest as _;
 use super::grid::times_said;
 use super::*;
 
-/// How long before it a meeting is told of when nothing says so, in minutes. A provider's "no
-/// reminder" reads the same as one that says nothing.
-const USUAL: u32 = 10;
 /// A meeting this close says how long until it starts, in minutes; one further, its day.
 const SOON: i64 = 60;
 /// A reminder for the very start is still given this long after it: the clock is looked at
@@ -85,10 +82,12 @@ impl Reminded {
 
 /// Whether a meeting is to be told of. One whose time to be told passed while nobody looked
 /// is, until it starts; when that was before (a calendar just connected, an event just made),
-/// only in its last hour.
+/// only in its last hour. One without a reminder never is.
 fn is_due(event: &Event, looked: Option<DateTime<Utc>>, now: DateTime<Local>) -> bool {
     let start = event.start.moment();
-    let before = event.reminder.unwrap_or(USUAL);
+    let Some(before) = event.reminder else {
+        return false;
+    };
     let due = start - Duration::minutes(before.into());
     let until = if before == 0 { start + LATE } else { start };
     (due <= now && now < until)
@@ -118,7 +117,6 @@ fn meetings<'a>(
     found.retain(|(id, event)| {
         let calendar = book.calendar_of(event);
         !refused.contains(id)
-            && !layout::is_long(event)
             // It has another id once it is made.
             && !changes::is_not_made_yet(event)
             && calendar.is_some_and(|c| c.own && prefs.shows(ALL_SPACES, c))
@@ -130,7 +128,8 @@ fn meetings<'a>(
     });
     let mut seen = HashSet::new();
     found.retain(|(id, _)| seen.insert(id.clone()));
-    found.retain(|(_, event)| !event.free);
+    // A whole day holds no time, as a rule: it is free, and its reminder is meant all the same.
+    found.retain(|(_, event)| !event.free || event.start.is_day());
     found
 }
 
@@ -167,7 +166,7 @@ pub fn said(event: &Event, now: DateTime<Local>) -> String {
     let (start, end) = (event.start.moment(), event.end.moment());
     // Told a few seconds late, ten minutes before is still ten minutes.
     let minutes = ((start - now).num_seconds().max(0) + 59) / 60;
-    if minutes > SOON {
+    if minutes > SOON || event.start.is_day() {
         return card::when_said(event);
     }
     let soon = t!("calendar-starts-in", n = minutes);
@@ -181,7 +180,10 @@ mod tests {
     use nimbra_core::calendar::When;
 
     fn review() -> Event {
-        event(("work", "team"), "review", at(22, 11, 0), at(22, 12, 0))
+        Event {
+            reminder: Some(10),
+            ..event(("work", "team"), "review", at(22, 11, 0), at(22, 12, 0))
+        }
     }
 
     fn book(events: Vec<Event>) -> Book {
@@ -200,7 +202,7 @@ mod tests {
     }
 
     #[test]
-    fn a_meeting_is_told_once_at_its_own_reminder_or_ten_minutes_before() {
+    fn a_meeting_is_told_once_at_its_own_reminder_and_never_without_one() {
         let times = [
             at(22, 10, 29),
             at(22, 10, 30),
@@ -215,6 +217,27 @@ mod tests {
         assert_eq!(told(vec![with(30)], &times), [0, 1, 0, 0]);
         assert_eq!(told(vec![with(0)], &times), [0, 0, 0, 1]);
         assert_eq!(told(vec![with(0)], &[at(22, 11, 1)]), [0]);
+        let without = Event {
+            reminder: None,
+            ..review()
+        };
+        assert_eq!(told(vec![without], &times), [0; 4]);
+    }
+
+    #[test]
+    fn a_whole_day_is_told_at_its_own_reminder_and_says_its_day() {
+        let day = |reminder| Event {
+            start: When::Day(at(24, 0, 0).date_naive()),
+            end: When::Day(at(25, 0, 0).date_naive()),
+            free: true,
+            reminder,
+            ..review()
+        };
+        let times = [at(23, 8, 59), at(23, 9, 0), at(24, 0, 0)];
+        assert_eq!(told(vec![day(Some(15 * 60))], &times), [0, 1, 0]);
+        assert_eq!(told(vec![day(None)], &times), [0; 3]);
+        let one = day(Some(0));
+        assert_eq!(said(&one, at(24, 0, 0)), card::when_said(&one));
     }
 
     #[test]
@@ -260,12 +283,10 @@ mod tests {
         let mut reminded = Reminded::default();
         let first = reminded.round(&book(vec![review()]), &prefs, at(22, 10, 50));
         let old = first.show[0].0.clone();
-        let moved = book(vec![event(
-            ("work", "team"),
-            "review",
-            at(22, 14, 0),
-            at(22, 15, 0),
-        )]);
+        let moved = book(vec![Event {
+            reminder: Some(10),
+            ..event(("work", "team"), "review", at(22, 14, 0), at(22, 15, 0))
+        }]);
         let round = reminded.round(&moved, &prefs, at(22, 10, 52));
         assert_eq!((round.show.len(), &round.withdraw), (0, &vec![old.clone()]));
         // Taken back once.
@@ -310,14 +331,7 @@ mod tests {
             free: true,
             ..review()
         };
-        let day = Event {
-            start: When::Day(at(22, 0, 0).date_naive()),
-            end: When::Day(at(23, 0, 0).date_naive()),
-            reminder: Some(0),
-            ..review()
-        };
         assert_eq!(told(vec![free], &[now]), [0]);
-        assert_eq!(told(vec![day], &[at(22, 0, 0)]), [0]);
     }
 
     #[test]
@@ -329,7 +343,10 @@ mod tests {
         copy.answer = Some(Answer::No);
         assert_eq!(told(vec![review(), copy], &now), [0]);
         // Two times of one that repeats are two meetings.
-        let next = event(("work", "team"), "review", at(22, 11, 5), at(22, 12, 0));
+        let next = Event {
+            reminder: Some(10),
+            ..event(("work", "team"), "review", at(22, 11, 5), at(22, 12, 0))
+        };
         assert_eq!(told(vec![review(), next], &now), [2]);
     }
 

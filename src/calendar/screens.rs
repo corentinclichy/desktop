@@ -39,6 +39,17 @@ impl Nimbra {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
             }
+            // Someone else's meeting, with the list of reminders open.
+            "calendar-reminder" => {
+                self.calendar.card = self.sample_key(CRIT);
+                self.edit_open_event(cx);
+                self.choose_reminder(cx);
+            }
+            "calendar-form-reminder" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                self.choose_reminder(cx);
+            }
             _ => {}
         }
         cx.notify();

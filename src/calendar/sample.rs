@@ -8,8 +8,8 @@ use std::sync::{Mutex, PoisonError};
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
 use nimbra_core::calendar::{
-    Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Service, Times,
-    When, midnight,
+    Account, Answer, Calendar, Draft, Event, Gone, Guest, NotAllowed, Provider, Reminds, Service,
+    Times, When, midnight,
 };
 
 pub const WORK: &str = "sample-work";
@@ -113,7 +113,8 @@ impl Provider for Sample {
     fn update(&self, event: &Event, draft: &Draft) -> Result<Event> {
         self.change(|events| {
             let kept = events.iter_mut().find(|e| e.id == event.id).ok_or(Gone)?;
-            anyhow::ensure!(kept.can_change, NotAllowed);
+            let is_own = kept.account != HOME && !super::remind::is_more(kept, draft);
+            anyhow::ensure!(kept.can_change || is_own, NotAllowed);
             *kept = written(kept.clone(), draft);
             Ok(kept.clone())
         })
@@ -156,6 +157,13 @@ fn calendars() -> Vec<Calendar> {
         video: account != HOME,
         own: true,
         answers: account != HOME,
+        // Google alone says it, for each calendar.
+        reminds: match (account, id) {
+            (WORK, "launches") => Reminds::Before(30),
+            (WORK, _) => Reminds::Before(10),
+            _ => Reminds::Unsaid,
+        },
+        own_reminders: account != HOME,
     };
     let holidays = Calendar {
         writable: false,
@@ -266,6 +274,7 @@ impl Sketch {
         let hour =
             |hours: f64| When::At((start + Duration::minutes((hours * 60.) as i64)).to_utc());
         (self.event.start, self.event.end) = (hour(from), hour(to));
+        self.event.reminder = Some(10);
         self
     }
 
@@ -437,8 +446,12 @@ mod tests {
                 .iter()
                 .any(|e| e.id == crit.id && e.answer == Some(Answer::Yes))
         );
-        // Someone else's meeting is not the user's to move.
-        assert!(sample.update(crit, &Draft::of(crit)).is_err());
+        // Someone else's meeting is not the user's to move, their own reminder is theirs.
+        let mut draft = Draft::of(crit);
+        draft.reminder = Some(30);
+        assert!(sample.update(crit, &draft).is_ok());
+        draft.end = When::At(to);
+        assert!(sample.update(crit, &draft).is_err());
         let made = sample.create("studio", &Draft::of(crit)).unwrap();
         assert!(made.mine && made.id != crit.id);
         sample.delete(&made, Times::This).unwrap();

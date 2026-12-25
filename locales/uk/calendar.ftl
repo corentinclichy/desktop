@@ -166,6 +166,29 @@ calendar-repeat-weekdays = У будні
 calendar-repeat-weekly = Щотижня
 calendar-repeat-monthly = Щомісяця
 calendar-repeat-yearly = Щороку
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Нагадування
+calendar-edit-reminder = Змінити нагадування
+calendar-remind-none = Без нагадування
+calendar-remind-start = На початку
+calendar-remind-before = За { $length }
+calendar-remind-days =
+    { $n ->
+        [one] За { $n } день
+        [few] За { $n } дні
+        [many] За { $n } днів
+       *[other] За { $n } дня
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Того самого дня о { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Напередодні о { $time }
+        [one] За { $n } день о { $time }
+        [few] За { $n } дні о { $time }
+        [many] За { $n } днів о { $time }
+       *[other] За { $n } дня о { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } хв
 calendar-hours = { $n } год
@@ -347,7 +370,7 @@ settings-calendar-zoho-detail = Обліковий запис Zoho Mail або Z
 settings-calendar-space = Простір кожного облікового запису
 settings-calendar-space-detail = Його події видно в цьому просторі. В інших вони показуються лише як «Зайнято».
 settings-calendar-notify = Сповіщати перед зустрічами
-settings-calendar-notify-detail = У час нагадування, заданого в події, а якщо його немає, за 10 хвилин до початку.
+settings-calendar-notify-detail = У час нагадування, заданого в події. Без нагадування сповіщення не буде.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = клавіша сторінки календаря

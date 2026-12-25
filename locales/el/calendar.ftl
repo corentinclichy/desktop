@@ -155,6 +155,24 @@ calendar-repeat-weekdays = Κάθε εργάσιμη ημέρα
 calendar-repeat-weekly = Κάθε εβδομάδα
 calendar-repeat-monthly = Κάθε μήνα
 calendar-repeat-yearly = Κάθε χρόνο
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Υπενθύμιση
+calendar-edit-reminder = Αλλαγή υπενθύμισης
+calendar-remind-none = Χωρίς υπενθύμιση
+calendar-remind-start = Κατά την έναρξη
+calendar-remind-before = { $length } πριν
+calendar-remind-days =
+    { $n ->
+        [one] { $n } ημέρα πριν
+       *[other] { $n } ημέρες πριν
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Την ίδια ημέρα στις { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] Την προηγούμενη ημέρα στις { $time }
+       *[other] { $n } ημέρες πριν στις { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } λ.
 calendar-hours = { $n } ώ.
@@ -320,7 +338,7 @@ settings-calendar-zoho-detail = Λογαριασμός Zoho Mail ή Zoho Workpla
 settings-calendar-space = Χώρος κάθε λογαριασμού
 settings-calendar-space-detail = Τα συμβάντα του εμφανίζονται εκεί. Στους άλλους χώρους εμφανίζονται μόνο ως «Δεσμευμένο».
 settings-calendar-notify = Ειδοποίηση για τις συναντήσεις
-settings-calendar-notify-detail = Την ώρα της υπενθύμισης του συμβάντος, αλλιώς 10 λεπτά πριν από την έναρξη.
+settings-calendar-notify-detail = Την ώρα της υπενθύμισης του συμβάντος. Χωρίς υπενθύμιση δεν υπάρχει ειδοποίηση.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = πλήκτρο της σελίδας του ημερολογίου

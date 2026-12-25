@@ -154,6 +154,24 @@ calendar-repeat-weekdays = Elke werkdag
 calendar-repeat-weekly = Elke week
 calendar-repeat-monthly = Elke maand
 calendar-repeat-yearly = Elk jaar
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = Herinnering
+calendar-edit-reminder = Herinnering wijzigen
+calendar-remind-none = Geen herinnering
+calendar-remind-start = Bij het begin
+calendar-remind-before = { $length } vooraf
+calendar-remind-days =
+    { $n ->
+        [one] { $n } dag vooraf
+       *[other] { $n } dagen vooraf
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = Op de dag zelf om { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] De dag ervoor om { $time }
+       *[other] { $n } dagen vooraf om { $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } min
 calendar-hours = { $n } u
@@ -319,7 +337,7 @@ settings-calendar-zoho-detail = Een account van Zoho Mail of Zoho Workplace
 settings-calendar-space = Ruimte van elk account
 settings-calendar-space-detail = De afspraken ervan zie je daar. In de andere ruimtes zie je ze alleen als “Bezet”.
 settings-calendar-notify = Melding vóór vergaderingen
-settings-calendar-notify-detail = Op het moment van de herinnering van de afspraak, anders 10 minuten voor het begin.
+settings-calendar-notify-detail = Op het moment van de herinnering van de afspraak. Zonder herinnering komt er geen melding.
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = een toets van de agendapagina

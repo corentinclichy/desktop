@@ -148,6 +148,23 @@ calendar-repeat-weekdays = 每个工作日
 calendar-repeat-weekly = 每周
 calendar-repeat-monthly = 每月
 calendar-repeat-yearly = 每年
+# When an event reminds the user, chosen in the form. { $length } is "10 min" or "1 h".
+calendar-reminder = 提醒
+calendar-edit-reminder = 更改提醒
+calendar-remind-none = 不提醒
+calendar-remind-start = 开始时
+calendar-remind-before = 提前 { $length }
+calendar-remind-days =
+    { $n ->
+       *[other] 提前 { $n } 天
+    }
+# For whole days: at a time that day, or some days before.
+calendar-remind-same-day = 当天 { $time }
+calendar-remind-days-at =
+    { $n ->
+        [1] 前一天 { $time }
+       *[other] 提前 { $n } 天，{ $time }
+    }
 # How long an event is, beside its end.
 calendar-minutes = { $n } 分钟
 calendar-hours = { $n } 小时
@@ -308,7 +325,7 @@ settings-calendar-zoho-detail = Zoho Mail 或 Zoho Workplace 账户
 settings-calendar-space = 每个账户所属的空间
 settings-calendar-space-detail = 其日程会显示在该空间中。在其他空间中只显示为“忙碌”。
 settings-calendar-notify = 会议前通知我
-settings-calendar-notify-detail = 在日程自带的提醒时间通知；如果没有，则在开始前 10 分钟通知。
+settings-calendar-notify-detail = 在日程自带的提醒时间通知。没有提醒则不通知。
 
 # What has a key someone tries to give to a shortcut: "T is a key of the calendar's page, which can't be changed."
 shortcuts-fixed-calendar = 日历页面操作
