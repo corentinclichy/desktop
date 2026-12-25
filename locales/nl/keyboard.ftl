@@ -73,4 +73,5 @@ keyboard-calendar-events = Volgende of vorige afspraak
 keyboard-calendar-answer = Beantwoord een uitnodiging: ja, misschien of nee
 keyboard-calendar-overlap = Los een overlap op
 keyboard-calendar-edit = Wijzig of verwijder de open afspraak
+keyboard-calendar-color = Kleur van de geopende afspraak
 keyboard-calendar-spaces = Alle ruimtes tegelijk

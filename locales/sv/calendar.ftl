@@ -600,3 +600,29 @@ calendar-allow-again = Logga in på { $service } igen för att tillåta det och 
 settings-calendar-list = Dina kalendrar
 settings-calendar-main = Kontots huvudkalender: den kan inte raderas.
 settings-calendar-not-yours = Bara ägaren kan radera den.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Färg
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Som kalendern
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Ändras även i Google Kalender.
+calendar-color-here = Bara i Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Färg från { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = Färgen på { $title } har ändrats
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Tomat
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandarin
+calendar-color-banana = Banan
+calendar-color-sage = Salvia
+calendar-color-basil = Basilika
+calendar-color-peacock = Påfågel
+calendar-color-blueberry = Blåbär
+calendar-color-lavender = Lavendel
+calendar-color-grape = Druva
+calendar-color-graphite = Grafit

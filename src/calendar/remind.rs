@@ -83,7 +83,7 @@ pub fn said(reminder: Option<u32>, all_day: bool) -> SharedString {
     }
 }
 
-/// Whether what `draft` changes in `event` is more than the user's own reminder.
+/// Whether what `draft` changes in `event` is more than the user's own reminder and colour.
 pub fn is_more(event: &Event, draft: &Draft) -> bool {
     // A field gives its text without the spaces around it.
     let bare = |draft: &Draft| Draft {
@@ -92,6 +92,7 @@ pub fn is_more(event: &Event, draft: &Draft) -> bool {
         place: draft.place.trim().into(),
         notes: draft.notes.trim().into(),
         reminder: None,
+        color: None,
         ..draft.clone()
     };
     bare(draft) != bare(&Draft::of(event))

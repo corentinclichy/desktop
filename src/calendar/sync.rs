@@ -553,10 +553,12 @@ impl Nimbra {
     }
 
     /// Everything on screen: what the providers said, and over it what the user did since.
-    fn rebuild_calendar_book(&mut self) {
+    pub(super) fn rebuild_calendar_book(&mut self) {
         let calendar = &mut self.calendar;
-        let with_changes = (!calendar.sync.outbox.is_empty()).then(|| {
+        let has_colors = !calendar.prefs.event_colors.is_empty();
+        let with_changes = (has_colors || !calendar.sync.outbox.is_empty()).then(|| {
             let mut agendas = calendar.agendas.clone();
+            colors::show_kept(&calendar.prefs, &mut agendas);
             for change in calendar.sync.outbox.changes() {
                 change.show(&mut agendas);
             }
@@ -1042,6 +1044,9 @@ impl Nimbra {
             .filter(|(change, _)| matches!(change, Change::DeleteCalendar { .. }))
             .map(|(change, _)| change.clone())
             .collect();
+        for (change, made) in &told.done {
+            self.keep_color_of(change, made.as_ref());
+        }
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);
         let entry = calendar.sync.outbox.take(told.serial);
@@ -1160,6 +1165,11 @@ impl Nimbra {
     /// Quitting: a change still held goes now, after those on their way, each by itself. One
     /// that goes with an email is told by `Leaving::finish`, once that has gone.
     pub(in crate::app) fn tell_calendar_before_quit(&mut self) -> Option<Leaving> {
+        // What comes of them will not be heard: a colour kept here is kept now.
+        let changes: Vec<Change> = self.calendar.sync.outbox.changes().cloned().collect();
+        for change in &changes {
+            self.keep_color_of(change, None);
+        }
         let reach = self.calendar_reach();
         let sync = &mut self.calendar.sync;
         while let Some(serial) = sync.outbox.last_held().map(|entry| entry.serial) {

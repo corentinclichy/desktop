@@ -371,6 +371,7 @@ pub fn written_over(draft: &Draft, before: &Event, now: &Event) -> Draft {
         notes: pick(&draft.notes, &was.notes, &is.notes),
         guests: pick(&draft.guests, &was.guests, &is.guests),
         reminder: pick(&draft.reminder, &was.reminder, &is.reminder),
+        color: pick(&draft.color, &was.color, &is.color),
         ..is
     }
 }
@@ -541,6 +542,7 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
         free: draft.start.is_day(),
         private: false,
         reminder: None,
+        color: None,
     };
     rewritten(&blank, draft)
 }
@@ -554,6 +556,7 @@ pub fn rewritten(event: &Event, draft: &Draft) -> Event {
         notes: draft.notes.clone(),
         guests: draft.guests.clone(),
         reminder: draft.reminder,
+        color: draft.color,
         ..event.clone()
     }
 }

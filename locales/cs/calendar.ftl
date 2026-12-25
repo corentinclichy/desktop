@@ -660,3 +660,29 @@ calendar-allow-again = Přihlas se znovu k { $service } a povol to, pak to zkus 
 settings-calendar-list = Tvoje kalendáře
 settings-calendar-main = Hlavní kalendář účtu: nelze ho smazat.
 settings-calendar-not-yours = Smazat ho může jen vlastník.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Barva
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Jako kalendář
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Změní se i v Kalendáři Google.
+calendar-color-here = Jen v Nimbře.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Barva z { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = Barva změněna: { $title }
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Rajče
+calendar-color-flamingo = Plameňák
+calendar-color-tangerine = Mandarinka
+calendar-color-banana = Banán
+calendar-color-sage = Šalvěj
+calendar-color-basil = Bazalka
+calendar-color-peacock = Páv
+calendar-color-blueberry = Borůvka
+calendar-color-lavender = Levandule
+calendar-color-grape = Hroznové víno
+calendar-color-graphite = Grafit

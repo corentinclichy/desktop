@@ -73,4 +73,5 @@ keyboard-calendar-events = Sonraki / önceki etkinlik
 keyboard-calendar-answer = Bir daveti yanıtla: evet, belki veya hayır
 keyboard-calendar-overlap = Bir çakışmayı çöz
 keyboard-calendar-edit = Açık etkinliği düzenle veya sil
+keyboard-calendar-color = Açık etkinliğin rengi
 keyboard-calendar-spaces = Tüm alanlar bir arada

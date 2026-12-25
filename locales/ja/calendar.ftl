@@ -575,3 +575,29 @@ calendar-allow-again = 許可するには{ $service }にもう一度サインイ
 settings-calendar-list = カレンダー一覧
 settings-calendar-main = アカウントのメインカレンダーのため、削除できません。
 settings-calendar-not-yours = 削除できるのは所有者だけです。
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = 色
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = カレンダーと同じ
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Google カレンダーでも変わります。
+calendar-color-here = Nimbra だけの設定です。
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = { $service } の色
+# The Undo pill. { $title } is the event.
+calendar-colored = 「{ $title }」の色を変更しました
+# The names Google Calendar gives its colors.
+calendar-color-tomato = トマト
+calendar-color-flamingo = フラミンゴ
+calendar-color-tangerine = ミカン
+calendar-color-banana = バナナ
+calendar-color-sage = セージ
+calendar-color-basil = バジル
+calendar-color-peacock = ピーコック
+calendar-color-blueberry = ブルーベリー
+calendar-color-lavender = ラベンダー
+calendar-color-grape = ブドウ
+calendar-color-graphite = グラファイト

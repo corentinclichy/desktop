@@ -57,6 +57,7 @@ pub enum Choosing {
     Reminder,
     /// How often it repeats is counted in days, weeks...
     Unit,
+    Color,
     /// Whether it stops repeating, and on which day.
     Ending,
     Until,
@@ -101,6 +102,8 @@ pub struct Form {
     only_reminder: bool,
     reminder_focus: gpui::FocusHandle,
     video: bool,
+    /// Its own, or its calendar's without.
+    pub color: Option<u32>,
     /// Which other calendars the event being changed can go to.
     pub(super) elsewhere: Elsewhere,
     pub(super) choosing: Option<Choosing>,
@@ -121,12 +124,12 @@ impl Form {
         (!self.all_day).then_some((self.start, self.end))
     }
 
-    /// Writes the sample's event (`screens`).
     /// The event being changed.
     pub fn event(&self) -> Option<&Event> {
         self.event.as_ref()
     }
 
+    /// Writes the sample's event (`screens`).
     pub fn fill(&mut self, title: &str, guests: &[Guest], cx: &mut App) {
         let title = title.to_string();
         self.title
@@ -244,6 +247,7 @@ impl Form {
             repeat: self.repeat.repeat(),
             reminder: self.reminder(),
             video: self.video,
+            color: self.color,
             agreed: 0,
         }
     }
@@ -574,6 +578,7 @@ impl Nimbra {
             only_reminder: false,
             reminder_focus: cx.focus_handle(),
             video: false,
+            color: None,
             elsewhere: Elsewhere::Any,
             choosing: None,
             at: 0,
@@ -651,6 +656,7 @@ impl Nimbra {
             fill(form.number_field(which), &n.to_string(), cx);
         }
         form.video = draft.video;
+        form.color = draft.color;
         form.key = draft.key.clone();
         form.all_day = draft.start.is_day();
         if form.all_day {
@@ -972,6 +978,10 @@ impl Nimbra {
         let is_elsewhere = form.is_elsewhere();
         self.calendar.close_over();
         self.pending_focus = Some(self.focus.clone());
+        let draft = match form.event.as_ref().filter(|_| !is_elsewhere) {
+            Some(event) => self.draft_without_kept_color(event, draft, times),
+            None => draft,
+        };
         let title = if draft.title.is_empty() {
             t!("calendar-untitled")
         } else {
@@ -1073,6 +1083,7 @@ impl Nimbra {
                 endings.position(|e| *e == form.repeat.ending).unwrap_or(0)
             }
             Choosing::Until => 0,
+            Choosing::Color => colors::choice_of(form.color),
             Choosing::Reminder => {
                 let now = form.reminder();
                 let rows = remind::choices(form.all_day, now);
@@ -1103,7 +1114,7 @@ impl Nimbra {
     /// The rows of the open list.
     fn choices(&self, form: &Form) -> Vec<(SharedString, Option<String>)> {
         match form.choosing {
-            None | Some(Choosing::Day | Choosing::Until) => Vec::new(),
+            None | Some(Choosing::Day | Choosing::Until | Choosing::Color) => Vec::new(),
             Some(Choosing::Start) => quarters()
                 .map(|minute| {
                     let at = minute_of(form.start.date_naive(), minute);
@@ -1145,7 +1156,7 @@ impl Nimbra {
     }
 
     /// Takes row `at` of the open list.
-    fn take_choice(&mut self, at: usize, cx: &mut Context<Self>) {
+    pub(super) fn take_choice(&mut self, at: usize, cx: &mut Context<Self>) {
         let calendars = self.form_calendars();
         let service = calendars.get(at).map(|c| self.service_at(&c.account));
         let Some(form) = &mut self.calendar.form else {
@@ -1184,6 +1195,7 @@ impl Nimbra {
                 form.reminder
                     .set(form.all_day, rows.get(at).copied().flatten());
             }
+            Some(Choosing::Color) => form.color = colors::choice(at),
             Some(Choosing::Day | Choosing::Until) | None => {}
         }
         self.follow_form(cx);
@@ -1215,6 +1227,9 @@ impl Nimbra {
         };
         if form.choosing == Some(Choosing::Until) {
             return self.step_until(by as i64 * 7, cx);
+        }
+        if form.choosing == Some(Choosing::Color) {
+            return self.step_form_color(0, by, cx);
         }
         let list = list_height(form.choosing);
         let count = self.choices(form).len();
@@ -1465,6 +1480,8 @@ impl Nimbra {
                                 ))
                         }
                     })
+                    .child(div().flex_1())
+                    .child(self.color_chooser(t, form, cx))
             })
             .children(self.form_calendar_note(t, form))
             .when(is_new && calendar.is_some_and(|c| c.video), |d| {
@@ -1512,12 +1529,18 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &DateBefore, window, cx| {
-                if !this.step_until(-1, cx) && !this.step_date(-1, window, cx) {
+                if !this.step_until(-1, cx)
+                    && !this.step_form_color(-1, 0, cx)
+                    && !this.step_date(-1, window, cx)
+                {
                     cx.propagate()
                 }
             }))
             .on_action(cx.listener(|this, _: &DateAfter, window, cx| {
-                if !this.step_until(1, cx) && !this.step_date(1, window, cx) {
+                if !this.step_until(1, cx)
+                    && !this.step_form_color(1, 0, cx)
+                    && !this.step_date(1, window, cx)
+                {
                     cx.propagate()
                 }
             }))
@@ -1734,6 +1757,7 @@ impl Nimbra {
             Choosing::Reminder => t!("calendar-reminder"),
             Choosing::Unit => t!("calendar-repeat-number-a11y"),
             Choosing::Ending | Choosing::Until => t!("calendar-repeat-end"),
+            Choosing::Color => t!("calendar-color"),
         };
         let account = (what == Choosing::Calendar)
             .then_some(form.calendar.as_ref())
@@ -1771,6 +1795,13 @@ impl Nimbra {
             .when(!open, |d| d.hover(move |s| s.bg(hover)))
             .children(
                 account.map(|account| names::service_logo(t, account.service, 14.).mr(dp(4.))),
+            )
+            .when_some(
+                form.color.filter(|_| what == Choosing::Color),
+                |d, color| {
+                    let square = div().flex_none().size(dp(12.)).rounded(dp(4.));
+                    d.child(square.mr(dp(2.)).bg(c(color, 1.)))
+                },
             )
             .child(
                 div()
@@ -1885,6 +1916,7 @@ impl Nimbra {
             Choosing::Unit => 176.,
             Choosing::Ending => 224.,
             Choosing::Calendar => 300.,
+            Choosing::Color => 278.,
         };
         let is_until = what == Choosing::Until;
         let content = if what == Choosing::Day || is_until {
@@ -1923,6 +1955,8 @@ impl Nimbra {
                 .into_any_element()
         } else if what == Choosing::Calendar {
             self.calendars_to_choose(t, form, cx)
+        } else if what == Choosing::Color {
+            self.form_colors(t, form, cx)
         } else {
             let rows = self.choices(form);
             let at = form.at;

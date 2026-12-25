@@ -570,7 +570,6 @@ impl Nimbra {
 
     fn event_details(&self, t: &Theme, event: &Event, cx: &mut Context<Self>) -> Stateful<Div> {
         let calendar = self.calendar.book.calendar_of(event);
-        let tone = self.calendar_color(t, calendar);
         let now = self.calendar.now();
         let past = event.end.moment() <= now;
         let minutes = (event.start.moment() - now).num_minutes();
@@ -597,14 +596,7 @@ impl Nimbra {
             .flex()
             .items_start()
             .gap(dp(10.))
-            .child(
-                div()
-                    .flex_none()
-                    .mt(dp(4.))
-                    .size(dp(12.))
-                    .rounded(dp(4.))
-                    .bg(tone),
-            )
+            .child(self.color_square(t, event, key("⇧C"), cx))
             .child(
                 div()
                     .flex_1()

@@ -57,6 +57,8 @@ actions!(
         ChoiceTake,
         DateBefore,
         DateAfter,
+        EventColor,
+        LeaveColors,
     ]
 );
 
@@ -65,6 +67,7 @@ actions!(
 /// which shows it in its hints.
 pub fn page_bindings() -> Vec<KeyBinding> {
     let (page, side, form) = (Some(PAGE), Some(SIDE), Some(FORM));
+    let colors = Some(super::colors::CONTEXT);
     let (times, which) = (Some(TIMES), Some(super::series::CONTEXT));
     vec![
         KeyBinding::new("1", PickFirst, times),
@@ -109,6 +112,16 @@ pub fn page_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("enter", ChoiceTake, form),
         KeyBinding::new("left", DateBefore, form),
         KeyBinding::new("right", DateAfter, form),
+        KeyBinding::new("shift-c", EventColor, page),
+        KeyBinding::new("left", DateBefore, colors),
+        KeyBinding::new("right", DateAfter, colors),
+        KeyBinding::new("up", ChoicePrev, colors),
+        KeyBinding::new("down", ChoiceNext, colors),
+        KeyBinding::new("enter", ChoiceTake, colors),
+        KeyBinding::new("space", ChoiceTake, colors),
+        KeyBinding::new("escape", CloseForm, colors),
+        KeyBinding::new("tab", LeaveColors, colors),
+        KeyBinding::new("shift-tab", LeaveColors, colors),
     ]
 }
 
@@ -196,6 +209,10 @@ impl Nimbra {
         }
         if calendar.form.is_some() {
             self.close_form(cx);
+            return true;
+        }
+        if calendar.coloring.is_some() {
+            self.stop_coloring(cx);
             return true;
         }
         if calendar.deleting {
@@ -310,6 +327,7 @@ impl Nimbra {
             }
         }))
         .on_action(cx.listener(|this, _: &EventEdit, _, cx| this.edit_open_event(cx)))
+        .on_action(cx.listener(|this, _: &EventColor, _, cx| this.color_open_card(cx)))
         .on_action(cx.listener(|this, _: &EventDelete, _, cx| this.delete_open_event(None, cx)))
         .on_action(cx.listener(|this, _: &SolveClash, _, cx| {
             if this.is_choosing_times() {

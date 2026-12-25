@@ -606,3 +606,29 @@ calendar-allow-again = Συνδεθείτε ξανά στο { $service } για 
 settings-calendar-list = Τα ημερολόγιά σας
 settings-calendar-main = Κύριο ημερολόγιο του λογαριασμού: δεν μπορεί να διαγραφεί.
 settings-calendar-not-yours = Μόνο ο κάτοχός του μπορεί να το διαγράψει.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Χρώμα
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Όπως το ημερολόγιο
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Αλλάζει και στο Ημερολόγιο Google.
+calendar-color-here = Μόνο στο Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Χρώμα από { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = Άλλαξε το χρώμα: { $title }
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Ντομάτα
+calendar-color-flamingo = Φλαμίνγκο
+calendar-color-tangerine = Μανταρίνι
+calendar-color-banana = Μπανάνα
+calendar-color-sage = Φασκόμηλο
+calendar-color-basil = Βασιλικός
+calendar-color-peacock = Παγώνι
+calendar-color-blueberry = Μύρτιλο
+calendar-color-lavender = Λεβάντα
+calendar-color-grape = Σταφύλι
+calendar-color-graphite = Γραφίτης

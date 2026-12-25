@@ -371,6 +371,10 @@ impl Nimbra {
                 let key = prefs::key_of(&made.account, &made.id);
                 prefs.names.insert(key, name.clone());
             }
+            if let Some(color) = prefs.colors.get(&prefs::key_of(&until.account, &until.id)) {
+                let key = prefs::key_of(&made.account, &made.id);
+                prefs.colors.insert(key, *color);
+            }
             prefs.forget_calendar(&until);
             if let Some(agenda) = self.calendar.agendas.get_mut(&made.account) {
                 // Just made, it is known to be empty.

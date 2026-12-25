@@ -73,4 +73,5 @@ keyboard-calendar-events = Następne lub poprzednie wydarzenie
 keyboard-calendar-answer = Odpowiedz na zaproszenie: tak, może lub nie
 keyboard-calendar-overlap = Rozwiąż kolizję terminów
 keyboard-calendar-edit = Edytuj lub usuń otwarte wydarzenie
+keyboard-calendar-color = Kolor otwartego wydarzenia
 keyboard-calendar-spaces = Wszystkie przestrzenie naraz

@@ -450,7 +450,7 @@ impl Nimbra {
             })
             .children(events.into_iter().enumerate().map(|(n, event)| {
                 let key = EventKey::of(event);
-                let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
+                let tone = self.event_color(t, event);
                 let waiting = event.answer == Some(Answer::Waiting);
                 let long = layout::is_long(event);
                 let dragged = self.calendar.is_dragging(event);

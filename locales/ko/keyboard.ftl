@@ -73,4 +73,5 @@ keyboard-calendar-events = 다음 / 이전 일정
 keyboard-calendar-answer = 초대에 응답: 참석, 미정 또는 불참
 keyboard-calendar-overlap = 겹치는 일정 해결
 keyboard-calendar-edit = 열린 일정 편집 또는 삭제
+keyboard-calendar-color = 열린 일정의 색상
 keyboard-calendar-spaces = 모든 스페이스 한 번에 보기

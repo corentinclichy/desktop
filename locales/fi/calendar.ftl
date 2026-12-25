@@ -597,3 +597,29 @@ calendar-allow-again = Salli tämä kirjautumalla uudelleen palveluun { $service
 settings-calendar-list = Kalenterisi
 settings-calendar-main = Tilin pääkalenteri: sitä ei voi poistaa.
 settings-calendar-not-yours = Vain omistaja voi poistaa sen.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Väri
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Sama kuin kalenterilla
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Muuttuu myös Google Kalenterissa.
+calendar-color-here = Vain Nimbrassa.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Palvelun { $service } väri
+# The Undo pill. { $title } is the event.
+calendar-colored = Väri vaihdettu: { $title }
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Tomaatti
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandariini
+calendar-color-banana = Banaani
+calendar-color-sage = Salvia
+calendar-color-basil = Basilika
+calendar-color-peacock = Riikinkukko
+calendar-color-blueberry = Mustikka
+calendar-color-lavender = Laventeli
+calendar-color-grape = Viinirypäle
+calendar-color-graphite = Grafiitti

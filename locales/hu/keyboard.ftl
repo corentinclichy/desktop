@@ -73,4 +73,5 @@ keyboard-calendar-events = Következő vagy előző esemény
 keyboard-calendar-answer = Válasz egy meghívóra: igen, talán vagy nem
 keyboard-calendar-overlap = Ütközés megoldása
 keyboard-calendar-edit = A megnyitott esemény szerkesztése vagy törlése
+keyboard-calendar-color = A megnyitott esemény színe
 keyboard-calendar-spaces = Az összes tér egyszerre

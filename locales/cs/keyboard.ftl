@@ -73,4 +73,5 @@ keyboard-calendar-events = Další nebo předchozí událost
 keyboard-calendar-answer = Odpovědět na pozvánku: ano, možná nebo ne
 keyboard-calendar-overlap = Vyřešit kolizi termínů
 keyboard-calendar-edit = Upravit nebo smazat otevřenou událost
+keyboard-calendar-color = Barva otevřené události
 keyboard-calendar-spaces = Všechny prostory najednou

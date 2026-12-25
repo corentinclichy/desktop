@@ -605,3 +605,29 @@ calendar-allow-again = Sign in to { $service } again to allow it, then try once 
 settings-calendar-list = Your calendars
 settings-calendar-main = The account’s main calendar: it cannot be deleted.
 settings-calendar-not-yours = Only its owner can delete it.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Color
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Same as the calendar
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Changes in Google Calendar too.
+calendar-color-here = In Nimbra only.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = { $service }’s color
+# The Undo pill. { $title } is the event.
+calendar-colored = Color of { $title } changed
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Tomato
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Tangerine
+calendar-color-banana = Banana
+calendar-color-sage = Sage
+calendar-color-basil = Basil
+calendar-color-peacock = Peacock
+calendar-color-blueberry = Blueberry
+calendar-color-lavender = Lavender
+calendar-color-grape = Grape
+calendar-color-graphite = Graphite

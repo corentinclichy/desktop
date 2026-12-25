@@ -73,4 +73,5 @@ keyboard-calendar-events = Nästa eller föregående händelse
 keyboard-calendar-answer = Svara på en inbjudan: ja, kanske eller nej
 keyboard-calendar-overlap = Lös en krock
 keyboard-calendar-edit = Redigera eller radera den öppna händelsen
+keyboard-calendar-color = Färg på den öppna händelsen
 keyboard-calendar-spaces = Alla områden på en gång

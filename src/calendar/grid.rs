@@ -646,7 +646,7 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let key = EventKey::of(event);
-        let tone = self.calendar_color(t, self.calendar.book.calendar_of(event));
+        let tone = self.event_color(t, event);
         let open = self.calendar.card.as_ref() == Some(&key);
         let waiting = event.answer == Some(Answer::Waiting);
         let past = event.end.moment() <= self.calendar.now();
@@ -824,7 +824,7 @@ impl Nimbra {
     ) -> Stateful<Div> {
         let key = EventKey::of(event);
         let calendar = self.calendar.book.calendar_of(event);
-        let tone = self.calendar_color(t, calendar);
+        let tone = self.event_color(t, event);
         let open = self.calendar.card.as_ref() == Some(&key);
         let past = event.end.moment() <= self.calendar.now();
         let waiting = event.answer == Some(Answer::Waiting);
@@ -1095,7 +1095,7 @@ impl Nimbra {
                 let title = title_of(event);
                 let at = whole(from, to);
                 let height = height_of(at, look.hour);
-                let tone = self.calendar_color(t, book.calendar_of(event));
+                let tone = self.event_color(t, event);
                 let key = EventKey::of(event);
                 let (place, this) = (look.place, cx.weak_entity());
                 Some(
@@ -1324,7 +1324,7 @@ impl Nimbra {
         let (start, end) = form.times()?;
         let (from, to) = minutes_in(day, start, end)?;
         let calendar = self.calendar.book.calendars.iter().find(|c| form.is_on(c));
-        let tone = self.calendar_color(t, calendar);
+        let tone = self.color_or(t, form.color, calendar);
         let title = form.title_or_new(cx);
         let host = (day == start.date_naive() && look.place == Where::Page)
             .then(|| self.form_popover(t, column, cx));
@@ -1358,8 +1358,7 @@ impl Nimbra {
     ) -> AnyElement {
         let (start, end) = drag.times();
         let event = drag.event().and_then(|key| self.calendar.book.find(key));
-        let calendar = event.and_then(|event| self.calendar.book.calendar_of(event));
-        let tone = self.calendar_color(t, calendar);
+        let tone = event.map_or(t.violet, |event| self.event_color(t, event));
         let title = event.map_or_else(|| t!("calendar-new-event"), title_of);
         let height = height_of(whole(from, to), hour);
         block(whole(from, to), hour)

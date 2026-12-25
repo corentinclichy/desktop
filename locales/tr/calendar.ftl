@@ -585,3 +585,29 @@ calendar-allow-again = İzin vermek için { $service } hesabında yeniden oturum
 settings-calendar-list = Takvimleriniz
 settings-calendar-main = Hesabın ana takvimi: silinemez.
 settings-calendar-not-yours = Yalnızca sahibi silebilir.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Renk
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Takvimle aynı
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Google Takvim’de de değişir.
+calendar-color-here = Yalnızca Nimbra’da.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = { $service } rengi
+# The Undo pill. { $title } is the event.
+calendar-colored = “{ $title }” rengi değiştirildi
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Domates
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandalina
+calendar-color-banana = Muz
+calendar-color-sage = Adaçayı
+calendar-color-basil = Fesleğen
+calendar-color-peacock = Tavus kuşu
+calendar-color-blueberry = Yaban mersini
+calendar-color-lavender = Lavanta
+calendar-color-grape = Üzüm
+calendar-color-graphite = Grafit

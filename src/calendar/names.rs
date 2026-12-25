@@ -47,6 +47,8 @@ pub fn service_logo(t: &Theme, service: Service, size: f32) -> Div {
 pub struct Renaming {
     /// The account's or the calendar's row.
     pub of: SidebarRow,
+    /// A calendar's colours, under the field.
+    pub palette: Option<colors::Palette>,
     input: Entity<TextInput>,
     /// The mouse button went down outside of the field.
     leaving: bool,
@@ -93,17 +95,30 @@ impl Nimbra {
             input
         });
         let heard = cx.subscribe(&input, |this, input, event, cx| {
-            let done = matches!(
-                event,
-                InputEvent::Enter | InputEvent::Tab | InputEvent::BackTab | InputEvent::Blur
-            );
-            let renaming = this.calendar.renaming.as_ref();
-            if done && renaming.is_some_and(|renaming| renaming.input == input) {
-                this.stop_renaming(true, cx);
+            let renaming = this.calendar.renaming.as_mut();
+            let Some(renaming) = renaming.filter(|renaming| renaming.input == input) else {
+                return;
+            };
+            match (event, &mut renaming.palette) {
+                (InputEvent::Tab | InputEvent::Down, Some(palette)) => {
+                    palette.has_keys = true;
+                    this.pending_focus = Some(palette.focus.clone());
+                    cx.notify();
+                }
+                // The keys went to the colours.
+                (InputEvent::Blur, Some(palette)) if palette.has_keys => {}
+                (
+                    InputEvent::Enter | InputEvent::Tab | InputEvent::BackTab | InputEvent::Blur,
+                    _,
+                ) => {
+                    this.stop_renaming(true, cx);
+                }
+                _ => {}
             }
         });
         self.pending_focus = Some(input.read(cx).focus_handle(cx));
         self.calendar.renaming = Some(Renaming {
+            palette: self.palette_for(&row, cx),
             of: row,
             input,
             leaving: false,
@@ -118,6 +133,9 @@ impl Nimbra {
         let Some(renaming) = self.calendar.renaming.take() else {
             return false;
         };
+        if let Some(palette) = renaming.palette.as_ref().filter(|_| !save) {
+            self.take_back_calendar_color(&renaming.of, palette);
+        }
         if save && let Some((key, own)) = self.own_name(&renaming.of) {
             let name = renaming.input.read(cx).text();
             self.calendar.prefs.rename(key, &name, &own);
@@ -159,26 +177,28 @@ impl Nimbra {
             .border_color(t.focus)
             .overflow_hidden()
             .own_press()
-            // Put away as the button comes up: on its way down, the rows under it would move
-            // from under the pointer, and the click would be lost. Text selected out of the
-            // field leaves it there.
-            .on_mouse_down_out(cx.listener(|this, _, _, _| {
-                if let Some(renaming) = &mut this.calendar.renaming {
-                    renaming.leaving = true;
-                }
-            }))
-            .on_mouse_up_out(
-                MouseButton::Left,
-                cx.listener(|this, _, _, cx| {
-                    let renaming = this.calendar.renaming.as_ref();
-                    if renaming.is_some_and(|renaming| renaming.leaving) {
-                        this.stop_renaming(true, cx);
-                    }
-                }),
-            )
             .child(renaming.input.clone());
+        let colors = renaming.palette.as_ref();
+        let colors = colors.and_then(|palette| self.calendar_palette(t, row, palette, cx));
         Some(
             div()
+                // Put away as the button comes up: on its way down, the rows under it would move
+                // from under the pointer, and the click would be lost. Text selected out of the
+                // field leaves it there.
+                .on_mouse_down_out(cx.listener(|this, _, _, _| {
+                    if let Some(renaming) = &mut this.calendar.renaming {
+                        renaming.leaving = true;
+                    }
+                }))
+                .on_mouse_up_out(
+                    MouseButton::Left,
+                    cx.listener(|this, _, _, cx| {
+                        let renaming = this.calendar.renaming.as_ref();
+                        if renaming.is_some_and(|renaming| renaming.leaving) {
+                            this.stop_renaming(true, cx);
+                        }
+                    }),
+                )
                 .flex()
                 .flex_col()
                 .flex_none()
@@ -193,6 +213,7 @@ impl Nimbra {
                         .child(mark)
                         .child(field),
                 )
+                .children(colors.map(|colors| colors.ml(dp(30.)).mt(dp(4.))))
                 .child(
                     meta(note, t.text2)
                         .pl(dp(36.))

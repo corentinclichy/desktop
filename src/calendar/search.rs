@@ -591,7 +591,7 @@ impl Nimbra {
             }
             let event = &hit.event;
             let calendar = self.calendar.book.calendar_of(event);
-            let tone = self.calendar_color(t, calendar);
+            let tone = self.event_color(t, event);
             let on = i == search.picked;
             let title = title_of(event);
             let repeats = event.series.as_ref().map(|_| t!("calendar-search-repeats"));

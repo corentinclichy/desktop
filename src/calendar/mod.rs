@@ -10,6 +10,7 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `colors`: the colours the user picks, for a calendar or an event.
 //! - `elsewhere`: an event put on another calendar from its form.
 //! - `manage`: whole calendars, added to an account or deleted from it.
 //! - `names`: the names the user gives, and each provider's logo.
@@ -26,6 +27,7 @@ mod ask;
 mod book;
 mod card;
 mod changes;
+mod colors;
 mod connect;
 mod elsewhere;
 mod form;
@@ -102,6 +104,8 @@ pub(super) struct CalendarState {
     card: Option<EventKey>,
     /// The card asks before it deletes its event: which times, or that its guests are told.
     deleting: bool,
+    /// The colours open on the card.
+    coloring: Option<colors::Coloring>,
     form: Option<form::Form>,
     solving: Option<Solving>,
     /// Where a click would put the meeting being moved: the half hour under the pointer.
@@ -168,6 +172,7 @@ impl CalendarState {
             sync: sync::Sync::default(),
             card: None,
             deleting: false,
+            coloring: None,
             form: None,
             solving: None,
             aimed: None,
@@ -224,6 +229,7 @@ impl CalendarState {
     fn close_over(&mut self) {
         self.card = None;
         self.deleting = false;
+        self.coloring = None;
         self.form = None;
         self.drag = None;
         self.visit = None;
@@ -443,13 +449,6 @@ impl Nimbra {
     pub(super) fn calendar_waiting(&self) -> usize {
         let now = self.calendar.now();
         self.in_calendar_view(|book, view| book.to_answer(view, now))
-    }
-
-    /// The colour an event is drawn in: its calendar's.
-    fn calendar_color(&self, t: &Theme, calendar: Option<&Calendar>) -> Hsla {
-        calendar
-            .and_then(|calendar| calendar.color)
-            .map_or(t.violet, |color| c(color, 1.))
     }
 
     /// A backup's calendars: its accounts beside those connected here, to sign in to again,

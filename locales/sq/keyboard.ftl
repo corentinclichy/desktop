@@ -73,4 +73,5 @@ keyboard-calendar-events = Ngjarja tjetër ose e mëparshme
 keyboard-calendar-answer = Përgjigju një ftese: po, ndoshta ose jo
 keyboard-calendar-overlap = Zgjidh një mbivendosje
 keyboard-calendar-edit = Redakto ose fshi ngjarjen e hapur
+keyboard-calendar-color = Ngjyra e ngjarjes së hapur
 keyboard-calendar-spaces = Të gjitha hapësirat njëherësh

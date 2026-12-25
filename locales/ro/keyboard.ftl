@@ -73,4 +73,5 @@ keyboard-calendar-events = Evenimentul următor sau anterior
 keyboard-calendar-answer = Răspunde la o invitație: da, poate sau nu
 keyboard-calendar-overlap = Rezolvă o suprapunere
 keyboard-calendar-edit = Editează sau șterge evenimentul deschis
+keyboard-calendar-color = Culoarea evenimentului deschis
 keyboard-calendar-spaces = Toate spațiile deodată

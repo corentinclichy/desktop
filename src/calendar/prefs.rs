@@ -35,6 +35,11 @@ pub struct CalendarPrefs {
     pub shown: BTreeMap<String, BTreeMap<String, bool>>,
     /// The names given in Nimbra alone: an account's by its id, a calendar's by `key_of`.
     pub names: BTreeMap<String, String>,
+    /// The colours given to calendars in Nimbra alone, by `key_of`.
+    pub colors: BTreeMap<String, u32>,
+    /// Those given to events whose provider keeps none, by event or by series (`colors`).
+    /// `None` for a time that has its calendar's while its series has another.
+    pub event_colors: BTreeMap<String, Option<u32>>,
     /// The accounts whose calendars are folded away in the sidebar, by id.
     pub folded: BTreeSet<String>,
     pub span: Span,
@@ -49,6 +54,8 @@ impl Default for CalendarPrefs {
             spaces: BTreeMap::new(),
             shown: BTreeMap::new(),
             names: BTreeMap::new(),
+            colors: BTreeMap::new(),
+            event_colors: BTreeMap::new(),
             folded: BTreeSet::new(),
             span: Span::default(),
             notifies: true,
@@ -94,6 +101,9 @@ impl CalendarPrefs {
             chosen.remove(&key);
         }
         self.names.remove(&key);
+        self.colors.remove(&key);
+        let events = format!("{key}/");
+        self.event_colors.retain(|key, _| !key.starts_with(&events));
     }
 
     /// Adds an account, or takes the place of the one with its id (signed in again).
@@ -115,6 +125,9 @@ impl CalendarPrefs {
         self.shown.retain(|_, chosen| !chosen.is_empty());
         self.names
             .retain(|key, _| key != id && !key.starts_with(&of_account));
+        self.colors.retain(|key, _| !key.starts_with(&of_account));
+        self.event_colors
+            .retain(|key, _| !key.starts_with(&of_account));
         self.folded.remove(id);
     }
 
@@ -190,6 +203,19 @@ impl CalendarPrefs {
                 restored.names.insert(key, name);
             }
         }
+        // The rest of a key, a calendar's or an event's, is the provider's own.
+        let here = |key: &str| {
+            let (account, rest) = key.split_once('/')?;
+            Some(key_of(ids.get(account)?, rest))
+        };
+        let colors = self.colors.into_iter();
+        restored
+            .colors
+            .extend(colors.filter_map(|(key, color)| Some((here(&key)?, color))));
+        let colors = self.event_colors.into_iter();
+        restored
+            .event_colors
+            .extend(colors.filter_map(|(key, color)| Some((here(&key)?, color))));
         let folded = self.folded.iter().filter_map(|id| ids.get(id).cloned());
         restored.folded.extend(folded);
         restored
@@ -383,6 +409,29 @@ mod tests {
         );
         assert_eq!(both.names.len(), 2);
         assert!(both.folded.contains("new"));
+    }
+
+    #[test]
+    fn colors_come_back_from_a_backup_and_go_with_their_calendar_or_account() {
+        let mut here = CalendarPrefs::default();
+        here.connect(account("new", "mira@example.com"));
+        let mut kept = CalendarPrefs::default();
+        kept.connect(account("old", "mira@example.com"));
+        kept.colors.insert(key_of("old", "team"), 0x123456);
+        kept.event_colors.insert("old/team/lunch".into(), Some(1));
+        kept.event_colors.insert("old/teams/lunch".into(), None);
+        assert_eq!(parse(&serde_json::to_vec(&kept).unwrap()), kept);
+        let mut both = kept.restored_over(&here);
+        assert_eq!(both.colors["new/team"], 0x123456);
+        assert_eq!(both.event_colors["new/team/lunch"], Some(1));
+        both.forget_calendar(&calendar("new", "team", true));
+        assert!(both.colors.is_empty());
+        assert_eq!(
+            both.event_colors.keys().collect::<Vec<_>>(),
+            ["new/teams/lunch"]
+        );
+        both.disconnect("new");
+        assert!(both.event_colors.is_empty());
     }
 
     #[test]

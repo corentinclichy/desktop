@@ -624,3 +624,29 @@ calendar-allow-again = Conectați-vă din nou la { $service } pentru a permite a
 settings-calendar-list = Calendarele dumneavoastră
 settings-calendar-main = Calendarul principal al contului: nu poate fi șters.
 settings-calendar-not-yours = Numai proprietarul îl poate șterge.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Culoare
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Ca a calendarului
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Se schimbă și în Google Calendar.
+calendar-color-here = Numai în Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Culoarea din { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = S-a schimbat culoarea pentru { $title }
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Roșie
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandarină
+calendar-color-banana = Banană
+calendar-color-sage = Salvie
+calendar-color-basil = Busuioc
+calendar-color-peacock = Păun
+calendar-color-blueberry = Afină
+calendar-color-lavender = Lavandă
+calendar-color-grape = Strugure
+calendar-color-graphite = Grafit

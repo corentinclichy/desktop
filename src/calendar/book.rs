@@ -311,6 +311,7 @@ pub mod tests {
             free: false,
             private: false,
             reminder: None,
+            color: None,
         }
     }
 

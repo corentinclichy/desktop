@@ -73,4 +73,5 @@ keyboard-calendar-events = 下一個／上一個行程
 keyboard-calendar-answer = 回覆邀請：參加、不確定或不參加
 keyboard-calendar-overlap = 解決行程衝突
 keyboard-calendar-edit = 編輯或刪除打開的行程
+keyboard-calendar-color = 所開啟活動的顏色
 keyboard-calendar-spaces = 同時顯示所有空間

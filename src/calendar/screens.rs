@@ -39,6 +39,24 @@ impl Nimbra {
                 let account = SidebarRow::CalendarAccount(sample::OUTLOOK.into());
                 self.start_renaming(account, cx);
             }
+            // A calendar's name and colours being chosen.
+            "calendar-palette" => {
+                let studio = SidebarRow::OneCalendar {
+                    account: sample::HELLO.into(),
+                    id: "studio".into(),
+                };
+                self.start_renaming(studio, cx);
+            }
+            // An event with a colour of its own.
+            "calendar-color" => {
+                self.calendar.card = self.sample_key(("mira", "contract"));
+                self.color_open_card(cx);
+            }
+            "calendar-form-color" => {
+                self.new_event(cx);
+                self.fill_sample_form(cx);
+                self.choose(form::Choosing::Color, cx);
+            }
             "calendar-form-calendars" => {
                 self.new_event(cx);
                 self.fill_sample_form(cx);

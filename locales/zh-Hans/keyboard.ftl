@@ -73,4 +73,5 @@ keyboard-calendar-events = 下一个/上一个日程
 keyboard-calendar-answer = 回复邀请：参加、待定或不参加
 keyboard-calendar-overlap = 解决日程冲突
 keyboard-calendar-edit = 编辑或删除打开的日程
+keyboard-calendar-color = 所打开日程的颜色
 keyboard-calendar-spaces = 同时显示所有空间

@@ -575,3 +575,29 @@ calendar-allow-again = 허용하려면 { $service }에 다시 로그인한 다�
 settings-calendar-list = 내 캘린더
 settings-calendar-main = 계정의 기본 캘린더이므로 삭제할 수 없습니다.
 settings-calendar-not-yours = 소유자만 삭제할 수 있습니다.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = 색상
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = 캘린더와 같게
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Google 캘린더에서도 바뀝니다.
+calendar-color-here = Nimbra에서만 바뀝니다.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = { $service } 색상
+# The Undo pill. { $title } is the event.
+calendar-colored = “{ $title }” 색상을 바꿨습니다
+# The names Google Calendar gives its colors.
+calendar-color-tomato = 토마토
+calendar-color-flamingo = 플라밍고
+calendar-color-tangerine = 귤
+calendar-color-banana = 바나나
+calendar-color-sage = 세이지
+calendar-color-basil = 바질
+calendar-color-peacock = 공작
+calendar-color-blueberry = 블루베리
+calendar-color-lavender = 라벤더
+calendar-color-grape = 포도
+calendar-color-graphite = 흑연

@@ -595,3 +595,29 @@ calendar-allow-again = Log opnieuw in bij { $service } om dit toe te staan en pr
 settings-calendar-list = Je agenda’s
 settings-calendar-main = Hoofdagenda van het account: kan niet worden verwijderd.
 settings-calendar-not-yours = Alleen de eigenaar kan hem verwijderen.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Kleur
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Zoals de agenda
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Verandert ook in Google Agenda.
+calendar-color-here = Alleen in Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Kleur van { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = Kleur van { $title } gewijzigd
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Tomaat
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandarijn
+calendar-color-banana = Banaan
+calendar-color-sage = Salie
+calendar-color-basil = Basilicum
+calendar-color-peacock = Pauw
+calendar-color-blueberry = Blauwe bes
+calendar-color-lavender = Lavendel
+calendar-color-grape = Druif
+calendar-color-graphite = Grafiet

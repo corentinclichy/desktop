@@ -7,6 +7,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use anyhow::Result;
 use chrono::{DateTime, Datelike as _, Duration, Local, NaiveDate, TimeZone as _, Utc};
+use nimbra_core::calendar::colors::COLORS;
 use nimbra_core::calendar::moving::{Stays, Ways};
 use nimbra_core::calendar::search::{Asked, Found, Limits};
 use nimbra_core::calendar::{
@@ -96,6 +97,7 @@ fn written(event: Event, draft: &Draft) -> Event {
         notes: draft.notes.clone(),
         guests: draft.guests.clone(),
         reminder: draft.reminder,
+        color: draft.color,
         ..event
     }
 }
@@ -376,6 +378,7 @@ fn blank(account: &str, calendar: &str, id: &str) -> Event {
         free: false,
         private: false,
         reminder: None,
+        color: None,
     }
 }
 
@@ -454,6 +457,11 @@ impl Sketch {
         self
     }
 
+    fn color(mut self, color: u32) -> Self {
+        self.event.color = Some(color);
+        self
+    }
+
     fn uid(mut self, uid: &str) -> Self {
         self.event.uid = uid.into();
         self
@@ -510,7 +518,8 @@ fn events(now: DateTime<Local>) -> Vec<Event> {
             .invited_by(DANIEL, Waiting),
         sketch(WORK, "mira", "contract", "Contract v3 sign-off")
             .at(1, 15., 16.)
-            .guests(&[(DANIEL, Yes)]),
+            .guests(&[(DANIEL, Yes)])
+            .color(COLORS[4].1),
         // The invitation the sample mail has (`data::SAMPLE_INVITE`).
         sketch(HELLO, "studio", "crit", "Design crit")
             .at(2, 14., 15.)

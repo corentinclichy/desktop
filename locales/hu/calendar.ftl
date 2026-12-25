@@ -618,3 +618,29 @@ calendar-allow-again = Az engedélyezéshez jelentkezzen be újra ide: { $servic
 settings-calendar-list = Az Ön naptárai
 settings-calendar-main = A fiók fő naptára: nem törölhető.
 settings-calendar-not-yours = Csak a tulajdonosa törölheti.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Szín
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Mint a naptáré
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = A Google Naptárban is megváltozik.
+calendar-color-here = Csak a Nimbrában.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = A { $service } színe
+# The Undo pill. { $title } is the event.
+calendar-colored = Szín módosítva: { $title }
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Paradicsom
+calendar-color-flamingo = Flamingó
+calendar-color-tangerine = Mandarin
+calendar-color-banana = Banán
+calendar-color-sage = Zsálya
+calendar-color-basil = Bazsalikom
+calendar-color-peacock = Páva
+calendar-color-blueberry = Áfonya
+calendar-color-lavender = Levendula
+calendar-color-grape = Szőlő
+calendar-color-graphite = Grafit

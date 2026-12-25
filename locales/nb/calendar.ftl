@@ -600,3 +600,29 @@ calendar-allow-again = Logg på { $service } igjen for å tillate det, og prøv 
 settings-calendar-list = Kalenderne dine
 settings-calendar-main = Kontoens hovedkalender: den kan ikke slettes.
 settings-calendar-not-yours = Bare eieren kan slette den.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Farge
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Som kalenderen
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Endres også i Google Kalender.
+calendar-color-here = Bare i Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Farge fra { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = Fargen på { $title } er endret
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Tomat
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandarin
+calendar-color-banana = Banan
+calendar-color-sage = Salvie
+calendar-color-basil = Basilikum
+calendar-color-peacock = Påfugl
+calendar-color-blueberry = Blåbær
+calendar-color-lavender = Lavendel
+calendar-color-grape = Drue
+calendar-color-graphite = Grafitt

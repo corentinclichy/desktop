@@ -590,3 +590,29 @@ calendar-allow-again = Hyni përsëri në { $service } për ta lejuar, pastaj pr
 settings-calendar-list = Kalendarët tuaj
 settings-calendar-main = Kalendari kryesor i llogarisë: nuk mund të fshihet.
 settings-calendar-not-yours = Vetëm pronari i tij mund ta fshijë.
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = Ngjyra
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = Si kalendari
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Ndryshon edhe në Google Calendar.
+calendar-color-here = Vetëm në Nimbra.
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = Ngjyra e { $service }
+# The Undo pill. { $title } is the event.
+calendar-colored = U ndryshua ngjyra e “{ $title }”
+# The names Google Calendar gives its colors.
+calendar-color-tomato = Domate
+calendar-color-flamingo = Flamingo
+calendar-color-tangerine = Mandarinë
+calendar-color-banana = Banane
+calendar-color-sage = Sherebelë
+calendar-color-basil = Borzilok
+calendar-color-peacock = Pallua
+calendar-color-blueberry = Boronicë
+calendar-color-lavender = Livando
+calendar-color-grape = Rrush
+calendar-color-graphite = Grafit

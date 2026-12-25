@@ -572,3 +572,29 @@ calendar-allow-again = 請重新登入 { $service } 以允許此操作，然後�
 settings-calendar-list = 你的行事曆
 settings-calendar-main = 帳號的主要行事曆，無法刪除。
 settings-calendar-not-yours = 只有擁有者才能刪除。
+
+## Colors
+
+# On an event’s card, in its form, and under a calendar’s name while it is written.
+calendar-color = 顏色
+# The first choice for an event: the color of its calendar.
+calendar-color-as-calendar = 與行事曆相同
+# Under the colors of an event: where the one chosen goes.
+calendar-color-at-google = Google 日曆中也會更改。
+calendar-color-here = 僅在 Nimbra 中。
+# The color a calendar has at Google, Microsoft or Zoho ({ $service }).
+calendar-color-of = { $service } 的顏色
+# The Undo pill. { $title } is the event.
+calendar-colored = 已更改「{ $title }」的顏色
+# The names Google Calendar gives its colors.
+calendar-color-tomato = 番茄紅
+calendar-color-flamingo = 紅鶴粉
+calendar-color-tangerine = 橘橙
+calendar-color-banana = 香蕉黃
+calendar-color-sage = 鼠尾草綠
+calendar-color-basil = 羅勒綠
+calendar-color-peacock = 孔雀藍
+calendar-color-blueberry = 藍莓藍
+calendar-color-lavender = 薰衣草紫
+calendar-color-grape = 葡萄紫
+calendar-color-graphite = 石墨灰
