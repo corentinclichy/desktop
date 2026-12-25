@@ -8,6 +8,8 @@ use super::*;
 
 /// The sample's invitation, which overlaps another meeting.
 const CRIT: (&str, &str) = ("studio", "crit");
+/// The sample's event with links.
+const LAUNCH: (&str, &str) = ("mira", "launch");
 
 impl Nimbra {
     /// Opens the calendar's screen `screen`; another one is left to the others.
@@ -94,6 +96,13 @@ impl Nimbra {
                 }
             }
             "calendar-event" => self.calendar.card = self.sample_key(CRIT),
+            // An event with links in its place and its notes, which are long; then all of them.
+            "calendar-links" | "calendar-links-whole" => {
+                self.calendar.card = self.sample_key(LAUNCH);
+                if screen == "calendar-links-whole" {
+                    self.show_whole_notes();
+                }
+            }
             "calendar-ask" => {
                 self.calendar.card = self.sample_key(CRIT);
                 self.solve_open_event(cx);
@@ -193,8 +202,14 @@ impl Nimbra {
 
     fn show_beside_mail(&mut self, screen: &str, cx: &mut Context<Self>) {
         match screen {
-            "calendar-panel" | "calendar-panel-form" | "calendar-panel-guests" => {
+            "calendar-panel"
+            | "calendar-panel-form"
+            | "calendar-panel-guests"
+            | "calendar-panel-links" => {
                 self.toggle_day_panel(cx);
+                if screen == "calendar-panel-links" {
+                    self.calendar.card = self.sample_key(LAUNCH);
+                }
                 if screen == "calendar-panel-guests" {
                     self.new_event(cx);
                     self.fill_sample_guests(cx);

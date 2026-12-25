@@ -202,6 +202,7 @@ calendar-put-at = この時間にする：{ $time }
 calendar-place = 場所またはリンク
 calendar-add-video = ビデオ会議のリンクを追加
 calendar-notes = メモ
+calendar-notes-whole = メモをすべて表示
 calendar-repeat = 繰り返し
 calendar-repeat-never = 繰り返さない
 calendar-repeat-daily = 毎日

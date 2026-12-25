@@ -202,6 +202,7 @@ calendar-put-at = 이 시간으로 정하기: { $time }
 calendar-place = 장소 또는 링크
 calendar-add-video = 화상 회의 링크 추가
 calendar-notes = 메모
+calendar-notes-whole = 메모 모두 표시
 calendar-repeat = 반복
 calendar-repeat-never = 반복 안 함
 calendar-repeat-daily = 매일

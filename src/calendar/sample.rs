@@ -553,6 +553,16 @@ fn blank(account: &str, calendar: &str, id: &str) -> Event {
     }
 }
 
+/// Notes as a provider keeps them, longer than a card shows at once: a link by its name, one
+/// written out, and one whose words are another address than its own.
+const LAUNCH_NOTES: &str = "<p>The <a href=\"https://northwind.example/q4/plan\">launch \
+    plan</a> is final, please read it before we meet.</p><p>Numbers: \
+    https://northwind.example/q4/numbers.</p><p>Press kit: <a \
+    href=\"https://files.northwind.example/press-kit\">northwind.example/press</a></p><p>We go \
+    through the open points one by one: the embargo, the pricing page, the emails to customers \
+    and who answers the press on the day. Bring what is still missing on your side, with a date \
+    and a name.</p><p>Last year’s review: https://northwind.example/2025/review</p>";
+
 /// Who the sample's mailbox is, as they sign.
 pub const ME: &str = "Mira";
 const JONAH: (&str, &str) = ("Jonah Reyes", "jonah@northwind.studio");
@@ -634,6 +644,11 @@ impl Sketch {
         self
     }
 
+    fn notes(mut self, notes: &str) -> Self {
+        self.event.notes = notes.into();
+        self
+    }
+
     fn video(mut self, code: &str) -> Self {
         self.event.join = Some(format!("https://meet.google.com/{code}"));
         self
@@ -711,6 +726,8 @@ fn events(now: DateTime<Local>) -> Vec<Event> {
         sketch(WORK, "mira", "pricing", "Pricing tiers, slide 14").at(-1, 14., 15.5),
         sketch(WORK, "mira", "launch", "Q4 launch review")
             .at(0, 11., 12.)
+            .place("Studio A, https://northwind.example/map")
+            .notes(LAUNCH_NOTES)
             .video("kpr-xwqt-maz")
             .invited_by(JONAH, Yes)
             .guests(&[(ANA, Yes), (ELENA, Waiting)]),

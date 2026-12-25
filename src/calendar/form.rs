@@ -1679,7 +1679,7 @@ impl Nimbra {
                         .flex_1()
                         .min_w(dp(0.))
                         .text_color(t.text2)
-                        .child(card::plain_notes(&form.kept_notes)),
+                        .child(links::plain_notes(&form.kept_notes)),
                 ),
             });
         let fields = match form.event.as_ref().filter(|_| form.only_reminder) {

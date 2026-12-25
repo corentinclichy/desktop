@@ -232,6 +232,7 @@ calendar-put-at = Dát na tento čas: { $time }
 calendar-place = Místo nebo odkaz
 calendar-add-video = Přidat odkaz na videohovor
 calendar-notes = Poznámky
+calendar-notes-whole = Zobrazit celé poznámky
 calendar-repeat = Opakování
 calendar-repeat-never = Neopakuje se
 calendar-repeat-daily = Každý den

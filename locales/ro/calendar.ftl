@@ -223,6 +223,7 @@ calendar-put-at = Mută la această oră: { $time }
 calendar-place = Loc sau link
 calendar-add-video = Adaugă un link video
 calendar-notes = Note
+calendar-notes-whole = Afișează toate notele
 calendar-repeat = Repetare
 calendar-repeat-never = Nu se repetă
 calendar-repeat-daily = În fiecare zi

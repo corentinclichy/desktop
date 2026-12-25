@@ -215,6 +215,7 @@ calendar-put-at = Μεταφορά σε αυτή την ώρα: { $time }
 calendar-place = Τοποθεσία ή σύνδεσμος
 calendar-add-video = Προσθήκη συνδέσμου βίντεο
 calendar-notes = Σημειώσεις
+calendar-notes-whole = Εμφάνιση όλων των σημειώσεων
 calendar-repeat = Επανάληψη
 calendar-repeat-never = Δεν επαναλαμβάνεται
 calendar-repeat-daily = Κάθε ημέρα

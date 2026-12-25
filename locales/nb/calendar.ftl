@@ -213,6 +213,7 @@ calendar-put-at = Legg til dette tidspunktet: { $time }
 calendar-place = Sted eller lenke
 calendar-add-video = Legg til en videolenke
 calendar-notes = Notater
+calendar-notes-whole = Vis alle notater
 calendar-repeat = Gjenta
 calendar-repeat-never = Gjentas ikke
 calendar-repeat-daily = Hver dag
