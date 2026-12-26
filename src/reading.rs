@@ -847,7 +847,7 @@ fn invitation_files(m: &Mail) -> impl Iterator<Item = &mail::Attachment> {
 }
 
 /// The largest calendar invitation read for its card (`event_cards`): one is a few KB.
-const MOST_INVITE: u64 = 1024 * 1024;
+pub(super) const MOST_INVITE: u64 = 1024 * 1024;
 /// The room between an attachment's two buttons (Quick Look or Show in Folder, and Save).
 const BUTTONS_GAP: f32 = 2.;
 
@@ -5997,6 +5997,7 @@ impl Nimbra {
                 cx.defer(move |cx| this.update(cx, |this, cx| this.read_invite(att, account, cx)));
             }
         }
+        self.look_for_cancellations(m, cx);
         let events = self.invitations_in(m);
         if events.is_empty() {
             return None;

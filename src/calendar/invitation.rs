@@ -114,8 +114,11 @@ impl Nimbra {
     }
 
     /// An invitation that is not on the calendar it was sent to, and may only not be known to
-    /// be: that calendar is being read for it.
+    /// be: that calendar is being read for it. Or that may have been cancelled since.
     pub(in crate::app) fn is_invitation_awaited(&self, invitation: &invite::Event) -> bool {
+        if self.may_be_called_off(invitation) {
+            return true;
+        }
         let looks = self.looks_for(invitation);
         let copies = self.calendar_copies_of(invitation);
         let mut looks = looks.iter();
