@@ -20,6 +20,9 @@ phone-setup-going =
        *[other] { $n } аккаунта и ваши настройки. Без паролей.
     }
 phone-setup-expired = Срок действия кода истёк.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Соединение прервалось.
+phone-setup-unconfirmed-detail = Возможно, настройки уже на телефоне. Если нет, отсканируйте новый код.
 phone-setup-new-code = Новый код
 phone-setup-sent-title = Всё уже на телефоне
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

@@ -38,6 +38,8 @@ enum Shown {
         left: u64,
     },
     Expired,
+    /// The settings went, but the phone never said it has them.
+    Unconfirmed,
     /// The phone of this name has the settings.
     Sent {
         device: SharedString,
@@ -98,6 +100,7 @@ impl Share {
                 left: offer.time_left().as_millis().div_ceil(1000) as u64,
             },
             OfferState::Expired => Shown::Expired,
+            OfferState::Unconfirmed { .. } => Shown::Unconfirmed,
             OfferState::Sent { device } => Shown::Sent {
                 device: if device.is_empty() {
                     t!("phone-setup-phone")
@@ -343,7 +346,7 @@ impl PhoneSetup {
                     .into_any_element(),
             ),
             shown => {
-                let faded = *shown == Shown::Expired;
+                let faded = matches!(shown, Shown::Expired | Shown::Unconfirmed);
                 Some(
                     qr::view(self.code.clone(), CODE, faded)
                         .rounded(dp(CODE_ROUND))
@@ -368,16 +371,17 @@ impl PhoneSetup {
                     "phone-setup-expires",
                     t!("phone-setup-expires", time = clock(*left)),
                 )),
-            Shown::Expired => div().child(heading(t!("phone-setup-expired"), t)).child(
-                div().flex().pt(dp(4.)).child(
-                    button(t, ButtonKind::Secondary, &t!("phone-setup-new-code"), None)
-                        .id("phone-setup-new")
-                        .a11y_button(t!("phone-setup-new-code"))
-                        .stop(self.stops.get("phone-setup-new", cx), t)
-                        .press_soft()
-                        .on_click(cx.listener(|this, _, window, cx| this.new_code(window, cx))),
-                ),
-            ),
+            Shown::Expired => div()
+                .child(heading(t!("phone-setup-expired"), t))
+                .child(self.another(t, cx)),
+            Shown::Unconfirmed => div()
+                .child(heading(t!("phone-setup-unconfirmed"), t))
+                .child(spoken(
+                    "phone-setup-unconfirmed",
+                    t!("phone-setup-unconfirmed-detail"),
+                    t.text2,
+                ))
+                .child(self.another(t, cx).pt(dp(12.))),
             Shown::Sent { device } => div().child(heading(t!("phone-setup-sent-title"), t)).child(
                 spoken("phone-setup-continue", self.sent_words(device), t.text2).max_w(dp(275.)),
             ),
@@ -411,6 +415,18 @@ impl PhoneSetup {
                     .min_w_0()
                     .when(!sent, |d| d.pt(dp(4.))),
             )
+    }
+
+    /// The button for a new code, once this one no longer works.
+    fn another(&self, t: &Theme, cx: &mut Context<Self>) -> Div {
+        div().flex().pt(dp(4.)).child(
+            button(t, ButtonKind::Secondary, &t!("phone-setup-new-code"), None)
+                .id("phone-setup-new")
+                .a11y_button(t!("phone-setup-new-code"))
+                .stop(self.stops.get("phone-setup-new", cx), t)
+                .press_soft()
+                .on_click(cx.listener(|this, _, window, cx| this.new_code(window, cx))),
+        )
     }
 
     /// "Continue on “iPhone”. Sign in to each account there."
@@ -565,6 +581,10 @@ impl PhoneSetup {
         match &self.shown {
             Shown::Code { .. } => None,
             Shown::Expired => Some(t!("phone-setup-expired").to_string()),
+            Shown::Unconfirmed => Some(crate::a11y::spoken_sentences([
+                t!("phone-setup-unconfirmed"),
+                t!("phone-setup-unconfirmed-detail"),
+            ])),
             Shown::NoNetwork => Some(t!("phone-setup-no-network").to_string()),
             Shown::Sent { device } => Some(crate::a11y::spoken_sentences([
                 t!("phone-setup-sent-title"),
@@ -578,6 +598,7 @@ impl PhoneSetup {
 fn pretended(screen: &str) -> Option<Shown> {
     match screen {
         "phone-setup-expired" => Some(Shown::Expired),
+        "phone-setup-unconfirmed" => Some(Shown::Unconfirmed),
         "phone-setup-sent" => Some(Shown::Sent {
             device: "iPhone".into(),
         }),
@@ -675,7 +696,10 @@ impl Nimbra {
             let forward = open.is_some_and(|handle| {
                 handle
                     .update(cx, |phone, window, cx| {
-                        if matches!(phone.shown, Shown::Expired | Shown::Sent { .. }) {
+                        if matches!(
+                            phone.shown,
+                            Shown::Expired | Shown::Unconfirmed | Shown::Sent { .. }
+                        ) {
                             phone.new_code(window, cx);
                         }
                         window.activate_window()

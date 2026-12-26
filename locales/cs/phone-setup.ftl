@@ -20,6 +20,9 @@ phone-setup-going =
        *[other] { $n } účtů a tvá nastavení. Žádná hesla.
     }
 phone-setup-expired = Platnost tohoto kódu vypršela.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Spojení se přerušilo.
+phone-setup-unconfirmed-detail = Tvůj telefon už možná nastavení má. Pokud ne, naskenuj nový kód.
 phone-setup-new-code = Nový kód
 phone-setup-sent-title = Je to v tvém telefonu
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

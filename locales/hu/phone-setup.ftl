@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } fiók és a beállításai. Jelszavak nélkül.
     }
 phone-setup-expired = Ez a kód lejárt.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Megszakadt a kapcsolat.
+phone-setup-unconfirmed-detail = Lehet, hogy a beállításai már a telefonján vannak. Ha nem, olvasson be egy új kódot.
 phone-setup-new-code = Új kód
 phone-setup-sent-title = Már a telefonján van
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

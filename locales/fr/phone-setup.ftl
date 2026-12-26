@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } comptes et vos réglages. Aucun mot de passe.
     }
 phone-setup-expired = Ce code a expiré.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = La connexion a été perdue.
+phone-setup-unconfirmed-detail = Votre téléphone a peut-être déjà vos réglages. Sinon, scannez un nouveau code.
 phone-setup-new-code = Nouveau code
 phone-setup-sent-title = C’est sur votre téléphone
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

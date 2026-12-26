@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } contas e as suas definições. Sem palavras-passe.
     }
 phone-setup-expired = Este código expirou.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = A ligação perdeu-se.
+phone-setup-unconfirmed-detail = O telemóvel pode já ter as suas definições. Se não tiver, leia um novo código.
 phone-setup-new-code = Novo código
 phone-setup-sent-title = Já está no seu telemóvel
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

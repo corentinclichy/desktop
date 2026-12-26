@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } hesap ve ayarlarınız. Parola yok.
     }
 phone-setup-expired = Bu kodun süresi doldu.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Bağlantı kesildi.
+phone-setup-unconfirmed-detail = Ayarlarınız telefonunuza ulaşmış olabilir. Ulaşmadıysa yeni bir kod tarayın.
 phone-setup-new-code = Yeni kod
 phone-setup-sent-title = Artık telefonunuzda
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

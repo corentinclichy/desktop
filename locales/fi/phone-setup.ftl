@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } tiliä ja asetuksesi. Ei salasanoja.
     }
 phone-setup-expired = Tämä koodi on vanhentunut.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Yhteys katkesi.
+phone-setup-unconfirmed-detail = Asetukset voivat jo olla puhelimessasi. Jos eivät, skannaa uusi koodi.
 phone-setup-new-code = Uusi koodi
 phone-setup-sent-title = Kaikki on puhelimessasi
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

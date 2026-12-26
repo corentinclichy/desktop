@@ -17,6 +17,9 @@ phone-setup-going =
        *[other] { $n }件のアカウントと設定。パスワードは含まれません。
     }
 phone-setup-expired = このコードは期限切れです。
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = 接続が切れました。
+phone-setup-unconfirmed-detail = 設定はすでにスマートフォンに届いている可能性があります。届いていない場合は、新しいコードをスキャンしてください。
 phone-setup-new-code = 新しいコード
 phone-setup-sent-title = スマートフォンに届きました
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

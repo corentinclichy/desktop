@@ -3379,7 +3379,7 @@ impl Nimbra {
         if screen == "about" {
             cx.defer(|_| crate::about::show());
         }
-        // NIMBRA_SCREEN=phone-setup (or -expired, -sent, -offline): Set up a phone, on that
+        // NIMBRA_SCREEN=phone-setup (or -expired, -unconfirmed, -sent, -offline): Set up a phone, on that
         // state (`phone_setup::pretended`).
         if screen.starts_with("phone-setup") {
             this.open_phone_setup(cx);

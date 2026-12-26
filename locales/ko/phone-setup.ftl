@@ -17,6 +17,9 @@ phone-setup-going =
        *[other] 계정 { $n }개와 설정을 보냅니다. 암호는 포함되지 않습니다.
     }
 phone-setup-expired = 이 코드는 만료되었습니다.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = 연결이 끊어졌습니다.
+phone-setup-unconfirmed-detail = 휴대폰에 이미 설정이 있을 수 있습니다. 없으면 새 코드를 스캔하십시오.
 phone-setup-new-code = 새 코드
 phone-setup-sent-title = 휴대폰으로 보냈습니다
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

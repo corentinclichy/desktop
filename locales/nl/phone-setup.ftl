@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } accounts en je instellingen. Geen wachtwoorden.
     }
 phone-setup-expired = Deze code is verlopen.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = De verbinding is verbroken.
+phone-setup-unconfirmed-detail = Je telefoon heeft je instellingen misschien al. Zo niet, scan dan een nieuwe code.
 phone-setup-new-code = Nieuwe code
 phone-setup-sent-title = Het staat op je telefoon
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

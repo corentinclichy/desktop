@@ -323,6 +323,32 @@ fn a_spent_code_gives_way_to_a_new_one_that_keeps_the_choice() {
 }
 
 #[test]
+fn settings_the_phone_never_confirmed_are_not_said_to_be_there() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, _, _, window, mut cx) = opened(&mut app);
+    let cx = &mut cx;
+    let first = code(window, cx);
+    window
+        .update(cx, |phone, _, _| {
+            // The phone refuses what it gets: it leaves without a word.
+            let offer = phone.share.offer.as_ref().unwrap();
+            offer.put(b"not settings".to_vec());
+        })
+        .unwrap();
+    assert!(scan(first.clone()).join().unwrap().is_err());
+    until(|| !answers(&first));
+    wait(cx, LOOK);
+    assert_eq!(shown(window, cx), Shown::Unconfirmed);
+    screen_reader_on(cx);
+    let tree = A11yTree::of(cx);
+    tree.expect("Heading", "The connection was lost.");
+    press(cx, &tree.expect("Button", "New code"));
+    cx.run_until_parked();
+    assert!(matches!(shown(window, cx), Shown::Code { .. }));
+    assert_ne!(code(window, cx), first);
+}
+
+#[test]
 fn a_screen_reader_hears_the_switches_and_never_the_code() {
     let mut app = gpui::TestAppContext::single();
     let (_one, ids, _, window, mut cx) = opened(&mut app);

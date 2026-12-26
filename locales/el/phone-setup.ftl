@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } λογαριασμοί και οι ρυθμίσεις σας. Χωρίς κωδικούς πρόσβασης.
     }
 phone-setup-expired = Αυτός ο κωδικός έληξε.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Η σύνδεση χάθηκε.
+phone-setup-unconfirmed-detail = Το τηλέφωνό σας ίσως έχει ήδη τις ρυθμίσεις σας. Αν όχι, σαρώστε έναν νέο κωδικό.
 phone-setup-new-code = Νέος κωδικός
 phone-setup-sent-title = Είναι στο τηλέφωνό σας
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

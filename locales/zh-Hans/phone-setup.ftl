@@ -17,6 +17,9 @@ phone-setup-going =
        *[other] { $n } 个账户和你的设置。不含密码。
     }
 phone-setup-expired = 此代码已过期。
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = 连接已断开。
+phone-setup-unconfirmed-detail = 你的手机可能已收到设置。如果没有，请扫描新代码。
 phone-setup-new-code = 新代码
 phone-setup-sent-title = 已传到你的手机
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

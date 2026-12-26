@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } konton och dina inställningar. Inga lösenord.
     }
 phone-setup-expired = Koden har gått ut.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Anslutningen bröts.
+phone-setup-unconfirmed-detail = Telefonen kanske redan har dina inställningar. Skanna annars en ny kod.
 phone-setup-new-code = Ny kod
 phone-setup-sent-title = Allt finns på din telefon
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

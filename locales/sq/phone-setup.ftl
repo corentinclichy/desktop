@@ -18,6 +18,9 @@ phone-setup-going =
        *[other] { $n } llogari dhe preferencat tuaja. Pa fjalëkalime.
     }
 phone-setup-expired = Ky kod ka skaduar.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Lidhja u ndërpre.
+phone-setup-unconfirmed-detail = Telefoni juaj mund t’i ketë tashmë cilësimet. Nëse jo, skanoni një kod të ri.
 phone-setup-new-code = Kod i ri
 phone-setup-sent-title = Është në telefonin tuaj
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

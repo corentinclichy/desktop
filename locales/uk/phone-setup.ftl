@@ -20,6 +20,9 @@ phone-setup-going =
        *[other] { $n } облікового запису й ваші параметри. Без паролів.
     }
 phone-setup-expired = Термін дії коду минув.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = З’єднання перервалося.
+phone-setup-unconfirmed-detail = Можливо, налаштування вже на телефоні. Якщо ні, відскануйте новий код.
 phone-setup-new-code = Новий код
 phone-setup-sent-title = Усе вже на телефоні
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.

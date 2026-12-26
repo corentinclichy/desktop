@@ -19,6 +19,9 @@ phone-setup-going =
        *[other] { $n } de conturi și setările dvs. Fără parole.
     }
 phone-setup-expired = Acest cod a expirat.
+# The settings went, but the phone never said it has them.
+phone-setup-unconfirmed = Conexiunea s-a întrerupt.
+phone-setup-unconfirmed-detail = Este posibil ca telefonul să aibă deja setările. Dacă nu, scanați un cod nou.
 phone-setup-new-code = Cod nou
 phone-setup-sent-title = Totul este pe telefon
 # { $device } is the phone's name, as "iPhone"; { $n } is how many accounts were sent.
