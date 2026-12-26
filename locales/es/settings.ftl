@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = El registro de Nimbra en este equipo se vac�
 settings-diagnostics-clear-confirm = Borrar
 settings-diagnostics-clear-failed = No se pudo borrar el registro.
 
+settings-screener = Gatekeeper
+settings-screener-what = El primer correo de alguien que no conoces espera en Gatekeeper hasta que lo aceptes o lo bloquees. No aparece en Recibidos ni avisa. Las demás apps de correo lo siguen mostrando.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Remitentes bloqueados

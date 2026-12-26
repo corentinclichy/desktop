@@ -35,6 +35,7 @@ app-view-other = Otros
 app-view-starred = Destacados
 app-view-snoozed = Pospuestos
 app-view-reminders = Recordatorios
+app-view-screener = Gatekeeper
 app-view-scheduled = Programados
 app-view-drafts = Borradores
 app-view-sent = Enviados

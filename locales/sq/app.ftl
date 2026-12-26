@@ -35,6 +35,7 @@ app-view-other = Të tjera
 app-view-starred = Të preferuarat
 app-view-snoozed = Të shtyrat
 app-view-reminders = Kujtesat
+app-view-screener = Gatekeeper
 app-view-scheduled = Të planifikuara
 app-view-drafts = Skicat
 app-view-sent = Të dërguarat

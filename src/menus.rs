@@ -4894,6 +4894,7 @@ impl Nimbra {
         let countdown = sending.map(|(_, countdown)| countdown);
         // Something else to undo now: Z no longer schedules a cancelled message again.
         self.undo_unscheduled = None;
+        self.undo_answered = None;
         // A message being sent stays until it is sent (`show_sent`); this is in case it
         // never says.
         // An action's stays while it runs, and a few seconds after (`keep_undo`).

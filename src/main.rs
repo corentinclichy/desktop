@@ -267,6 +267,8 @@ static ICONS: &[(&str, &[u8])] = icons![
     "folder",
     "folder-input",
     "ban",
+    "thumbs-up",
+    "thumbs-down",
     "alert",
     "archive",
     "cloud-off",

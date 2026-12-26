@@ -319,6 +319,11 @@ impl Nimbra {
                 .and_then(|counts| counts.get(&id))
                 .map_or(0, |(unread, all)| if total { *all } else { *unread }),
         };
+        // What waits in the Screener is in the servers' counts, not in the lists.
+        let screened = |account: &str| match id.is_empty() {
+            true => self.screened_unread(account, view.base()),
+            false => 0,
+        };
         let sum: u32 = self
             .settings
             .space_accounts()
@@ -331,8 +336,10 @@ impl Nimbra {
             })
             .map(|a| match (a.id == self.account_id, id == "INBOX") {
                 (_, true) => self.inbox_unread_of(&a.id),
-                (true, false) => of(Some(&self.counts)),
-                (false, false) => of(self.account_counts.get(&a.id)),
+                (true, false) => of(Some(&self.counts)).saturating_sub(screened(&a.id)),
+                (false, false) => {
+                    of(self.account_counts.get(&a.id)).saturating_sub(screened(&a.id))
+                }
             })
             .sum();
         let sum = if view == View::ALL_INBOXES && self.look.deduplicate_mail {
@@ -445,6 +452,7 @@ impl Nimbra {
             hidden: &self.settings.sidebar_hidden,
             revealing: &self.revealing,
             scheduled: self.waiting_count() > 0,
+            screener: self.screened_count() > 0,
             proton: !every && keyboard::on_bridge(&self.labels),
             label_shared: if every {
                 Vec::new()
@@ -2126,6 +2134,7 @@ impl Nimbra {
                     (
                         category_icon(view),
                         category_unread(view, &self.counts)
+                            .map(|n| n.saturating_sub(self.screened_unread(&self.account_id, view)))
                             .filter(|n| *n > 0)
                             .map(|n| n.to_string()),
                     )
@@ -2151,6 +2160,10 @@ impl Nimbra {
         };
         let look = |view: View| -> (&'static str, Option<String>) {
             // Every account's: summed over the accounts (Done has none).
+            if view.base() == View::Screener {
+                let waiting = self.new_sender_count();
+                return ("eye", (waiting > 0).then(|| waiting.to_string()));
+            }
             if view.base() == View::Scheduled {
                 return (
                     "clock-arrow-up",

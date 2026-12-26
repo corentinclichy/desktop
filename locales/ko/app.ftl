@@ -35,6 +35,7 @@ app-view-other = 기타
 app-view-starred = 별표 표시됨
 app-view-snoozed = 다시 알림 설정됨
 app-view-reminders = 리마인더
+app-view-screener = Gatekeeper
 app-view-scheduled = 예약됨
 app-view-drafts = 임시 보관함
 app-view-sent = 보낸 편지함

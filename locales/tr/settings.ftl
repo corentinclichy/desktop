@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Nimbra’nın bu bilgisayardaki günlüğü 
 settings-diagnostics-clear-confirm = Temizle
 settings-diagnostics-clear-failed = Günlük temizlenemedi.
 
+settings-screener = Gatekeeper
+settings-screener-what = Tanımadığın birinden gelen ilk posta, sen göndereni kabul edene veya engelleyene kadar Gatekeeper’da bekler. Gelen kutusunda görünmez ve bildirim göndermez. Diğer posta uygulamaları onu göstermeye devam eder.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Engellenen gönderenler

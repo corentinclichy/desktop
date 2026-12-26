@@ -109,6 +109,9 @@ settings-diagnostics-clear-detail = 這部電腦上的 Nimbra 記錄將被清空
 settings-diagnostics-clear-confirm = 清除
 settings-diagnostics-clear-failed = 無法清除記錄。
 
+settings-screener = Gatekeeper
+settings-screener-what = 陌生人的第一封郵件會在 Gatekeeper 中等待，直到你接受或封鎖對方。它不會顯示在收件匣中，也不會通知你。其他郵件 App 仍會顯示它。
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = 已封鎖的寄件人

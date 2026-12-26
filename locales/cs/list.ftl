@@ -88,6 +88,9 @@ list-empty-unlisted-line = Zbytek nešlo zkontrolovat. Načti znovu a zkus to je
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Ve schránce { $mailbox } nic není
 list-empty-snoozed-line = Stiskni H na konverzaci a odlož ji na později.
+new-senders-show-all = Zobrazit vše ({ $n })
+list-empty-screener-title = Nikdo nečeká
+list-empty-screener-line = Pošta od lidí, které neznáte, tu čeká na vaši odpověď.
 list-empty-scheduled-line = Zprávy odeslané později tu čekají, než odejdou.
 list-empty-reminders-line = Stiskni H a vyber „Připomenout, když nikdo neodpoví“ a dostaneš upozornění, když se nikdo neozve.
 list-empty-line = Konverzace se zobrazí tady.
@@ -130,6 +133,7 @@ list-mailbox-done = Hotovo
 
 ## The list's sections
 
+list-section-senders = NOVÍ ODESÍLATELÉ
 list-section-starred = S HVĚZDIČKOU
 list-section-rest = VŠE OSTATNÍ
 

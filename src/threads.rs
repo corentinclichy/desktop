@@ -610,7 +610,7 @@ impl Nimbra {
         } else {
             t!("actions-snoozed-until", when = &choice.hint).to_string()
         };
-        if inbox_like(self.mailbox) {
+        if inbox_like(self.mailbox) || self.in_screener() {
             // Non-destructive snooze: only archive the primary copy so secondary accounts
             // (for example, a forwarded copy in Gmail web) remain untouched in their inboxes.
             self.remove_selected_with(mail::Change::Archive, false, cx);
@@ -1651,6 +1651,7 @@ impl Nimbra {
             labels.push("SPAM".into());
         }
         let account = self.account_of(mail).to_string();
+        self.changed_waiting(&account, mail, change);
         let folders = self.not_gmail(&account);
         let mut moves = crate::tally::moves(&labels, messages, mail.unread, inbox, folders, change);
         if let Some(drafts) = drafts {
@@ -1980,7 +1981,7 @@ impl Nimbra {
     /// What Done does in the open mailbox.
     pub(super) fn done_change(&self) -> Option<mail::Change> {
         Some(match self.mailbox.base() {
-            view if inbox_like(view) => mail::Change::Archive,
+            view if inbox_like(view) || view.base() == View::Screener => mail::Change::Archive,
             // A shared mailbox's Inbox: archived within that mailbox.
             _ if self.in_shared_inbox() => mail::Change::Archive,
             View::Done => mail::Change::Unarchive,
@@ -2319,6 +2320,7 @@ impl Nimbra {
                 || self.replaced.is_some()
                 || self.assistant_send_held()
                 || self.undo_unscheduled.is_some()
+                || self.undo_answered.is_some()
                 || self.undo_in_place.is_some()
                 || self.undo_nested.is_some()
                 || self.undo_message.is_some()
@@ -2334,6 +2336,10 @@ impl Nimbra {
         }
         // A schedule just cancelled is scheduled again.
         if self.held_back().is_none() && self.undo_cancel_schedule(cx) {
+            self.close_undo(cx);
+            return;
+        }
+        if self.held_back().is_none() && self.undo_answer(cx) {
             self.close_undo(cx);
             return;
         }

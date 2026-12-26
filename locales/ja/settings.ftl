@@ -109,6 +109,9 @@ settings-diagnostics-clear-detail = このコンピュータにあるNimbraの�
 settings-diagnostics-clear-confirm = 消去
 settings-diagnostics-clear-failed = ログを消去できませんでした。
 
+settings-screener = Gatekeeper
+settings-screener-what = 知らない人からの最初のメールは、受け入れるかブロックするまでGatekeeperで待ちます。受信ボックスには表示されず、通知もされません。ほかのメールアプリには引き続き表示されます。
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = ブロックした送信者

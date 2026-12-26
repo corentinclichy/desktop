@@ -109,6 +109,9 @@ settings-diagnostics-clear-detail = 이 컴퓨터에 있는 Nimbra 로그가 비
 settings-diagnostics-clear-confirm = 지우기
 settings-diagnostics-clear-failed = 로그를 지울 수 없습니다.
 
+settings-screener = Gatekeeper
+settings-screener-what = 모르는 사람이 보낸 첫 메일은 수락하거나 차단할 때까지 Gatekeeper에서 기다립니다. 받은 편지함에 표시되지 않고 알림도 표시되지 않습니다. 다른 메일 앱에는 계속 표시됩니다.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = 차단된 발신자

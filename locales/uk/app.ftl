@@ -35,6 +35,7 @@ app-view-other = Інше
 app-view-starred = Із зірочкою
 app-view-snoozed = Відкладені
 app-view-reminders = Нагадування
+app-view-screener = Gatekeeper
 app-view-scheduled = Заплановані
 app-view-drafts = Чернетки
 app-view-sent = Надіслані

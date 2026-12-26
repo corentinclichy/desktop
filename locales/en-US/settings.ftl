@@ -114,6 +114,11 @@ settings-diagnostics-clear-detail = Nimbra’s log on this computer is emptied, 
 settings-diagnostics-clear-confirm = Clear
 settings-diagnostics-clear-failed = The log could not be cleared.
 
+# Settings › Privacy & Security › Screener
+
+settings-screener = Gatekeeper
+settings-screener-what = The first mail from someone you don't know waits in Gatekeeper until you accept or block them. It doesn't show in your inbox or notify. Other mail apps still show it.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Blocked senders

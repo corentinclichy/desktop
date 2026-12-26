@@ -119,6 +119,9 @@ settings-diagnostics-clear-detail = Jurnalul Nimbra de pe acest computer este go
 settings-diagnostics-clear-confirm = Golește
 settings-diagnostics-clear-failed = Jurnalul nu a putut fi golit.
 
+settings-screener = Gatekeeper
+settings-screener-what = Primul mesaj de la cineva pe care nu îl cunoști așteaptă în Gatekeeper până accepți sau blochezi expeditorul. Nu apare în Inbox și nu trimite notificări. Celelalte aplicații de e-mail îl afișează în continuare.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Expeditori blocați
