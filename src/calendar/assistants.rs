@@ -24,6 +24,7 @@ use nimbra_core::store::Store;
 
 use super::book::Stretch;
 use super::changes::Change;
+use super::repeat::service_name;
 use super::search::{Hit, results};
 use super::*;
 use crate::mcp::access::{Access, CalendarLevel};
@@ -1271,7 +1272,20 @@ impl Nimbra {
                 name: prefs.calendar_name(calendar).to_string(),
                 takes_changes: calendar.writable || (calendar.own && calendar.answers),
             });
-            (prefs.account_label(account), listed.collect())
+            let name = prefs.account_label(account);
+            // An iCloud and a Google account often have one address.
+            let mut others = prefs.accounts.iter().filter(|other| other.id != account.id);
+            let name = match others.any(|other| prefs.account_label(other) == name) {
+                true => {
+                    let kept_at = match account.service {
+                        Service::CalDav => super::names::kept_at(account),
+                        service => service_name(service),
+                    };
+                    format!("{name} · {kept_at}")
+                }
+                false => name,
+            };
+            (name, listed.collect())
         });
         accounts
             .filter(|(_, calendars): &(_, Vec<_>)| !calendars.is_empty())

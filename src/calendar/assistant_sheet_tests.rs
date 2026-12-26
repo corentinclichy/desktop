@@ -182,7 +182,8 @@ fn an_event_is_added_only_with_the_users_yes() {
     assert_eq!(answered.try_recv(), Ok(None));
     nimbra.update(cx, |n, _| n.confirm = None);
     wait(cx, Duration::from_secs(1));
-    assert!(!matches!(answered.try_recv(), Ok(Some(Ok(_)))));
+    // The assistant hears it at once, rather than when it stops waiting.
+    assert!(answered.try_recv().is_err());
     wait(cx, Duration::from_secs(60));
     assert!(at_provider(&nimbra, cx, "Board").is_empty());
 
@@ -654,4 +655,33 @@ fn the_screens_show_an_assistants_question() {
         });
         assert!(is_asking(&nimbra, cx), "calendar-assistant{screen}");
     }
+}
+
+#[test]
+fn the_sheet_says_the_year_unless_it_is_this_one() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let mut event = nimbra.read_with(cx, |n, _| event(n, PLAN).expect("a sample event"));
+    let year = event.start.moment().year();
+    assert_eq!(when_with_year(&event, year), when_said(&event));
+    let said = when_with_year(&event, year - 1);
+    assert_eq!(said, format!("{} · {year}", when_said(&event)));
+    event.start = When::Day(NaiveDate::from_ymd_opt(year + 1, 1, 13).unwrap());
+    event.end = When::Day(NaiveDate::from_ymd_opt(year + 1, 1, 14).unwrap());
+    assert!(when_with_year(&event, year).ends_with(&format!("· {}", year + 1)));
+}
+
+#[test]
+fn accounts_with_one_address_are_told_apart() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = opened(&mut app);
+    let accounts = nimbra.read_with(cx, |n, _| n.calendars_for_assistants());
+    let names: Vec<_> = accounts.iter().map(|(name, _)| name.as_str()).collect();
+    // The sample's Zoho and Outlook accounts are at one address.
+    assert!(names.contains(&"mira@northwind.studio"), "{names:?}");
+    assert!(names.contains(&"mira.kovac@gmail.com · Zoho"), "{names:?}");
+    assert!(
+        names.contains(&"mira.kovac@gmail.com · Outlook"),
+        "{names:?}"
+    );
 }

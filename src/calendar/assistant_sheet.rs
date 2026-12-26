@@ -5,6 +5,7 @@
 
 use std::time::Duration;
 
+use chrono::Datelike as _;
 use nimbra_core::calendar::moving::Way;
 use nimbra_core::calendar::{Answer, Draft, Guest, Repeats, Service, Times, When, anew, series};
 
@@ -231,6 +232,16 @@ impl AssistantEvent {
     }
 }
 
+/// When it is, with its year unless that is this one: nothing around the sheet says it, and an
+/// assistant can take one year for another.
+fn when_with_year(event: &Event, this_year: i32) -> String {
+    let year = event.start.moment().year();
+    match year == this_year {
+        true => when_said(event),
+        false => format!("{} · {year}", when_said(event)),
+    }
+}
+
 /// The event that a new one's draft makes, to show it.
 fn written(change: &Change) -> Event {
     let Change::Create {
@@ -399,7 +410,8 @@ impl Nimbra {
             return;
         }
         let shown = Arc::new(self.event_asked(asked));
-        let waits = shown.answer.clone();
+        // Not held on to: closing the sheet drops the question, which is its no.
+        let waits = Arc::downgrade(&shown);
         self.confirm = Some(Ask::EventForAssistant(shown));
         cx.notify();
         if self.is_demo() {
@@ -412,20 +424,27 @@ impl Nimbra {
         // told is not done.
         cx.spawn(async move |this, cx| {
             let mut left = crate::mcp::SEND_WAIT;
-            while waits.is_waited_for() && !left.is_zero() {
+            let is_waited_for = || {
+                let shown = waits.upgrade();
+                shown.is_some_and(|shown| shown.answer.is_waited_for())
+            };
+            while is_waited_for() && !left.is_zero() {
                 cx.background_executor().timer(LOOK).await;
                 left = left.saturating_sub(LOOK);
             }
+            let Some(shown) = waits.upgrade() else {
+                return;
+            };
             this.update(cx, |this, cx| {
                 let is_its = |confirm: &mut Ask| {
-                    matches!(confirm, Ask::EventForAssistant(shown) if shown.answer.is(&waits))
+                    matches!(confirm, Ask::EventForAssistant(asked) if Arc::ptr_eq(asked, &shown))
                 };
                 if this.confirm.take_if(is_its).is_some() {
                     cx.notify();
                 }
             })
             .ok();
-            waits.give(Err(crate::mcp::NO_ANSWER.into()));
+            shown.answer.give(Err(crate::mcp::NO_ANSWER.into()));
         })
         .detach();
     }
@@ -600,6 +619,7 @@ impl Nimbra {
                 .children(was.map(|was| div().text_color(t.text3).child(was)));
             labelled(t, label, spoken_sentences(said), value.into_any_element())
         };
+        let this_year = Local::now().year();
         // As it was, where it changes.
         let before = |of: &dyn Fn(&Event) -> String| {
             let was = was.map(of);
@@ -620,8 +640,8 @@ impl Nimbra {
         }
         rows.push(row(
             t!("calendar-assistant-when"),
-            when_said(&event),
-            before(&when_said),
+            when_with_year(&event, this_year),
+            before(&|event| when_with_year(event, this_year)),
         ));
         if let Some((repeat, was)) = asked.repeats() {
             rows.push(row(t!("calendar-repeat"), repeat, was));

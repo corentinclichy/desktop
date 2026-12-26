@@ -632,11 +632,6 @@ impl<T> Answer<T> {
         }
     }
 
-    /// The two are of one question.
-    pub(crate) fn is(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0)
-    }
-
     /// The assistant still waits for it: it has not hung up, nor given up.
     pub(crate) fn is_waited_for(&self) -> bool {
         let sender = self
