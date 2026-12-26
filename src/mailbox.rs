@@ -3299,7 +3299,7 @@ impl Nimbra {
                                 }
                             }
                         }
-                        screened_new(&*client, store.as_deref(), view, &mut part.0);
+                        screened_new(&*client, store.as_deref(), view, &mut part.0, true);
                         // The sidebar's counts of every account's mailboxes, while here.
                         let counts = timed_step("counting the sidebar", || {
                             kept::counts_of(&*client, kept_mail.as_deref(), &ids)
@@ -5740,7 +5740,7 @@ fn more_of_account(
         && nimbra_core::mailstore::stored_name(view, label_id).is_some()
     {
         let mut page = kept::page_of(client, db, view, label_id, cursor, count, messages)?;
-        screened_new(client, store, view, &mut page.rows);
+        screened_new(client, store, view, &mut page.rows, from.is_none());
         let refills = kept::refills(&page, messages);
         let rows = page
             .rows
@@ -6630,15 +6630,21 @@ pub(super) fn screened<T: listing::Listed>(
 }
 
 /// `screened`, for a page the server just brought up to date: senders the account's Screener
-/// has not seen yet are looked up first. Blocking (network, while the Screener is on).
+/// has not seen yet are looked up first. `first`: it is the first page, where mail that
+/// waits should be too. Blocking (network, while the Screener is on).
 pub(super) fn screened_new<T: listing::Listed>(
     client: &mail::Client,
     store: Option<&crate::store::Store>,
     view: View,
     rows: &mut Vec<T>,
+    first: bool,
 ) {
     if let Some(store) = store.filter(|_| inbox_like(view)) {
-        nimbra_core::screener::judge_rows(client, store, view, rows);
+        if first {
+            nimbra_core::screener::judge_first_rows(client, store, view, rows);
+        } else {
+            nimbra_core::screener::judge_rows(client, store, view, rows);
+        }
     }
     screened(store, view, rows);
 }
@@ -7609,6 +7615,7 @@ pub(super) fn rows_print(record: &str, rows: &[listing::Row]) -> RowsPrint {
             timestamp_ms,
             newest_ms,
             received_ms,
+            arrived_ms,
             header,
             labels,
             account,
@@ -7625,7 +7632,7 @@ pub(super) fn rows_print(record: &str, rows: &[listing::Row]) -> RowsPrint {
         (id, message, latest_message_id, subject).hash(&mut hasher);
         (snippet, sender, sender_address, brand_domain).hash(&mut hasher);
         (authenticity, timestamp_ms, unread, starred).hash(&mut hasher);
-        (newest_ms, received_ms).hash(&mut hasher);
+        (newest_ms, received_ms, arrived_ms).hash(&mut hasher);
         (labels, message_labels, thread, message_count).hash(&mut hasher);
         (has_attachments, has_invite, participants).hash(&mut hasher);
         (account, listed_in, loaded, reply_all).hash(&mut hasher);

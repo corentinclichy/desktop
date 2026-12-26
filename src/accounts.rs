@@ -2672,9 +2672,10 @@ fn check_shared_mailbox(
 /// Empties an account's record store and mail database (`clear_kept_of`, and Clear all for
 /// the accounts turned off), keeping the picture the user chose and the messages to send
 /// later, with the records of those on their way.
-fn clear_store(store: &Arc<crate::store::Store>) {
+pub(super) fn clear_store(store: &Arc<crate::store::Store>) {
     let chosen = store.load::<serde_json::Value>(nimbra_core::accounts::CHOSEN_PHOTO);
-    store.clear_mail_soon();
+    // Gatekeeper's switch and answers stay too.
+    nimbra_core::screener::clear_mail_soon(store);
     if let Some(chosen) = chosen {
         store.save_soon(nimbra_core::accounts::CHOSEN_PHOTO, chosen);
     }

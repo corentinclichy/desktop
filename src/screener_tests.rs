@@ -250,3 +250,33 @@ fn new_senders_have_a_line_over_the_inbox_until_they_are_answered() {
     settle(cx);
     assert_eq!(lines(&nimbra, cx), (true, vec![ben.to_string()]));
 }
+
+#[test]
+fn mail_let_in_goes_through_the_accounts_filters() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, fake, nimbra, cx) = screened(&mut app);
+    nimbra.read_with(cx, |n, _| {
+        let store = n.store.as_ref().expect("the account's store");
+        let filter = nimbra_core::filters::Filter {
+            query: "from:ana@example.com".into(),
+            star: true,
+            ..Default::default()
+        };
+        nimbra_core::filters::save(store, filter).unwrap();
+    });
+    open_screener(&nimbra, cx);
+    assert!(!fake.labels_of("ana").contains(&"STARRED".to_string()));
+    answer(&nimbra, cx, "ana", true);
+    assert!(fake.labels_of("ana").contains(&"STARRED".to_string()));
+    assert!(!fake.labels_of("ben").contains(&"STARRED".to_string()));
+}
+
+#[test]
+fn clearing_the_kept_mail_keeps_the_switch_and_the_answers() {
+    let store = Arc::new(crate::store::Store::temp());
+    nimbra_core::screener::set_on(&store, true, 1).unwrap();
+    nimbra_core::screener::allow(&store, "cleo@example.com").unwrap();
+    super::accounts::clear_store(&store);
+    let gate = nimbra_core::screener::load(&store);
+    assert!(gate.on && gate.known.contains("cleo@example.com"));
+}

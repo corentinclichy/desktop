@@ -3282,6 +3282,7 @@ impl Nimbra {
             snippet: snippet.chars().take(200).collect(),
             timestamp_ms: chrono::Utc::now().timestamp_millis(),
             received_ms: None,
+            arrived_ms: None,
             message_count: 1,
             unread: false,
             starred: false,

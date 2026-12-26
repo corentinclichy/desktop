@@ -327,6 +327,38 @@ impl Nimbra {
         }
     }
 
+    /// The account's filters, on mail just let in: they leave alone what waits. Nothing is
+    /// asked of the server without any.
+    fn filter_let_in(&mut self, account: &str, cx: &mut Context<Self>) {
+        let (Some(client), Some(store)) = (self.client_for(Some(account)), self.store_of(account))
+        else {
+            return;
+        };
+        let generation = self.account_gen;
+        let working = self.writes.begin();
+        cx.spawn(async move |this, cx| {
+            let changed = cx
+                .background_executor()
+                .spawn(async move {
+                    let _working = working;
+                    nimbra_core::filters::sweep(&*client, &store)
+                })
+                .await;
+            if changed > 0 {
+                this.update(cx, |this, cx| {
+                    if this.account_gen == generation
+                        && inbox_like(this.mailbox)
+                        && !this.fetching()
+                    {
+                        this.refresh(cx);
+                    }
+                })
+                .ok();
+            }
+        })
+        .detach();
+    }
+
     /// Yes (`let_in`) or No to the sender of row `index`. Yes: everything of theirs that
     /// waits goes to the inbox, now and from now on. No: they are blocked, as Block does.
     pub(super) fn answer_sender(&mut self, index: usize, let_in: bool, cx: &mut Context<Self>) {
@@ -400,7 +432,8 @@ impl Nimbra {
                 match done {
                     // Undone meanwhile: it waits again.
                     Ok(()) if let_in && !this.screener_undone => {
-                        this.show_in_inbox(&account, rows, cx)
+                        this.show_in_inbox(&account, rows, cx);
+                        this.filter_let_in(&account, cx);
                     }
                     Ok(()) => {}
                     Err(error) => {
@@ -498,7 +531,7 @@ impl Nimbra {
                         }
                         crate::blocking::set(&store, &address, false)?;
                     }
-                    screener::ask_again(&store, &address)?;
+                    screener::ask_again(&store, &address, &rows)?;
                     screener::check(&*client, &store);
                     anyhow::Ok(())
                 })
