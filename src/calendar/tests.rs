@@ -867,6 +867,23 @@ fn a_new_event_is_made_at_once_and_undo_deletes_it() {
 }
 
 #[test]
+fn a_quick_action_done_since_is_undone_before_the_calendar() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    nimbra.update(cx, |n, cx| write_new(n, &[], cx));
+    cx.run_until_parked();
+    nimbra.update(cx, |n, _| {
+        assert!(n.can_undo_calendar());
+        // Its own notice takes the place of the calendar's.
+        n.undo_sending = None;
+        n.undo_quick = Some(Default::default());
+        assert!(!n.can_undo_calendar());
+        n.undo_quick = None;
+        assert!(n.can_undo_calendar());
+    });
+}
+
+#[test]
 fn a_new_event_with_a_guest_waits_for_its_undo() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);

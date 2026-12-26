@@ -22,6 +22,8 @@ mod settings_metadata;
 #[path = "settings_search.rs"]
 mod settings_search;
 
+#[path = "quick_page.rs"]
+mod quick_page;
 #[path = "swipe_settings.rs"]
 mod swipe_settings;
 
@@ -125,6 +127,8 @@ const SCREENS: &[(&str, Tab)] = &[
     ("settings-shortcuts", Tab::Shortcuts),
     ("settings-shortcuts-record", Tab::Shortcuts),
     ("settings-shortcuts-replace", Tab::Shortcuts),
+    ("settings-quick-actions", Tab::Shortcuts),
+    ("settings-quick-actions-edit", Tab::Shortcuts),
     ("settings-shortcuts-search", Tab::Shortcuts),
     ("settings-shortcuts-reset", Tab::Shortcuts),
     ("settings-calendar", Tab::Calendar),
@@ -286,6 +290,18 @@ enum JmapCheck {
     Failed,
 }
 
+/// What `SettingsWindow::question_dialog` asks.
+struct Question {
+    /// Its card's id; its buttons' come from it.
+    id: &'static str,
+    title: SharedString,
+    detail: Option<SharedString>,
+    /// The words on the button that does it.
+    confirm: SharedString,
+    on_cancel: fn(&mut SettingsWindow, &mut Context<SettingsWindow>),
+    on_confirm: fn(&mut SettingsWindow, &mut Context<SettingsWindow>),
+}
+
 pub(super) struct SettingsWindow {
     owner: Entity<Nimbra>,
     /// Settings › Accounts › Check for JMAP, by account id: asked only when the user
@@ -326,7 +342,7 @@ pub(super) struct SettingsWindow {
     always_bcc_for: Option<String>,
     /// Accounts › an account's page (its pencil): the account, by id.
     editing_account: Option<String>,
-    /// Spaces › a card's ×: the Space asking to be deleted, in a dialog.
+    /// Spaces › a card's bin: the Space asking to be deleted, in a dialog.
     confirm_space_delete: Option<String>,
     /// An account dragged over a Space's card in Settings › Spaces: that Space's id and the
     /// account's, where a slot opens for it (`settings_spaces.rs`).
@@ -478,6 +494,10 @@ pub(super) struct SettingsWindow {
     usage_asked: u64,
     /// Privacy & Security shows its Blocked senders page (with Back) instead of itself.
     blocked_page: bool,
+    /// The quick action being made or changed, on a page under Shortcuts.
+    quick: Option<quick_page::Draft>,
+    /// The quick action asked about before it is deleted.
+    quick_delete: Option<String>,
     /// Filters: each account's filters, the filter being made or edited (its page, with
     /// Back), and the editor's fields (`settings_filters`).
     filters: settings_filters::FiltersPane,
@@ -859,7 +879,7 @@ impl SettingsWindow {
                 this.nickname_changed(cx);
             }
         }));
-        SettingsWindow {
+        let mut window = SettingsWindow {
             text_slider: Default::default(),
             owner,
             jmap_checks: Default::default(),
@@ -1039,12 +1059,18 @@ impl SettingsWindow {
             openpgp: Default::default(),
             openpgp_passphrase,
             blocked_page: false,
+            quick: None,
+            quick_delete: None,
             filters,
             activity_page: false,
             _activation: None,
             titled_in: crate::i18n::language(),
             _subscriptions: subscriptions,
+        };
+        if screen == "settings-quick-actions-edit" {
+            window.show_quick_sample(cx);
         }
+        window
     }
 
     /// Moves to a section; for Composing, to `account`'s addresses and signatures when one
@@ -1075,6 +1101,8 @@ impl SettingsWindow {
         self.blocked = None;
         self.forget_usage();
         self.blocked_page = false;
+        self.quick = None;
+        self.quick_delete = None;
         self.filters.leave();
         self.activity_page = false;
         if let Some(account) = account {
@@ -1579,6 +1607,111 @@ impl SettingsWindow {
             .child(super::settings_keys::ring(focus, 9., t))
     }
 
+    /// A dialog over the window that asks before something goes: Cancel, and the button that
+    /// does it. Return does it, or Cancel with the focus there; Escape and a click outside
+    /// cancel.
+    fn question_dialog(&self, t: &Theme, question: Question, cx: &mut Context<Self>) -> AnyElement {
+        let Question {
+            id,
+            title,
+            detail,
+            confirm,
+            on_cancel,
+            on_confirm,
+        } = question;
+        let named = |part: &str| SharedString::from(format!("{part}-{id}"));
+        let danger = div()
+            .id(named("confirm"))
+            .a11y_button(confirm.clone())
+            .flex()
+            .flex_none()
+            .items_center()
+            .px(dp(14.))
+            .py(dp(6.))
+            .rounded(dp(9.))
+            .bg(t.rose)
+            .text_color(gpui::white())
+            .font_weight(FontWeight::SEMIBOLD)
+            .cursor_pointer()
+            .hover(|s| s.opacity(0.9))
+            .child(confirm)
+            .on_click(cx.listener(move |this, _, _, cx| on_confirm(this, cx)));
+        let cancel = button(t, ButtonKind::Secondary, &t!("settings-cancel"), None)
+            .id(named("cancel"))
+            .a11y_button(t!("settings-cancel"))
+            .map(|b| self.dialog_button(b, 0, t))
+            .press_soft()
+            .on_click(cx.listener(move |this, _, _, cx| on_cancel(this, cx)));
+        div()
+            .id(named("scrim"))
+            // It has the keyboard while it is up: the dialog a screen reader hears.
+            .role(Role::AlertDialog)
+            .aria_label(title.clone())
+            .when_some(detail.clone(), |d, detail| d.aria_description(detail))
+            .absolute()
+            .inset_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(t.scrim)
+            .occlude()
+            .track_focus(&self.dialog_focus)
+            .on_action(cx.listener(move |this, _: &Dismiss, _, cx| on_cancel(this, cx)))
+            .on_key_down(
+                cx.listener(move |this, event: &gpui::KeyDownEvent, window, cx| {
+                    match event.keystroke.key.as_str() {
+                        "enter" if this.dialog_buttons[0].is_focused(window) => on_cancel(this, cx),
+                        "enter" => on_confirm(this, cx),
+                        _ => {}
+                    }
+                }),
+            )
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(move |this, _, _, cx| on_cancel(this, cx)),
+            )
+            .child(
+                div()
+                    .id(id)
+                    .w(dp(400.))
+                    .max_w(gpui::relative(0.9))
+                    .flex()
+                    .flex_col()
+                    .gap(dp(10.))
+                    .p(dp(24.))
+                    .rounded(dp(16.))
+                    .bg(t.raised)
+                    .border_1()
+                    .border_color(t.border_strong)
+                    .shadow(vec![shadow(
+                        c(0x000000, if t.dark { 0.6 } else { 0.2 }),
+                        24.,
+                        60.,
+                        -10.,
+                    )])
+                    .own_press()
+                    .child(
+                        div()
+                            .text_size(dp(15.))
+                            .line_height(dp(20.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(title),
+                    )
+                    .children(detail.map(|detail| div().text_color(t.text2).child(detail)))
+                    .child(
+                        crate::ui::dialog_buttons(
+                            None,
+                            [
+                                cancel.into_any_element(),
+                                self.dialog_button(danger, 1, t).into_any_element(),
+                            ],
+                        )
+                        .pt(dp(10.)),
+                    ),
+            )
+            .into_any_element()
+    }
+
     /// The dialog over the window: what goes and what stays, Cancel and Remove.
     fn remove_dialog(&self, t: &Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (_, email) = self.confirm_remove.as_ref()?;
@@ -1802,6 +1935,9 @@ impl Render for SettingsWindow {
         // A page under the section: the back link's label and the page's title.
         let subpage = match tab {
             Tab::Privacy if self.blocked_page => Some((tab.label(), t!("settings-blocked"))),
+            Tab::Shortcuts if self.quick.is_some() => {
+                self.quick_title().map(|title| (tab.label(), title))
+            }
             Tab::Filters => self.filters.title().map(|title| (tab.label(), title)),
             Tab::Assistants if self.activity_page => {
                 Some((tab.label(), t!("settings-assistants-activity-all")))
@@ -1824,6 +1960,8 @@ impl Render for SettingsWindow {
             .remove_dialog(&t, cx)
             .or_else(|| self.delete_dialog(&t, cx))
             .or_else(|| self.space_delete_dialog(&t, cx))
+            .or_else(|| self.quick_delete_dialog(&t, cx))
+            .or_else(|| self.filter_delete_dialog(&t, cx))
             .or_else(|| self.mailbox_dialog(&t, cx))
             .or_else(|| self.space_sheet_view(&t, cx))
             .or_else(|| self.reset_shortcuts_dialog(&t, cx))
@@ -3700,6 +3838,8 @@ impl SettingsWindow {
         self.confirm_remove.is_some()
             || self.confirm_delete.is_some()
             || self.confirm_space_delete.is_some()
+            || self.quick_delete.is_some()
+            || self.filters.deleting.is_some()
             || self.confirm_mailbox.is_some()
             || self.confirm_reset_shortcuts
             || self.confirm_import.is_some()
@@ -3774,8 +3914,13 @@ impl SettingsWindow {
         // From the form opened on an account's page, back to that page; from the page, back
         // to the list.
         let editing = !adding && self.editing_account.take().is_some();
-        let on_page =
-            self.blocked_page || self.activity_page || adding || editing || self.filters.leave();
+        let quick = self.close_quick(cx);
+        let on_page = self.blocked_page
+            || self.activity_page
+            || adding
+            || editing
+            || quick
+            || self.filters.leave();
         self.blocked_page = false;
         self.activity_page = false;
         self.owner.update(cx, |n, cx| n.account_settings_back(cx));
@@ -11464,6 +11609,9 @@ impl SettingsWindow {
             self.end_record(cx);
         }
         self.record_held = self.record.is_some() && focused;
+        if self.quick.is_some() {
+            return self.quick_page(t, cx);
+        }
         let now = shortcuts::current();
         // Typed in the search field: actions whose name has every word, in any order.
         let query = self.sc_search.read(cx).text().trim().to_lowercase();
@@ -11492,6 +11640,13 @@ impl SettingsWindow {
                 Some(group(t, Some(&section.title()), rows))
             })
             .collect();
+        let named = |name: &str| {
+            let name = name.to_lowercase();
+            words.iter().all(|w| name.contains(w))
+        };
+        if let Some(quick) = self.quick_group(t, !words.is_empty(), named, cx) {
+            out.insert(0, quick);
+        }
         // Nothing by that name: said in a card like the lists, so the page keeps its shape.
         if out.is_empty() {
             out.push(group(
@@ -11761,25 +11916,15 @@ impl SettingsWindow {
                 .map(|k| shortcuts::glyph(k))
                 .collect::<Vec<_>>()
                 .join(" / ");
-            let all: Vec<SharedString> = ask
+            let mut all: Vec<SharedString> = ask
                 .losers
                 .iter()
                 .filter_map(|l| shortcuts::find(l))
                 .map(|l| l.name())
                 .collect();
+            all.extend(quick_with(id, &ask.keys).into_iter().map(|a| a.name.into()));
             // Two names at most, then how many more: G alone is the start of every Go to.
-            let names = match all.as_slice() {
-                [one] => one.to_string(),
-                [one, two] => t!("settings-shortcuts-two", one = one, two = two).to_string(),
-                [one, two, rest @ ..] => t!(
-                    "settings-shortcuts-more",
-                    one = one,
-                    two = two,
-                    n = rest.len()
-                )
-                .to_string(),
-                [] => String::new(),
-            };
+            let names = quick_page::names_line(&all);
             let question = if ask.reset {
                 t!("settings-shortcuts-take-back", key = &key, names = &names)
             } else {
@@ -11971,6 +12116,10 @@ impl SettingsWindow {
         use crate::shortcuts::{self, Taken};
         self.end_record(cx);
         self.keys_back(cx);
+        if id == quick_page::KEY {
+            self.quick_key_typed(key, cx);
+            return;
+        }
         let Some(shortcut) = shortcuts::find(id) else {
             return;
         };
@@ -12001,6 +12150,16 @@ impl SettingsWindow {
                 });
                 cx.notify();
             }
+            // A quick action's key: asked about too.
+            Taken::Free | Taken::Own if !quick_with(id, std::slice::from_ref(&key)).is_empty() => {
+                self.ask = Some(Ask {
+                    id,
+                    keys: vec![key],
+                    losers: Vec::new(),
+                    reset: false,
+                });
+                cx.notify();
+            }
             Taken::Free | Taken::Own => {
                 let next = shortcuts::replace(&now, id, &key);
                 self.apply_shortcuts(next, cx);
@@ -12015,7 +12174,7 @@ impl SettingsWindow {
         let now = shortcuts::current();
         let keys = shortcuts::defaults(id);
         let losers = shortcuts::losers(&now, id, &keys);
-        if losers.is_empty() {
+        if losers.is_empty() && quick_with(id, &keys).is_empty() {
             self.ask = None;
             self.apply_shortcuts(shortcuts::reset_taking(&now, id), cx);
         } else {
@@ -12035,6 +12194,13 @@ impl SettingsWindow {
         let Some(ask) = self.ask.take() else {
             return;
         };
+        if !quick_with(ask.id, &ask.keys).is_empty() {
+            let mut actions = crate::quick_actions::current();
+            for key in &ask.keys {
+                actions = crate::quick_actions::without_key(actions, key, "");
+            }
+            self.keep_quick(actions, cx);
+        }
         let now = shortcuts::current();
         let next = if ask.reset {
             shortcuts::reset_taking(&now, ask.id)
@@ -13706,13 +13872,26 @@ mod provider_tests {
     }
 }
 
-/// A key being typed in Settings › Shortcuts, for `id`: `first` is the step typed so far
-/// of a two-step key (G, then I).
+/// The quick actions that lose their key when the shortcut `id` gets `keys`.
+fn quick_with(id: &str, keys: &[String]) -> Vec<crate::quick_actions::QuickAction> {
+    if !crate::shortcuts::in_mail(id) {
+        return Vec::new();
+    }
+    let mut all = crate::quick_actions::current();
+    all.retain(|action| {
+        let has = action.key.as_deref();
+        has.is_some_and(|has| keys.iter().any(|k| crate::shortcuts::clashes(k, has)))
+    });
+    all
+}
+
 /// A shortcut's keys field's stop id.
 fn keys_stop(id: &'static str) -> SharedString {
     SharedString::from(format!("sc-keys-{id}"))
 }
 
+/// A key being typed in Settings › Shortcuts, for `id`: `first` is the step typed so far
+/// of a two-step key (G, then I).
 #[derive(Clone)]
 struct Record {
     id: &'static str,
