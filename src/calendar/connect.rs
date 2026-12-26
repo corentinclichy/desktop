@@ -1,14 +1,20 @@
-//! Connecting an account's calendars: its provider's own page in the browser, then back.
+//! Connecting an account's calendars: its provider's own page in the browser, then back. One
+//! that asks for a password has a sheet of its own (`password.rs`).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use nimbra_core::calendar::{Config, Service, SignIn};
+use nimbra_core::calendar::{self as core, Account, Config, Service, SignIn};
 
 use super::sync::Trouble;
 use super::*;
 
 /// The providers there are, in the order they are offered.
-pub const SERVICES: [Service; 3] = [Service::Google, Service::Microsoft, Service::Zoho];
+pub const SERVICES: [Service; 4] = [
+    Service::Google,
+    Service::Microsoft,
+    Service::Zoho,
+    Service::CalDav,
+];
 
 /// A sign-in under way in the browser. Dropped, it is given up.
 pub struct Connecting {
@@ -33,6 +39,10 @@ impl Nimbra {
     ) {
         self.calendar.connect_failed = None;
         cx.notify();
+        if service == Service::CalDav {
+            self.open_calendar_password(None, cx);
+            return;
+        }
         if self.is_demo() {
             self.calendar.connect_failed = Some((service, t!("calendar-connect-sample")));
             return;
@@ -82,7 +92,8 @@ impl Nimbra {
             this.update(cx, |this, cx| {
                 match connected {
                     Ok((account, tokens)) => {
-                        this.calendar_connected(account, tokens, cx);
+                        let provider = core::provider(&account, tokens).into();
+                        this.calendar_connected(account, provider, cx);
                         cx.activate(true);
                     }
                     Err(error) => {
@@ -103,6 +114,18 @@ impl Nimbra {
         .detach();
     }
 
+    /// Signs in to an account that is connected already.
+    pub(in crate::app) fn connect_calendar_again(
+        &mut self,
+        account: &Account,
+        cx: &mut Context<Self>,
+    ) {
+        match account.service {
+            Service::CalDav => self.open_calendar_password(Some(account), cx),
+            service => self.connect_calendar(service, Some(account.email.clone()), cx),
+        }
+    }
+
     pub(in crate::app) fn cancel_connecting_calendar(&mut self, cx: &mut Context<Self>) {
         self.calendar.connecting = None;
         cx.notify();
@@ -121,7 +144,10 @@ impl Nimbra {
     pub(super) fn connect_first(&self, t: &Theme, cx: &mut Context<Self>) -> Div {
         let connecting = self.connecting_calendar();
         let choices = SERVICES.into_iter().enumerate().map(|(i, service)| {
-            let label = t!("calendar-connect-service", service = service.name());
+            let label = match service {
+                Service::CalDav => t!("settings-calendar-caldav"),
+                service => t!("calendar-connect-service", service = service.name()),
+            };
             button(t, ButtonKind::Secondary, &label, None)
                 .id(("calendar-connect", i))
                 .a11y_button(label)

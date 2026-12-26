@@ -635,7 +635,7 @@ impl Nimbra {
             .accounts
             .iter()
             .find(|a| a.id == *account);
-        let service = service.map_or("", |account| account.service.name());
+        let service = service.map_or("", names::kept_at);
         let squares = (0..CHOICES).map(|i| {
             let color = choice(i).or(own.color);
             let color = color.map_or(t.violet, |color| c(color, 1.));

@@ -71,6 +71,10 @@ calendar-trouble-offline = Hors ligne. Le calendrier est affiché tel qu’il é
 calendar-trouble-busy = Le service demande à Nimbra de ralentir. Le calendrier sera relu dans quelques minutes.
 calendar-trouble-no-client = Cette version de Nimbra ne peut pas encore se connecter à ce calendrier.
 calendar-trouble-other = Ce calendrier n’a pas pu être lu. Il est affiché tel qu’il était.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name } : { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Chargement…
 
 ## An event
 
@@ -386,6 +390,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } h
 calendar-hours-minutes = { $hours } h { $minutes }
 calendar-guests-get-email = Les invités reçoivent un e-mail auquel répondre.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Impossible d’inviter depuis ce calendrier : son serveur n’écrit pas aux invités.
 calendar-gets-cancellation = { $name } recevra l’annulation.
 calendar-get-cancellations = { $n } invités recevront l’annulation.
 calendar-all-get-cancellation = Ses invités recevront l’annulation.
@@ -544,6 +550,8 @@ settings-calendar-microsoft = Microsoft 365 et Outlook
 settings-calendar-microsoft-detail = Un compte Microsoft professionnel, scolaire ou personnel
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Un compte Zoho Mail ou Zoho Workplace
+settings-calendar-caldav = Un autre calendrier (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud ou tout serveur CalDAV
 settings-calendar-space = Espace de chaque compte
 settings-calendar-space-detail = Ses événements s’affichent dans cet espace. Dans les autres, ils apparaissent seulement comme « Occupé ».
 settings-calendar-notify = M’avertir avant les réunions
@@ -679,3 +687,21 @@ calendar-color-graphite = Graphite
 calendar-file-zone-unknown = Le fichier ne dit pas clairement de quel fuseau horaire il s’agit. Vérifiez l’heure.
 calendar-file-other-times = Le fichier a d’autres dates que Nimbra ne peut pas reprendre exactement. Seule celle-ci est remplie.
 calendar-file-other-days = Dans { $service }, certaines dates ne seraient pas celles du fichier.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Connecter un calendrier CalDAV
+calendar-password-user = E-mail ou nom d’utilisateur
+calendar-password-server = Serveur (facultatif)
+# In the empty field of the server.
+calendar-password-server-hint = Trouvé à partir de votre adresse
+# On the button, while the server is asked.
+calendar-password-connecting = Connexion…
+calendar-password-no-address = Saisissez votre adresse e-mail, ou un nom d’utilisateur et son serveur.
+calendar-password-no-server = Saisissez le nom du serveur ou son adresse en https://. Nimbra ne se connecte pas sans chiffrement.
+calendar-password-not-found = Aucun calendrier trouvé à cet endroit. Saisissez le serveur CalDAV que donne votre fournisseur.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Ces calendriers sont chez { $server }. Si c’est bien votre fournisseur, connectez-vous de nouveau. Rien n’y a encore été envoyé.
+calendar-password-refused = Le serveur n’a pas accepté ce nom et ce mot de passe. Beaucoup de fournisseurs demandent un mot de passe d’application, à créer dans les réglages de sécurité de votre compte.
+calendar-password-offline = Le serveur ne répond pas. Vérifiez son nom et votre connexion.

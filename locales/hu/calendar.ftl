@@ -71,6 +71,10 @@ calendar-trouble-offline = Offline. A naptár legutóbbi állapota látható.
 calendar-trouble-busy = A szolgáltató arra kérte a Nimbrát, hogy lassítson. A naptár néhány perc múlva újra betöltődik.
 calendar-trouble-no-client = A Nimbra e változata még nem tud bejelentkezni ebbe a naptárba.
 calendar-trouble-other = Ezt a naptárt nem sikerült beolvasni. A legutóbbi állapota látható.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Betöltés…
 
 ## An event
 
@@ -412,6 +416,8 @@ calendar-minutes = { $n } perc
 calendar-hours = { $n } óra
 calendar-hours-minutes = { $hours } óra { $minutes } perc
 calendar-guests-get-email = A meghívottak e-mailt kapnak, amelyre válaszolhatnak.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Ebből a naptárból nem hívhatók meg vendégek: a kiszolgálója nem ír nekik.
 calendar-gets-cancellation = { $name } értesítést kap a lemondásról.
 calendar-get-cancellations = { $n } meghívott értesítést kap a lemondásról.
 calendar-all-get-cancellation = A meghívottak értesítést kapnak a lemondásról.
@@ -572,6 +578,8 @@ settings-calendar-microsoft = Microsoft 365 és Outlook
 settings-calendar-microsoft-detail = Munkahelyi, iskolai vagy személyes Microsoft-fiók
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail- vagy Zoho Workplace-fiók
+settings-calendar-caldav = Másik naptár (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud vagy bármely CalDAV-kiszolgáló
 settings-calendar-space = Az egyes fiókok tere
 settings-calendar-space-detail = A fiók eseményei ebben a térben látszanak. A többi térben csak „Foglalt” jelzéssel jelennek meg.
 settings-calendar-notify = Értesítés a megbeszélések előtt
@@ -707,3 +715,21 @@ calendar-color-graphite = Grafit
 calendar-file-zone-unknown = A fájl nem adja meg egyértelműen az időzónát. Ellenőrizze az időpontot.
 calendar-file-other-times = A fájlban más dátumok is vannak, amelyeket a Nimbra nem tud pontosan megtartani. Csak ez van kitöltve.
 calendar-file-other-days = Itt: { $service }, néhány dátum nem egyezne a fájléval.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = CalDAV-naptár csatlakoztatása
+calendar-password-user = E-mail-cím vagy felhasználónév
+calendar-password-server = Kiszolgáló (nem kötelező)
+# In the empty field of the server.
+calendar-password-server-hint = A címed alapján található meg
+# On the button, while the server is asked.
+calendar-password-connecting = Bejelentkezés…
+calendar-password-no-address = Írd be az e-mail-címedet, vagy egy felhasználónevet és a kiszolgálóját.
+calendar-password-no-server = Írd be a kiszolgáló nevét vagy https:// címét. A Nimbra titkosítás nélkül nem csatlakozik.
+calendar-password-not-found = Ott nem található naptár. Írd be a szolgáltatód által megadott CalDAV-kiszolgálót.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Ezek a naptárak itt vannak: { $server }. Ha ez a szolgáltatód, csatlakozz újra. Oda még semmi nem lett elküldve.
+calendar-password-refused = A kiszolgáló nem fogadta el ezt a nevet és jelszót. Sok szolgáltató alkalmazásjelszót kér, amelyet a fiókod biztonsági beállításaiban hozhatsz létre.
+calendar-password-offline = A kiszolgáló nem válaszol. Ellenőrizd a nevét és a kapcsolatodat.

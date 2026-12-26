@@ -71,6 +71,10 @@ calendar-trouble-offline = Jashtë linje. Kalendari shfaqet siç ishte.
 calendar-trouble-busy = Ofruesi i kërkoi Nimbra-s të ngadalësojë. Kalendari lexohet përsëri pas disa minutash.
 calendar-trouble-no-client = Ky version i Nimbra-s nuk mund të hyjë ende në atë kalendar.
 calendar-trouble-other = Ky kalendar nuk u lexua dot. Shfaqet siç ishte.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Po ngarkohet…
 
 ## An event
 
@@ -384,6 +388,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } orë
 calendar-hours-minutes = { $hours } orë { $minutes } min
 calendar-guests-get-email = Të ftuarit marrin një email të cilit mund t’i përgjigjen.
+# Where the guests would be: inviting is not offered there.
+calendar-no-guests = Nga ky kalendar nuk mund të ftohen të tjerë: serveri i tij nuk u shkruan.
 calendar-gets-cancellation = { $name } njoftohet për anulimin.
 calendar-get-cancellations = { $n } të ftuar njoftohen për anulimin.
 calendar-all-get-cancellation = Të ftuarit njoftohen për anulimin.
@@ -544,6 +550,8 @@ settings-calendar-microsoft = Microsoft 365 dhe Outlook
 settings-calendar-microsoft-detail = Një llogari Microsoft pune, shkolle ose personale
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Një llogari Zoho Mail ose Zoho Workplace
+settings-calendar-caldav = Një kalendar tjetër (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud ose çdo server CalDAV
 settings-calendar-space = Hapësira e çdo llogarie
 settings-calendar-space-detail = Ngjarjet e saj shfaqen atje. Në hapësirat e tjera shfaqen vetëm si “I zënë”.
 settings-calendar-notify = Më njofto para takimeve
@@ -679,3 +687,21 @@ calendar-color-graphite = Grafit
 calendar-file-zone-unknown = Skedari nuk e tregon qartë zonën orare. Kontrolloni orën.
 calendar-file-other-times = Skedari ka data të tjera që Nimbra nuk mund t’i ruajë saktësisht. Është plotësuar vetëm kjo.
 calendar-file-other-days = Në { $service }, disa data nuk do të ishin ato të skedarit.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Lidh një kalendar CalDAV
+calendar-password-user = Email ose emër përdoruesi
+calendar-password-server = Serveri (opsional)
+# In the empty field of the server.
+calendar-password-server-hint = Gjendet nga adresa jote
+# On the button, while the server is asked.
+calendar-password-connecting = Po hyn…
+calendar-password-no-address = Shkruaj adresën tënde të emailit, ose një emër përdoruesi dhe serverin e tij.
+calendar-password-no-server = Shkruaj emrin e serverit ose adresën e tij https://. Nimbra nuk lidhet pa enkriptim.
+calendar-password-not-found = Atje nuk u gjet asnjë kalendar. Shkruaj serverin CalDAV që jep ofruesi yt.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Këta kalendarë janë te { $server }. Nëse ky është ofruesi yt, lidhu përsëri. Atje nuk është dërguar ende asgjë.
+calendar-password-refused = Serveri nuk e pranoi këtë emër dhe fjalëkalim. Shumë ofrues kërkojnë një fjalëkalim aplikacioni, që krijohet te cilësimet e sigurisë së llogarisë.
+calendar-password-offline = Serveri nuk përgjigjet. Kontrollo emrin e tij dhe lidhjen tënde.

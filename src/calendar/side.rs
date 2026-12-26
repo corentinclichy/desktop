@@ -516,7 +516,7 @@ impl Nimbra {
         if let Some(field) = self.renaming_row(t, &place, logo(), cx) {
             return field.into_any_element();
         }
-        let name = self.calendar.prefs.account_name(account).to_string();
+        let name = self.calendar.prefs.account_label(account);
         let open = !self.calendar.prefs.folded.contains(&account.id);
         // Which Space it is in, while every Space shows.
         let spaces = self.calendar_spaces();

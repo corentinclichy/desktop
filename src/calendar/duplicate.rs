@@ -39,6 +39,22 @@ fn later(at: When, days: i64) -> When {
     }
 }
 
+/// Google's address of a calendar, which is the organizer of what is made in it, and nobody.
+/// A room's (`@resource.`) is one to invite.
+fn is_calendars(guest: &Guest) -> bool {
+    let email = guest.email.to_ascii_lowercase();
+    email.ends_with("calendar.google.com") && !email.ends_with("@resource.calendar.google.com")
+}
+
+/// Who was in `event`, its organizer too when it is a meeting: alone in it, they are whose
+/// calendar it is in.
+fn people(event: &Event) -> impl Iterator<Item = &Guest> {
+    let is_meeting = !event.guests.is_empty() || event.answer.is_some();
+    let organizer = event.organizer.iter().filter(move |_| is_meeting);
+    let all = organizer.chain(&event.guests);
+    all.filter(|guest| !is_calendars(guest))
+}
+
 /// Its provider made its video link: one written in its place or its notes is copied there.
 fn has_made_link(event: &Event) -> bool {
     let is_written = |link: &String| event.place.contains(link) || event.notes.contains(link);
@@ -54,15 +70,14 @@ impl Nimbra {
         let own = self.calendar.book.calendar_of(&event);
         let own = own.filter(|calendar| calendar.writable).cloned();
         let Some(calendar) = own.or_else(|| self.usual_calendar(None)) else {
-            self.notice = Some(t!("calendar-none-writable"));
+            self.notice = Some(self.no_calendar_words());
             cx.notify();
             return;
         };
         let days = days_to_come(&event, self.calendar.now());
         let mine = self.my_addresses();
-        let guests = event.organizer.iter().chain(&event.guests);
         let mut others: Vec<Guest> = Vec::new();
-        for guest in guests.filter(|guest| !mine.contains(&guest.email.to_lowercase())) {
+        for guest in people(&event).filter(|guest| !mine.contains(&guest.email.to_lowercase())) {
             let is_there = |other: &Guest| other.email.eq_ignore_ascii_case(&guest.email);
             if !others.iter().any(is_there) {
                 others.push(Guest {
@@ -118,6 +133,7 @@ impl Nimbra {
             .debug_selector(|| "calendar-put-back".into())
             .a11y_button(words.clone())
             .tab_index(0)
+            .min_w(dp(0.))
             .flex()
             .items_center()
             .h(dp(28.))
@@ -131,7 +147,7 @@ impl Nimbra {
             .hover(move |s| s.bg(hover))
             .text_color(t.violet)
             .font_weight(FontWeight::MEDIUM)
-            .child(words)
+            .child(div().min_w(dp(0.)).truncate().child(words))
             .on_click(cx.listener(|this, _, _, cx| {
                 cx.stop_propagation();
                 if let Some(form) = &mut this.calendar.form {

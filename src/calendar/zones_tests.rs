@@ -49,14 +49,32 @@ fn the_day_the_clocks_change_is_said() {
 fn a_city_is_found_by_its_name_or_its_distance() {
     let now = grid::minute_of(day(12, 22), 600).to_utc();
     let names = |typed: &str| -> Vec<String> {
-        let found = found(typed, now).into_iter().flatten();
+        let found = found(typed, None, now).into_iter().flatten();
         found.map(|clock| clock.city()).collect()
     };
     assert_eq!(names("new y"), ["New York"]);
     assert_eq!(names("york"), ["New York"]);
     assert!(names("gmt+5:30").contains(&"Kolkata".to_string()));
     assert!(names("nowhere").is_empty());
-    assert_eq!(found("", now)[0], None);
+    assert_eq!(found("", None, now)[0], None);
+}
+
+#[test]
+fn none_is_found_by_its_name_and_stays_in_sight_over_the_city_picked() {
+    let now = grid::minute_of(day(12, 22), 600).to_utc();
+    let picked = Clock::named("Asia/Tokyo");
+    let none = name_of(None);
+    assert_eq!(found(&none, picked, now), [None]);
+    assert_eq!(found(&none.to_uppercase(), picked, now), [None]);
+    // A city that starts the same comes first: Return takes it.
+    let few: String = none.chars().take(2).collect();
+    let both = found(&few, picked, now);
+    assert!(both.len() > 1 && both[0].is_some() && both.last() == Some(&None));
+    let all = choices(picked);
+    assert_eq!(all[..2], [None, picked]);
+    // Each once.
+    assert_eq!(all.len(), choices(None).len());
+    assert_eq!(all.iter().filter(|clock| **clock == picked).count(), 1);
 }
 
 fn second(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> Option<String> {

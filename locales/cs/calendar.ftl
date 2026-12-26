@@ -75,6 +75,10 @@ calendar-trouble-offline = Jsi offline. Zobrazuje se poslední načtená verze k
 calendar-trouble-busy = Služba požádala Nimbru, aby zpomalila. Kalendář se znovu načte za pár minut.
 calendar-trouble-no-client = Tato verze Nimbry se k tomuto kalendáři zatím přihlásit neumí.
 calendar-trouble-other = Tento kalendář se nepodařilo načíst. Zobrazuje se jeho poslední načtená verze.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Načítání…
 
 ## An event
 
@@ -440,6 +444,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } h
 calendar-hours-minutes = { $hours } h { $minutes } min
 calendar-guests-get-email = Účastníci dostanou e-mail, na který mohou odpovědět.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Z tohoto kalendáře nelze zvát hosty: jeho server jim nepíše.
 calendar-gets-cancellation = { $name } dostane zprávu o zrušení.
 calendar-get-cancellations =
     { $n ->
@@ -616,6 +622,8 @@ settings-calendar-microsoft = Microsoft 365 a Outlook
 settings-calendar-microsoft-detail = Pracovní, školní nebo osobní účet Microsoft
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Účet Zoho Mail nebo Zoho Workplace
+settings-calendar-caldav = Jiný kalendář (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud nebo jakýkoli server CalDAV
 settings-calendar-space = Prostor každého účtu
 settings-calendar-space-detail = Jeho události se zobrazují v tomto prostoru. V ostatních jsou vidět jen jako „Obsazeno“.
 settings-calendar-notify = Upozorňovat na schůzky
@@ -753,3 +761,21 @@ calendar-color-graphite = Grafit
 calendar-file-zone-unknown = Soubor jasně neuvádí časové pásmo. Zkontrolujte čas.
 calendar-file-other-times = Soubor má další data, která Nimbra nedokáže přesně zachovat. Vyplněno je jen toto.
 calendar-file-other-days = V { $service } by některá data nebyla stejná jako v souboru.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Připojit kalendář CalDAV
+calendar-password-user = E-mail nebo uživatelské jméno
+calendar-password-server = Server (nepovinné)
+# In the empty field of the server.
+calendar-password-server-hint = Najde se podle vaší adresy
+# On the button, while the server is asked.
+calendar-password-connecting = Přihlašování…
+calendar-password-no-address = Zadejte svou e-mailovou adresu, nebo uživatelské jméno a jeho server.
+calendar-password-no-server = Zadejte název serveru nebo jeho adresu https://. Bez šifrování se Nimbra nepřipojí.
+calendar-password-not-found = Žádný kalendář tam nebyl nalezen. Zadejte server CalDAV, který uvádí váš poskytovatel.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Tyto kalendáře jsou na { $server }. Pokud je to váš poskytovatel, připojte se znovu. Zatím tam nic nebylo odesláno.
+calendar-password-refused = Server toto jméno a heslo nepřijal. Mnoho poskytovatelů vyžaduje heslo pro aplikaci, které vytvoříte v nastavení zabezpečení svého účtu.
+calendar-password-offline = Server neodpovídá. Zkontrolujte jeho název a své připojení.

@@ -75,6 +75,10 @@ calendar-trouble-offline = Ви офлайн. Показано останню з
 calendar-trouble-busy = Сервіс попросив Nimbra сповільнитися. Календар оновиться за кілька хвилин.
 calendar-trouble-no-client = Ця версія Nimbra ще не може увійти в цей календар.
 calendar-trouble-other = Не вдалося прочитати цей календар. Показано його останню завантажену версію.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Завантаження…
 
 ## An event
 
@@ -439,6 +443,8 @@ calendar-minutes = { $n } хв
 calendar-hours = { $n } год
 calendar-hours-minutes = { $hours } год { $minutes } хв
 calendar-guests-get-email = Учасники отримають лист, на який можна відповісти.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = З цього календаря не можна запрошувати гостей: його сервер їм не пише.
 calendar-gets-cancellation = { $name } отримає лист про скасування.
 calendar-get-cancellations =
     { $n ->
@@ -615,6 +621,8 @@ settings-calendar-microsoft = Microsoft 365 та Outlook
 settings-calendar-microsoft-detail = Робочий, навчальний або особистий обліковий запис Microsoft
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Обліковий запис Zoho Mail або Zoho Workplace
+settings-calendar-caldav = Інший календар (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud або будь-який сервер CalDAV
 settings-calendar-space = Простір кожного облікового запису
 settings-calendar-space-detail = Його події видно в цьому просторі. В інших вони показуються лише як «Зайнято».
 settings-calendar-notify = Сповіщати перед зустрічами
@@ -752,3 +760,21 @@ calendar-color-graphite = Графіт
 calendar-file-zone-unknown = У файлі не вказано зрозумілий часовий пояс. Перевірте час.
 calendar-file-other-times = У файлі є інші дати, які Nimbra не може точно зберегти. Заповнено лише цю.
 calendar-file-other-days = У { $service } деякі дати не збігалися б із датами з файлу.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Підключити календар CalDAV
+calendar-password-user = Пошта або ім’я користувача
+calendar-password-server = Сервер (необов’язково)
+# In the empty field of the server.
+calendar-password-server-hint = Визначається за вашою адресою
+# On the button, while the server is asked.
+calendar-password-connecting = Вхід…
+calendar-password-no-address = Введіть адресу пошти або ім’я користувача і його сервер.
+calendar-password-no-server = Введіть назву сервера або його адресу https://. Без шифрування Nimbra не підключається.
+calendar-password-not-found = Там не знайдено календаря. Введіть сервер CalDAV, який вказує ваш провайдер.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Ці календарі розташовані на { $server }. Якщо це ваш провайдер, підключіться ще раз. Туди ще нічого не надіслано.
+calendar-password-refused = Сервер не прийняв це ім’я і пароль. Багато провайдерів вимагають пароль програми, який створюється в налаштуваннях безпеки облікового запису.
+calendar-password-offline = Сервер не відповідає. Перевірте його назву і своє з’єднання.

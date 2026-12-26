@@ -15,7 +15,7 @@ use crate::when;
 pub const WIDTH: f32 = 348.;
 pub const WIDE: f32 = 420.;
 /// The gap between an event and what opens beside it, and around it in the window.
-const GAP: f32 = 8.;
+pub const GAP: f32 = 8.;
 /// Where the form is when it stays away from its event: from the top of the page, and from its
 /// edge.
 pub const APART_TOP: f32 = 58.;
@@ -73,12 +73,15 @@ impl Nimbra {
         t: &Theme,
         width: f32,
         content: impl IntoElement,
+        cx: &App,
     ) -> Stateful<Div> {
+        let around = 2. * GAP + self.notices_under(cx);
         let tallest = self
             .frame
-            .map_or(600., |frame| from_screen(frame.size.height) - 2. * GAP);
+            .map_or(600., |frame| from_screen(frame.size.height) - around);
         div()
             .id("calendar-sheet")
+            .debug_selector(|| "calendar-sheet".into())
             .occlude()
             .flex()
             .flex_col()
@@ -97,8 +100,27 @@ impl Nimbra {
             .child(content)
     }
 
+    /// How far up the notices at the bottom of the window reach, or did since what is open
+    /// over the calendar opened: they would hide its buttons.
+    fn notices_under(&self, cx: &App) -> f32 {
+        let lifted = &self.calendar.lifted;
+        lifted.set(lifted.get().max(self.notices_reach(cx)));
+        lifted.get()
+    }
+
+    /// `sheet` with the room of the notices under it, for the window's edge to push it over
+    /// them: a margin counts only once something is past that edge.
+    pub(super) fn over_notices(&self, sheet: impl IntoElement, cx: &App) -> Div {
+        div().pb(dp(self.notices_under(cx))).child(sheet)
+    }
+
     /// Puts `sheet` beside the event it is a child of, whole in the window.
-    fn beside(&self, (place, column): (Where, usize), sheet: impl IntoElement) -> AnyElement {
+    fn beside(
+        &self,
+        (place, column): (Where, usize),
+        sheet: impl IntoElement,
+        cx: &App,
+    ) -> AnyElement {
         let columns = match place {
             Where::Panel => 1,
             Where::Page => self.calendar.days().len().min(7),
@@ -109,7 +131,6 @@ impl Nimbra {
             Side::Left => (gpui::Anchor::TopRight, -GAP),
             Side::Over => (gpui::Anchor::TopRight, -2. * GAP),
         };
-        let edge = crate::ui::to_screen(GAP);
         div()
             .absolute()
             .top_0()
@@ -122,8 +143,8 @@ impl Nimbra {
                     gpui::anchored()
                         .anchor(anchor)
                         .offset(gpui::point(crate::ui::to_screen(away), px(0.)))
-                        .snap_to_window_with_margin(edge)
-                        .child(sheet),
+                        .snap_to_window_with_margin(crate::ui::to_screen(GAP))
+                        .child(self.over_notices(sheet, cx)),
                 )
                 .with_priority(1),
             )
@@ -147,8 +168,8 @@ impl Nimbra {
         };
         self.calendar.card_stops.begin(&format!("{key:?}"), &scroll);
         let card = self.event_details(t, event, cx);
-        let sheet = self.sheet_over(t, WIDTH, card).track_scroll(&scroll);
-        Some(self.beside((place, column), self.noting_place(sheet).relative()))
+        let sheet = self.sheet_over(t, WIDTH, card, cx).track_scroll(&scroll);
+        Some(self.beside((place, column), self.noting_place(sheet).relative(), cx))
     }
 
     /// The side of the week the form of an event with guests is on. `None` where it opens
@@ -167,11 +188,14 @@ impl Nimbra {
         apart(column, days.len(), self.calendar_room(), self.page_gutter())
     }
 
-    /// How tall the form may be there.
-    pub(super) fn tallest_apart(&self) -> f32 {
-        self.frame.map_or(600., |frame| {
-            from_screen(frame.size.height) - APART_TOP - APART
-        })
+    /// How tall the form may be there. Over a notice it goes up instead, as far as it has to.
+    pub(super) fn tallest_apart(&self, cx: &App) -> f32 {
+        let around = match self.notices_under(cx) {
+            0. => APART_TOP + APART,
+            reach => 2. * GAP + reach,
+        };
+        self.frame
+            .map_or(600., |frame| from_screen(frame.size.height) - around)
     }
 
     /// Whether a time is drawn on the days shown, and not under the form.
@@ -205,7 +229,11 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let form = self.event_form(t, cx);
-        self.beside((Where::Page, column), self.sheet_over(t, WIDE, form))
+        self.beside(
+            (Where::Page, column),
+            self.sheet_over(t, WIDE, form, cx),
+            cx,
+        )
     }
 
     /// Opens an event's card, or puts it away.

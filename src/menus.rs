@@ -4940,6 +4940,22 @@ impl Nimbra {
         .detach();
     }
 
+    /// How far up from the bottom of the main window its notices reach, in design points: 0
+    /// when none shows.
+    pub(super) fn notices_reach(&self, cx: &App) -> f32 {
+        let lift = self.update_lift();
+        let mut reach = if lift > 0. { 24. + lift - 10. } else { 0. };
+        let mut above = 24. + lift;
+        if self.undo_window.is_some() {
+            reach = above + undo_height(self.undo_sending.is_some());
+            above = reach + 10.;
+        }
+        let notice = self.notice_window.as_ref();
+        notice
+            .and_then(|notice| notice.read(cx))
+            .map_or(reach, |notice| above + notice.toast.height)
+    }
+
     /// Shows the current message in a small window at the bottom centre, above the email
     /// (a native view that would cover anything drawn in the main window). It goes away by
     /// itself after a few seconds, longer for longer messages, held while the pointer is

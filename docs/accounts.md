@@ -84,7 +84,7 @@ To keep work and personal mail apart, group your accounts into Spaces: the sideb
 
 ## Calendars
 
-Calendars are connected apart from mail, from **Settings › Calendar**: Google, Microsoft and Zoho, whether or not that account's mail is in Nimbra. Nimbra talks to the provider directly, with nothing in between. The sign-in is kept in the keychain, and the events read are kept encrypted on your computer. **Remove** forgets both and leaves your events at the provider. What you had just changed there is sent first, at once: it can no longer be undone, and an answer that goes with an email waits for that email.
+Calendars are connected apart from mail, from **Settings › Calendar**: Google, Microsoft, Zoho, and any server that speaks CalDAV, such as iCloud, Fastmail or Nextcloud, whether or not that account's mail is in Nimbra. Nimbra talks to the provider directly, with nothing in between. The sign-in is kept in the keychain, and the events read are kept encrypted on your computer. **Remove** forgets both and leaves your events at the provider. What you had just changed there is sent first, at once: it can no longer be undone, and an answer that goes with an email waits for that email.
 
 What each sign-in asks for:
 
@@ -95,6 +95,16 @@ What each sign-in asks for:
 | Zoho | `ZohoCalendar.calendar.READ`, `ZohoCalendar.calendar.CREATE`, `ZohoCalendar.calendar.DELETE`, `ZohoCalendar.event.ALL`, `ZohoCalendar.freebusy.READ`, `AaaServer.profile.READ` | The same, and your address there |
 
 A Google or Zoho account connected before Nimbra could add and delete calendars has not allowed that yet. Everything else keeps working; the first time you add or delete a calendar there, Nimbra offers to sign in again to allow it. On Google's page you can also leave that box unticked.
+
+### iCloud, Fastmail, Nextcloud and other CalDAV servers
+
+**Another calendar (CalDAV)** signs in with an address and a password rather than in the browser. Many providers want an app password there, made in your account's security settings: iCloud, Fastmail and Yahoo do. The password is kept in the keychain like the other sign-ins.
+
+- Nimbra finds the server from your address. Type it when it cannot, such as `cloud.example.com` for a Nextcloud of your own.
+- The password goes only to a server of your address's own domain, to your provider's when Nimbra knows it, or to the one you typed. When your calendars turn out to be somewhere else, Nimbra writes that server's name in the form and sends nothing until you connect again.
+- The server has to be reached over `https://`, with a certificate your computer trusts.
+- Some servers do not write to guests, such as Radicale. Nobody can be invited from a calendar there, and Nimbra says so in the event's form.
+- An event's color stays in Nimbra. Searching looks two years back and two years ahead.
 
 Invitations, answers and cancellations are emails the provider sends. The request to move someone else's meeting is an email Nimbra sends from your own account, after you press Send.
 

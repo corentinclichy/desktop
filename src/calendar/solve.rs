@@ -223,6 +223,16 @@ impl Solving {
         })
     }
 
+    /// What the kept meeting runs into where the user put it, besides the one that makes room.
+    pub fn kept_meets<'a>(&self, book: &'a Book) -> Option<&'a Event> {
+        let (start, end) = self.kept_at()?;
+        let kept = self.kept(book).filter(|kept| !kept.free)?;
+        let moving = book.find(&self.moving);
+        book.clashes(Some(kept), When::At(start.to_utc()), When::At(end.to_utc()))
+            .into_iter()
+            .find(|event| moving.is_none_or(|moving| !event.is_copy_of(moving)))
+    }
+
     pub fn kept<'a>(&self, book: &'a Book) -> Option<&'a Event> {
         self.keep.as_ref().and_then(|(keep, _)| book.find(keep))
     }

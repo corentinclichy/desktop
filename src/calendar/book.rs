@@ -282,6 +282,7 @@ pub mod tests {
             deletable: true,
             keeps_private: true,
             keeps_free: true,
+            invites: true,
         }
     }
 

@@ -100,7 +100,7 @@ fn otherwise_at(file: &Repeat, kept: &Repeat, first: NaiveDate) -> Vec<Service> 
         let days = repeat.days(first, service);
         days.take(COMPARED).collect::<Vec<_>>()
     };
-    // As the standard has it, and Google.
+    // As the standard has it, and Google and every CalDAV server.
     let of_file = days(file, Service::Google);
     [Service::Google, Service::Microsoft, Service::Zoho]
         .into_iter()
@@ -221,7 +221,7 @@ impl Nimbra {
             self.calendar.together = true;
         }
         let Some(calendar) = self.usual_calendar(account.as_deref()) else {
-            self.notice = Some(t!("calendar-none-writable"));
+            self.notice = Some(self.no_calendar_words());
             cx.notify();
             return;
         };

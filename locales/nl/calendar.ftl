@@ -71,6 +71,10 @@ calendar-trouble-offline = Offline. Je ziet de agenda zoals hij was.
 calendar-trouble-busy = De provider vroeg Nimbra om rustiger aan te doen. De agenda wordt over een paar minuten opnieuw gelezen.
 calendar-trouble-no-client = Deze versie van Nimbra kan nog niet bij die agenda inloggen.
 calendar-trouble-other = Deze agenda kon niet worden gelezen. Je ziet hem zoals hij was.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Laden…
 
 ## An event
 
@@ -389,6 +393,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } u
 calendar-hours-minutes = { $hours } u { $minutes } min
 calendar-guests-get-email = Gasten krijgen een e-mail die ze kunnen beantwoorden.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Vanuit deze agenda kun je niemand uitnodigen: de server schrijft de gasten niet.
 calendar-gets-cancellation = { $name } krijgt bericht dat de afspraak niet doorgaat.
 calendar-get-cancellations = { $n } gasten krijgen bericht dat de afspraak niet doorgaat.
 calendar-all-get-cancellation = De gasten krijgen bericht dat de afspraak niet doorgaat.
@@ -549,6 +555,8 @@ settings-calendar-microsoft = Microsoft 365 en Outlook
 settings-calendar-microsoft-detail = Een Microsoft-account voor werk, school of privé
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Een account van Zoho Mail of Zoho Workplace
+settings-calendar-caldav = Een andere agenda (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud of een andere CalDAV-server
 settings-calendar-space = Ruimte van elk account
 settings-calendar-space-detail = De afspraken ervan zie je daar. In de andere ruimtes zie je ze alleen als “Bezet”.
 settings-calendar-notify = Melding vóór vergaderingen
@@ -684,3 +692,21 @@ calendar-color-graphite = Grafiet
 calendar-file-zone-unknown = Het bestand noemt geen bekende tijdzone. Controleer de tijd.
 calendar-file-other-times = Het bestand heeft andere datums die Nimbra niet precies kan overnemen. Alleen deze is ingevuld.
 calendar-file-other-days = In { $service } zouden sommige datums niet die van het bestand zijn.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Een CalDAV-agenda koppelen
+calendar-password-user = E-mailadres of gebruikersnaam
+calendar-password-server = Server (optioneel)
+# In the empty field of the server.
+calendar-password-server-hint = Gevonden via je adres
+# On the button, while the server is asked.
+calendar-password-connecting = Inloggen…
+calendar-password-no-address = Typ je e-mailadres, of een gebruikersnaam en de server ervan.
+calendar-password-no-server = Typ de naam van de server of het https://-adres. Nimbra maakt geen verbinding zonder versleuteling.
+calendar-password-not-found = Daar is geen agenda gevonden. Typ de CalDAV-server die je provider opgeeft.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Deze agenda’s staan bij { $server }. Is dat je provider, koppel dan opnieuw. Er is nog niets naartoe gestuurd.
+calendar-password-refused = De server accepteerde deze naam en dit wachtwoord niet. Veel providers willen een app-wachtwoord, dat je maakt in de beveiligingsinstellingen van je account.
+calendar-password-offline = De server antwoordt niet. Controleer de naam en je verbinding.

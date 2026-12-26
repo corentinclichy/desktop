@@ -261,7 +261,7 @@ impl Nimbra {
         }
         let accounts = &self.calendar.prefs.accounts;
         let account = accounts.iter().find(|a| a.id == copy.account)?;
-        let name = self.calendar.prefs.account_name(account);
+        let name = self.calendar.prefs.account_label(account);
         let unknown = times_of(invitation, copy).is_none();
         let words = if unknown {
             t!("calendar-which-time-unknown")

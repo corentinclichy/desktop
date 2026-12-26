@@ -1037,6 +1037,111 @@ fn the_meeting_under_the_one_put_on_top_is_dragged_away() {
     });
 }
 
+#[test]
+fn a_meeting_put_on_two_others_says_the_second_once_the_first_makes_room() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    // Wednesday: Standup until 10:00, then Onboarding flow.
+    let put = |cx: &mut Cx, to| {
+        nimbra.update(cx, |n, cx| {
+            n.move_event(event(n, ("mira", "contract")).unwrap(), to, cx)
+        });
+        cx.run_until_parked();
+    };
+    let still = |cx: &mut Cx| {
+        let title = nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().expect("a plan");
+            let met = solving.kept_meets(&n.calendar.book);
+            met.map(|met| met.title.clone())
+        });
+        assert_eq!(
+            cx.debug_bounds("calendar-still-meets").is_some(),
+            title.is_some()
+        );
+        title
+    };
+    put(cx, (december(23, 9, 45), december(23, 10, 45)));
+    assert_eq!(still(cx), None, "one at a time");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(still(cx).as_deref(), Some("Onboarding flow, last tweaks"));
+    // On one alone, nothing is left to say.
+    nimbra.update(cx, |n, cx| n.drop_plan(cx));
+    put(cx, (december(23, 9, 0), december(23, 10, 0)));
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert_eq!(still(cx), None);
+}
+
+#[test]
+fn what_opens_on_the_calendar_stays_over_the_notices() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_resize(gpui::size(gpui::px(1300.), gpui::px(700.)));
+    cx.run_until_parked();
+    let bottom = |cx: &mut Cx| {
+        let sheet = cx.debug_bounds("calendar-sheet").expect("open");
+        crate::ui::from_screen(sheet.bottom())
+    };
+    let reach = |cx: &mut Cx| {
+        let reach = nimbra.update(cx, |n, cx| n.notices_reach(cx));
+        crate::ui::from_screen(gpui::px(700.)) - reach
+    };
+    // The notice drawn in the window is where the sum says.
+    nimbra.update(cx, |n, cx| n.offer_undo("Event added", cx));
+    cx.run_until_parked();
+    let tops = nimbra.read_with(cx, |n, _| {
+        let tall = crate::ui::from_screen(gpui::px(700.));
+        let drawn = n.inline_notices((1000., tall));
+        drawn
+            .iter()
+            .map(|((_, top, ..), _)| *top)
+            .collect::<Vec<_>>()
+    });
+    let top = reach(cx);
+    assert_eq!(tops, [top]);
+    // Beside an event of the end of the day, scrolled to.
+    open_card(&nimbra, cx, ("team", "drinks"));
+    assert!(bottom(cx) <= top, "the card: {} {top}", bottom(cx));
+    let held = bottom(cx);
+    // The pill goes: the card does not move under the pointer.
+    nimbra.update(cx, |n, cx| n.close_undo(cx));
+    cx.run_until_parked();
+    assert_eq!(bottom(cx), held);
+    // The next one has the room again.
+    let form = |cx: &mut Cx, guests: bool| {
+        nimbra.update(cx, |n, cx| {
+            n.calendar.close_over();
+            n.new_event(cx);
+            if guests {
+                n.fill_sample_form(cx);
+            }
+        });
+        cx.run_until_parked();
+    };
+    for guests in [false, true] {
+        form(cx, guests);
+        assert!(nimbra.read_with(cx, |n, _| n.calendar.lifted.get()) == 0.);
+        nimbra.update(cx, |n, cx| {
+            n.offer_undo("Event added", cx);
+            n.say_failure("You're offline.");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let top = reach(cx);
+        assert!(
+            bottom(cx) <= top,
+            "the form, {guests}: {} {top}",
+            bottom(cx)
+        );
+        nimbra.update(cx, |n, cx| {
+            n.close_undo(cx);
+            n.dismiss_notice(cx);
+        });
+        cx.run_until_parked();
+    }
+}
+
 /// The day beside an invitation, for the meeting it falls on to be given another time.
 fn picking_in_the_mail(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
     nimbra.update(cx, |n, cx| {

@@ -212,13 +212,15 @@ impl Nimbra {
         Some(first.id.clone())
     }
 
+    /// One of the calendar's own sheets is over it.
     pub(in crate::app) fn calendar_sheet_open(&self) -> bool {
-        self.calendar.managing.sheet.is_some()
+        self.calendar.managing.sheet.is_some() || self.calendar.password.is_some()
     }
 
     /// Whether there was one to close.
     pub(in crate::app) fn close_calendar_sheet(&mut self, cx: &mut Context<Self>) -> bool {
-        if self.calendar.managing.sheet.take().is_none() {
+        let password = self.calendar.password.take();
+        if self.calendar.managing.sheet.take().is_none() && password.is_none() {
             return false;
         }
         self.pending_focus = Some(self.focus.clone());
@@ -270,6 +272,7 @@ impl Nimbra {
             deletable: false,
             keeps_private: false,
             keeps_free: false,
+            invites: false,
             reminds: Default::default(),
             own_reminders: false,
         };
@@ -319,7 +322,7 @@ impl Nimbra {
             t!(
                 "calendar-delete-calendar-body",
                 account = account.map_or("", |account| account.email.as_str()),
-                service = account.map_or("", |account| account.service.name())
+                service = account.map_or("", names::kept_at)
             ),
             t!("calendar-delete-calendar"),
         )
@@ -412,7 +415,7 @@ impl Nimbra {
             _ => return false,
         };
         let account = self.calendar_account(&calendar.account);
-        let service = account.map_or("", |account| account.service.name());
+        let service = account.map_or("", names::kept_at);
         let is_new = matches!(change, Change::NewCalendar { .. });
         let why = if error.is::<core::SignInAgain>() {
             t!("calendar-allow-again", service = service)
@@ -441,7 +444,7 @@ impl Nimbra {
     /// The button of that notice: signs in again, asking for what the sign-in lacks.
     pub(in crate::app) fn allow_calendars(&mut self, account: &str, cx: &mut Context<Self>) {
         if let Some(account) = self.calendar_account(account).cloned() {
-            self.connect_calendar(account.service, Some(account.email), cx);
+            self.connect_calendar_again(&account, cx);
         }
     }
 
@@ -454,15 +457,15 @@ impl Nimbra {
         calendars
             .map(|calendar| {
                 let account = self.calendar_account(&calendar.account);
-                let why = if calendar.primary {
-                    Some(t!("settings-calendar-main"))
-                } else if calendar.deletable || calendar.id.starts_with(NOT_YET) {
+                let why = if calendar.deletable || calendar.id.starts_with(NOT_YET) {
                     None
+                } else if calendar.primary {
+                    Some(t!("settings-calendar-main"))
                 } else {
                     Some(t!("settings-calendar-not-yours"))
                 };
                 let place = account.map_or(String::new(), |account| {
-                    format!("{} · {}", account.service.name(), account.email)
+                    format!("{} · {}", names::kept_at(account), account.email)
                 });
                 let called = Calendar {
                     name: self.calendar.prefs.calendar_name(calendar).to_string(),
@@ -581,7 +584,7 @@ impl Nimbra {
                 t!(
                     "calendar-new-calendar-in",
                     account = account.email.clone(),
-                    service = account.service.name()
+                    service = names::kept_at(account)
                 ),
                 t.text3,
             )),
@@ -673,8 +676,9 @@ impl Nimbra {
             .enumerate()
             .map(|(n, account)| {
                 let on = account.id == chosen;
-                let name = short(self.calendar.prefs.account_name(account), 32);
-                let said = format!("{name}, {}", self.account_said(account));
+                let name = short(&self.calendar.prefs.account_label(account), 40);
+                let said = self.calendar.prefs.account_name(account);
+                let said = format!("{said}, {}", self.account_said(account));
                 let logo = names::service_logo(t, account.service, 14.).mx(dp(2.));
                 let id = account.id.clone();
                 account_pill(

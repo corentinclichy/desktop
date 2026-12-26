@@ -177,6 +177,7 @@ impl Nimbra {
             }
             "calendar-menu" => self.show_calendar_menu(cx),
             "calendar-new-calendar" => self.open_new_calendar(None, cx),
+            "calendar-password" => self.open_calendar_password(None, cx),
             "calendar-delete-calendar" => self.ask_delete_calendar(sample::WORK, "launches", cx),
             _ => {}
         }
@@ -371,7 +372,7 @@ DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\
         }
     }
 
-    fn fill_sample_form(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn fill_sample_form(&mut self, cx: &mut Context<Self>) {
         let people = sample::people();
         if let Some(form) = &mut self.calendar.form {
             form.fill("Mood board review", &people[..2], cx);

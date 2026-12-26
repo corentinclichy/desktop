@@ -71,6 +71,10 @@ calendar-trouble-offline = Εκτός σύνδεσης. Το ημερολόγι�
 calendar-trouble-busy = Ο πάροχος ζήτησε από το Nimbra να επιβραδύνει. Το ημερολόγιο θα διαβαστεί ξανά σε λίγα λεπτά.
 calendar-trouble-no-client = Αυτή η έκδοση του Nimbra δεν μπορεί ακόμη να συνδεθεί σε αυτό το ημερολόγιο.
 calendar-trouble-other = Δεν ήταν δυνατή η ανάγνωση αυτού του ημερολογίου. Εμφανίζεται όπως ήταν.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Φόρτωση…
 
 ## An event
 
@@ -400,6 +404,8 @@ calendar-minutes = { $n } λ.
 calendar-hours = { $n } ώ.
 calendar-hours-minutes = { $hours } ώ. { $minutes } λ.
 calendar-guests-get-email = Οι προσκεκλημένοι λαμβάνουν ένα email στο οποίο μπορούν να απαντήσουν.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Δεν μπορείτε να προσκαλέσετε από αυτό το ημερολόγιο: ο διακομιστής του δεν γράφει στους καλεσμένους.
 calendar-gets-cancellation = { $name } θα ενημερωθεί για την ακύρωση.
 calendar-get-cancellations = { $n } προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
 calendar-all-get-cancellation = Οι προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
@@ -560,6 +566,8 @@ settings-calendar-microsoft = Microsoft 365 και Outlook
 settings-calendar-microsoft-detail = Εταιρικός, σχολικός ή προσωπικός λογαριασμός Microsoft
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Λογαριασμός Zoho Mail ή Zoho Workplace
+settings-calendar-caldav = Άλλο ημερολόγιο (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud ή οποιοσδήποτε διακομιστής CalDAV
 settings-calendar-space = Χώρος κάθε λογαριασμού
 settings-calendar-space-detail = Τα συμβάντα του εμφανίζονται εκεί. Στους άλλους χώρους εμφανίζονται μόνο ως «Δεσμευμένο».
 settings-calendar-notify = Ειδοποίηση για τις συναντήσεις
@@ -695,3 +703,21 @@ calendar-color-graphite = Γραφίτης
 calendar-file-zone-unknown = Το αρχείο δεν αναφέρει καθαρά τη ζώνη ώρας. Ελέγξτε την ώρα.
 calendar-file-other-times = Το αρχείο έχει και άλλες ημερομηνίες που το Nimbra δεν μπορεί να κρατήσει ακριβώς. Συμπληρώθηκε μόνο αυτή.
 calendar-file-other-days = Στο { $service }, κάποιες ημερομηνίες δεν θα ήταν αυτές του αρχείου.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Σύνδεση ημερολογίου CalDAV
+calendar-password-user = Email ή όνομα χρήστη
+calendar-password-server = Διακομιστής (προαιρετικά)
+# In the empty field of the server.
+calendar-password-server-hint = Βρίσκεται από τη διεύθυνσή σας
+# On the button, while the server is asked.
+calendar-password-connecting = Σύνδεση…
+calendar-password-no-address = Γράψτε τη διεύθυνση email σας, ή ένα όνομα χρήστη και τον διακομιστή του.
+calendar-password-no-server = Γράψτε το όνομα του διακομιστή ή τη διεύθυνση https:// του. Το Nimbra δεν συνδέεται χωρίς κρυπτογράφηση.
+calendar-password-not-found = Δεν βρέθηκε ημερολόγιο εκεί. Γράψτε τον διακομιστή CalDAV που δίνει ο πάροχός σας.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Αυτά τα ημερολόγια είναι στο { $server }. Αν αυτός είναι ο πάροχός σας, συνδεθείτε ξανά. Δεν έχει σταλεί ακόμη τίποτα εκεί.
+calendar-password-refused = Ο διακομιστής δεν δέχτηκε αυτό το όνομα και τον κωδικό. Πολλοί πάροχοι ζητούν κωδικό εφαρμογής, που δημιουργείται στις ρυθμίσεις ασφαλείας του λογαριασμού σας.
+calendar-password-offline = Ο διακομιστής δεν απαντά. Ελέγξτε το όνομά του και τη σύνδεσή σας.

@@ -511,6 +511,7 @@ impl Nimbra {
     }
 
     fn day_pane(&mut self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        self.calendar.settle();
         let day = self.calendar.panel.day;
         let today = self.calendar.today();
         let writing = self.is_writing_beside_mail();
@@ -539,6 +540,7 @@ impl Nimbra {
         };
         let title = when::day(day, when::FULL_WEEKDAY_DAY_MONTH);
         let bar = div()
+            .relative()
             .flex()
             .flex_none()
             .items_center()
@@ -557,6 +559,11 @@ impl Nimbra {
                     .truncate()
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(title),
+            )
+            // In the margin before the title, which keeps its room.
+            .children(
+                self.calendar_loading(t, false)
+                    .map(|sign| sign.absolute().left(dp(3.))),
             )
             .child(step(
                 -1,

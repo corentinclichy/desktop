@@ -71,6 +71,10 @@ calendar-trouble-offline = Offline. Kalenteri näytetään sellaisena kuin se ol
 calendar-trouble-busy = Palveluntarjoaja pyysi Nimbraa hidastamaan. Kalenteri luetaan uudelleen muutaman minuutin päästä.
 calendar-trouble-no-client = Tämä Nimbran versio ei voi vielä kirjautua tähän kalenteriin.
 calendar-trouble-other = Tätä kalenteria ei voitu lukea. Se näytetään sellaisena kuin se oli.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Ladataan…
 
 ## An event
 
@@ -391,6 +395,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } t
 calendar-hours-minutes = { $hours } t { $minutes } min
 calendar-guests-get-email = Kutsutut saavat sähköpostin, johon he voivat vastata.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Tästä kalenterista ei voi kutsua vieraita: sen palvelin ei kirjoita heille.
 calendar-gets-cancellation = { $name } saa tiedon perumisesta.
 calendar-get-cancellations = { $n } kutsuttua saa tiedon perumisesta.
 calendar-all-get-cancellation = Kutsutut saavat tiedon perumisesta.
@@ -551,6 +557,8 @@ settings-calendar-microsoft = Microsoft 365 ja Outlook
 settings-calendar-microsoft-detail = Työpaikan, koulun tai henkilökohtainen Microsoft-tili
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail- tai Zoho Workplace -tili
+settings-calendar-caldav = Muu kalenteri (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud tai mikä tahansa CalDAV-palvelin
 settings-calendar-space = Kunkin tilin tila
 settings-calendar-space-detail = Tilin tapahtumat näkyvät siinä. Muissa tiloissa niistä näkyy vain ”Varattu”.
 settings-calendar-notify = Ilmoita ennen kokouksia
@@ -686,3 +694,21 @@ calendar-color-graphite = Grafiitti
 calendar-file-zone-unknown = Tiedosto ei kerro selvästi aikavyöhykettä. Tarkista aika.
 calendar-file-other-times = Tiedostossa on muita päiviä, joita Nimbra ei voi säilyttää tarkasti. Vain tämä on täytetty.
 calendar-file-other-days = Palvelussa { $service } jotkin päivät eivät olisi samat kuin tiedostossa.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Yhdistä CalDAV-kalenteri
+calendar-password-user = Sähköposti tai käyttäjänimi
+calendar-password-server = Palvelin (valinnainen)
+# In the empty field of the server.
+calendar-password-server-hint = Löytyy osoitteesi perusteella
+# On the button, while the server is asked.
+calendar-password-connecting = Kirjaudutaan…
+calendar-password-no-address = Kirjoita sähköpostiosoitteesi tai käyttäjänimi ja sen palvelin.
+calendar-password-no-server = Kirjoita palvelimen nimi tai sen https://-osoite. Nimbra ei muodosta yhteyttä ilman salausta.
+calendar-password-not-found = Sieltä ei löytynyt kalenteria. Kirjoita palveluntarjoajasi ilmoittama CalDAV-palvelin.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Nämä kalenterit ovat palvelimella { $server }. Jos se on palveluntarjoajasi, yhdistä uudelleen. Sinne ei ole vielä lähetetty mitään.
+calendar-password-refused = Palvelin ei hyväksynyt tätä nimeä ja salasanaa. Monet palveluntarjoajat vaativat sovelluskohtaisen salasanan, joka luodaan tilisi suojausasetuksissa.
+calendar-password-offline = Palvelin ei vastaa. Tarkista sen nimi ja yhteytesi.

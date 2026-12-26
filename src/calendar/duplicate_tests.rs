@@ -110,3 +110,59 @@ fn notes_of_several_lines_are_copied_whole() {
     duplicate(&nimbra, cx, "contract");
     assert_eq!(draft(&nimbra, cx).notes, notes);
 }
+
+#[test]
+fn a_calendar_is_never_put_back_as_a_guest() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let person = |name: &str, email: &str| Guest {
+        name: name.into(),
+        email: email.into(),
+        answer: Answer::Yes,
+        optional: false,
+    };
+    let team = person("Team", "775869d869f9@group.calendar.google.com");
+    let leo = person("Leo", "leo@example.com");
+    let room = person("Room 2", "r2@resource.calendar.google.com");
+    for (organizer, guests, answer, back) in [
+        // Alone in a calendar made there, which is its organizer.
+        (&team, vec![], None, 0),
+        // Someone's own event, in a calendar they share.
+        (&leo, vec![], None, 0),
+        // An invitation that does not say who else is in it.
+        (&leo, vec![], Some(Answer::Yes), 1),
+        (&team, vec![leo.clone(), room], Some(Answer::Yes), 2),
+        (&team, vec![], Some(Answer::Yes), 0),
+    ] {
+        nimbra.update(cx, |n, _| {
+            let mut events = n.calendar.book.events.iter_mut();
+            let event = events.find(|event| event.id == "contract").unwrap();
+            event.organizer = Some(organizer.clone());
+            (event.guests, event.answer) = (guests, answer);
+        });
+        duplicate(&nimbra, cx, "contract");
+        nimbra.read_with(cx, |n, _| {
+            let form = n.calendar.form.as_ref().unwrap();
+            assert_eq!(form.left_out().len(), back);
+        });
+        assert_eq!(cx.debug_bounds("calendar-put-back").is_some(), back > 0);
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+    }
+}
+
+#[test]
+fn a_long_name_to_put_back_stays_in_the_form() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    nimbra.update(cx, |n, _| {
+        let mut events = n.calendar.book.events.iter_mut();
+        let event = events.find(|event| event.id == "contract").unwrap();
+        event.guests[0].name = String::new();
+        event.guests[0].email = format!("{}@example.com", "somebody".repeat(20));
+    });
+    duplicate(&nimbra, cx, "contract");
+    let line = cx.debug_bounds("calendar-put-back").expect("its line");
+    let form = cx.debug_bounds("calendar-sheet").expect("the form");
+    assert!(line.right() < form.right(), "{line:?} {form:?}");
+}

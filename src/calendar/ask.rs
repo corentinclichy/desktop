@@ -1145,7 +1145,20 @@ impl Nimbra {
         let mut blocks = Vec::new();
         match first {
             Some((kept, at)) => {
-                blocks.push(self.plan_title(t, kept, at, false, cx));
+                // Making room for it settles one conflict: there may be another.
+                let still = solving.kept_meets(book);
+                blocks.push(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_none()
+                        .gap(dp(12.))
+                        .child(self.plan_title(t, kept, at, false, cx))
+                        .children(still.map(|met| {
+                            self.conflict_words(t, met)
+                                .debug_selector(|| "calendar-still-meets".into())
+                        })),
+                );
                 blocks.extend(
                     self.who_hears(t, solving, kept, cx)
                         .map(|d| block().child(d)),
@@ -1323,6 +1336,21 @@ impl Nimbra {
             .on_click(on_click)
     }
 
+    /// "Conflicts with Standup", on one line.
+    fn conflict_words(&self, t: &Theme, met: &Event) -> Div {
+        let words = if self.calendar_shows(met) {
+            let title = title_of(met);
+            t!("calendar-conflict", title = title.as_ref())
+        } else {
+            t!("calendar-busy-then")
+        };
+        div()
+            .min_w(dp(0.))
+            .truncate()
+            .text_color(crate::theme::readable_text_on(t.amber, t.raised, t.dark))
+            .child(words)
+    }
+
     /// What the time picked runs into, and the way out of it, in one line.
     fn conflict_line(
         &self,
@@ -1331,13 +1359,6 @@ impl Nimbra {
         met: &Event,
         cx: &mut Context<Self>,
     ) -> Div {
-        let ink = crate::theme::readable_text_on(t.amber, t.raised, t.dark);
-        let words = if self.calendar_shows(met) {
-            let title = title_of(met);
-            t!("calendar-conflict", title = title.as_ref())
-        } else {
-            t!("calendar-busy-then")
-        };
         let way = self.way_out_of_placed(solving);
         let button = way.map(|(keep, moving, said)| {
             self.quiet_button(
@@ -1358,14 +1379,7 @@ impl Nimbra {
             .flex()
             .items_center()
             .gap(dp(10.))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w(dp(0.))
-                    .truncate()
-                    .text_color(ink)
-                    .child(words),
-            )
+            .child(self.conflict_words(t, met).flex_1())
             .children(button)
     }
 

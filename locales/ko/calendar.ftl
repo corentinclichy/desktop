@@ -69,6 +69,10 @@ calendar-trouble-offline = 오프라인 상태입니다. 마지막으로 불러�
 calendar-trouble-busy = 제공업체에서 Nimbra에 속도를 늦추도록 요청했습니다. 몇 분 후에 다시 불러옵니다.
 calendar-trouble-no-client = 이 버전의 Nimbra는 아직 이 캘린더에 로그인할 수 없습니다.
 calendar-trouble-other = 이 캘린더를 불러오지 못했습니다. 마지막으로 불러온 내용을 표시합니다.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = 불러오는 중…
 
 ## An event
 
@@ -373,6 +377,8 @@ calendar-minutes = { $n }분
 calendar-hours = { $n }시간
 calendar-hours-minutes = { $hours }시간 { $minutes }분
 calendar-guests-get-email = 참석자는 바로 응답할 수 있는 이메일을 받습니다.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = 이 캘린더에서는 참석자를 초대할 수 없습니다. 서버가 참석자에게 메일을 보내지 않습니다.
 calendar-gets-cancellation = { $name }님에게 일정 취소를 알립니다.
 calendar-get-cancellations = 참석자 { $n }명에게 일정 취소를 알립니다.
 calendar-all-get-cancellation = 모든 참석자에게 일정 취소를 알립니다.
@@ -528,6 +534,8 @@ settings-calendar-microsoft = Microsoft 365 및 Outlook
 settings-calendar-microsoft-detail = 직장, 학교 또는 개인 Microsoft 계정
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail 또는 Zoho Workplace 계정
+settings-calendar-caldav = 다른 캘린더(CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud 또는 다른 CalDAV 서버
 settings-calendar-space = 각 계정의 스페이스
 settings-calendar-space-detail = 일정은 해당 스페이스에 표시됩니다. 다른 스페이스에서는 ‘바쁨’으로만 표시됩니다.
 settings-calendar-notify = 회의 전에 알림 받기
@@ -662,3 +670,21 @@ calendar-color-graphite = 흑연
 calendar-file-zone-unknown = 파일에 시간대가 명확히 나와 있지 않습니다. 시간을 확인하세요.
 calendar-file-other-times = 파일에 Nimbra가 정확히 유지할 수 없는 다른 날짜가 있습니다. 이 날짜만 입력되었습니다.
 calendar-file-other-days = { $service }에서는 일부 날짜가 파일과 다릅니다.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = CalDAV 캘린더 연결
+calendar-password-user = 이메일 또는 사용자 이름
+calendar-password-server = 서버(선택 사항)
+# In the empty field of the server.
+calendar-password-server-hint = 주소로 자동 검색
+# On the button, while the server is asked.
+calendar-password-connecting = 로그인 중…
+calendar-password-no-address = 이메일 주소를 입력하거나 사용자 이름과 서버를 입력하세요.
+calendar-password-no-server = 서버 이름이나 https:// 주소를 입력하세요. Nimbra는 암호화 없이 연결하지 않습니다.
+calendar-password-not-found = 그곳에서 캘린더를 찾지 못했습니다. 제공업체가 안내하는 CalDAV 서버를 입력하세요.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = 이 캘린더는 { $server }에 있습니다. 사용하는 제공업체가 맞으면 다시 연결하세요. 아직 아무것도 보내지 않았습니다.
+calendar-password-refused = 서버가 이 이름과 비밀번호를 받아들이지 않았습니다. 많은 제공업체가 계정 보안 설정에서 만드는 앱 비밀번호를 요구합니다.
+calendar-password-offline = 서버가 응답하지 않습니다. 서버 이름과 연결을 확인하세요.

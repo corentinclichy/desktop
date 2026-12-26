@@ -50,6 +50,7 @@ mod optional;
 mod outbox;
 mod page;
 mod panel;
+mod password;
 pub(in crate::app) mod prefs;
 mod quick;
 mod remind;
@@ -75,6 +76,8 @@ mod manage_tests;
 #[cfg(test)]
 mod names_tests;
 #[cfg(test)]
+mod password_tests;
+#[cfg(test)]
 mod tests;
 
 use std::cell::{Cell, RefCell};
@@ -99,7 +102,7 @@ pub(super) use connect::SERVICES;
 pub(crate) use keys::{bindings as key_bindings, *};
 use layout::days_away;
 pub(super) use manage::About;
-pub(super) use names::service_logo;
+pub(super) use names::{kept_at, service_logo};
 use prefs::{ALL_SPACES, CalendarPrefs, Span};
 use solve::Solving;
 pub(super) use sync::MailEnd;
@@ -122,6 +125,9 @@ pub(super) struct CalendarState {
     /// The event whose card is open.
     card: Option<EventKey>,
     on_card: RefCell<links::OnCard>,
+    /// How far up the notices reached while the card or the form is open: it stays over them,
+    /// and does not come down under the pointer as they go.
+    lifted: Cell<f32>,
     /// Its links, for the keyboard.
     card_stops: super::reader_keys::Scope,
     /// The card asks before it deletes its event: which times, or that its guests are told.
@@ -144,6 +150,8 @@ pub(super) struct CalendarState {
     unsaved: Option<sync::Unsaved>,
     panel: panel::DayPanel,
     managing: manage::Managing,
+    /// The sheet that signs in with a password.
+    password: Option<password::PasswordSheet>,
     connecting: Option<connect::Connecting>,
     /// The last sign-in that did not work, and why.
     connect_failed: Option<(nimbra_core::calendar::Service, SharedString)>,
@@ -196,6 +204,7 @@ impl CalendarState {
             sync: sync::Sync::default(),
             card: None,
             on_card: RefCell::default(),
+            lifted: Cell::default(),
             card_stops: Default::default(),
             deleting: false,
             coloring: None,
@@ -210,6 +219,7 @@ impl CalendarState {
             unsaved: None,
             panel: panel::DayPanel::new(today),
             managing: manage::Managing::default(),
+            password: None,
             connecting: None,
             connect_failed: None,
             side_month: None,
@@ -251,11 +261,19 @@ impl CalendarState {
         drag.is_some_and(|drag| drag.holds(event))
     }
 
+    /// With nothing open over the calendar, what opens next has its whole room again.
+    fn settle(&self) {
+        if self.card.is_none() && self.form.is_none() {
+            self.lifted.take();
+        }
+    }
+
     /// Puts away what is open over the calendar. The meetings being moved are not: only the
     /// user drops those (`drop_plan`).
     fn close_over(&mut self) {
         self.card = None;
         self.on_card.take();
+        self.lifted.take();
         self.deleting = false;
         self.coloring = None;
         self.zone_picking = None;

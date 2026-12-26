@@ -69,6 +69,10 @@ calendar-trouble-offline = オフラインです。前回読み込んだカレ�
 calendar-trouble-busy = プロバイダから速度を落とすよう求められました。数分後にもう一度読み込みます。
 calendar-trouble-no-client = このバージョンのNimbraは、まだこのカレンダーにサインインできません。
 calendar-trouble-other = このカレンダーを読み込めませんでした。前回読み込んだ内容を表示しています。
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }：{ $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = 読み込み中…
 
 ## An event
 
@@ -373,6 +377,8 @@ calendar-minutes = { $n }分
 calendar-hours = { $n }時間
 calendar-hours-minutes = { $hours }時間{ $minutes }分
 calendar-guests-get-email = ゲストには、回答できるメールが届きます。
+# Where the guests would be: inviting is not offered there.
+calendar-no-guests = このカレンダーからはゲストを招待できません。サーバーがゲストにメールを送らないためです。
 calendar-gets-cancellation = { $name }さんにキャンセルの連絡が届きます。
 calendar-get-cancellations = ゲスト{ $n }人にキャンセルの連絡が届きます。
 calendar-all-get-cancellation = ゲスト全員にキャンセルの連絡が届きます。
@@ -528,6 +534,8 @@ settings-calendar-microsoft = Microsoft 365とOutlook
 settings-calendar-microsoft-detail = 職場、学校、または個人のMicrosoftアカウント
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho MailまたはZoho Workplaceのアカウント
+settings-calendar-caldav = その他のカレンダー（CalDAV）
+settings-calendar-caldav-detail = iCloud、Fastmail、Nextcloud、その他の CalDAV サーバー
 settings-calendar-space = 各アカウントのスペース
 settings-calendar-space-detail = 予定はそのスペースに表示されます。ほかのスペースでは「予定あり」とだけ表示されます。
 settings-calendar-notify = 会議の前に通知
@@ -662,3 +670,21 @@ calendar-color-graphite = グラファイト
 calendar-file-zone-unknown = ファイルのタイムゾーンがはっきりしません。時刻を確認してください。
 calendar-file-other-times = ファイルには、Nimbra が正確に再現できない日付がほかにもあります。入力されたのはこの日付だけです。
 calendar-file-other-days = { $service } では、一部の日付がファイルと異なります。
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = CalDAV カレンダーを接続
+calendar-password-user = メールアドレスまたはユーザー名
+calendar-password-server = サーバー（任意）
+# In the empty field of the server.
+calendar-password-server-hint = アドレスから自動で検出
+# On the button, while the server is asked.
+calendar-password-connecting = サインイン中…
+calendar-password-no-address = メールアドレス、またはユーザー名とそのサーバーを入力してください。
+calendar-password-no-server = サーバー名または https:// のアドレスを入力してください。暗号化なしでは接続しません。
+calendar-password-not-found = カレンダーが見つかりませんでした。プロバイダが案内している CalDAV サーバーを入力してください。
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = このカレンダーは { $server } にあります。ご利用のプロバイダであれば、もう一度接続してください。まだ何も送信していません。
+calendar-password-refused = このユーザー名とパスワードは受け付けられませんでした。多くのプロバイダでは、アカウントのセキュリティ設定で作成するアプリパスワードが必要です。
+calendar-password-offline = サーバーから応答がありません。サーバー名と接続を確認してください。

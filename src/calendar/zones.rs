@@ -69,12 +69,12 @@ impl Beside {
     }
 }
 
-/// The cities that have what was typed, or whose distance to GMT it is.
-fn found(typed: &str, now: DateTime<Utc>) -> Vec<Option<Clock>> {
+/// The cities that have what was typed, or whose distance to GMT it is, then "None" when it
+/// is that. Every choice when nothing is.
+fn found(typed: &str, picked: Option<Clock>, now: DateTime<Utc>) -> Vec<Option<Clock>> {
     let typed = fold(typed.trim()).replace('−', "-");
     if typed.is_empty() {
-        let none = std::iter::once(None);
-        return none.chain(clocks::all().into_iter().map(Some)).collect();
+        return choices(picked);
     }
     let has = |clock: &Clock| {
         let city = fold(&clock.city());
@@ -82,7 +82,9 @@ fn found(typed: &str, now: DateTime<Utc>) -> Vec<Option<Clock>> {
             || city.contains(&format!(" {typed}"))
             || fold(&layout::gmt_said(clock.ahead(now))) == typed
     };
-    clocks::all().into_iter().filter(has).map(Some).collect()
+    let none = fold(&name_of(None)).starts_with(&typed).then_some(None);
+    let cities = clocks::all().into_iter().filter(has).map(Some);
+    cities.chain(none).collect()
 }
 
 /// A clock's name in the lists: its city, or that there is none.
@@ -90,9 +92,12 @@ pub fn name_of(clock: Option<Clock>) -> SharedString {
     clock.map_or_else(|| t!("calendar-zone-none"), |clock| clock.city().into())
 }
 
-/// Every choice of Settings: none, then the cities.
-pub fn choices() -> Vec<Option<Clock>> {
-    found("", Utc::now())
+/// Every choice: none, the city picked, then the others. Both are in sight as a list opens.
+pub fn choices(picked: Option<Clock>) -> Vec<Option<Clock>> {
+    let others = clocks::all().into_iter().map(Some);
+    let others = others.filter(|clock| *clock != picked);
+    let first = std::iter::once(None).chain(picked.map(Some));
+    first.chain(others).collect()
 }
 
 impl CalendarPrefs {
@@ -141,18 +146,12 @@ impl Nimbra {
             _ => {}
         });
         self.pending_focus = Some(gpui::Focusable::focus_handle(input.read(cx), cx));
-        let now = self.calendar.prefs.second_clock();
-        let at = choices()
-            .iter()
-            .position(|clock| *clock == now)
-            .unwrap_or(0);
-        let scroll = ScrollHandle::new();
-        let above = (at as f32 - 2.).max(0.) * ROW;
-        scroll.set_offset(gpui::point(px(0.), -crate::ui::to_screen(above)));
+        // The city picked is right under "None" (`choices`).
+        let at = usize::from(self.calendar.prefs.second_clock().is_some());
         self.calendar.zone_picking = Some(Picking {
             input,
             at,
-            scroll,
+            scroll: ScrollHandle::new(),
             _heard: heard,
         });
         cx.notify();
@@ -172,7 +171,11 @@ impl Nimbra {
     fn zones_found(&self, cx: &App) -> Vec<Option<Clock>> {
         let picking = self.calendar.zone_picking.as_ref();
         let typed = picking.map(|picking| picking.input.read(cx).text());
-        found(&typed.unwrap_or_default(), self.calendar.now().to_utc())
+        found(
+            &typed.unwrap_or_default(),
+            self.calendar.prefs.second_clock(),
+            self.calendar.now().to_utc(),
+        )
     }
 
     /// The arrows; `None` for the first row, as what is typed changes.

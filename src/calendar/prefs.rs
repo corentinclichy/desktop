@@ -143,6 +143,21 @@ impl CalendarPrefs {
         self.names.get(&account.id).unwrap_or(&account.email)
     }
 
+    /// The same where it is seen beside others: with its server when another one at the same
+    /// kind of service has that name, and so the same logo.
+    pub fn account_label(&self, account: &Account) -> String {
+        let name = self.account_name(account);
+        let is_alike = |other: &Account| {
+            other.id != account.id
+                && other.service == account.service
+                && self.account_name(other) == name
+        };
+        match self.accounts.iter().any(is_alike) {
+            true => format!("{name} · {}", super::names::kept_at(account)),
+            false => name.to_string(),
+        }
+    }
+
     /// What the calendar is called: the name given to it, else its provider's.
     pub fn calendar_name<'a>(&'a self, calendar: &'a Calendar) -> &'a str {
         self.names
@@ -279,6 +294,7 @@ mod tests {
             email: email.into(),
             identity: None,
             region: None,
+            server: None,
         }
     }
 
@@ -299,6 +315,7 @@ mod tests {
             deletable: true,
             keeps_private: true,
             keeps_free: true,
+            invites: true,
         }
     }
 

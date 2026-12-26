@@ -18,6 +18,7 @@ impl Nimbra {
     /// The page, in the room of the list and the reading pane.
     pub(in crate::app) fn calendar_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         self.follow_guests(cx);
+        self.calendar.settle();
         let t = self.theme();
         let body = if !self.calendar.is_connected() {
             self.connect_first(&t, cx).into_any_element()
@@ -156,6 +157,7 @@ impl Nimbra {
             .child(
                 div()
                     .id("calendar-title")
+                    .debug_selector(|| "calendar-title".into())
                     .role(gpui::Role::Heading)
                     .aria_label(self.calendar_title())
                     .min_w(dp(0.))
@@ -166,7 +168,15 @@ impl Nimbra {
                     .child(self.calendar_title()),
             )
             .children(week.map(|week| div().flex_none().pl(dp(12.)).child(week)))
-            .child(div().flex_1().min_w(dp(12.)))
+            // In the room that is left: it takes none of the title's.
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_w(dp(12.))
+                    .overflow_hidden()
+                    .children(self.calendar_loading(t, room >= ROOMY)),
+            )
             .when(connected, |d| {
                 d.child(earlier)
                     .child(
@@ -254,12 +264,41 @@ impl Nimbra {
         self.show_day(today, cx);
     }
 
+    /// Beside the title, while days that look free may not be: they were not read yet.
+    /// `named`, its words are written, where there is room for them.
+    pub(super) fn calendar_loading(&self, t: &Theme, named: bool) -> Option<Stateful<Div>> {
+        self.is_calendar_loading().then(|| {
+            let words = t!("calendar-loading");
+            let sign = icon("loader-circle", 10., t.text3);
+            div()
+                .id("calendar-loading")
+                .debug_selector(|| "calendar-loading".into())
+                .role(gpui::Role::Status)
+                .aria_label(words.clone())
+                .flex()
+                .items_center()
+                .gap(dp(6.))
+                .pl(dp(if named { 12. } else { 2. }))
+                .child(crate::ui::spinning(
+                    sign,
+                    std::time::Duration::from_millis(900),
+                ))
+                .when(named, |d| {
+                    d.child(meta(words, t.text3).min_w(dp(0.)).truncate())
+                })
+        })
+    }
+
     /// An account that could not be read, over the days: what is wrong and the way out.
     pub(super) fn calendar_note(&self, t: &Theme, cx: &mut Context<Self>) -> Option<Div> {
         let (account, trouble) = self.calendar_trouble()?;
         let signed_out = trouble == sync::Trouble::SignedOut;
-        let name = self.calendar.prefs.account_name(account);
-        let words = format!("{name}: {}", trouble.words());
+        let name = self.calendar.prefs.account_label(account);
+        let words = t!(
+            "calendar-trouble-of",
+            name = name,
+            trouble = trouble.words()
+        );
         let account = account.clone();
         Some(
             div()
@@ -293,9 +332,11 @@ impl Nimbra {
                     .id("calendar-sign-in-again")
                     .a11y_button(t!("settings-account-sign-in-again"))
                     .press_soft()
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.connect_calendar(account.service, Some(account.email.clone()), cx)
-                    }))
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| {
+                            this.connect_calendar_again(&account, cx)
+                        }),
+                    )
                 } else {
                     button(t, ButtonKind::Secondary, &t!("calendar-try-again"), None)
                         .id("calendar-try-again")

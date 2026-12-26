@@ -69,6 +69,10 @@ calendar-trouble-offline = 目前離線。顯示的是上次讀取的行事曆�
 calendar-trouble-busy = 服務供應商要求 Nimbra 放慢速度。幾分鐘後會重新讀取。
 calendar-trouble-no-client = 此版本的 Nimbra 還無法登入該行事曆。
 calendar-trouble-other = 無法讀取此行事曆。顯示的是上次讀取的內容。
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }：{ $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = 正在載入…
 
 ## An event
 
@@ -370,6 +374,8 @@ calendar-minutes = { $n } 分鐘
 calendar-hours = { $n } 小時
 calendar-hours-minutes = { $hours } 小時 { $minutes } 分鐘
 calendar-guests-get-email = 受邀者會收到可以直接回覆的郵件。
+# Where the guests would be: inviting is not offered there.
+calendar-no-guests = 無法從此行事曆邀請他人：它的伺服器不會寫信給他們。
 calendar-gets-cancellation = { $name } 會收到取消通知。
 calendar-get-cancellations = { $n } 位受邀者會收到取消通知。
 calendar-all-get-cancellation = 所有受邀者都會收到取消通知。
@@ -525,6 +531,8 @@ settings-calendar-microsoft = Microsoft 365 和 Outlook
 settings-calendar-microsoft-detail = 公司、學校或個人 Microsoft 帳號
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail 或 Zoho Workplace 帳號
+settings-calendar-caldav = 其他行事曆（CalDAV）
+settings-calendar-caldav-detail = iCloud、Fastmail、Nextcloud 或任何 CalDAV 伺服器
 settings-calendar-space = 每個帳號所屬的空間
 settings-calendar-space-detail = 其行程會顯示在該空間中。在其他空間中只會顯示為「忙碌」。
 settings-calendar-notify = 會議前通知我
@@ -659,3 +667,21 @@ calendar-color-graphite = 石墨灰
 calendar-file-zone-unknown = 檔案沒有清楚說明所用的時區。請核對時間。
 calendar-file-other-times = 檔案中還有其他日期，Nimbra 無法準確保留。這裡只填入了這一個。
 calendar-file-other-days = 在 { $service } 中，部分日期會與檔案不同。
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = 連接 CalDAV 行事曆
+calendar-password-user = 電子郵件或使用者名稱
+calendar-password-server = 伺服器（選填）
+# In the empty field of the server.
+calendar-password-server-hint = 依你的地址尋找
+# On the button, while the server is asked.
+calendar-password-connecting = 正在登入…
+calendar-password-no-address = 請輸入電子郵件地址，或使用者名稱及其伺服器。
+calendar-password-no-server = 請輸入伺服器名稱或 https:// 位址。沒有加密時 Nimbra 不會連線。
+calendar-password-not-found = 在那裡找不到行事曆。請輸入服務供應商提供的 CalDAV 伺服器。
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = 這些行事曆位於 { $server }。如果這是你的服務供應商，請再次連接。目前還沒有傳送任何內容到那裡。
+calendar-password-refused = 伺服器不接受這個名稱和密碼。許多服務供應商要求使用應用程式密碼，可在帳號的安全性設定中建立。
+calendar-password-offline = 伺服器沒有回應。請檢查伺服器名稱和網路連線。

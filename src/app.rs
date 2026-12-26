@@ -6995,6 +6995,7 @@ impl Nimbra {
                 d.child(self.new_label_view(&t, cx))
             })
             .children(self.calendar_sheet_view(&t, cx))
+            .children(self.calendar_password_view(&t, cx))
             .when(self.space_sheet_here(), |d| {
                 d.child(self.space_sheet_view(&t, cx))
             })

@@ -662,7 +662,7 @@ impl Nimbra {
         let mut account = account.filter(|account| Some(account.id.as_str()) == form.account());
         let account = account.next().filter(|_| form.together.signs_in).cloned();
         let trouble = (!unread.is_empty()).then(|| match &account {
-            Some(account) => t!("calendar-guests-allow", service = account.service.name()),
+            Some(account) => t!("calendar-guests-allow", service = names::kept_at(account)),
             None => t!("calendar-guests-unread", names = listed(&unread)),
         });
         let said = [
@@ -686,10 +686,7 @@ impl Nimbra {
                 .on_click(cx.listener(move |this, _, _, cx| {
                     cx.stop_propagation();
                     match &account {
-                        Some(account) => {
-                            let email = Some(account.email.clone());
-                            this.connect_calendar(account.service, email, cx)
-                        }
+                        Some(account) => this.connect_calendar_again(account, cx),
                         None => this.ask_guests_again(cx),
                     }
                 }))

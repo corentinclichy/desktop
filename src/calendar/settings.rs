@@ -32,6 +32,24 @@ fn service_row(service: Service) -> &'static SettingMeta {
             "settings-calendar-zoho-detail",
             keywords = ["connect", "sync", "events", "agenda"]
         ),
+        Service::CalDav => setting!(
+            Calendar,
+            "calendar-caldav",
+            "settings-calendar-caldav",
+            "settings-calendar-caldav-detail",
+            keywords = [
+                "icloud",
+                "apple",
+                "fastmail",
+                "nextcloud",
+                "yahoo",
+                "server",
+                "connect",
+                "sync",
+                "events",
+                "agenda"
+            ]
+        ),
     }
 }
 
@@ -217,8 +235,8 @@ impl SettingsWindow {
             keywords = ["timezone", "clock", "hours", "city", "gmt", "utc"],
             available = |n| !n.calendar_prefs().accounts.is_empty(),
         );
-        let clocks = super::super::calendar::zone_choices();
         let now = self.owner.read(cx).calendar_prefs().second_clock();
+        let clocks = super::super::calendar::zone_choices(now);
         let selected = clocks.iter().position(|clock| *clock == now);
         let names = clocks
             .iter()
@@ -251,7 +269,7 @@ impl SettingsWindow {
         let owner = self.owner.read(cx);
         let trouble = owner.calendar_trouble_of(&account.id);
         let count = owner.calendars_in(&account.id);
-        let service = account.service.name();
+        let service = super::super::calendar::kept_at(account);
         let name = owner.calendar_prefs().account_name(account).to_string();
         // Its provider, and its address once it has another name.
         let of = if name == account.email {
@@ -322,9 +340,11 @@ impl SettingsWindow {
                             cx,
                         )
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            let hint = Some(again.email.clone());
                             this.owner
-                                .update(cx, |n, cx| n.connect_calendar(again.service, hint, cx));
+                                .update(cx, |n, cx| n.connect_calendar_again(&again, cx));
+                            if again.service == Service::CalDav {
+                                super::super::diagnostics::show_main(cx);
+                            }
                             cx.notify();
                         })),
                     )
@@ -396,6 +416,10 @@ impl SettingsWindow {
                         Some(_) => {}
                         None => n.connect_calendar(service, None, cx),
                     });
+                // Its sheet is over the calendar, in the main window.
+                if service == Service::CalDav {
+                    super::super::diagnostics::show_main(cx);
+                }
                 cx.notify();
             }));
         let words = div()
@@ -454,7 +478,7 @@ impl SettingsWindow {
         for (i, account) in accounts.iter().enumerate() {
             let owner = self.owner.read(cx);
             let now = owner.calendar_space_of(&account.id);
-            let name = owner.calendar_prefs().account_name(account).to_string();
+            let name = owner.calendar_prefs().account_label(account);
             let id = account.id.clone();
             let field = self.space_field(
                 t,

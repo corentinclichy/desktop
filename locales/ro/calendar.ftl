@@ -73,6 +73,10 @@ calendar-trouble-offline = Offline. Calendarul este afișat așa cum era.
 calendar-trouble-busy = Furnizorul i-a cerut aplicației Nimbra să încetinească. Calendarul va fi recitit peste câteva minute.
 calendar-trouble-no-client = Această versiune de Nimbra nu se poate conecta încă la acel calendar.
 calendar-trouble-other = Acest calendar nu a putut fi citit. Este afișat așa cum era.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Se încarcă…
 
 ## An event
 
@@ -409,6 +413,8 @@ calendar-minutes = { $n } min
 calendar-hours = { $n } h
 calendar-hours-minutes = { $hours } h { $minutes }
 calendar-guests-get-email = Invitații primesc un e-mail la care pot răspunde.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Nu se pot invita persoane din acest calendar: serverul lui nu le scrie.
 calendar-gets-cancellation = { $name } va primi anunțul de anulare.
 calendar-get-cancellations =
     { $n ->
@@ -579,6 +585,8 @@ settings-calendar-microsoft = Microsoft 365 și Outlook
 settings-calendar-microsoft-detail = Un cont Microsoft de serviciu, școlar sau personal
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Un cont Zoho Mail sau Zoho Workplace
+settings-calendar-caldav = Alt calendar (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud sau orice server CalDAV
 settings-calendar-space = Spațiul fiecărui cont
 settings-calendar-space-detail = Evenimentele lui apar acolo. În celelalte spații apar doar ca „Ocupat”.
 settings-calendar-notify = Anunță-mă înainte de întâlniri
@@ -715,3 +723,21 @@ calendar-color-graphite = Grafit
 calendar-file-zone-unknown = Fișierul nu spune clar ce fus orar folosește. Verificați ora.
 calendar-file-other-times = Fișierul are și alte date pe care Nimbra nu le poate păstra exact. Doar aceasta este completată.
 calendar-file-other-days = În { $service }, unele date nu ar fi cele din fișier.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = Conectează un calendar CalDAV
+calendar-password-user = E-mail sau nume de utilizator
+calendar-password-server = Server (opțional)
+# In the empty field of the server.
+calendar-password-server-hint = Găsit pe baza adresei tale
+# On the button, while the server is asked.
+calendar-password-connecting = Se conectează…
+calendar-password-no-address = Scrie adresa ta de e-mail sau un nume de utilizator și serverul lui.
+calendar-password-no-server = Scrie numele serverului sau adresa lui https://. Nimbra nu se conectează fără criptare.
+calendar-password-not-found = Nu s-a găsit niciun calendar acolo. Scrie serverul CalDAV indicat de furnizorul tău.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Aceste calendare sunt la { $server }. Dacă acesta este furnizorul tău, conectează din nou. Încă nu s-a trimis nimic acolo.
+calendar-password-refused = Serverul nu a acceptat acest nume și această parolă. Mulți furnizori cer o parolă de aplicație, creată în setările de securitate ale contului tău.
+calendar-password-offline = Serverul nu răspunde. Verifică numele lui și conexiunea ta.

@@ -44,6 +44,7 @@ pub fn accounts() -> Vec<Account> {
         email: email.into(),
         identity: None,
         region: None,
+        server: None,
     })
     .to_vec()
 }
@@ -464,6 +465,7 @@ fn calendars() -> Vec<Calendar> {
         deletable: !primary,
         keeps_private: true,
         keeps_free: true,
+        invites: true,
     };
     let holidays = Calendar {
         writable: false,

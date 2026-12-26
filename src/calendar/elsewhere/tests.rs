@@ -23,6 +23,10 @@ pub(in crate::app::calendar) struct Breaks {
     pub(in crate::app::calendar) asked: Mutex<Vec<&'static str>>,
     /// An address it leaves out of the events it saves, without a word.
     pub(in crate::app::calendar) leaves_out: Mutex<Option<&'static str>>,
+    /// The first day of each month read.
+    pub(in crate::app::calendar) read: Mutex<Vec<NaiveDate>>,
+    /// The month it cannot be read for, by its first day.
+    pub(in crate::app::calendar) unreadable: Mutex<Option<NaiveDate>>,
 }
 
 impl Breaks {
@@ -53,6 +57,11 @@ impl Provider for Breaks {
         from: DateTime<Utc>,
         to: DateTime<Utc>,
     ) -> anyhow::Result<Vec<Event>> {
+        let month = from.with_timezone(&Local).date_naive();
+        self.read.lock().unwrap().push(month);
+        if *self.unreadable.lock().unwrap() == Some(month) {
+            return Err(nimbra_core::mail::Offline.into());
+        }
         self.sample.events(id, from, to)
     }
     fn busy(
@@ -127,6 +136,8 @@ pub(in crate::app::calendar) fn breaks(
             fails,
             asked: Mutex::default(),
             leaves_out: Mutex::default(),
+            read: Mutex::default(),
+            unreadable: Mutex::default(),
         });
         sync.set_provider(account, broken.clone());
         broken

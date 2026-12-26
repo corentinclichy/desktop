@@ -342,7 +342,7 @@ impl Rule {
 
     /// Only one day a month can be chosen at `service`.
     fn takes_one(&self, service: Service) -> bool {
-        self.unit == Unit::Months && service != Service::Google
+        self.unit == Unit::Months && matches!(service, Service::Microsoft | Service::Zoho)
     }
 
     /// "Every month, on the first and third Tuesday, 10 times".

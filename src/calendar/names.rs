@@ -18,6 +18,20 @@ static ZOHO_LOGO: LazyLock<Arc<gpui::Image>> = LazyLock::new(|| {
     ))
 });
 
+/// Who keeps the account's calendars, in words: its provider, or its server where CalDAV is
+/// only how it is spoken to.
+pub fn kept_at(account: &Account) -> &str {
+    let server = account
+        .server
+        .as_deref()
+        .filter(|_| account.service == Service::CalDav);
+    let host = server
+        .and_then(|url| url.split_once("://"))
+        .and_then(|(_, rest)| rest.split('/').next());
+    host.filter(|host| !host.is_empty())
+        .unwrap_or(account.service.name())
+}
+
 /// A provider's logo, in a box `size` across. Zoho's is wide: it comes out of the box a
 /// little on both sides, to look as large as the others.
 pub fn service_logo(t: &Theme, service: Service, size: f32) -> Div {
@@ -33,6 +47,8 @@ pub fn service_logo(t: &Theme, service: Service, size: f32) -> Div {
             .w(dp(size * 1.25))
             .h(dp(size * 1.25 * 9. / 23.))
             .into_any_element(),
+        // Many have one, and it is nobody's mark.
+        Service::CalDav => icon("calendar", size - 1., t.text2).into_any_element(),
     };
     div()
         .flex()
@@ -228,7 +244,7 @@ impl Nimbra {
     /// calendar has the same.
     pub(super) fn account_named(&self, t: &Theme, account: &Account, calendar: &Calendar) -> Div {
         let prefs = &self.calendar.prefs;
-        let name = prefs.account_name(account);
+        let name = prefs.account_label(account);
         div()
             .flex()
             .items_center()
@@ -238,23 +254,26 @@ impl Nimbra {
                 service_logo(t, account.service, 13.)
                     .id("calendar-service")
                     .role(gpui::Role::Image)
-                    .aria_label(account.service.name()),
+                    .aria_label(kept_at(account).to_string()),
             )
-            .when(name != prefs.calendar_name(calendar), |d| {
-                d.child(
-                    div()
-                        .min_w(dp(0.))
-                        .truncate()
-                        .text_color(t.text2)
-                        .child(name.to_string()),
-                )
-            })
+            .when(
+                prefs.account_name(account) != prefs.calendar_name(calendar),
+                |d| {
+                    d.child(
+                        div()
+                            .min_w(dp(0.))
+                            .truncate()
+                            .text_color(t.text2)
+                            .child(name),
+                    )
+                },
+            )
     }
 
     /// An account as a screen reader tells it from another at the same address: its provider,
     /// and its address once it has a name.
     pub(super) fn account_said(&self, account: &Account) -> String {
-        let service = account.service.name();
+        let service = kept_at(account);
         if self.calendar.prefs.names.contains_key(&account.id) {
             format!("{service}, {}", account.email)
         } else {

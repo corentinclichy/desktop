@@ -71,6 +71,10 @@ calendar-trouble-offline = Çevrimdışı. Takvimin son okunan hâli gösteriliy
 calendar-trouble-busy = Sağlayıcı, Nimbra’dan yavaşlamasını istedi. Takvim birkaç dakika sonra yeniden okunacak.
 calendar-trouble-no-client = Nimbra’nın bu sürümü henüz bu takvimde oturum açamıyor.
 calendar-trouble-other = Bu takvim okunamadı. Son okunan hâli gösteriliyor.
+# Over the days: the account, and one of the lines above.
+calendar-trouble-of = { $name }: { $trouble }
+# Beside the month's name, while its events are being read.
+calendar-loading = Yükleniyor…
 
 ## An event
 
@@ -378,6 +382,8 @@ calendar-minutes = { $n } dk
 calendar-hours = { $n } sa
 calendar-hours-minutes = { $hours } sa { $minutes } dk
 calendar-guests-get-email = Davetliler, yanıtlayabilecekleri bir e-posta alır.
+# In place of the guests, for a calendar whose server does not write to them.
+calendar-no-guests = Bu takvimden konuk davet edilemez: sunucusu onlara yazmıyor.
 calendar-gets-cancellation = { $name } iptal bildirimi alır.
 calendar-get-cancellations = { $n } davetli iptal bildirimi alır.
 calendar-all-get-cancellation = Tüm davetliler iptal bildirimi alır.
@@ -538,6 +544,8 @@ settings-calendar-microsoft = Microsoft 365 ve Outlook
 settings-calendar-microsoft-detail = İş, okul veya kişisel Microsoft hesabı
 settings-calendar-zoho = Zoho Calendar
 settings-calendar-zoho-detail = Zoho Mail veya Zoho Workplace hesabı
+settings-calendar-caldav = Başka bir takvim (CalDAV)
+settings-calendar-caldav-detail = iCloud, Fastmail, Nextcloud veya herhangi bir CalDAV sunucusu
 settings-calendar-space = Her hesabın alanı
 settings-calendar-space-detail = Etkinlikleri orada görünür. Diğer alanlarda yalnızca “Meşgul” olarak görünür.
 settings-calendar-notify = Toplantılardan önce bildir
@@ -673,3 +681,21 @@ calendar-color-graphite = Grafit
 calendar-file-zone-unknown = Dosya hangi saat dilimini kastettiğini açıkça belirtmiyor. Saati kontrol edin.
 calendar-file-other-times = Dosyada Nimbra’nın tam olarak koruyamadığı başka tarihler var. Yalnızca bu tarih dolduruldu.
 calendar-file-other-days = { $service } içinde bazı tarihler dosyadakilerden farklı olurdu.
+
+## Signing in with a password
+
+# The sheet for iCloud, Fastmail, Nextcloud and other servers that speak CalDAV.
+calendar-password-title = CalDAV takvimi bağla
+calendar-password-user = E-posta veya kullanıcı adı
+calendar-password-server = Sunucu (isteğe bağlı)
+# In the empty field of the server.
+calendar-password-server-hint = Adresinizden bulunur
+# On the button, while the server is asked.
+calendar-password-connecting = Giriş yapılıyor…
+calendar-password-no-address = E-posta adresinizi ya da bir kullanıcı adı ile sunucusunu yazın.
+calendar-password-no-server = Sunucunun adını veya https:// adresini yazın. Nimbra şifreleme olmadan bağlanmaz.
+calendar-password-not-found = Orada takvim bulunamadı. Sağlayıcınızın verdiği CalDAV sunucusunu yazın.
+# { $server } is a server's name, such as dav.example.com, now written in the field.
+calendar-password-elsewhere = Bu takvimler { $server } üzerinde. Sağlayıcınız buysa yeniden bağlanın. Oraya henüz hiçbir şey gönderilmedi.
+calendar-password-refused = Sunucu bu adı ve parolayı kabul etmedi. Birçok sağlayıcı, hesabınızın güvenlik ayarlarında oluşturulan bir uygulama parolası ister.
+calendar-password-offline = Sunucu yanıt vermiyor. Adını ve bağlantınızı kontrol edin.

@@ -19,6 +19,8 @@ use crate::integration::MeetingAction;
 
 /// How old what is on screen may get before it is read again, while it is looked at.
 const FRESH: Duration = Duration::from_secs(5 * 60);
+/// How soon a month that could not be read is asked for again: nothing of it may be here.
+const SOON: Duration = Duration::from_secs(60);
 /// How often the line of the time now moves, and the age is looked at.
 const TICK: Duration = Duration::from_secs(20);
 /// How often an event that is being changed is looked at again, to make it.
@@ -86,8 +88,10 @@ pub struct Sync {
     store: Option<Arc<Store>>,
     /// When each account's months were last asked for.
     read_at: HashMap<(String, Month), Instant>,
+    /// The months that could not be read of all their calendars, the last time.
+    missed: HashSet<(String, Month)>,
     /// Accounts being read now, and the months to read of them after.
-    reading: HashSet<String>,
+    reading: HashMap<String, Coming>,
     again: HashMap<String, BTreeSet<Month>>,
     pub trouble: HashMap<String, Trouble>,
     /// How many changes each account's provider was told: what was asked for before the last
@@ -112,6 +116,13 @@ pub struct Sync {
     reminded_saved: Option<Instant>,
     /// A meeting's notification that was answered before its calendar was read.
     note_answered: Option<(Instant, String, MeetingAction)>,
+}
+
+/// What is on its way of an account.
+struct Coming {
+    months: BTreeSet<Month>,
+    /// How many changes its provider had been told by then.
+    told: u64,
 }
 
 /// A new event nobody else hears of: it went to its provider at once, for the user to go on
@@ -141,9 +152,17 @@ impl Sync {
     }
 
     fn is_older(&self, account: &str, month: Month, most: Duration) -> bool {
-        self.read_at
-            .get(&(account.to_string(), month))
-            .is_none_or(|at| at.elapsed() >= most)
+        // Signed out, or with no client, asking again soon would change nothing.
+        let is_lost = matches!(
+            self.trouble.get(account),
+            Some(Trouble::SignedOut | Trouble::NoClient)
+        );
+        let of = (account.to_string(), month);
+        let most = match self.missed.contains(&of) && !is_lost {
+            true => most.min(SOON),
+            false => most,
+        };
+        self.read_at.get(&of).is_none_or(|at| at.elapsed() >= most)
     }
 
     #[cfg(test)]
@@ -152,7 +171,12 @@ impl Sync {
     }
 
     pub fn is_reading(&self, account: &str) -> bool {
-        self.reading.contains(account)
+        self.reading.contains_key(account)
+    }
+
+    /// The account answered, or could not, since launch.
+    pub fn has_heard(&self, account: &str) -> bool {
+        self.heard.contains(account)
     }
 
     pub fn store(&self) -> Option<&Arc<Store>> {
@@ -223,6 +247,15 @@ impl Nimbra {
             .chain(self.mail_days().into_iter().filter(near).take(MOST_DAYS))
             .flat_map(|day| Month::between(days_away(day, -7), days_away(day, 21)))
             .collect()
+    }
+
+    /// The months of the days the page shows, or of the day beside the mail.
+    fn months_on_screen(&self) -> BTreeSet<Month> {
+        let days = match self.calendar.open {
+            true => self.calendar.days(),
+            false => vec![self.calendar.panel.day()],
+        };
+        days.into_iter().map(Month::of).collect()
     }
 
     /// Reads every connected account around what is looked at, but for what was read a
@@ -301,22 +334,45 @@ impl Nimbra {
             && accounts.iter().any(|account| {
                 let unread =
                     |month: &Month| !sync.read_at.contains_key(&(account.id.clone(), *month));
-                !sync.reading.contains(&account.id) && wanted.iter().any(unread)
+                !sync.reading.contains_key(&account.id) && wanted.iter().any(unread)
+            })
+    }
+
+    /// Whether something of what is on screen was not read yet: a day without events there
+    /// may have some. What went wrong is said by `calendar_trouble`.
+    pub(super) fn is_calendar_loading(&self) -> bool {
+        let sync = &self.calendar.sync;
+        let months = self.months_on_screen();
+        !self.is_demo()
+            && self.calendar.prefs.accounts.iter().any(|account| {
+                let agenda = self.calendar.agendas.get(&account.id);
+                let is_unread = |month: &Month| {
+                    let of = (account.id.clone(), *month);
+                    (!sync.read_at.contains_key(&of) || sync.missed.contains(&of))
+                        && agenda.is_none_or(|agenda| !agenda.knows(*month))
+                };
+                !sync.trouble.contains_key(&account.id) && months.iter().any(is_unread)
             })
     }
 
     /// Reload.
     pub(in crate::app) fn reload_calendars(&mut self, cx: &mut Context<Self>) {
-        self.calendar.sync.read_at.clear();
+        let sync = &mut self.calendar.sync;
+        sync.read_at.clear();
+        // What is on its way was asked for before.
+        for coming in sync.reading.values_mut() {
+            coming.months.clear();
+        }
         self.read_calendars(cx);
     }
 
     fn read_calendar_account(
         &mut self,
         account: Account,
-        months: BTreeSet<Month>,
+        mut months: BTreeSet<Month>,
         cx: &mut Context<Self>,
     ) {
+        let on_screen = self.months_on_screen();
         let sync = &mut self.calendar.sync;
         if self.status == Status::Demo {
             let now = self.calendar.held_clock.unwrap_or_else(Local::now);
@@ -331,13 +387,32 @@ impl Nimbra {
             }
             return;
         }
-        if !sync.reading.insert(account.id.clone()) {
+        let told = sync.told_to(&account.id);
+        if let Some(coming) = sync.reading.get(&account.id) {
+            // What is on its way is not asked for twice, unless something changed since.
+            if coming.told == told {
+                months.retain(|month| !coming.months.contains(month));
+            }
             sync.again.entry(account.id).or_default().extend(months);
             return;
         }
+        // What is looked at does not wait for the rest.
+        let first: BTreeSet<Month> = months.intersection(&on_screen).copied().collect();
+        if !first.is_empty() && first != months {
+            let rest = months.difference(&first).copied();
+            sync.again
+                .entry(account.id.clone())
+                .or_default()
+                .extend(rest);
+            months = first;
+        }
+        let coming = Coming {
+            months: months.clone(),
+            told,
+        };
+        sync.reading.insert(account.id.clone(), coming);
         let store = sync.store.clone();
         let provider = sync.providers.get(&account.id).cloned();
-        let told = sync.told_to(&account.id);
         let agenda = self.calendar.agendas.get(&account.id);
         let missing: Vec<Month> = months
             .iter()
@@ -491,8 +566,11 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) {
         let id = &account.id;
+        let wanted = self.months_wanted();
         self.calendar.sync.reading.remove(id);
-        let again = self.calendar.sync.again.remove(id);
+        // Not what was only flown over meanwhile: it is read if the user comes back to it.
+        let again = self.calendar.sync.again.remove(id).unwrap_or_default();
+        let again: BTreeSet<Month> = again.intersection(&wanted).copied().collect();
         if !self.is_calendar_connected(id) {
             return;
         }
@@ -516,7 +594,21 @@ impl Nimbra {
             }
             Err(error) => Some(error),
         };
+        let whole = |agenda: &Agenda, month: Month| {
+            let has_read =
+                |calendar: &Calendar| agenda.read.contains(&(month, calendar.id.clone()));
+            agenda.months.contains_key(&month) && agenda.calendars.iter().all(has_read)
+        };
+        let agenda = self.calendar.agendas.get(id);
         let sync = &mut self.calendar.sync;
+        for month in &months {
+            let is_missed = failed.is_some() && !agenda.is_some_and(|agenda| whole(agenda, *month));
+            let of = (id.clone(), *month);
+            match is_missed {
+                true => sync.missed.insert(of),
+                false => sync.missed.remove(&of),
+            };
+        }
         match failed {
             Some(error) => {
                 let trouble = Trouble::of(&error);
@@ -528,8 +620,12 @@ impl Nimbra {
                 }
                 sync.trouble.insert(id.clone(), trouble);
             }
+            // Something looked at may still be missing: what went wrong with it stands.
             None => {
-                sync.trouble.remove(id);
+                let is_missed = |month: &Month| sync.missed.contains(&(id.clone(), *month));
+                if !wanted.iter().any(is_missed) {
+                    sync.trouble.remove(id);
+                }
             }
         }
         if !outdated {
@@ -537,8 +633,8 @@ impl Nimbra {
             let read = months.into_iter().map(|month| ((id.clone(), month), now));
             sync.read_at.extend(read);
         }
-        if let Some(months) = again {
-            self.read_calendar_account(account, months, cx);
+        if !again.is_empty() {
+            self.read_calendar_account(account, again, cx);
         }
         self.follow_meeting_note(cx);
         self.follow_calendar_search();
@@ -1276,7 +1372,7 @@ impl Nimbra {
         let said = done.iter().filter_map(|(change, made)| {
             let made = made.as_ref()?;
             let left_out = change.left_out(made);
-            let service = reach.0.get(&made.account)?.account.service.name();
+            let service = names::kept_at(&reach.0.get(&made.account)?.account);
             let who = left_out.join(", ");
             (!who.is_empty()).then(|| t!("calendar-not-invited", service = service, who = who))
         });
@@ -1425,6 +1521,7 @@ impl Nimbra {
         sync.again.remove(id);
         sync.heard.remove(id);
         sync.read_at.retain(|(account, _), _| account != id);
+        sync.missed.retain(|(account, _)| account != id);
         self.forget_parting_calendars(cx);
         self.rebuild_calendar_book();
         cx.notify();
@@ -1450,20 +1547,20 @@ impl Nimbra {
         }
     }
 
-    /// An account just signed in: read at once, with the sign-in it came with.
+    /// An account just signed in: read at once, by the provider it came with.
     pub(super) fn calendar_connected(
         &mut self,
         account: Account,
-        tokens: Arc<Tokens>,
+        provider: Arc<dyn Provider>,
         cx: &mut Context<Self>,
     ) {
         self.calendar.prefs.connect(account.clone());
         self.save_calendar_prefs();
-        let provider: Arc<dyn Provider> = core::provider(&account, tokens).into();
         let sync = &mut self.calendar.sync;
         sync.providers.insert(account.id.clone(), provider);
         sync.trouble.remove(&account.id);
         sync.read_at.retain(|(id, _), _| *id != account.id);
+        sync.missed.retain(|(id, _)| *id != account.id);
         self.read_calendars(cx);
         self.ask_guests_again(cx);
     }
@@ -1891,6 +1988,9 @@ fn forget(account: &str, store: Option<Arc<Store>>) -> anyhow::Result<()> {
 
 /// The account's provider, with the sign-in saved for it. Blocking (keychain).
 pub fn connect(account: &Account) -> anyhow::Result<Arc<dyn Provider>> {
+    if account.service == Service::CalDav {
+        return Ok(core::caldav::open(account)?.into());
+    }
     let config = Config::load(account.service).ok_or(NoClient)?;
     let tokens = Tokens::saved(config, account)?;
     Ok(core::provider(account, tokens).into())
@@ -1951,6 +2051,7 @@ mod tests {
 
     use super::super::super::app_tests::{signed_in, undo_time, wait};
     use super::super::ask::tests::{answer_at, asking, find};
+    use super::super::elsewhere::tests::breaks;
     use super::super::tests::Cx;
     use super::*;
 
@@ -2221,6 +2322,112 @@ mod tests {
             assert!(!n.knows_calendar_between(time));
             assert!(of(n).knows(month.next()));
         });
+    }
+
+    /// The month view, `by` months further at once, as with quick clicks on the arrow. Gives
+    /// the month it ends on.
+    fn fly_over(nimbra: &Entity<Nimbra>, cx: &mut Cx, by: usize) -> Month {
+        nimbra.update(cx, |n, cx| {
+            n.calendar.prefs.span = Span::Month;
+            n.open_calendar(cx);
+            for _ in 0..by {
+                n.step_calendar(1, cx);
+            }
+            Month::of(n.calendar.day)
+        })
+    }
+
+    fn knows(nimbra: &Entity<Nimbra>, cx: &mut Cx, month: Month) -> bool {
+        nimbra.read_with(cx, |n, _| n.calendar.agendas[sample::HELLO].knows(month))
+    }
+
+    #[test]
+    fn the_month_stopped_on_is_read_first_and_those_flown_over_are_not() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        let provider = breaks(&nimbra, cx, sample::HELLO, |_| Ok(()));
+        let last = fly_over(&nimbra, cx, 20);
+        nimbra.read_with(cx, |n, _| assert!(n.is_calendar_loading()));
+        cx.run_until_parked();
+        assert!(knows(&nimbra, cx, last));
+        nimbra.read_with(cx, |n, _| assert!(!n.is_calendar_loading()));
+        assert!(cx.debug_bounds("calendar-loading").is_none());
+        // What was asked for at the first click, then what is looked at.
+        let read = provider.read.lock().unwrap().clone();
+        let flown = |day: &&NaiveDate| {
+            let away = (last.first_day() - **day).num_days();
+            (70..500).contains(&away)
+        };
+        assert_eq!(read.iter().find(flown), None, "{read:?}");
+        let calendars = read.iter().filter(|day| **day == last.first_day()).count();
+        let of_account =
+            nimbra.read_with(cx, |n, _| n.calendar.agendas[sample::HELLO].calendars.len());
+        assert_eq!(calendars, of_account, "each calendar once: {read:?}");
+    }
+
+    #[test]
+    fn the_sign_of_loading_takes_nothing_from_the_title() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        for width in [1400., 907., 700.] {
+            cx.simulate_resize(gpui::size(px(width), px(800.)));
+            nimbra.update(cx, |n, cx| n.set_calendar_span(Span::Month, cx));
+            cx.run_until_parked();
+            let title = |cx: &mut Cx| cx.debug_bounds("calendar-title").expect("the title");
+            let is_loading = nimbra.read_with(cx, |n, _| n.is_calendar_loading());
+            assert!(!is_loading, "{width}");
+            let before = title(cx);
+            // As if nothing was read yet.
+            let kept = nimbra.update(cx, |n, cx| {
+                n.calendar.sync.read_at.clear();
+                cx.notify();
+                std::mem::take(&mut n.calendar.agendas)
+            });
+            cx.run_until_parked();
+            assert!(cx.debug_bounds("calendar-loading").is_some(), "{width}");
+            let after = title(cx).size.width;
+            assert!(after >= before.size.width, "{width}: {after}, {before:?}");
+            nimbra.update(cx, |n, cx| {
+                n.calendar.agendas = kept;
+                cx.notify();
+            });
+            cx.run_until_parked();
+        }
+    }
+
+    #[test]
+    fn a_month_that_could_not_be_read_says_so_and_is_read_again_soon() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        let provider = breaks(&nimbra, cx, sample::HELLO, |_| Ok(()));
+        let there = nimbra.read_with(cx, |n, _| {
+            let day = layout::first_of_month(n.calendar.day);
+            layout::months_away(day, 6)
+        });
+        *provider.unreadable.lock().unwrap() = Some(there);
+        let last = fly_over(&nimbra, cx, 6);
+        assert_eq!(last.first_day(), there);
+        cx.run_until_parked();
+        assert!(!knows(&nimbra, cx, last));
+        // Other months were read since: the note still stands.
+        let trouble = |n: &Nimbra| n.calendar_trouble().map(|(_, trouble)| trouble);
+        nimbra.read_with(cx, |n, _| {
+            assert_eq!(trouble(n), Some(Trouble::Offline));
+            assert!(!n.is_calendar_loading());
+        });
+        *provider.unreadable.lock().unwrap() = None;
+        nimbra.update(cx, |n, cx| {
+            let long_ago = Instant::now().checked_sub(SOON).unwrap();
+            let read_at = n.calendar.sync.read_at.values_mut();
+            read_at.for_each(|at| *at = long_ago);
+            n.read_calendars(cx);
+        });
+        cx.run_until_parked();
+        assert!(knows(&nimbra, cx, last));
+        nimbra.read_with(cx, |n, _| assert_eq!(trouble(n), None));
     }
 
     /// Takes a while over the first change it hears of, and notes them as they get there.

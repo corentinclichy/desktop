@@ -125,6 +125,8 @@ pub struct Form {
     keeps_private: bool,
     /// The same of events that leave the user available.
     keeps_free: bool,
+    /// Its calendar's provider writes to guests.
+    invites: bool,
     /// The event a new one is a copy of.
     pub copied: Option<duplicate::Copied>,
     /// The file in an email a new one is from.
@@ -268,6 +270,7 @@ impl Form {
         if let Some(calendar) = calendars.iter().find(|calendar| self.is_on(calendar)) {
             self.keeps_private = calendar.keeps_private;
             self.keeps_free = calendar.keeps_free;
+            self.invites = calendar.invites;
         }
     }
 
@@ -318,6 +321,14 @@ impl Form {
 
     pub(super) fn chooser_focus(&self, what: Choosing) -> &gpui::FocusHandle {
         &self.choosers[what as usize]
+    }
+
+    /// It has a guest nobody would write to: it is not saved as if they were invited.
+    fn has_uninvited(&self, cx: &App) -> bool {
+        let known = self.event.iter().flat_map(|event| &event.guests);
+        let known: Vec<&Guest> = known.collect();
+        let is_known = |guest: &Guest| known.iter().any(|known| known.email == guest.email);
+        !self.invites && !self.invited(cx).iter().all(is_known)
     }
 
     /// Its calendar lets the user choose whether it leaves them available.
@@ -584,6 +595,20 @@ impl Nimbra {
             .cloned()
     }
 
+    /// Why no calendar takes a new event: just after launch, it is not known yet.
+    pub(super) fn no_calendar_words(&self) -> SharedString {
+        let mut accounts = self.calendar.prefs.accounts.iter();
+        let is_unknown = |account: &Account| {
+            let agenda = self.calendar.agendas.get(&account.id);
+            agenda.is_none_or(|agenda| agenda.calendars.is_empty())
+                && !self.calendar.sync.has_heard(&account.id)
+        };
+        match accounts.any(is_unknown) {
+            true => t!("calendar-guests-reading"),
+            false => t!("calendar-none-writable"),
+        }
+    }
+
     fn service_at(&self, account: &str) -> Service {
         let mut accounts = self.calendar.prefs.accounts.iter();
         accounts
@@ -659,7 +684,7 @@ impl Nimbra {
             .map(|mail| self.account_of(mail).to_string())
             .and_then(|id| self.account_ref(&id).map(|account| account.email.clone()));
         let Some(calendar) = self.usual_calendar(account.as_deref()) else {
-            self.notice = Some(t!("calendar-none-writable"));
+            self.notice = Some(self.no_calendar_words());
             cx.notify();
             return;
         };
@@ -684,6 +709,7 @@ impl Nimbra {
             reminds: calendar.reminds,
             keeps_private: calendar.keeps_private,
             keeps_free: calendar.keeps_free,
+            invites: calendar.invites,
             ..form
         });
         self.focus_form_title(cx);
@@ -791,6 +817,7 @@ impl Nimbra {
             marked_private: false,
             keeps_private: false,
             keeps_free: true,
+            invites: true,
             copied: None,
             from_file: None,
             elsewhere: Elsewhere::Any,
@@ -895,6 +922,7 @@ impl Nimbra {
             form.reminds = calendar.reminds;
             form.keeps_private = calendar.keeps_private;
             form.keeps_free = calendar.keeps_free;
+            form.invites = calendar.invites;
         }
         form.event = event;
         if form.event.is_none() {
@@ -970,7 +998,7 @@ impl Nimbra {
         let is_there = self.calendar.book.calendars.iter().any(there);
         let usual = (!is_there).then(|| self.usual_calendar(None));
         if let Some(None) = usual {
-            let words = t!("calendar-none-writable");
+            let words = self.no_calendar_words();
             self.notice_action = Some((words.clone(), NoticeAction::WriteEvent));
             self.notice = Some(words);
             cx.notify();
@@ -1164,7 +1192,7 @@ impl Nimbra {
             form.unknown = form.has_half_a_guest(cx);
             form.guests = form.invited(cx);
             // The settings say why, and what to do.
-            if form.unknown || !form.can_repeat() {
+            if form.unknown || !form.can_repeat() || form.has_uninvited(cx) {
                 cx.notify();
                 return;
             }
@@ -1414,6 +1442,7 @@ impl Nimbra {
                     form.reminds = calendar.reminds;
                     form.keeps_private = calendar.keeps_private;
                     form.keeps_free = calendar.keeps_free;
+                    form.invites = calendar.invites;
                     form.calendar = Some((calendar.account.clone(), calendar.id.clone()));
                     if let Some(service) = service {
                         form.service = service;
@@ -1656,7 +1685,9 @@ impl Nimbra {
                     true,
                 )
                 .tab_index(0)
-                .when(!form.can_repeat(), |d| d.opacity(0.45).aria_disabled(true))
+                .when(!form.can_repeat() || form.has_uninvited(cx), |d| {
+                    d.opacity(0.45).aria_disabled(true)
+                })
                 .press_soft()
                 .on_click(cx.listener(|this, _, _, cx| {
                     cx.stop_propagation();
@@ -1738,11 +1769,23 @@ impl Nimbra {
             .children(self.repeat_settings(t, form, cx))
             .children(self.notes_of_file(t, form))
             .child(self.reminder_row(t, form, cx))
-            .child(
+            .children((form.invites || !form.guests.is_empty()).then(|| {
                 tall_row("users")
                     .py(dp(1.))
-                    .child(self.guest_field(t, form, cx)),
-            )
+                    .child(self.guest_field(t, form, cx))
+            }))
+            .children((!form.invites).then(|| {
+                let words = t!("calendar-no-guests");
+                let ink = match form.has_uninvited(cx) {
+                    true => crate::theme::readable_text_on(t.amber, t.raised, t.dark),
+                    false => t.text3,
+                };
+                meta(words.clone(), ink)
+                    .id("calendar-no-guests")
+                    .role(gpui::Role::Status)
+                    .aria_label(words)
+                    .pl(dp(25.))
+            }))
             .children(self.guest_suggestions(t, form, cx))
             .children(self.put_back_row(t, form, cx))
             .children(self.who_rows(t, form, cx))
@@ -2149,7 +2192,8 @@ impl Nimbra {
         for (i, calendar) in calendars.iter().enumerate() {
             let account = self.account_with(Some(calendar));
             let of = account.map(|account| self.calendar.prefs.account_name(account).to_string());
-            if let Some((account, name)) = account.zip(of.clone()).filter(|_| heads[i]) {
+            if let Some(account) = account.filter(|_| heads[i]) {
+                let name = self.calendar.prefs.account_label(account);
                 let head = div()
                     .flex()
                     .flex_none()
@@ -2474,16 +2518,27 @@ impl Nimbra {
             .as_ref()
             .is_some_and(|form| form.place == Where::Page);
         (on_page && !self.form_has_a_block()).then(|| {
+            let is_left = self.form_apart() == Some(card::Apart::Left);
+            let form = self.event_form(t, cx);
+            let sheet = self
+                .sheet_over(t, card::WIDE, form, cx)
+                .max_h(dp(self.tallest_apart(cx)));
+            let anchor = match is_left {
+                true => gpui::Anchor::TopLeft,
+                false => gpui::Anchor::TopRight,
+            };
             div()
                 .absolute()
                 .top(dp(card::APART_TOP))
-                .map(|d| match self.form_apart() {
-                    Some(card::Apart::Left) => d.left(dp(card::APART)),
-                    _ => d.right(dp(card::APART)),
+                .map(|d| match is_left {
+                    true => d.left(dp(card::APART)),
+                    false => d.right(dp(card::APART)),
                 })
                 .child(
-                    self.sheet_over(t, card::WIDE, self.event_form(t, cx))
-                        .max_h(dp(self.tallest_apart())),
+                    gpui::anchored()
+                        .anchor(anchor)
+                        .snap_to_window_with_margin(crate::ui::to_screen(card::GAP))
+                        .child(self.over_notices(sheet, cx)),
                 )
         })
     }
