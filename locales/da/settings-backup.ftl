@@ -3,7 +3,7 @@
 settings-backup = Sikkerhedskopi
 settings-backup-title = Sikkerhedskopiér indstillinger
 # Shown under the buttons until one is used.
-settings-backup-detail = Præferencer, konti, signaturer, filtre, adresser, noter, etiketfarver, genveje og strygehandlinger i én fil. Adgangskoder, logins og mail er ikke med. Filen er ikke krypteret.
+settings-backup-detail = Præferencer, konti, signaturer, skabeloner, filtre, adresser, noter, etiketfarver, genveje og strygehandlinger i én fil. Adgangskoder, logins og mail er ikke med. Filen er ikke krypteret.
 settings-backup-export = Eksportér…
 settings-backup-import = Importér…
 # The button of the system's Open dialog.
@@ -22,6 +22,11 @@ settings-backup-imported = Importeret fra “{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Log ind på { $accounts } fra sidebjælken.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] { $n } skabelon kunne ikke tilføjes.
+       *[other] { $n } skabeloner kunne ikke tilføjes.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] { $n } filter kunne ikke tilføjes.
@@ -58,6 +63,11 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Den tilføjer også { $accounts }, logget ud: log ind, når den er færdig.
 settings-backup-replace-spaces = Dens { $n } områder erstatter dine.
+settings-backup-replace-templates =
+    { $n ->
+        [one] Den føjer { $n } skabelon til dine.
+       *[other] Den føjer { $n } skabeloner til dine.
+    }
 settings-backup-replace-filters =
     { $n ->
         [one] Den føjer { $n } filter til dine.

@@ -1122,3 +1122,11 @@ settings-filter-does-trash = переместить в корзину
 settings-attachment-reminder = Напоминание о вложении
 settings-attachment-reminder-detail = Перед отправкой спрашивает, если письмо упоминает вложение, но его нет.
 settings-compose-in-window = Открывать новые письма и ответы в новом окне
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Чтобы создать шаблон, напишите письмо и выберите «Сохранить как шаблон» в меню «Шаблоны». Чтобы обновить шаблон, сохраните новую версию под тем же названием.
+settings-templates-rename = Переименовать
+settings-templates-delete = Удалить шаблон
+settings-templates-deleted = «{ $name }» удалён
+settings-templates-undo = Отменить

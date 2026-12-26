@@ -3,7 +3,7 @@
 settings-backup = Kopia zapasowa
 settings-backup-title = Kopia zapasowa ustawień
 # Shown under the buttons until one is used.
-settings-backup-detail = Preferencje, konta, podpisy, filtry, adresy, notatki, kolory etykiet, skróty i czynności przesunięcia w jednym pliku. Hasła, logowania i poczta nie są w nim zapisywane. Plik nie jest zaszyfrowany.
+settings-backup-detail = Preferencje, konta, podpisy, szablony, filtry, adresy, notatki, kolory etykiet, skróty i czynności przesunięcia w jednym pliku. Hasła, logowania i poczta nie są w nim zapisywane. Plik nie jest zaszyfrowany.
 settings-backup-export = Eksportuj…
 settings-backup-import = Importuj…
 # The button of the system's Open dialog.
@@ -22,6 +22,12 @@ settings-backup-imported = Zaimportowano z „{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Zaloguj się do kont { $accounts } z paska bocznego.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] Nie udało się dodać { $n } szablonu.
+        [few] Nie udało się dodać { $n } szablonów.
+       *[other] Nie udało się dodać { $n } szablonów.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] Nie udało się dodać { $n } filtra.
@@ -67,6 +73,12 @@ settings-backup-replace-spaces =
     { $n ->
         [few] Jego { $n } przestrzenie zastąpią Twoje.
        *[other] Jego { $n } przestrzeni zastąpi Twoje.
+    }
+settings-backup-replace-templates =
+    { $n ->
+        [one] Doda { $n } szablon do twoich.
+        [few] Doda { $n } szablony do twoich.
+       *[other] Doda { $n } szablonów do twoich.
     }
 settings-backup-replace-filters =
     { $n ->

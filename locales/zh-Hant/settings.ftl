@@ -1036,3 +1036,11 @@ settings-filter-does-trash = 移至垃圾桶
 settings-attachment-reminder = 附件提醒
 settings-attachment-reminder-detail = 傳送前，如果郵件提到附件卻沒有附件，會先詢問。
 settings-compose-in-window = 在新視窗中打開新郵件和回覆
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = 要建立範本，請寫好郵件，然後在「範本」選單中選擇「儲存為範本」。要更新範本，請以相同名稱儲存新版本。
+settings-templates-rename = 重新命名
+settings-templates-delete = 刪除範本
+settings-templates-deleted = 已刪除「{ $name }」
+settings-templates-undo = 復原

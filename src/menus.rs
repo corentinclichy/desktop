@@ -175,6 +175,7 @@ impl Menu {
             Menu::Row(_) => t!("actions-menu-conversation-a11y"),
             Menu::Mailbox(_) | Menu::Hidden(_) => t!("actions-menu-mailbox-a11y"),
             Menu::Signature => t!("settings-signatures"),
+            Menu::Templates => t!("compose-templates"),
             Menu::Answer => t!("compose-answer-tip"),
             Menu::Copy | Menu::Email => t!("actions-menu-copy"),
             Menu::Ai(_) => t!("settings-ai-on"),
@@ -218,6 +219,8 @@ pub(super) enum Menu {
     Hidden(&'static str),
     /// The From account's signatures, from the handle above the composer's signature.
     Signature,
+    /// The composer's templates, Save as template and Manage templates (`templates.rs`).
+    Templates,
     /// Reply, Reply all or Forward, from the composer's switch on an answer (`switch_answer`).
     Answer,
     /// Right-click on the reader's text: Copy (`copy_from` says which reader).
@@ -2988,6 +2991,7 @@ impl Nimbra {
         let mut breaks = Vec::new();
         let mut switch = None;
         let mut colors = None;
+        let mut template_tree = Vec::new();
         let items: Vec<(&'static str, SharedString, Hsla)> = match menu {
             Menu::Labels if self.is_demo() => {
                 vec![("tag", t!("actions-menu-labels-need-account"), t.text3)]
@@ -3138,6 +3142,11 @@ impl Nimbra {
                     })
                     .collect();
                 self.signature_choices = choices;
+                items
+            }
+            Menu::Templates => {
+                let (items, tree) = self.template_items(&t, cx);
+                template_tree = tree;
                 items
             }
             // Edit, make one inside, move, delete (`keyboard_menus::SideAction`).
@@ -3401,6 +3410,10 @@ impl Nimbra {
         let picking = if let Menu::Ai(super::ai_compose::AiPage::Translate(_)) = menu {
             // Writing help's languages, with the row for a typed one last.
             Some((self.ai_language_tree(), items.len(), Some(items.len() - 1)))
+        } else if menu == Menu::Templates {
+            // The templates, searched, then Save as template and Manage templates.
+            let rest = template_tree.len();
+            (rest > 0).then_some((template_tree, rest, None))
         } else {
             (matches!(menu, Menu::Labels | Menu::MoveTo) && enabled && !tree.is_empty())
                 .then_some((tree, account_labels.len(), None))
@@ -3514,6 +3527,14 @@ impl Nimbra {
                 Some((_, bottom, right)) => (right - width, bottom + 4.),
                 None => (from_screen(viewport.width) - 20. - width, 50.),
             },
+            // Above the composer's Templates button, from its left edge.
+            Menu::Templates => (
+                self.menu_at
+                    .0
+                    .min(from_screen(viewport.width) - width - 8.)
+                    .max(8.),
+                (self.menu_at.1 - height - 6.).max(8.),
+            ),
             // Under the composer's From button, its photos over the button's.
             Menu::From => {
                 let (left, bottom) = self.from_anchor.get();
@@ -3633,6 +3654,8 @@ impl Nimbra {
                     let t = Theme::of(dark);
                     let placeholder = if free.is_some() {
                         t!("ai-language-search")
+                    } else if menu == Menu::Templates {
+                        t!("compose-templates-search")
                     } else {
                         t!("actions-menu-search")
                     };
@@ -4619,6 +4642,7 @@ impl Nimbra {
                     self.switch_answer(kind, cx);
                 }
             }
+            (Menu::Templates, index) => self.template_chosen(index, cx),
             (Menu::Signature, index) => match self.signature_choices.get(index).cloned() {
                 Some(SignatureChoice::Use(id) | SignatureChoice::Reset(id)) => {
                     self.set_compose_signature(Some(id), cx)
@@ -5587,6 +5611,7 @@ impl Nimbra {
             | Menu::EveryLabel(_)
             | Menu::From
             | Menu::Signature
+            | Menu::Templates
             | Menu::Answer
             | Menu::Category(_)
             | Menu::Copy

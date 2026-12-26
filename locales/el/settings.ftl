@@ -1077,3 +1077,11 @@ settings-filter-does-trash = μετακίνηση στον κάδο
 settings-attachment-reminder = Υπενθύμιση συνημμένου
 settings-attachment-reminder-detail = Πριν την αποστολή, ρωτά όταν το μήνυμα αναφέρει συνημμένο αλλά δεν έχει.
 settings-compose-in-window = Άνοιγμα νέων μηνυμάτων και απαντήσεων σε νέο παράθυρο
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Για να δημιουργήσετε πρότυπο, γράψτε ένα μήνυμα και επιλέξτε Αποθήκευση ως πρότυπο από το μενού Πρότυπα. Για να ενημερώσετε ένα, αποθηκεύστε τη νέα έκδοση με το ίδιο όνομα.
+settings-templates-rename = Μετονομασία
+settings-templates-delete = Διαγραφή προτύπου
+settings-templates-deleted = Το «{ $name }» διαγράφηκε
+settings-templates-undo = Αναίρεση

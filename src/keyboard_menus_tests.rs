@@ -541,14 +541,17 @@ fn the_composers_footer_is_a_tab_stop_whose_arrows_and_return_press_its_buttons(
                 .is_some_and(|h| h.is_focused(window))
         })
     };
-    assert!(on(cx, 0), "the keys on Attach");
+    assert!(on(cx, 4), "the keys on Templates");
+    cx.simulate_keystrokes("right");
+    cx.run_until_parked();
+    assert!(on(cx, 0), "→ goes to Attach");
     cx.simulate_keystrokes("right");
     cx.run_until_parked();
     assert!(on(cx, 1), "→ goes to Discard");
-    cx.simulate_keystrokes("left left");
+    cx.simulate_keystrokes("left left left");
     cx.run_until_parked();
     assert!(on(cx, 3), "← from the first goes round to Send");
-    cx.simulate_keystrokes("right right");
+    cx.simulate_keystrokes("right right right");
     cx.run_until_parked();
     // Return presses Discard, as a click does (on its release).
     cx.simulate_keystrokes("enter");

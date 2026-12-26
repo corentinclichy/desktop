@@ -1064,3 +1064,11 @@ settings-filter-does-trash = zhvendos te koshi
 settings-attachment-reminder = Kujtues për bashkëngjitje
 settings-attachment-reminder-detail = Para dërgimit, pyet kur mesazhi përmend një bashkëngjitje, por nuk ka asnjë.
 settings-compose-in-window = Hapi mesazhet e reja dhe përgjigjet në një dritare të re
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Për të krijuar një shabllon, shkruani një mesazh dhe zgjidhni Ruaje si shabllon te menyja Shabllonet. Për ta përditësuar, ruajeni versionin e ri me të njëjtin emër.
+settings-templates-rename = Riemërtoje
+settings-templates-delete = Fshije shabllonin
+settings-templates-deleted = “{ $name }” u fshi
+settings-templates-undo = Zhbëje

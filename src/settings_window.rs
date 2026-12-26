@@ -59,6 +59,8 @@ pub(super) mod settings_ai;
 mod settings_signature_ai;
 #[path = "settings_signature_picture.rs"]
 mod settings_signature_picture;
+#[path = "settings_templates.rs"]
+mod settings_templates;
 
 /// The app's icon on About, in points.
 const ABOUT_ICON: f32 = 96.;
@@ -330,6 +332,13 @@ pub(super) struct SettingsWindow {
     sig_source: Option<(String, String)>,
     /// The signature asking to be deleted (id, name), in a dialog.
     confirm_delete: Option<(String, String)>,
+    /// Composing › Templates: the one being renamed, its name field, and the one just
+    /// deleted with its place, for Undo (`settings_templates.rs`).
+    template_renaming: Option<settings_templates::Renaming>,
+    template_name: Entity<TextInput>,
+    template_deleted: Option<(usize, nimbra_core::settings::Template)>,
+    /// Why Undo could not put it back.
+    template_undo_error: Option<SharedString>,
     /// The formatted text and HTML editor: the composer's (a web view), a second one, made
     /// the first time it is needed.
     sig_editor: Option<std::rc::Rc<crate::editor::EditorView>>,
@@ -689,6 +698,7 @@ impl SettingsWindow {
         };
         let sig_name = field(cx, || t!("settings-signature-name-placeholder"));
         let own_name = field(cx, || t!("settings-address-name-placeholder"));
+        let template_name = field(cx, || t!("compose-templates-name"));
         let always_bcc = field(cx, || t!("settings-always-bcc-placeholder"));
         let nickname = field(cx, SharedString::default);
         let smime_password = field(cx, || t!("settings-smime-password-placeholder"));
@@ -804,6 +814,21 @@ impl SettingsWindow {
                 this.ai_save_key(cx);
             }
         }));
+        subscriptions.push(
+            cx.subscribe(
+                &template_name,
+                |this, _, event: &InputEvent, cx| match event {
+                    InputEvent::Enter | InputEvent::Blur => this.finish_renaming(true, cx),
+                    InputEvent::Changed => {
+                        if let Some(renaming) = this.template_renaming.as_mut() {
+                            renaming.error = None;
+                        }
+                        cx.notify();
+                    }
+                    _ => {}
+                },
+            ),
+        );
         subscriptions.push(cx.subscribe(&own_name, |this, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Changed) {
                 this.own_name_changed(cx);
@@ -855,6 +880,10 @@ impl SettingsWindow {
             nickname_for: None,
             sig_source: None,
             confirm_delete: None,
+            template_renaming: None,
+            template_name,
+            template_deleted: None,
+            template_undo_error: None,
             sig_editor: None,
             sig_ai: None,
             sig_ai_memory: None,
@@ -1057,6 +1086,10 @@ impl SettingsWindow {
         crate::ui::set_keyboard_focus(true);
         self.reveal_in_diagnostics(id);
         self.pending_focus = Some(self.stops.handle(id, cx));
+        // The templates end Composing: down to them, so the list shows under its heading.
+        if id == "templates" {
+            self.stops.scroll.scroll_to_bottom();
+        }
         self.stops.reveal();
         cx.notify();
     }
@@ -1838,6 +1871,11 @@ impl Render for SettingsWindow {
             // Escape goes back from a page, as its back link does, and closes the window
             // from a section, as ⌘W does.
             .on_action(cx.listener(|this, _: &Dismiss, window, cx| {
+                // Naming a template: Escape keeps its old name.
+                if this.template_renaming.is_some() {
+                    this.finish_renaming(false, cx);
+                    return;
+                }
                 // From the search field, or with a query still behind the page (after a
                 // resize, say): the query goes and the sections have the keyboard again.
                 let in_field = this
@@ -6693,6 +6731,36 @@ impl SettingsWindow {
                 ),
                 by_address,
             ));
+        }
+        let templates = self.template_rows(t, cx);
+        groups.push(self.setting_group(
+            t,
+            setting!(
+                Composing,
+                "templates",
+                "compose-templates",
+                keywords = [
+                    "canned responses",
+                    "snippets",
+                    "quick replies",
+                    "saved replies"
+                ]
+            ),
+            group(t, None, templates),
+            cx,
+        ));
+        let has_templates = !self.owner.read(cx).settings.templates.is_empty();
+        if has_templates {
+            groups.push(
+                div()
+                    .id("templates-caption")
+                    .role(Role::Label)
+                    .aria_label(t!("settings-templates-how"))
+                    .px(dp(4.))
+                    .mt(dp(-4.))
+                    .child(meta(t!("settings-templates-how"), t.text3))
+                    .into_any_element(),
+            );
         }
         groups
     }

@@ -1061,3 +1061,11 @@ settings-filter-does-trash = flyt til papirkurv
 settings-attachment-reminder = Påmindelse om vedhæftning
 settings-attachment-reminder-detail = Spørger før afsendelse, når beskeden nævner en vedhæftning, men ikke har nogen.
 settings-compose-in-window = Åbn nye beskeder og svar i et nyt vindue
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Opret en skabelon ved at skrive en besked og vælge Gem som skabelon i menuen Skabeloner. Gem den nye version under samme navn for at opdatere en.
+settings-templates-rename = Omdøb
+settings-templates-delete = Slet skabelon
+settings-templates-deleted = “{ $name }” slettet
+settings-templates-undo = Fortryd

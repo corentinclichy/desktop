@@ -1061,3 +1061,11 @@ settings-filter-does-trash = mover a la papelera
 settings-attachment-reminder = Recordatorio de adjuntos
 settings-attachment-reminder-detail = Antes de enviar, pregunta si el mensaje menciona un adjunto pero no tiene ninguno.
 settings-compose-in-window = Abrir los mensajes nuevos y las respuestas en una ventana nueva
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Para crear una plantilla, escribe un mensaje y elige Guardar como plantilla en el menú Plantillas. Para actualizarla, guarda la nueva versión con el mismo nombre.
+settings-templates-rename = Cambiar nombre
+settings-templates-delete = Eliminar plantilla
+settings-templates-deleted = «{ $name }» eliminada
+settings-templates-undo = Deshacer

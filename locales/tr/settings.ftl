@@ -1049,3 +1049,11 @@ settings-filter-does-trash = çöp kutusuna taşı
 settings-attachment-reminder = Ek anımsatıcısı
 settings-attachment-reminder-detail = Göndermeden önce, ileti bir ekten bahsedip ek içermediğinde sorar.
 settings-compose-in-window = Yeni iletileri ve yanıtları yeni bir pencerede aç
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Şablon oluşturmak için bir ileti yazın ve Şablonlar menüsünden Şablon olarak kaydet’i seçin. Güncellemek için yeni sürümü aynı adla kaydedin.
+settings-templates-rename = Yeniden adlandır
+settings-templates-delete = Şablonu sil
+settings-templates-deleted = “{ $name }” silindi
+settings-templates-undo = Geri al

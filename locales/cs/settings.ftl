@@ -1179,3 +1179,11 @@ settings-filter-does-trash = přesunout do koše
 settings-attachment-reminder = Připomínka přílohy
 settings-attachment-reminder-detail = Před odesláním se zeptá, když zpráva zmiňuje přílohu, ale žádnou nemá.
 settings-compose-in-window = Otevírat nové zprávy a odpovědi v novém okně
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Šablonu vytvoříš tak, že napíšeš zprávu a v nabídce Šablony zvolíš Uložit jako šablonu. Chceš-li ji změnit, ulož novou verzi pod stejným názvem.
+settings-templates-rename = Přejmenovat
+settings-templates-delete = Smazat šablonu
+settings-templates-deleted = „{ $name }“ smazána
+settings-templates-undo = Zpět

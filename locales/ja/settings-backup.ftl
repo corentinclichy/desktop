@@ -3,7 +3,7 @@
 settings-backup = バックアップ
 settings-backup-title = 設定をバックアップ
 # Shown under the buttons until one is used.
-settings-backup-detail = 環境設定、アカウント、署名、フィルタ、アドレス、メモ、ラベルのカラー、ショートカット、スワイプアクションを1つのファイルにまとめます。パスワード、サインイン情報、メールは含まれません。ファイルは暗号化されません。
+settings-backup-detail = 環境設定、アカウント、署名、テンプレート、フィルタ、アドレス、メモ、ラベルのカラー、ショートカット、スワイプアクションを1つのファイルにまとめます。パスワード、サインイン情報、メールは含まれません。ファイルは暗号化されません。
 settings-backup-export = 書き出す…
 settings-backup-import = 読み込む…
 # The button of the system's Open dialog.
@@ -22,6 +22,7 @@ settings-backup-imported = 「{ $name }」から読み込みました。
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = サイドバーから{ $accounts }にサインインしてください。
+settings-backup-imported-templates-skipped = { $n }個のテンプレートを追加できませんでした。
 settings-backup-imported-filters-skipped = { $n }個のフィルタを追加できませんでした。
 settings-backup-imported-filters-failed = { $accounts }のフィルタを追加できませんでした。
 # { $accounts } lists the addresses not on this computer ("a, b and c"); { $n } is how many.
@@ -52,5 +53,6 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = { $accounts }もサインアウトした状態で追加されます。完了したらサインインしてください。
 settings-backup-replace-spaces = ファイルの{ $n }個のスペースが、今のスペースに置き換わります。
+settings-backup-replace-templates = 今のテンプレートに{ $n }個のテンプレートが追加されます。
 settings-backup-replace-filters = 今のフィルタに{ $n }個のフィルタが追加されます。
 settings-backup-replace-filters-trash = そのうち{ $n }個はメールをゴミ箱に移動します。

@@ -1061,3 +1061,11 @@ settings-filter-does-trash = flytt til papirkurven
 settings-attachment-reminder = Påminnelse om vedlegg
 settings-attachment-reminder-detail = Spør før sending når meldingen nevner et vedlegg, men ikke har noe.
 settings-compose-in-window = Åpne nye meldinger og svar i et nytt vindu
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Lag en mal ved å skrive en melding og velge Lagre som mal i Maler-menyen. Oppdater en mal ved å lagre den nye versjonen med samme navn.
+settings-templates-rename = Gi nytt navn
+settings-templates-delete = Slett mal
+settings-templates-deleted = «{ $name }» slettet
+settings-templates-undo = Angre

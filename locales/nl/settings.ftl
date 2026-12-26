@@ -1061,3 +1061,11 @@ settings-filter-does-trash = naar prullenbak verplaatsen
 settings-attachment-reminder = Bijlageherinnering
 settings-attachment-reminder-detail = Vraagt voor het verzenden of je een bijlage noemt maar er geen hebt.
 settings-compose-in-window = Nieuwe berichten en antwoorden in een nieuw venster openen
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Schrijf een bericht en kies Bewaren als sjabloon in het menu Sjablonen om een sjabloon te maken. Bewaar de nieuwe versie onder dezelfde naam om het bij te werken.
+settings-templates-rename = Naam wijzigen
+settings-templates-delete = Sjabloon verwijderen
+settings-templates-deleted = “{ $name }” verwijderd
+settings-templates-undo = Herstel

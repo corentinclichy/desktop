@@ -1063,3 +1063,11 @@ settings-filter-does-trash = placer dans la corbeille
 settings-attachment-reminder = Rappel de pièce jointe
 settings-attachment-reminder-detail = Avant l’envoi, demande confirmation si le message mentionne une pièce jointe sans en avoir.
 settings-compose-in-window = Ouvrir les nouveaux messages et les réponses dans une nouvelle fenêtre
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Pour créer un modèle, écrivez un message et choisissez Enregistrer comme modèle dans le menu Modèles. Pour le mettre à jour, enregistrez la nouvelle version sous le même nom.
+settings-templates-rename = Renommer
+settings-templates-delete = Supprimer le modèle
+settings-templates-deleted = « { $name } » supprimé
+settings-templates-undo = Annuler

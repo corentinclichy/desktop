@@ -3,7 +3,7 @@
 settings-backup = Backup
 settings-backup-title = Backup delle impostazioni
 # Shown under the buttons until one is used.
-settings-backup-detail = Preferenze, account, firme, filtri, indirizzi, note, colori delle etichette, scorciatoie e azioni di scorrimento, in un unico file. Password, accessi e posta restano fuori. Il file non è crittografato.
+settings-backup-detail = Preferenze, account, firme, modelli, filtri, indirizzi, note, colori delle etichette, scorciatoie e azioni di scorrimento, in un unico file. Password, accessi e posta restano fuori. Il file non è crittografato.
 settings-backup-export = Esporta…
 settings-backup-import = Importa…
 # The button of the system's Open dialog.
@@ -22,6 +22,11 @@ settings-backup-imported = Importato da «{ $name }».
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Accedi a { $accounts } dalla barra laterale.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] Non è stato possibile aggiungere { $n } modello.
+       *[other] Non è stato possibile aggiungere { $n } modelli.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] Non è stato possibile aggiungere { $n } filtro.
@@ -58,6 +63,11 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Aggiunge anche { $accounts }, senza accesso: accedi al termine.
 settings-backup-replace-spaces = I suoi { $n } spazi sostituiscono i tuoi.
+settings-backup-replace-templates =
+    { $n ->
+        [one] Aggiunge { $n } modello ai tuoi.
+       *[other] Aggiunge { $n } modelli ai tuoi.
+    }
 settings-backup-replace-filters =
     { $n ->
         [one] Aggiunge { $n } filtro ai tuoi.

@@ -1099,3 +1099,11 @@ settings-filter-does-star = star it
 settings-filter-does-label = label { $name }
 settings-filter-does-move = move to { $name }
 settings-filter-does-trash = move to Trash
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = To create a template, write a message and choose Save as template from the Templates menu. To update one, save your new version under the same name.
+settings-templates-rename = Rename
+settings-templates-delete = Delete template
+settings-templates-deleted = “{ $name }” deleted
+settings-templates-undo = Undo

@@ -3,7 +3,7 @@
 settings-backup = Αντίγραφο ασφαλείας
 settings-backup-title = Αντίγραφο ασφαλείας ρυθμίσεων
 # Shown under the buttons until one is used.
-settings-backup-detail = Προτιμήσεις, λογαριασμοί, υπογραφές, φίλτρα, διευθύνσεις, σημειώσεις, χρώματα ετικετών, συντομεύσεις και ενέργειες σάρωσης, σε ένα αρχείο. Οι κωδικοί, οι συνδέσεις και τα μηνύματα δεν περιλαμβάνονται. Το αρχείο δεν είναι κρυπτογραφημένο.
+settings-backup-detail = Προτιμήσεις, λογαριασμοί, υπογραφές, πρότυπα, φίλτρα, διευθύνσεις, σημειώσεις, χρώματα ετικετών, συντομεύσεις και ενέργειες σάρωσης, σε ένα αρχείο. Οι κωδικοί, οι συνδέσεις και τα μηνύματα δεν περιλαμβάνονται. Το αρχείο δεν είναι κρυπτογραφημένο.
 settings-backup-export = Εξαγωγή…
 settings-backup-import = Εισαγωγή…
 # The button of the system's Open dialog.
@@ -22,6 +22,11 @@ settings-backup-imported = Εισήχθη από το «{ $name }».
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Συνδεθείτε στα { $accounts } από την πλαϊνή στήλη.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] { $n } πρότυπο δεν ήταν δυνατό να προστεθεί.
+       *[other] { $n } πρότυπα δεν ήταν δυνατό να προστεθούν.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] { $n } φίλτρο δεν ήταν δυνατό να προστεθεί.
@@ -59,6 +64,11 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Προσθέτει επίσης τα { $accounts }, αποσυνδεδεμένα: συνδεθείτε μόλις ολοκληρωθεί.
 settings-backup-replace-spaces = Οι { $n } χώροι του αντικαθιστούν τους δικούς σας.
+settings-backup-replace-templates =
+    { $n ->
+        [one] Προσθέτει { $n } πρότυπο στα δικά σας.
+       *[other] Προσθέτει { $n } πρότυπα στα δικά σας.
+    }
 settings-backup-replace-filters =
     { $n ->
         [one] Προσθέτει { $n } φίλτρο στα δικά σας.

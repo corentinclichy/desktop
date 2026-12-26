@@ -1911,6 +1911,10 @@ impl Nimbra {
     /// Sends what was written, after a few seconds in which it can be undone. Only ever
     /// runs from the Send button or its shortcut.
     pub(super) fn send_mail(&mut self, cx: &mut Context<Self>) {
+        // The menu bar's Send, over the question of a template's name.
+        if self.naming_template() {
+            return;
+        }
         let demo = self.is_demo();
         let from = self.compose.as_ref().and_then(|c| c.account.clone());
         let client = self.client_for(from.as_deref());

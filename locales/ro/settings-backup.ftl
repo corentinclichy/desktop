@@ -3,7 +3,7 @@
 settings-backup = Backup
 settings-backup-title = Fă backup setărilor
 # Shown under the buttons until one is used.
-settings-backup-detail = Preferințe, conturi, semnături, filtre, adrese, note, culorile etichetelor, scurtături și acțiuni de glisare, într-un singur fișier. Parolele, conectările și e-mailurile nu sunt incluse. Fișierul nu este criptat.
+settings-backup-detail = Preferințe, conturi, semnături, șabloane, filtre, adrese, note, culorile etichetelor, scurtături și acțiuni de glisare, într-un singur fișier. Parolele, conectările și e-mailurile nu sunt incluse. Fișierul nu este criptat.
 settings-backup-export = Exportă…
 settings-backup-import = Importă…
 # The button of the system's Open dialog.
@@ -22,6 +22,12 @@ settings-backup-imported = Importat din „{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Conectați-vă la { $accounts } din bara laterală.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] { $n } șablon nu a putut fi adăugat.
+        [few] { $n } șabloane nu au putut fi adăugate.
+       *[other] { $n } de șabloane nu au putut fi adăugate.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] { $n } filtru nu a putut fi adăugat.
@@ -65,6 +71,12 @@ settings-backup-replace-spaces =
     { $n ->
         [few] Cele { $n } spații ale sale le înlocuiesc pe ale dvs.
        *[other] Cele { $n } de spații ale sale le înlocuiesc pe ale dvs.
+    }
+settings-backup-replace-templates =
+    { $n ->
+        [one] Adaugă { $n } șablon la ale dvs.
+        [few] Adaugă { $n } șabloane la ale dvs.
+       *[other] Adaugă { $n } de șabloane la ale dvs.
     }
 settings-backup-replace-filters =
     { $n ->

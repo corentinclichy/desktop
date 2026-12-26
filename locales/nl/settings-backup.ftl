@@ -3,7 +3,7 @@
 settings-backup = Reservekopie
 settings-backup-title = Maak een reservekopie van instellingen
 # Shown under the buttons until one is used.
-settings-backup-detail = Voorkeuren, accounts, handtekeningen, filters, adressen, notities, labelkleuren, sneltoetsen en veegacties, in één bestand. Wachtwoorden, inloggegevens en e-mail blijven erbuiten. Het bestand is niet versleuteld.
+settings-backup-detail = Voorkeuren, accounts, handtekeningen, sjablonen, filters, adressen, notities, labelkleuren, sneltoetsen en veegacties, in één bestand. Wachtwoorden, inloggegevens en e-mail blijven erbuiten. Het bestand is niet versleuteld.
 settings-backup-export = Exporteer…
 settings-backup-import = Importeer…
 # The button of the system's Open dialog.
@@ -22,6 +22,11 @@ settings-backup-imported = Geïmporteerd uit “{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Log in bij { $accounts } vanuit de zijbalk.
+settings-backup-imported-templates-skipped =
+    { $n ->
+        [one] { $n } sjabloon kon niet worden toegevoegd.
+       *[other] { $n } sjablonen konden niet worden toegevoegd.
+    }
 settings-backup-imported-filters-skipped =
     { $n ->
         [one] { $n } filter kon niet worden toegevoegd.
@@ -58,6 +63,11 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Het voegt ook { $accounts } toe, uitgelogd: log in zodra het klaar is.
 settings-backup-replace-spaces = De { $n } ruimtes erin vervangen de jouwe.
+settings-backup-replace-templates =
+    { $n ->
+        [one] Het voegt { $n } sjabloon toe aan de jouwe.
+       *[other] Het voegt { $n } sjablonen toe aan de jouwe.
+    }
 settings-backup-replace-filters =
     { $n ->
         [one] Het voegt { $n } filter toe aan de jouwe.

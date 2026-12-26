@@ -1034,3 +1034,11 @@ settings-filter-does-trash = 移到废纸篓
 settings-attachment-reminder = 附件提醒
 settings-attachment-reminder-detail = 发送前，如果邮件提到附件却没有附件，会先询问。
 settings-compose-in-window = 在新窗口中打开新邮件和回复
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = 要创建模板，请写好邮件，然后在“模板”菜单中选择“存为模板”。要更新模板，请以相同名称保存新版本。
+settings-templates-rename = 重命名
+settings-templates-delete = 删除模板
+settings-templates-deleted = 已删除“{ $name }”
+settings-templates-undo = 撤销

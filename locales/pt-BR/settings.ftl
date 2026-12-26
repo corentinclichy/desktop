@@ -1065,3 +1065,11 @@ settings-filter-does-trash = mover para a lixeira
 settings-attachment-reminder = Lembrete de anexo
 settings-attachment-reminder-detail = Antes de enviar, pergunta quando a mensagem menciona um anexo mas não tem nenhum.
 settings-compose-in-window = Abrir novas mensagens e respostas em uma nova janela
+
+## Composing › Templates (the composer's saved messages)
+
+settings-templates-how = Para criar um modelo, escreva uma mensagem e escolha Salvar como modelo no menu Modelos. Para atualizar, salve a nova versão com o mesmo nome.
+settings-templates-rename = Renomear
+settings-templates-delete = Excluir modelo
+settings-templates-deleted = “{ $name }” excluído
+settings-templates-undo = Desfazer
