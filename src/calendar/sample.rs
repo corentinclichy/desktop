@@ -98,6 +98,12 @@ impl Sample {
         self.events.lock().unwrap().push(event);
     }
 
+    /// Has its events otherwise, as if they had been made so.
+    #[cfg(test)]
+    pub fn with_events(&self, change: impl Fn(&mut Event)) {
+        self.events.lock().unwrap().iter_mut().for_each(change);
+    }
+
     fn rules(&self) -> MutexGuard<'_, BTreeMap<String, (Repeat, When)>> {
         self.rules.lock().unwrap_or_else(PoisonError::into_inner)
     }

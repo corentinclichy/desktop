@@ -148,7 +148,12 @@ fn which(event: &Event) -> Which {
 
 /// The results among `events`, as `view` may show them: those to come first, the soonest
 /// first, then those that are over, the last first. A series is its next time, else its last.
-fn results(book: &Book, view: &View, events: Vec<Event>, now: DateTime<Local>) -> Vec<Hit> {
+pub(super) fn results(
+    book: &Book,
+    view: &View,
+    events: Vec<Event>,
+    now: DateTime<Local>,
+) -> Vec<Hit> {
     let mut events: Vec<Event> = events
         .into_iter()
         .filter(|event| !event.private && event.answer != Some(Answer::No))

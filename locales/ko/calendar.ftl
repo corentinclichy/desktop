@@ -693,3 +693,38 @@ calendar-password-not-found = 그곳에서 캘린더를 찾지 못했습니다. 
 calendar-password-elsewhere = 이 캘린더는 { $server }에 있습니다. 사용하는 제공업체가 맞으면 다시 연결하세요. 아직 아무것도 보내지 않았습니다.
 calendar-password-refused = 서버가 이 이름과 비밀번호를 받아들이지 않았습니다. 많은 제공업체가 계정 보안 설정에서 만드는 앱 비밀번호를 요구합니다.
 calendar-password-offline = 서버가 응답하지 않습니다. 서버 이름과 연결을 확인하세요.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = { $name }에서 일정을 추가하도록 허용하겠습니까?
+calendar-assistant-add-body = { $name }에서 이 일정을 { $calendar } 캘린더에 추가하려고 합니다.
+calendar-assistant-add = 추가
+calendar-assistant-change-title = { $name }에서 일정을 변경하도록 허용하겠습니까?
+calendar-assistant-change-body = { $name }에서 { $calendar } 캘린더의 이 일정을 변경하려고 합니다.
+calendar-assistant-delete-title = { $name }에서 일정을 삭제하도록 허용하겠습니까?
+calendar-assistant-delete-body = { $name }에서 이 일정을 { $calendar } 캘린더에서 삭제하려고 합니다.
+calendar-assistant-answer-title = { $name }에서 초대에 응답하도록 허용하겠습니까?
+calendar-assistant-answer-body = { $name }에서 { $calendar } 캘린더의 이 초대에 응답하려고 합니다.
+calendar-assistant-answer = 응답 보내기
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = 일시
+calendar-assistant-place = 장소
+calendar-assistant-organizer = 주최자
+calendar-assistant-guests = 참석자
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = 적용 대상
+calendar-assistant-your-answer = 내 응답
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = 이전: { $value }
+calendar-assistant-was-empty = 이전에는 비어 있음
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = 추가됨
+calendar-assistant-guest-removed = 제외됨
+calendar-assistant-told-nobody = 아무에게도 이메일을 보내지 않습니다.
+calendar-assistant-told = { $n }명이 이메일을 받습니다.
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new = 그중 { $n }명에게는 메일을 보낸 적이 없습니다.
+calendar-assistant-gets-answer = { $name } 님이 응답을 받습니다.
+calendar-assistant-video = 화상 통화 링크가 추가됩니다.

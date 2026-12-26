@@ -30,6 +30,21 @@ pub(in crate::app::calendar) struct Breaks {
 }
 
 impl Breaks {
+    /// The sample of an account, but for a month it cannot be read for.
+    pub(in crate::app::calendar) fn unreadable_in(
+        sample: Arc<dyn Provider>,
+        month: NaiveDate,
+    ) -> Self {
+        Breaks {
+            sample,
+            fails: |_| Ok(()),
+            asked: Mutex::default(),
+            leaves_out: Mutex::default(),
+            read: Mutex::default(),
+            unreadable: Mutex::new(Some(month)),
+        }
+    }
+
     fn ask(&self, what: &'static str) -> anyhow::Result<()> {
         self.asked.lock().unwrap().push(what);
         (self.fails)(what)

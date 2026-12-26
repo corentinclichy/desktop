@@ -719,3 +719,46 @@ calendar-password-not-found = Der blev ikke fundet nogen kalender dér. Skriv de
 calendar-password-elsewhere = Disse kalendere ligger hos { $server }. Hvis det er din udbyder, så tilslut igen. Der er ikke sendt noget dertil endnu.
 calendar-password-refused = Serveren accepterede ikke dette navn og denne adgangskode. Mange udbydere kræver en appadgangskode, som du laver i din kontos sikkerhedsindstillinger.
 calendar-password-offline = Serveren svarer ikke. Tjek dens navn og din forbindelse.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Må { $name } tilføje en begivenhed?
+calendar-assistant-add-body = { $name } vil føje denne begivenhed til { $calendar }.
+calendar-assistant-add = Tilføj
+calendar-assistant-change-title = Må { $name } ændre en begivenhed?
+calendar-assistant-change-body = { $name } vil ændre denne begivenhed i { $calendar }.
+calendar-assistant-delete-title = Må { $name } slette en begivenhed?
+calendar-assistant-delete-body = { $name } vil slette denne begivenhed fra { $calendar }.
+calendar-assistant-answer-title = Må { $name } svare på en invitation?
+calendar-assistant-answer-body = { $name } vil svare på denne invitation fra { $calendar }.
+calendar-assistant-answer = Send svar
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Hvornår
+calendar-assistant-place = Sted
+calendar-assistant-organizer = Arrangør
+calendar-assistant-guests = Gæster
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Hvilke
+calendar-assistant-your-answer = Dit svar
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Før: { $value }
+calendar-assistant-was-empty = Før tomt
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = tilføjes
+calendar-assistant-guest-removed = fjernes
+calendar-assistant-told-nobody = Ingen får en e-mail.
+calendar-assistant-told =
+    { $n ->
+        [one] Én person får en e-mail.
+       *[other] { $n } personer får en e-mail.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Du har aldrig skrevet til en af dem.
+       *[other] Du har aldrig skrevet til { $n } af dem.
+    }
+calendar-assistant-gets-answer = { $name } får dit svar.
+calendar-assistant-video = Begivenheden får et videolink.

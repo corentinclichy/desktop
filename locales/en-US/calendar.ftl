@@ -734,3 +734,46 @@ calendar-password-not-found = No calendar was found there. Type the CalDAV serve
 calendar-password-elsewhere = These calendars are at { $server }. If that is your provider, connect again. Nothing was sent there yet.
 calendar-password-refused = The server did not accept this name and password. Many providers want an app password, made in your account’s security settings.
 calendar-password-offline = No answer from the server. Check its name and your connection.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Let { $name } add an event?
+calendar-assistant-add-body = { $name } wants to add this event to { $calendar }.
+calendar-assistant-add = Add
+calendar-assistant-change-title = Let { $name } change an event?
+calendar-assistant-change-body = { $name } wants to change this event in { $calendar }.
+calendar-assistant-delete-title = Let { $name } delete an event?
+calendar-assistant-delete-body = { $name } wants to delete this event from { $calendar }.
+calendar-assistant-answer-title = Let { $name } answer an invitation?
+calendar-assistant-answer-body = { $name } wants to answer this invitation from { $calendar }.
+calendar-assistant-answer = Send answer
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = When
+calendar-assistant-place = Place
+calendar-assistant-organizer = Organizer
+calendar-assistant-guests = Guests
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Which ones
+calendar-assistant-your-answer = Your answer
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Was: { $value }
+calendar-assistant-was-empty = Was empty
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = added
+calendar-assistant-guest-removed = removed
+calendar-assistant-told-nobody = Nobody gets an email.
+calendar-assistant-told =
+    { $n ->
+        [one] One person gets an email.
+       *[other] { $n } people get an email.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] You have never written to one of them.
+       *[other] You have never written to { $n } of them.
+    }
+calendar-assistant-gets-answer = { $name } gets your answer.
+calendar-assistant-video = It gets a video link.

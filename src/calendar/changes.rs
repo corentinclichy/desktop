@@ -693,7 +693,7 @@ impl Change {
     }
 }
 
-fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
+pub fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
     let blank = Event {
         id: id_until_made(draft),
         account: account.to_string(),

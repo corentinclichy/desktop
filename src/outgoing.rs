@@ -2764,6 +2764,23 @@ impl Nimbra {
             return;
         }
         let draft = asked.draft;
+        let unknown = self.never_written_to([&draft.to, &draft.cc, &draft.bcc]);
+        self.confirm = Some(Ask::SendForAssistant(Arc::new(AssistantSend {
+            client: asked.client,
+            account: asked.account,
+            email: asked.email,
+            draft,
+            unknown,
+            answer: Answer::new(asked.answer),
+        })));
+        // Nimbra may be behind the assistant's window.
+        cx.activate(true);
+        cx.notify();
+    }
+
+    /// The addresses in these lists that the user has not written to, as far as is known, their
+    /// own left out: marked as new where an assistant asks to write to them.
+    pub(super) fn never_written_to(&self, lists: [&str; 3]) -> Vec<String> {
         let mine: Vec<String> = self
             .settings
             .accounts
@@ -2777,24 +2794,13 @@ impl Nimbra {
             .chain(self.others.values())
             .filter_map(|client| client.contacts())
             .collect();
-        let unknown = unknown_recipients([&draft.to, &draft.cc, &draft.bcc], &mine, |address| {
+        unknown_recipients(lists, &mine, |address| {
             books.iter().any(|book| {
                 book.suggest(address)
                     .iter()
                     .any(|(person, _)| person.address.eq_ignore_ascii_case(address))
             })
-        });
-        self.confirm = Some(Ask::SendForAssistant(Arc::new(AssistantSend {
-            client: asked.client,
-            account: asked.account,
-            email: asked.email,
-            draft,
-            unknown,
-            answer: Answer::new(asked.answer),
-        })));
-        // Nimbra may be behind the assistant's window.
-        cx.activate(true);
-        cx.notify();
+        })
     }
 
     /// An assistant asks to make or delete a filter: it is shown, and only a yes does it.

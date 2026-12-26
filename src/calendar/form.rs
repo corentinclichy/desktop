@@ -1255,24 +1255,38 @@ impl Nimbra {
         let is_elsewhere = form.is_elsewhere();
         self.calendar.close_over();
         self.pending_focus = Some(self.focus.clone());
-        let draft = match form.event.as_ref().filter(|_| !is_elsewhere) {
+        if let Some(event) = form.event.clone().filter(|_| is_elsewhere) {
+            let title = title_or_none(&draft);
+            let label = t!("calendar-moved", title = title.as_ref());
+            let change = self.save_event(event, &calendar, draft);
+            return self.save_change(label, change, &calendar, cx);
+        }
+        let draft = Draft { agreed, ..draft };
+        self.save_written(form.event, &calendar, draft, times, cx);
+    }
+
+    /// Saves what was written: a new event in `calendar`, or these `times` of `event`, which
+    /// is there. With `draft.agreed` as many of the series' own times as that loses.
+    pub(super) fn save_written(
+        &mut self,
+        event: Option<Event>,
+        calendar: &Calendar,
+        draft: Draft,
+        times: Times,
+        cx: &mut Context<Self>,
+    ) {
+        let agreed = draft.agreed;
+        let draft = Draft { agreed: 0, ..draft };
+        let draft = match &event {
             Some(event) => self.draft_without_kept_color(event, draft, times),
             None => draft,
         };
-        let title = if draft.title.is_empty() {
-            t!("calendar-untitled")
-        } else {
-            draft.title.clone().into()
-        };
-        let (label, change) = match form.event {
-            Some(event) if draft == Draft::of(&event) && !is_elsewhere => {
+        let title = title_or_none(&draft);
+        let (label, change) = match event {
+            Some(event) if draft == Draft::of(&event) => {
                 cx.notify();
                 return;
             }
-            Some(event) if is_elsewhere => (
-                t!("calendar-moved", title = title.as_ref()),
-                self.save_event(event, &calendar, draft),
-            ),
             Some(event) => (
                 t!("calendar-saved", title = title.as_ref()),
                 Change::Update {
@@ -1296,10 +1310,20 @@ impl Nimbra {
                 (label, change)
             }
         };
+        self.save_change(label, change, calendar, cx);
+    }
+
+    fn save_change(
+        &mut self,
+        label: SharedString,
+        change: Change,
+        calendar: &Calendar,
+        cx: &mut Context<Self>,
+    ) {
         // Put in a calendar that is off, it would be nowhere to be seen.
-        if !self.is_calendar_on(&calendar) {
+        if !self.is_calendar_on(calendar) {
             let view = self.calendar_view_id().to_string();
-            self.calendar.prefs.show(&view, &calendar, true);
+            self.calendar.prefs.show(&view, calendar, true);
             self.save_calendar_prefs();
         }
         let done = Done {
@@ -2597,6 +2621,14 @@ fn starts_account(calendars: &[Calendar]) -> Vec<bool> {
     let first =
         |(i, calendar): (usize, &Calendar)| i == 0 || calendars[i - 1].account != calendar.account;
     calendars.iter().enumerate().map(first).collect()
+}
+
+fn title_or_none(draft: &Draft) -> SharedString {
+    if draft.title.is_empty() {
+        t!("calendar-untitled")
+    } else {
+        draft.title.clone().into()
+    }
 }
 
 /// What a guest is called: their name, else their address.

@@ -718,3 +718,46 @@ calendar-password-not-found = No se ha encontrado ningún calendario ahí. Escri
 calendar-password-elsewhere = Estos calendarios están en { $server }. Si es tu proveedor, vuelve a conectar. Todavía no se ha enviado nada allí.
 calendar-password-refused = El servidor no ha aceptado este nombre y esta contraseña. Muchos proveedores piden una contraseña de aplicación, que se crea en los ajustes de seguridad de tu cuenta.
 calendar-password-offline = El servidor no responde. Comprueba su nombre y tu conexión.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = ¿Permitir que { $name } añada un evento?
+calendar-assistant-add-body = { $name } quiere añadir este evento a { $calendar }.
+calendar-assistant-add = Añadir
+calendar-assistant-change-title = ¿Permitir que { $name } cambie un evento?
+calendar-assistant-change-body = { $name } quiere cambiar este evento en { $calendar }.
+calendar-assistant-delete-title = ¿Permitir que { $name } elimine un evento?
+calendar-assistant-delete-body = { $name } quiere eliminar este evento de { $calendar }.
+calendar-assistant-answer-title = ¿Permitir que { $name } responda a una invitación?
+calendar-assistant-answer-body = { $name } quiere responder a esta invitación de { $calendar }.
+calendar-assistant-answer = Enviar respuesta
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Cuándo
+calendar-assistant-place = Lugar
+calendar-assistant-organizer = Organiza
+calendar-assistant-guests = Invitados
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Cuáles
+calendar-assistant-your-answer = Tu respuesta
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Antes: { $value }
+calendar-assistant-was-empty = Antes vacío
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = se añade
+calendar-assistant-guest-removed = se quita
+calendar-assistant-told-nobody = Nadie recibe un correo.
+calendar-assistant-told =
+    { $n ->
+        [one] Una persona recibe un correo.
+       *[other] { $n } personas reciben un correo.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Nunca has escrito a una de ellas.
+       *[other] Nunca has escrito a { $n } de ellas.
+    }
+calendar-assistant-gets-answer = { $name } recibe tu respuesta.
+calendar-assistant-video = Se añade un enlace de vídeo.

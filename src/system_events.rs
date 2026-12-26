@@ -671,6 +671,10 @@ impl Nimbra {
             }
             Event::McpSend(asked) => self.ask_to_send_for_assistant(*asked, cx),
             Event::McpFilter(asked) => self.ask_about_filter_for_assistant(*asked, cx),
+            Event::McpCalendars(answer) => {
+                let _ = answer.send(self.calendar_desk());
+            }
+            Event::McpEventAsked(asked) => self.ask_about_event_for_assistant(*asked, cx),
             Event::McpConnected { client, on } => {
                 if on {
                     self.assistants_connected.push(client);

@@ -118,6 +118,7 @@ const SCREENS: &[(&str, Tab)] = &[
     ("settings-filter-edit", Tab::Filters),
     ("settings-assistants", Tab::Assistants),
     ("settings-assistants-files", Tab::Assistants),
+    ("settings-assistants-calendars", Tab::Assistants),
     ("settings-ai", Tab::Ai),
     ("settings-spaces", Tab::Spaces),
     ("settings-space", Tab::Spaces),

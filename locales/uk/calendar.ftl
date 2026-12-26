@@ -783,3 +783,50 @@ calendar-password-not-found = Там не знайдено календаря. �
 calendar-password-elsewhere = Ці календарі розташовані на { $server }. Якщо це ваш провайдер, підключіться ще раз. Туди ще нічого не надіслано.
 calendar-password-refused = Сервер не прийняв це ім’я і пароль. Багато провайдерів вимагають пароль програми, який створюється в налаштуваннях безпеки облікового запису.
 calendar-password-offline = Сервер не відповідає. Перевірте його назву і своє з’єднання.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Дозволити асистенту { $name } додати подію?
+calendar-assistant-add-body = Асистент { $name } хоче додати цю подію до календаря { $calendar }.
+calendar-assistant-add = Додати
+calendar-assistant-change-title = Дозволити асистенту { $name } змінити подію?
+calendar-assistant-change-body = Асистент { $name } хоче змінити цю подію в календарі { $calendar }.
+calendar-assistant-delete-title = Дозволити асистенту { $name } видалити подію?
+calendar-assistant-delete-body = Асистент { $name } хоче видалити цю подію з календаря { $calendar }.
+calendar-assistant-answer-title = Дозволити асистенту { $name } відповісти на запрошення?
+calendar-assistant-answer-body = Асистент { $name } хоче відповісти на це запрошення з календаря { $calendar }.
+calendar-assistant-answer = Надіслати відповідь
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Коли
+calendar-assistant-place = Місце
+calendar-assistant-organizer = Організатор
+calendar-assistant-guests = Гості
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Які
+calendar-assistant-your-answer = Ваша відповідь
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Було: { $value }
+calendar-assistant-was-empty = Було порожньо
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = буде додано
+calendar-assistant-guest-removed = буде вилучено
+calendar-assistant-told-nobody = Ніхто не отримає листа.
+calendar-assistant-told =
+    { $n ->
+        [one] Лист отримає { $n } людина.
+        [few] Лист отримають { $n } людини.
+        [many] Лист отримають { $n } людей.
+       *[other] Лист отримають { $n } людини.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Одній із цих людей ви ніколи не писали.
+        [few] { $n } із цих людей ви ніколи не писали.
+        [many] { $n } із цих людей ви ніколи не писали.
+       *[other] { $n } із цих людей ви ніколи не писали.
+    }
+calendar-assistant-gets-answer = { $name } отримає вашу відповідь.
+calendar-assistant-video = До події додасться посилання на відео.

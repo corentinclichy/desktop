@@ -704,3 +704,38 @@ calendar-password-not-found = Orada takvim bulunamadı. Sağlayıcınızın verd
 calendar-password-elsewhere = Bu takvimler { $server } üzerinde. Sağlayıcınız buysa yeniden bağlanın. Oraya henüz hiçbir şey gönderilmedi.
 calendar-password-refused = Sunucu bu adı ve parolayı kabul etmedi. Birçok sağlayıcı, hesabınızın güvenlik ayarlarında oluşturulan bir uygulama parolası ister.
 calendar-password-offline = Sunucu yanıt vermiyor. Adını ve bağlantınızı kontrol edin.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = { $name } bir etkinlik eklesin mi?
+calendar-assistant-add-body = { $name } bu etkinliği şu takvime eklemek istiyor: { $calendar }.
+calendar-assistant-add = Ekle
+calendar-assistant-change-title = { $name } bir etkinliği değiştirsin mi?
+calendar-assistant-change-body = { $name } şu takvimdeki bu etkinliği değiştirmek istiyor: { $calendar }.
+calendar-assistant-delete-title = { $name } bir etkinliği silsin mi?
+calendar-assistant-delete-body = { $name } bu etkinliği şu takvimden silmek istiyor: { $calendar }.
+calendar-assistant-answer-title = { $name } bir daveti yanıtlasın mı?
+calendar-assistant-answer-body = { $name } şu takvimdeki bu daveti yanıtlamak istiyor: { $calendar }.
+calendar-assistant-answer = Yanıtı gönder
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Ne zaman
+calendar-assistant-place = Yer
+calendar-assistant-organizer = Düzenleyen
+calendar-assistant-guests = Davetliler
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Hangileri
+calendar-assistant-your-answer = Yanıtınız
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Önceki: { $value }
+calendar-assistant-was-empty = Önceden boştu
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = ekleniyor
+calendar-assistant-guest-removed = çıkarılıyor
+calendar-assistant-told-nobody = Kimseye e-posta gitmez.
+calendar-assistant-told = { $n } kişiye e-posta gider.
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new = Bunlardan { $n } kişiye daha önce hiç yazmadınız.
+calendar-assistant-gets-answer = Yanıtınız şu kişiye gider: { $name }.
+calendar-assistant-video = Etkinliğe bir görüntülü görüşme bağlantısı eklenir.

@@ -746,3 +746,48 @@ calendar-password-not-found = Nu s-a găsit niciun calendar acolo. Scrie serveru
 calendar-password-elsewhere = Aceste calendare sunt la { $server }. Dacă acesta este furnizorul tău, conectează din nou. Încă nu s-a trimis nimic acolo.
 calendar-password-refused = Serverul nu a acceptat acest nume și această parolă. Mulți furnizori cer o parolă de aplicație, creată în setările de securitate ale contului tău.
 calendar-password-offline = Serverul nu răspunde. Verifică numele lui și conexiunea ta.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Permiteți ca { $name } să adauge un eveniment?
+calendar-assistant-add-body = { $name } vrea să adauge acest eveniment în { $calendar }.
+calendar-assistant-add = Adaugă
+calendar-assistant-change-title = Permiteți ca { $name } să modifice un eveniment?
+calendar-assistant-change-body = { $name } vrea să modifice acest eveniment din { $calendar }.
+calendar-assistant-delete-title = Permiteți ca { $name } să șteargă un eveniment?
+calendar-assistant-delete-body = { $name } vrea să șteargă acest eveniment din { $calendar }.
+calendar-assistant-answer-title = Permiteți ca { $name } să răspundă la o invitație?
+calendar-assistant-answer-body = { $name } vrea să răspundă la această invitație din { $calendar }.
+calendar-assistant-answer = Trimite răspunsul
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Când
+calendar-assistant-place = Loc
+calendar-assistant-organizer = Organizează
+calendar-assistant-guests = Invitați
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Care
+calendar-assistant-your-answer = Răspunsul dvs.
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Înainte: { $value }
+calendar-assistant-was-empty = Înainte gol
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = se adaugă
+calendar-assistant-guest-removed = se elimină
+calendar-assistant-told-nobody = Nimeni nu primește un e-mail.
+calendar-assistant-told =
+    { $n ->
+        [one] O persoană primește un e-mail.
+        [few] { $n } persoane primesc un e-mail.
+       *[other] { $n } de persoane primesc un e-mail.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Uneia dintre ele nu i-ați scris niciodată.
+        [few] La { $n } dintre ele nu le-ați scris niciodată.
+       *[other] La { $n } dintre ele nu le-ați scris niciodată.
+    }
+calendar-assistant-gets-answer = { $name } primește răspunsul dvs.
+calendar-assistant-video = Se adaugă un link video.

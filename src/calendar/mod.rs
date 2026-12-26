@@ -10,6 +10,8 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `assistants`, `assistant_sheet`: what an assistant may read of it, and what one asks to
+//!   change, shown to the user first.
 //! - `called_off`: whether an invitation was cancelled by a later email.
 //! - `colors`: the colours the user picks, for a calendar or an event.
 //! - `elsewhere`: an event put on another calendar from its form.
@@ -30,6 +32,8 @@
 
 mod anew;
 mod ask;
+mod assistant_sheet;
+pub(crate) mod assistants;
 mod book;
 mod called_off;
 mod card;
@@ -105,6 +109,7 @@ use serde::{Deserialize, Serialize};
 
 use super::reader_keys::AsStop as _;
 use super::*;
+pub(super) use assistant_sheet::AssistantEvent;
 use book::{Book, EventKey, View};
 pub(super) use connect::SERVICES;
 pub(crate) use keys::{bindings as key_bindings, *};

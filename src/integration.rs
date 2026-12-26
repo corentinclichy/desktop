@@ -79,6 +79,13 @@ pub enum Event {
     /// An assistant asks to make or delete a filter: Nimbra shows it and asks the user.
     #[cfg_attr(test, allow(dead_code))]
     McpFilter(Box<crate::mcp::FilterAsked>),
+    /// The assistants' server asks what is known of the calendars.
+    #[cfg_attr(test, allow(dead_code))]
+    McpCalendars(oneshot::Sender<crate::app::calendar::assistants::Desk>),
+    /// An assistant asks to add, change, delete or answer an event: Nimbra shows it and asks
+    /// the user.
+    #[cfg_attr(test, allow(dead_code))]
+    McpEventAsked(Box<crate::app::calendar::assistants::EventAsked>),
     /// An assistant connected, or its connection ended.
     McpConnected {
         client: String,

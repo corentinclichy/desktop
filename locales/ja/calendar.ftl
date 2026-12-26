@@ -693,3 +693,38 @@ calendar-password-not-found = カレンダーが見つかりませんでした�
 calendar-password-elsewhere = このカレンダーは { $server } にあります。ご利用のプロバイダであれば、もう一度接続してください。まだ何も送信していません。
 calendar-password-refused = このユーザー名とパスワードは受け付けられませんでした。多くのプロバイダでは、アカウントのセキュリティ設定で作成するアプリパスワードが必要です。
 calendar-password-offline = サーバーから応答がありません。サーバー名と接続を確認してください。
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = { $name }に予定の追加を許可しますか？
+calendar-assistant-add-body = { $name }がこの予定を{ $calendar }に追加しようとしています。
+calendar-assistant-add = 追加
+calendar-assistant-change-title = { $name }に予定の変更を許可しますか？
+calendar-assistant-change-body = { $name }が{ $calendar }のこの予定を変更しようとしています。
+calendar-assistant-delete-title = { $name }に予定の削除を許可しますか？
+calendar-assistant-delete-body = { $name }がこの予定を{ $calendar }から削除しようとしています。
+calendar-assistant-answer-title = { $name }に招待への返信を許可しますか？
+calendar-assistant-answer-body = { $name }が{ $calendar }のこの招待に返信しようとしています。
+calendar-assistant-answer = 返信を送信
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = 日時
+calendar-assistant-place = 場所
+calendar-assistant-organizer = 主催者
+calendar-assistant-guests = ゲスト
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = 対象の回
+calendar-assistant-your-answer = あなたの返信
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = 変更前：{ $value }
+calendar-assistant-was-empty = 変更前は空欄
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = 追加
+calendar-assistant-guest-removed = 削除
+calendar-assistant-told-nobody = 誰にもメールは届きません。
+calendar-assistant-told = { $n }人にメールが届きます。
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new = そのうち{ $n }人には、これまでメールを送ったことがありません。
+calendar-assistant-gets-answer = { $name }にあなたの返信が届きます。
+calendar-assistant-video = ビデオ通話のリンクが付きます。

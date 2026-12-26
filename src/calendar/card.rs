@@ -412,12 +412,17 @@ impl Nimbra {
             return;
         }
         self.calendar.close_over();
+        self.delete_event(event, times.unwrap_or(Times::This), cx);
+    }
+
+    /// Deletes these `times` of `event`, which the user said yes to.
+    pub(super) fn delete_event(&mut self, event: Event, times: Times, cx: &mut Context<Self>) {
         let title = title_of(&event);
         let done = Done {
             label: t!("calendar-deleted", title = title.as_ref()),
             changes: vec![Change::Delete {
                 event: Box::new(event),
-                times: times.unwrap_or(Times::This),
+                times,
             }],
             ..Done::default()
         };

@@ -690,3 +690,38 @@ calendar-password-not-found = 在那里没有找到日历。请输入服务商�
 calendar-password-elsewhere = 这些日历位于 { $server }。如果这是你的服务商，请再次连接。目前还没有向那里发送任何内容。
 calendar-password-refused = 服务器没有接受这个用户名和密码。许多服务商要求使用应用专用密码，可在账户的安全设置中创建。
 calendar-password-offline = 服务器没有响应。请检查服务器名称和网络连接。
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = 允许 { $name } 添加日程吗？
+calendar-assistant-add-body = { $name } 想将此日程添加到 { $calendar }。
+calendar-assistant-add = 添加
+calendar-assistant-change-title = 允许 { $name } 更改日程吗？
+calendar-assistant-change-body = { $name } 想更改 { $calendar } 中的此日程。
+calendar-assistant-delete-title = 允许 { $name } 删除日程吗？
+calendar-assistant-delete-body = { $name } 想从 { $calendar } 中删除此日程。
+calendar-assistant-answer-title = 允许 { $name } 回复邀请吗？
+calendar-assistant-answer-body = { $name } 想回复 { $calendar } 中的此邀请。
+calendar-assistant-answer = 发送回复
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = 时间
+calendar-assistant-place = 地点
+calendar-assistant-organizer = 组织者
+calendar-assistant-guests = 客人
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = 哪几次
+calendar-assistant-your-answer = 你的回复
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = 原为：{ $value }
+calendar-assistant-was-empty = 原为空
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = 新增
+calendar-assistant-guest-removed = 移除
+calendar-assistant-told-nobody = 不会有人收到邮件。
+calendar-assistant-told = { $n } 人会收到邮件。
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new = 其中 { $n } 人你从未写过邮件。
+calendar-assistant-gets-answer = { $name } 会收到你的回复。
+calendar-assistant-video = 此日程会附上视频链接。

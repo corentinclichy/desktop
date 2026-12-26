@@ -1,13 +1,15 @@
 //! The calendar's screens opened directly on the sample (`NIMBRA_SCREEN`,
 //! docs/development.md).
 
-use nimbra_core::calendar::Times;
+use nimbra_core::calendar::{Answer, Guest, Times, When};
 
 use super::solve::Gets;
 use super::*;
+use crate::mcp::access::CalendarLevel;
 
 /// The sample's invitation, which overlaps another meeting.
 const CRIT: (&str, &str) = ("studio", "crit");
+const CRIT_ACCOUNT: &str = sample::HELLO;
 /// The sample's event with links.
 const LAUNCH: (&str, &str) = ("mira", "launch");
 
@@ -181,6 +183,11 @@ impl Nimbra {
             "calendar-menu" => self.show_calendar_menu(cx),
             "calendar-new-calendar" => self.open_new_calendar(None, cx),
             "calendar-password" => self.open_calendar_password(None, cx),
+            // What an assistant asks to do to an event.
+            "calendar-assistant"
+            | "calendar-assistant-change"
+            | "calendar-assistant-delete"
+            | "calendar-assistant-answer" => self.show_sample_asked(screen, cx),
             "calendar-delete-calendar" => self.ask_delete_calendar(sample::WORK, "launches", cx),
             _ => {}
         }
@@ -303,6 +310,72 @@ DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\
             && let Some(event) = events.into_iter().next()
         {
             self.add_from_file(event, Some(&mail), cx);
+        }
+    }
+
+    /// An assistant's question about an event of the sample's: a new one with a guest never
+    /// written to, the weekly meeting moved from now on, deleted whole, and an invitation.
+    fn show_sample_asked(&mut self, screen: &str, cx: &mut Context<Self>) {
+        use super::assistants::{Edits, EventAsked, New, id_of, key_of, sample_access};
+        let mut open = self
+            .calendar_desk()
+            .open(&sample_access(CalendarLevel::Change));
+        let mira = key_of(sample::WORK, "mira");
+        let event = |calendar: &str, id: &str| {
+            let mut events = self.calendar.book.events.iter();
+            let event = events.find(|event| event.calendar == calendar && event.id == id);
+            event.cloned()
+        };
+        let guest = |email: &str| Guest {
+            email: email.into(),
+            ..Guest::default()
+        };
+        let day = |days| days_away(self.calendar.today(), days);
+        let at = |days, minute| When::At(grid::minute_of(day(days), minute).to_utc());
+        let asking = match screen {
+            "calendar-assistant-change" => event("mira", "weekly-1").and_then(|event| {
+                let edits = Edits {
+                    start: Some(at(1, 17 * 60)),
+                    place: Some("Studio B".into()),
+                    invite: vec![guest("ana@northwind.studio")],
+                    ..Edits::default()
+                };
+                let id = id_of(&event);
+                open.change(&mira, &id, Some(Times::Following), edits).ok()
+            }),
+            "calendar-assistant-delete" => event("mira", "weekly-1")
+                .and_then(|event| open.delete(&mira, &id_of(&event), Some(Times::All)).ok()),
+            "calendar-assistant-answer" => event(CRIT.0, CRIT.1).and_then(|event| {
+                let studio = key_of(CRIT_ACCOUNT, CRIT.0);
+                open.answer(&studio, &id_of(&event), Answer::Yes, None).ok()
+            }),
+            _ => {
+                let new = New {
+                    title: "Pricing review with the lawyers".into(),
+                    start: at(8, 14 * 60),
+                    end: at(8, 15 * 60),
+                    place: "Studio A".into(),
+                    notes: "Go through the new tiers before the launch.".into(),
+                    guests: vec![
+                        guest("jonah@northwind.studio"),
+                        guest("contracts@marsh-partners.example"),
+                    ],
+                    repeat: None,
+                    reminder: None,
+                    video: true,
+                };
+                open.add(&mira, new).ok()
+            }
+        };
+        let (answer, _) = futures::channel::oneshot::channel();
+        if let Some(asking) = asking {
+            let client = "claude".to_string();
+            let asked = EventAsked {
+                client,
+                asking,
+                answer,
+            };
+            self.show_event_for_assistant(asked, cx);
         }
     }
 

@@ -186,7 +186,7 @@ use list::*;
 mod note_card;
 // The calendar: a page of the window, and a day beside the mail.
 #[path = "calendar/mod.rs"]
-mod calendar;
+pub(crate) mod calendar;
 use calendar::MailEnd;
 pub(crate) use calendar::{
     ALL_SPACES_KEY, ANYWHERE as ON_THE_CALENDAR, key_bindings as calendar_key_bindings,
@@ -553,6 +553,9 @@ enum Ask {
     /// Make or delete a filter an assistant asks for (`mcp`), shown whole: only this yes
     /// does it.
     FilterForAssistant(Arc<AssistantFilter>),
+    /// Add, change, delete or answer an event an assistant asks about (`mcp`), shown whole:
+    /// only this yes does it.
+    EventForAssistant(Arc<calendar::AssistantEvent>),
     /// Delete a Space, by id: its accounts move to the first Space left (`spaces.rs`).
     DeleteSpace(String),
     /// Delete a whole calendar, with its events (`calendar`).
@@ -627,6 +630,20 @@ impl<T> Answer<T> {
         if let Some(sender) = sender {
             let _ = sender.send(yes);
         }
+    }
+
+    /// The two are of one question.
+    pub(crate) fn is(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    /// The assistant still waits for it: it has not hung up, nor given up.
+    pub(crate) fn is_waited_for(&self) -> bool {
+        let sender = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        sender.as_ref().is_some_and(|sender| !sender.is_canceled())
     }
 }
 
@@ -903,9 +920,14 @@ impl Source {
 /// them out of sight, with nothing to say the text goes on. A line of only characters no one
 /// sees is blank too.
 fn assistant_send_text(draft: &mail::Draft) -> String {
+    without_gaps(&mail::Outgoing::from(draft).body)
+}
+
+/// `body` with blank lines in a row made one: nothing under them is out of sight.
+fn without_gaps(body: &str) -> String {
     let mut text = String::new();
     let mut blank = false;
-    for line in mail::Outgoing::from(draft).body.lines() {
+    for line in body.lines() {
         if crate::mcp::text::clean(line).trim().is_empty() {
             blank = !text.is_empty();
             continue;
@@ -3909,6 +3931,7 @@ impl Nimbra {
                     )
                 }
             }
+            Some(Ask::EventForAssistant(asked)) => asked.words(),
             None => (
                 SharedString::default(),
                 SharedString::default(),
@@ -3931,6 +3954,7 @@ impl Nimbra {
             Some(Ask::FilterForAssistant(asked)) => {
                 Some(assistant_filter_details(t, asked).into_any_element())
             }
+            Some(Ask::EventForAssistant(asked)) => Some(self.event_for_assistant(t, asked)),
             _ => None,
         };
         let none_picked = matches!(
@@ -3943,7 +3967,8 @@ impl Nimbra {
         let can_edit = sending && self.compose.is_none();
         // Nor is making a filter.
         let primary = sending
-            || matches!(&self.confirm, Some(Ask::FilterForAssistant(asked)) if !asked.delete);
+            || matches!(&self.confirm, Some(Ask::FilterForAssistant(asked)) if !asked.delete)
+            || matches!(&self.confirm, Some(Ask::EventForAssistant(asked)) if !asked.deletes());
         div()
             .id("confirm-scrim")
             .absolute()
@@ -4075,6 +4100,7 @@ impl Nimbra {
             Some(Ask::AllowAssistant(_, answer)) => answer.give(true),
             Some(Ask::SendForAssistant(send)) => self.send_for_assistant(send, cx),
             Some(Ask::FilterForAssistant(asked)) => asked.answer.give(true),
+            Some(Ask::EventForAssistant(asked)) => self.change_for_assistant(&asked, cx),
             None => {}
         }
         cx.notify();

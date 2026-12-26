@@ -2,13 +2,16 @@
 
 Nimbra can be used from AI assistants that speak [MCP](https://modelcontextprotocol.io),
 such as Claude Desktop, Claude Code, Cursor and VS Code. They can search and read your
-mail, sort it, and write drafts in it. Nimbra decides what they reach, and nothing is sent
-without your yes in Nimbra.
+mail, sort it, and write drafts in it. In the calendars you allow, they can read events,
+find free times and ask to change something. Nimbra decides what they reach, and nothing is
+sent and no event changes without your yes in Nimbra.
 
 - [Turning it on](#turning-it-on)
 - [What each account allows](#what-each-account-allows)
+- [What each calendar allows](#what-each-calendar-allows)
 - [Connecting an assistant](#connecting-an-assistant)
 - [Sending](#sending)
+- [Changing an event](#changing-an-event)
 - [The tools](#the-tools)
 - [How it works](#how-it-works)
 - [Safety](#safety)
@@ -37,6 +40,22 @@ A tool that no account's level allows isn't offered to assistants at all. Assist
 never delete mail for good, make, rename or delete labels, change settings, or see your
 sign-ins. Making or deleting a filter asks you first: Nimbra shows you the filter, and only
 your yes does it.
+
+## What each calendar allows
+
+Calendars have levels of their own, one for each calendar, in the same page of Settings. All
+are Off until you choose, and an account's mail level gives nothing on its calendars.
+
+| Level      | The assistant can                                                         |
+| ---------- | ------------------------------------------------------------------------- |
+| Off        | Nothing. It isn't told the calendar exists.                               |
+| Busy times | See when you're busy: starts and ends, never what or with whom.           |
+| Read       | Also list, search and read the calendar's events.                         |
+| Change     | Also ask you to add, change, delete or answer an event (see [Changing an event](#changing-an-event)). |
+
+A calendar you can only read, such as holidays, has no Change. When free times are asked for
+and some of your calendars are Off, the assistant is told that some weren't looked at, and
+never which.
 
 ## Connecting an assistant
 
@@ -69,6 +88,23 @@ the composer instead, to change and send yourself; the assistant hears it wasn't
 you don't answer within five minutes, nothing is sent. A message that can't be sent stays
 in Drafts.
 
+## Changing an event
+
+An assistant never changes your calendar by itself. When it asks to add, change, delete or
+answer an event, Nimbra comes forward with the whole event: when, where, its guests, its
+description, and what each part was before where it changes. Under it are the people who get
+an email for it (anyone you have never written to is marked **new**) and, for an event that
+repeats, which times are meant: this one, this one and the following, or all. The assistant
+has to say which; Nimbra never guesses.
+
+Only your yes does it, and it's then done as if you had done it yourself: with your undo
+delay, and by the calendar's own rules. An event you can't change, an assistant can't ask to
+change. If you don't answer within five minutes, or the event changed since the assistant
+read it, nothing happens, and the assistant is told so.
+
+It can't move an event to another calendar or change how one repeats. It can't make, rename
+or delete a calendar either.
+
 ## The tools
 
 Accounts are named by their email address.
@@ -97,6 +133,23 @@ Accounts are named by their email address.
 | `update_draft`     | Drafts | Changes a draft it wrote, and adds or takes off its files.      |
 | `delete_draft`     | Drafts | Deletes a draft it wrote.                                       |
 | `send_draft`       | Send   | Asks you to send a draft it wrote.                              |
+
+And for the calendar, at each calendar's own level:
+
+| Tool                | Level      | What it does                                                  |
+| ------------------- | ---------- | ------------------------------------------------------------- |
+| `list_calendars`    | Busy times | The calendars assistants may use, their accounts and levels.  |
+| `list_events`       | Busy times | Events between two dates (at most 100 days), each time of a repeating event on its own, with a cursor. Busy times give starts and ends only. |
+| `find_free_times`   | Busy times | When you're free for a given time, in at most 28 days, over every calendar allowed. With guests, their free time too where the provider of a calendar at Read says it; the others are named as unknown. |
+| `search_events`     | Read       | Events by words, at any date, as the calendar's own search. It says what a provider doesn't search: Microsoft only titles for old and far events, Zoho about half a year back and a year ahead. |
+| `read_event`        | Read       | One event: description, place, guests and their answers, organizer, reminder. |
+| `create_event`      | Change     | A new event, with guests, a repeat, a reminder or a video link. Asks you first. |
+| `update_event`      | Change     | Another time, title, place, description, reminder or guests. Asks you first. |
+| `delete_event`      | Change     | Deletes an event of yours. Asks you first.                    |
+| `answer_invitation` | Change     | Answers yes, maybe or no. Asks you first.                     |
+
+Times carry their offset from UTC in this computer's time zone; whole-day events are given by
+their first and last day.
 
 ## Labels
 
@@ -186,7 +239,7 @@ owner: the app's sign-ins, connections and encrypted stores, never a second proc
 no other program can reach the server through the network.
 
 On a Mac signed by Nimbra's team, the app serves only a helper signed by that team as
-`com.riangle.nimbra.mcp`, checked by the connection's audit token. Levels, the assistants
+`com.riangle.nimbra.mcp`, checked by the connection's audit token. Levels, calendars' too, the assistants
 you answered and the activity log are in an encrypted store of their own (`mcp`), whose key
 only Nimbra gets from the keychain; the on switch is `assistants.json` in the data folder.
 
@@ -201,11 +254,15 @@ Every email is written by its sender and can try to give an assistant instructio
   drafts. One you schedule leaves as you left it: the assistant can't change, delete or send
   it until you cancel that.
 - Sending always waits for you, in Nimbra's window, which an assistant can't answer for you.
+- Events are treated the same way: anyone can send you an invitation, so titles, places,
+  descriptions and names come in the same kind of marker, and links in them (video calls too)
+  name only their site.
+- Every change to an event waits for you in Nimbra's window, like sending.
 - Calls are limited per account and minute, so your own mail keeps up (Gmail's quota is
-  shared).
+  shared). Calendar calls are limited per assistant.
 - **Recent activity** in Settings › Assistants MCP shows the latest calls, and **All
   activity** every one, with the assistant, what it did, the account and whether it was
-  allowed, never a message's text. **Clear** there empties it.
+  allowed, never a message's or an event's text. **Clear** there empties it.
 
-Mail an assistant reads goes to that assistant's provider, under its terms. Give each
-account only the level you need.
+Mail and events an assistant reads go to that assistant's provider, under its terms. Give
+each account and calendar only the level you need.

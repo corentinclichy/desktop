@@ -710,3 +710,46 @@ calendar-password-not-found = Atje nuk u gjet asnjë kalendar. Shkruaj serverin 
 calendar-password-elsewhere = Këta kalendarë janë te { $server }. Nëse ky është ofruesi yt, lidhu përsëri. Atje nuk është dërguar ende asgjë.
 calendar-password-refused = Serveri nuk e pranoi këtë emër dhe fjalëkalim. Shumë ofrues kërkojnë një fjalëkalim aplikacioni, që krijohet te cilësimet e sigurisë së llogarisë.
 calendar-password-offline = Serveri nuk përgjigjet. Kontrollo emrin e tij dhe lidhjen tënde.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Ta lejoni { $name } të shtojë një ngjarje?
+calendar-assistant-add-body = { $name } do ta shtojë këtë ngjarje te { $calendar }.
+calendar-assistant-add = Shto
+calendar-assistant-change-title = Ta lejoni { $name } të ndryshojë një ngjarje?
+calendar-assistant-change-body = { $name } do ta ndryshojë këtë ngjarje te { $calendar }.
+calendar-assistant-delete-title = Ta lejoni { $name } të fshijë një ngjarje?
+calendar-assistant-delete-body = { $name } do ta fshijë këtë ngjarje nga { $calendar }.
+calendar-assistant-answer-title = Ta lejoni { $name } t’i përgjigjet një ftese?
+calendar-assistant-answer-body = { $name } do t’i përgjigjet kësaj ftese te { $calendar }.
+calendar-assistant-answer = Dërgo përgjigjen
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Kur
+calendar-assistant-place = Vendi
+calendar-assistant-organizer = Organizon
+calendar-assistant-guests = Të ftuar
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Cilat
+calendar-assistant-your-answer = Përgjigjja juaj
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Më parë: { $value }
+calendar-assistant-was-empty = Më parë bosh
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = shtohet
+calendar-assistant-guest-removed = hiqet
+calendar-assistant-told-nobody = Askush nuk merr email.
+calendar-assistant-told =
+    { $n ->
+        [one] Një person merr email.
+       *[other] { $n } persona marrin email.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Njërit prej tyre nuk i keni shkruar kurrë.
+       *[other] { $n } prej tyre nuk u keni shkruar kurrë.
+    }
+calendar-assistant-gets-answer = { $name } merr përgjigjen tuaj.
+calendar-assistant-video = Shtohet një lidhje video.

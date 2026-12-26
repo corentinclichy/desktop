@@ -187,7 +187,7 @@ impl Nimbra {
     }
 
     /// `alone`, and the times of the series changed here that its provider is not told of yet.
-    fn with_those_waiting(&self, mut alone: Vec<When>, event: &Event) -> Vec<When> {
+    pub(super) fn with_those_waiting(&self, mut alone: Vec<When>, event: &Event) -> Vec<When> {
         for change in self.calendar.sync.outbox.changes() {
             let Some((other, Times::This)) = change.about() else {
                 continue;

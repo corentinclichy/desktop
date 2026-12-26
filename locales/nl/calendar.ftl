@@ -715,3 +715,46 @@ calendar-password-not-found = Daar is geen agenda gevonden. Typ de CalDAV-server
 calendar-password-elsewhere = Deze agenda’s staan bij { $server }. Is dat je provider, koppel dan opnieuw. Er is nog niets naartoe gestuurd.
 calendar-password-refused = De server accepteerde deze naam en dit wachtwoord niet. Veel providers willen een app-wachtwoord, dat je maakt in de beveiligingsinstellingen van je account.
 calendar-password-offline = De server antwoordt niet. Controleer de naam en je verbinding.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Mag { $name } een afspraak toevoegen?
+calendar-assistant-add-body = { $name } wil deze afspraak toevoegen aan { $calendar }.
+calendar-assistant-add = Voeg toe
+calendar-assistant-change-title = Mag { $name } een afspraak wijzigen?
+calendar-assistant-change-body = { $name } wil deze afspraak in { $calendar } wijzigen.
+calendar-assistant-delete-title = Mag { $name } een afspraak verwijderen?
+calendar-assistant-delete-body = { $name } wil deze afspraak uit { $calendar } verwijderen.
+calendar-assistant-answer-title = Mag { $name } een uitnodiging beantwoorden?
+calendar-assistant-answer-body = { $name } wil deze uitnodiging uit { $calendar } beantwoorden.
+calendar-assistant-answer = Verstuur antwoord
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Wanneer
+calendar-assistant-place = Locatie
+calendar-assistant-organizer = Organisator
+calendar-assistant-guests = Gasten
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Welke
+calendar-assistant-your-answer = Jouw antwoord
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Was: { $value }
+calendar-assistant-was-empty = Was leeg
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = toegevoegd
+calendar-assistant-guest-removed = verwijderd
+calendar-assistant-told-nobody = Niemand krijgt een e-mail.
+calendar-assistant-told =
+    { $n ->
+        [one] Eén persoon krijgt een e-mail.
+       *[other] { $n } mensen krijgen een e-mail.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Een van hen heb je nog nooit geschreven.
+       *[other] { $n } van hen heb je nog nooit geschreven.
+    }
+calendar-assistant-gets-answer = { $name } krijgt je antwoord.
+calendar-assistant-video = De afspraak krijgt een videolink.

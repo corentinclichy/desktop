@@ -392,6 +392,8 @@ impl Nimbra {
         for change in deleted {
             if let Change::DeleteCalendar { calendar } = change {
                 self.calendar.prefs.forget_calendar(calendar);
+                let gone = prefs::key_of(&calendar.account, &calendar.id);
+                crate::mcp::access::forget_calendars(move |key| key == gone);
             }
         }
         self.save_calendar_prefs();

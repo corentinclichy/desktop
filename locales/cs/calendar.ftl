@@ -784,3 +784,50 @@ calendar-password-not-found = Žádný kalendář tam nebyl nalezen. Zadejte ser
 calendar-password-elsewhere = Tyto kalendáře jsou na { $server }. Pokud je to váš poskytovatel, připojte se znovu. Zatím tam nic nebylo odesláno.
 calendar-password-refused = Server toto jméno a heslo nepřijal. Mnoho poskytovatelů vyžaduje heslo pro aplikaci, které vytvoříte v nastavení zabezpečení svého účtu.
 calendar-password-offline = Server neodpovídá. Zkontrolujte jeho název a své připojení.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Smí asistent { $name } přidat událost?
+calendar-assistant-add-body = Asistent { $name } chce přidat tuto událost do kalendáře { $calendar }.
+calendar-assistant-add = Přidat
+calendar-assistant-change-title = Smí asistent { $name } změnit událost?
+calendar-assistant-change-body = Asistent { $name } chce změnit tuto událost v kalendáři { $calendar }.
+calendar-assistant-delete-title = Smí asistent { $name } smazat událost?
+calendar-assistant-delete-body = Asistent { $name } chce smazat tuto událost z kalendáře { $calendar }.
+calendar-assistant-answer-title = Smí asistent { $name } odpovědět na pozvánku?
+calendar-assistant-answer-body = Asistent { $name } chce odpovědět na tuto pozvánku z kalendáře { $calendar }.
+calendar-assistant-answer = Odeslat odpověď
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Kdy
+calendar-assistant-place = Místo
+calendar-assistant-organizer = Organizátor
+calendar-assistant-guests = Hosté
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Které
+calendar-assistant-your-answer = Tvá odpověď
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Předtím: { $value }
+calendar-assistant-was-empty = Předtím prázdné
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = přibude
+calendar-assistant-guest-removed = bude odebrán
+calendar-assistant-told-nobody = Nikdo nedostane e-mail.
+calendar-assistant-told =
+    { $n ->
+        [one] E-mail dostane jeden člověk.
+        [few] E-mail dostanou { $n } lidé.
+        [many] E-mail dostane { $n } člověka.
+       *[other] E-mail dostane { $n } lidí.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Jednomu z nich ještě nikdy nepřišla tvá zpráva.
+        [few] { $n } z nich ještě nikdy nepřišla tvá zpráva.
+        [many] { $n } z nich ještě nikdy nepřišla tvá zpráva.
+       *[other] { $n } z nich ještě nikdy nepřišla tvá zpráva.
+    }
+calendar-assistant-gets-answer = { $name } dostane tvou odpověď.
+calendar-assistant-video = Událost dostane odkaz na video.

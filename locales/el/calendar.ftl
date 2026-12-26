@@ -726,3 +726,46 @@ calendar-password-not-found = Δεν βρέθηκε ημερολόγιο εκε�
 calendar-password-elsewhere = Αυτά τα ημερολόγια είναι στο { $server }. Αν αυτός είναι ο πάροχός σας, συνδεθείτε ξανά. Δεν έχει σταλεί ακόμη τίποτα εκεί.
 calendar-password-refused = Ο διακομιστής δεν δέχτηκε αυτό το όνομα και τον κωδικό. Πολλοί πάροχοι ζητούν κωδικό εφαρμογής, που δημιουργείται στις ρυθμίσεις ασφαλείας του λογαριασμού σας.
 calendar-password-offline = Ο διακομιστής δεν απαντά. Ελέγξτε το όνομά του και τη σύνδεσή σας.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Να προσθέσει το { $name } ένα συμβάν;
+calendar-assistant-add-body = Το { $name } θέλει να προσθέσει αυτό το συμβάν στο { $calendar }.
+calendar-assistant-add = Προσθήκη
+calendar-assistant-change-title = Να αλλάξει το { $name } ένα συμβάν;
+calendar-assistant-change-body = Το { $name } θέλει να αλλάξει αυτό το συμβάν στο { $calendar }.
+calendar-assistant-delete-title = Να διαγράψει το { $name } ένα συμβάν;
+calendar-assistant-delete-body = Το { $name } θέλει να διαγράψει αυτό το συμβάν από το { $calendar }.
+calendar-assistant-answer-title = Να απαντήσει το { $name } σε μια πρόσκληση;
+calendar-assistant-answer-body = Το { $name } θέλει να απαντήσει σε αυτή την πρόσκληση από το { $calendar }.
+calendar-assistant-answer = Αποστολή απάντησης
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Πότε
+calendar-assistant-place = Τοποθεσία
+calendar-assistant-organizer = Διοργανώνει
+calendar-assistant-guests = Καλεσμένοι
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Ποια
+calendar-assistant-your-answer = Η απάντησή σας
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Πριν: { $value }
+calendar-assistant-was-empty = Πριν κενό
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = προστίθεται
+calendar-assistant-guest-removed = αφαιρείται
+calendar-assistant-told-nobody = Κανείς δεν λαμβάνει email.
+calendar-assistant-told =
+    { $n ->
+        [one] Ένα άτομο λαμβάνει email.
+       *[other] { $n } άτομα λαμβάνουν email.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Δεν έχετε γράψει ποτέ σε ένα από αυτά.
+       *[other] Δεν έχετε γράψει ποτέ σε { $n } από αυτά.
+    }
+calendar-assistant-gets-answer = Η απάντησή σας στέλνεται σε: { $name }.
+calendar-assistant-video = Προστίθεται σύνδεσμος βίντεο.

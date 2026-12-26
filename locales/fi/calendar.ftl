@@ -717,3 +717,46 @@ calendar-password-not-found = Sieltä ei löytynyt kalenteria. Kirjoita palvelun
 calendar-password-elsewhere = Nämä kalenterit ovat palvelimella { $server }. Jos se on palveluntarjoajasi, yhdistä uudelleen. Sinne ei ole vielä lähetetty mitään.
 calendar-password-refused = Palvelin ei hyväksynyt tätä nimeä ja salasanaa. Monet palveluntarjoajat vaativat sovelluskohtaisen salasanan, joka luodaan tilisi suojausasetuksissa.
 calendar-password-offline = Palvelin ei vastaa. Tarkista sen nimi ja yhteytesi.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Saako { $name } lisätä tapahtuman?
+calendar-assistant-add-body = { $name } haluaa lisätä tämän tapahtuman kalenteriin { $calendar }.
+calendar-assistant-add = Lisää
+calendar-assistant-change-title = Saako { $name } muuttaa tapahtumaa?
+calendar-assistant-change-body = { $name } haluaa muuttaa tätä tapahtumaa kalenterissa { $calendar }.
+calendar-assistant-delete-title = Saako { $name } poistaa tapahtuman?
+calendar-assistant-delete-body = { $name } haluaa poistaa tämän tapahtuman kalenterista { $calendar }.
+calendar-assistant-answer-title = Saako { $name } vastata kutsuun?
+calendar-assistant-answer-body = { $name } haluaa vastata tähän kutsuun kalenterissa { $calendar }.
+calendar-assistant-answer = Lähetä vastaus
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Milloin
+calendar-assistant-place = Paikka
+calendar-assistant-organizer = Järjestäjä
+calendar-assistant-guests = Vieraat
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Mitkä
+calendar-assistant-your-answer = Vastauksesi
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Aiemmin: { $value }
+calendar-assistant-was-empty = Aiemmin tyhjä
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = lisätään
+calendar-assistant-guest-removed = poistetaan
+calendar-assistant-told-nobody = Kukaan ei saa sähköpostia.
+calendar-assistant-told =
+    { $n ->
+        [one] Yksi henkilö saa sähköpostin.
+       *[other] { $n } henkilöä saa sähköpostin.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Et ole koskaan kirjoittanut yhdelle heistä.
+       *[other] Et ole koskaan kirjoittanut { $n } henkilölle heistä.
+    }
+calendar-assistant-gets-answer = { $name } saa vastauksesi.
+calendar-assistant-video = Tapahtuma saa videolinkin.

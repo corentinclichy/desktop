@@ -790,3 +790,50 @@ calendar-password-not-found = Там не нашлось календаря. В�
 calendar-password-elsewhere = Эти календари находятся на { $server }. Если это ваш провайдер, подключитесь ещё раз. Туда пока ничего не отправлено.
 calendar-password-refused = Сервер не принял это имя и пароль. Многие провайдеры требуют пароль приложения, который создаётся в настройках безопасности аккаунта.
 calendar-password-offline = Сервер не отвечает. Проверьте его имя и подключение к сети.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Разрешить ассистенту { $name } добавить событие?
+calendar-assistant-add-body = Ассистент { $name } хочет добавить это событие в календарь { $calendar }.
+calendar-assistant-add = Добавить
+calendar-assistant-change-title = Разрешить ассистенту { $name } изменить событие?
+calendar-assistant-change-body = Ассистент { $name } хочет изменить это событие в календаре { $calendar }.
+calendar-assistant-delete-title = Разрешить ассистенту { $name } удалить событие?
+calendar-assistant-delete-body = Ассистент { $name } хочет удалить это событие из календаря { $calendar }.
+calendar-assistant-answer-title = Разрешить ассистенту { $name } ответить на приглашение?
+calendar-assistant-answer-body = Ассистент { $name } хочет ответить на это приглашение из календаря { $calendar }.
+calendar-assistant-answer = Отправить ответ
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Когда
+calendar-assistant-place = Место
+calendar-assistant-organizer = Организатор
+calendar-assistant-guests = Гости
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Какие
+calendar-assistant-your-answer = Ваш ответ
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Было: { $value }
+calendar-assistant-was-empty = Было пусто
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = будет добавлен
+calendar-assistant-guest-removed = будет удалён
+calendar-assistant-told-nobody = Никто не получит письмо.
+calendar-assistant-told =
+    { $n ->
+        [one] Письмо получит { $n } человек.
+        [few] Письмо получат { $n } человека.
+        [many] Письмо получат { $n } человек.
+       *[other] Письмо получат { $n } человека.
+    }
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new =
+    { $n ->
+        [one] Одному из этих людей вы никогда не писали.
+        [few] { $n } из этих людей вы никогда не писали.
+        [many] { $n } из этих людей вы никогда не писали.
+       *[other] { $n } из этих людей вы никогда не писали.
+    }
+calendar-assistant-gets-answer = { $name } получит ваш ответ.
+calendar-assistant-video = К событию добавится ссылка на видеозвонок.

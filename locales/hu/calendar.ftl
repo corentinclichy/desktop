@@ -738,3 +738,38 @@ calendar-password-not-found = Ott nem található naptár. Írd be a szolgáltat
 calendar-password-elsewhere = Ezek a naptárak itt vannak: { $server }. Ha ez a szolgáltatód, csatlakozz újra. Oda még semmi nem lett elküldve.
 calendar-password-refused = A kiszolgáló nem fogadta el ezt a nevet és jelszót. Sok szolgáltató alkalmazásjelszót kér, amelyet a fiókod biztonsági beállításaiban hozhatsz létre.
 calendar-password-offline = A kiszolgáló nem válaszol. Ellenőrizd a nevét és a kapcsolatodat.
+
+## An assistant (Claude, Cursor…) asks to add, change, delete or answer an event, which is
+## shown below. { $name } is the assistant, { $calendar } the calendar and its account, such as
+## "Work · mira@example.com".
+
+calendar-assistant-add-title = Hozzáadhat { $name } egy eseményt?
+calendar-assistant-add-body = { $name } hozzá szeretné adni ezt az eseményt ehhez a naptárhoz: { $calendar }.
+calendar-assistant-add = Hozzáadás
+calendar-assistant-change-title = Módosíthat { $name } egy eseményt?
+calendar-assistant-change-body = { $name } módosítani szeretné ezt az eseményt ebben a naptárban: { $calendar }.
+calendar-assistant-delete-title = Törölhet { $name } egy eseményt?
+calendar-assistant-delete-body = { $name } törölni szeretné ezt az eseményt ebből a naptárból: { $calendar }.
+calendar-assistant-answer-title = Válaszolhat { $name } egy meghívóra?
+calendar-assistant-answer-body = { $name } válaszolni szeretne erre a meghívóra ebben a naptárban: { $calendar }.
+calendar-assistant-answer = Válasz küldése
+# Short labels beside what each is: the event's time, place, organizer and guests.
+calendar-assistant-when = Mikor
+calendar-assistant-place = Hely
+calendar-assistant-organizer = Szervező
+calendar-assistant-guests = Vendégek
+# Which times of a repeating event: "This one and the following".
+calendar-assistant-which = Melyek
+calendar-assistant-your-answer = Az Ön válasza
+# What a value was before the change, under the new one. { $value } is a title, a time, a place…
+calendar-assistant-was = Korábban: { $value }
+calendar-assistant-was-empty = Korábban üres volt
+# After a guest's address, when the change invites them or takes them out.
+calendar-assistant-guest-added = új vendég
+calendar-assistant-guest-removed = eltávolítva
+calendar-assistant-told-nobody = Senki sem kap e-mailt.
+calendar-assistant-told = { $n } személy kap e-mailt.
+# Of the people who get an email, those the user never wrote to.
+calendar-assistant-told-new = Közülük { $n } személynek még soha nem írt.
+calendar-assistant-gets-answer = { $name } megkapja a válaszát.
+calendar-assistant-video = Az esemény videohívás-hivatkozást kap.

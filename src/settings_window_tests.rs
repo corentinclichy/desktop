@@ -1542,6 +1542,57 @@ fn an_accounts_level_for_assistants_is_what_they_are_allowed() {
 }
 
 #[test]
+fn a_calendars_level_for_assistants_is_its_own() {
+    use crate::app::calendar::assistants::sample_accounts;
+    use crate::mcp::access::{CalendarLevel, Level};
+    let _on = AssistantsOn::with(Default::default());
+    let mut app = gpui::TestAppContext::single();
+    let (_one, _, nimbra, cx) = launched_with(&mut app, &[server_with("me@work.example", "w1")]);
+    nimbra.update(cx, |n, cx| {
+        n.connect_sample_calendars(sample_accounts(), cx)
+    });
+    cx.run_until_parked();
+    let listed = nimbra.read_with(cx, |n, _| n.calendars_for_assistants());
+    let mut calendars = listed.iter().flat_map(|(_, calendars)| calendars);
+    let at = |name: &str| {
+        let mut all = listed.iter().flat_map(|(_, calendars)| calendars);
+        all.position(|calendar| calendar.key == name).unwrap()
+    };
+    assert!(
+        calendars.all(|calendar| access_now().calendar_level(&calendar.key) == CalendarLevel::Off)
+    );
+    let settings = open_settings(&nimbra, cx);
+    keys(settings, cx, "secondary-8");
+    // The account's mail says nothing of the calendars, nor one calendar of another.
+    press(settings, cx, "mcp-level-0", "right");
+    let id = nimbra.read_with(cx, |n, _| n.settings.accounts[0].id.clone());
+    assert_eq!(access_now().level(&id), Level::Read);
+    assert!(access_now().calendars.is_empty());
+    let mira = super::settings_assistants::calendar_choice_id(at("sample-work/mira"));
+    for level in [
+        CalendarLevel::Busy,
+        CalendarLevel::Read,
+        CalendarLevel::Change,
+    ] {
+        press(settings, cx, mira, "right");
+        assert_eq!(access_now().calendar_level("sample-work/mira"), level);
+        assert_eq!(access_now().calendars.len(), 1);
+    }
+    // One the user only reads goes no further than Read.
+    let key = "sample-home/si#holiday@sample";
+    let holidays = super::settings_assistants::calendar_choice_id(at(key));
+    for _ in 0..3 {
+        press(settings, cx, holidays, "right");
+    }
+    assert!(access_now().calendar_level(key) <= CalendarLevel::Read);
+    // Off again: gone from the record.
+    for _ in 0..3 {
+        press(settings, cx, mira, "left");
+    }
+    assert!(!access_now().calendars.contains_key("sample-work/mira"));
+}
+
+#[test]
 fn files_for_assistants_are_none_a_folder_picked_or_any() {
     use crate::mcp::local::Files;
     let _on = AssistantsOn::with(Default::default());

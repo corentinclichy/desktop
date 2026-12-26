@@ -229,6 +229,19 @@ impl Sync {
     }
 }
 
+/// Puts over what the providers said what the user did since: the colours kept here, and the
+/// changes not told yet.
+pub fn show_done<'a>(
+    prefs: &CalendarPrefs,
+    changes: impl Iterator<Item = &'a Change>,
+    agendas: &mut BTreeMap<String, Agenda>,
+) {
+    colors::show_kept(prefs, agendas);
+    for change in changes {
+        change.show(agendas);
+    }
+}
+
 /// An event that could not be saved, as it was written.
 pub struct Unsaved {
     pub event: Option<Event>,
@@ -316,7 +329,7 @@ impl Nimbra {
 
     /// The sample's calendars, on its clock, as those of a mailbox signed in.
     #[cfg(test)]
-    pub(super) fn connect_sample_calendars(
+    pub(in crate::app) fn connect_sample_calendars(
         &mut self,
         accounts: Vec<Account>,
         cx: &mut Context<Self>,
@@ -534,7 +547,7 @@ impl Nimbra {
         .detach();
     }
 
-    fn is_calendar_connected(&self, account: &str) -> bool {
+    pub(super) fn is_calendar_connected(&self, account: &str) -> bool {
         let accounts = &self.calendar.prefs.accounts;
         accounts.iter().any(|known| known.id == account)
     }
@@ -735,10 +748,11 @@ impl Nimbra {
         let has_colors = !calendar.prefs.event_colors.is_empty();
         let with_changes = (has_colors || !calendar.sync.outbox.is_empty()).then(|| {
             let mut agendas = calendar.agendas.clone();
-            colors::show_kept(&calendar.prefs, &mut agendas);
-            for change in calendar.sync.outbox.changes() {
-                change.show(&mut agendas);
-            }
+            show_done(
+                &calendar.prefs,
+                calendar.sync.outbox.changes(),
+                &mut agendas,
+            );
             agendas
         });
         let agendas = with_changes.as_ref().unwrap_or(&calendar.agendas);
@@ -1606,6 +1620,8 @@ impl Nimbra {
         self.calendar.close_over();
         self.calendar.prefs.disconnect(id);
         self.save_calendar_prefs();
+        let of_account = prefs::key_of(id, "");
+        crate::mcp::access::forget_calendars(move |key| key.starts_with(&of_account));
         self.calendar.agendas.remove(id);
         self.calendar.asked.retain(|asked| asked.account != id);
         self.save_asked();

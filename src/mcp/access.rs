@@ -32,12 +32,30 @@ pub enum Level {
     Send,
 }
 
+/// What an assistant may do with one calendar, apart from what its account's mail allows.
+/// Each level includes the ones before it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum CalendarLevel {
+    #[default]
+    Off,
+    /// When it is busy: starts and ends, without a word of what is there.
+    Busy,
+    /// Also its events, whole.
+    Read,
+    /// Also ask to add, change, delete or answer one: the user says yes in Nimbra each time.
+    Change,
+}
+
 /// The encrypted record.
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Access {
     /// By account id. Missing: `Off`.
     #[serde(default)]
     pub levels: BTreeMap<String, Level>,
+    /// By calendar: its account's id and its own (`calendar::assistants::key_of`). Missing:
+    /// `Off`. A mail account's level gives nothing here.
+    #[serde(default)]
+    pub calendars: BTreeMap<String, CalendarLevel>,
     /// Assistants the user answered for, by name.
     #[serde(default)]
     pub clients: Vec<Client>,
@@ -67,6 +85,23 @@ impl Access {
     /// The highest level of any account: which tools are offered at all.
     pub fn highest(&self) -> Level {
         self.levels.values().copied().max().unwrap_or_default()
+    }
+
+    pub fn calendar_level(&self, calendar: &str) -> CalendarLevel {
+        self.calendars.get(calendar).copied().unwrap_or_default()
+    }
+
+    /// The highest level of any calendar: which of its tools are offered at all.
+    pub fn highest_calendar(&self) -> CalendarLevel {
+        self.calendars.values().copied().max().unwrap_or_default()
+    }
+
+    /// Sets one calendar's level. `Off` keeps nothing of it.
+    pub fn set_calendar(&mut self, calendar: String, level: CalendarLevel) {
+        match level {
+            CalendarLevel::Off => self.calendars.remove(&calendar),
+            level => self.calendars.insert(calendar, level),
+        };
     }
 
     /// Whether `client` wrote the draft `id` of `account`.
@@ -228,6 +263,21 @@ pub fn loaded() -> Option<Access> {
         .clone()
 }
 
+/// Forgets the levels of the calendars that are gone. Nothing when the record was not read
+/// (assistants are off): what is left in it names calendars nobody has, as an account signed
+/// in to again has another id.
+pub fn forget_calendars(is_gone: impl Fn(&str) -> bool + Send + 'static) {
+    let has_some = |access: &Access| access.calendars.keys().any(|key| is_gone(key));
+    if !loaded().is_some_and(|access| has_some(&access)) {
+        return;
+    }
+    std::thread::spawn(move || {
+        if let Err(error) = change(|access| access.calendars.retain(|key, _| !is_gone(key))) {
+            eprintln!("nimbra: assistants: {error:#}");
+        }
+    });
+}
+
 /// Tests change the record in memory only.
 #[cfg(test)]
 pub fn change(edit: impl FnOnce(&mut Access)) -> anyhow::Result<Access> {
@@ -329,6 +379,36 @@ mod tests {
         access.levels.insert("".into(), Level::Drafts);
         assert_eq!(access.highest(), Level::Drafts);
         assert_eq!(access.level("other"), Level::Off);
+    }
+
+    #[test]
+    fn a_record_from_before_the_calendar_loads_with_every_calendar_off() {
+        let old = r#"{"levels":{"a1":"Send"},"clients":[{"name":"Claude","allowed":true,"answered_ms":1}]}"#;
+        let access: Access = serde_json::from_str(old).unwrap();
+        assert_eq!(access.level("a1"), Level::Send);
+        assert_eq!(access.allowed("Claude"), Some(true));
+        // Whatever the mail allows.
+        assert_eq!(access.calendar_level("a1/primary"), CalendarLevel::Off);
+        assert_eq!(access.highest_calendar(), CalendarLevel::Off);
+    }
+
+    #[test]
+    fn a_calendars_level_is_its_own() {
+        assert!(CalendarLevel::Change > CalendarLevel::Read);
+        assert!(CalendarLevel::Read > CalendarLevel::Busy);
+        assert!(CalendarLevel::Busy > CalendarLevel::Off);
+        let mut access = Access::default();
+        access.set_calendar("c1/team".into(), CalendarLevel::Busy);
+        access.set_calendar("c1/own".into(), CalendarLevel::Read);
+        assert_eq!(access.calendar_level("c1/team"), CalendarLevel::Busy);
+        assert_eq!(access.calendar_level("c1/other"), CalendarLevel::Off);
+        assert_eq!(access.highest_calendar(), CalendarLevel::Read);
+        assert_eq!(access.highest(), Level::Off, "nor does it give any mail");
+        access.set_calendar("c1/own".into(), CalendarLevel::Off);
+        assert!(!access.calendars.contains_key("c1/own"));
+        let saved = serde_json::to_string(&access).unwrap();
+        let read: Access = serde_json::from_str(&saved).unwrap();
+        assert_eq!(read.calendars, access.calendars);
     }
 
     #[test]
