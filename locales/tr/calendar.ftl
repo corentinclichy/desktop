@@ -18,8 +18,6 @@ calendar-month-before = Önceki ay
 calendar-month-after = Sonraki ay
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Gizli takvimler “Meşgul” olarak görünür.
-# Opens Settings › Calendar.
-calendar-add = Takvim ekle
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Yeniden adlandır: { $name }

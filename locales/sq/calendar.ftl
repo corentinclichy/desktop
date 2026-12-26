@@ -18,8 +18,6 @@ calendar-month-before = Muaji i mëparshëm
 calendar-month-after = Muaji tjetër
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Kalendarët e fshehur shfaqen si “I zënë”.
-# Opens Settings › Calendar.
-calendar-add = Shto një kalendar
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Riemërto { $name }

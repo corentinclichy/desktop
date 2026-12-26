@@ -123,10 +123,10 @@ fn a_name_too_long_for_zoho_is_said_and_not_sent() {
 }
 
 #[test]
-fn the_sidebars_last_row_adds_one_in_the_account_picked() {
+fn from_settings_one_is_added_in_the_account_picked() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
-    nimbra.update(cx, |n, cx| n.go_to_row(SidebarRow::AddCalendar, cx));
+    nimbra.update(cx, |n, cx| n.open_new_calendar(None, cx));
     cx.run_until_parked();
     cx.simulate_input("Garden");
     // To the accounts, then the next one, and through to Create.
@@ -143,6 +143,31 @@ fn the_sidebars_last_row_adds_one_in_the_account_picked() {
     });
     cx.run_until_parked();
     let second = nimbra.read_with(cx, |n, _| n.calendar.prefs.accounts[1].id.clone());
+    assert!(listed(&nimbra, cx, &second).contains(&"Garden".to_string()));
+}
+
+#[test]
+fn an_accounts_plus_adds_one_in_it() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    // No room is taken by it until the pointer or the keys are on the row.
+    let plus = cx.debug_bounds("calendar-account-new-1").unwrap();
+    assert_eq!(plus.size.width, gpui::px(0.));
+    let second = nimbra.read_with(cx, |n, _| n.calendar.prefs.accounts[1].id.clone());
+    cx.simulate_mouse_move(plus.center(), None, gpui::Modifiers::none());
+    cx.run_until_parked();
+    let plus = cx.debug_bounds("calendar-account-new-1").unwrap();
+    assert!(plus.size.width > gpui::px(0.));
+    cx.simulate_click(plus.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    // The account's calendars did not fold with it.
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.calendar_sheet_open());
+        assert!(!n.calendar.prefs.folded.contains(&second));
+    });
+    cx.simulate_input("Garden");
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
     assert!(listed(&nimbra, cx, &second).contains(&"Garden".to_string()));
 }
 

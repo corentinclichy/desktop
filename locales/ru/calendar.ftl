@@ -20,8 +20,6 @@ calendar-month-before = Предыдущий месяц
 calendar-month-after = Следующий месяц
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Скрытые календари отображаются как «Занято».
-# Opens Settings › Calendar.
-calendar-add = Добавить календарь
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Переименовать: { $name }

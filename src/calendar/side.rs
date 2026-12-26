@@ -224,48 +224,18 @@ impl Nimbra {
             .flex_none()
             .child(self.mini_month(t, month, cx).mt(dp(10.)))
             .children(self.calendar_groups(t, cursor, cx))
-            .when(self.calendar.is_connected(), |d| {
-                d.when(self.hides_a_calendar(), |d| {
+            .when(
+                self.calendar.is_connected() && self.hides_a_calendar(),
+                |d| {
                     d.child(
                         meta(t!("calendar-hidden-show-busy"), t.text2)
                             .px(dp(10.))
                             .pt(dp(10.)),
                     )
-                })
-                .child(self.add_calendar_row(t, cursor, cx))
-            })
-    }
-
-    /// Under the calendars: a new one, or another account (`manage`).
-    fn add_calendar_row(
-        &self,
-        t: &Theme,
-        cursor: &Option<SidebarRow>,
-        cx: &mut Context<Self>,
-    ) -> Stateful<Div> {
-        let hover = t.hover;
-        let row = div()
-            .id("calendar-add")
-            .a11y_button(t!("calendar-add"))
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(dp(10.))
-            .h(dp(30.))
-            .mt(dp(6.))
-            .mb(dp(12.))
-            .px(dp(10.))
-            .rounded(dp(8.))
-            .cursor_pointer()
-            .own_press()
-            .hover(move |s| s.bg(hover))
-            .press(t)
-            .text_color(t.text2)
-            .child(icon("plus", 14., t.text2).mx(dp(1.)))
-            .child(t!("calendar-add"))
-            .on_click(cx.listener(|this, _, _, cx| this.go_to_row(SidebarRow::AddCalendar, cx)));
-        let row = self.keyed_row(row, cursor, &SidebarRow::AddCalendar);
-        self.cursor_on(row, t, cursor, SidebarRow::AddCalendar, false, 8.)
+                },
+            )
+            // Room under the last row.
+            .pb(dp(12.))
     }
 
     /// The calendars the view is about, by the account they are in.
@@ -310,7 +280,6 @@ impl Nimbra {
                 rows.extend(listed.into_iter().map(row_of));
             }
         }
-        rows.push(SidebarRow::AddCalendar);
         rows
     }
 
@@ -466,7 +435,8 @@ impl Nimbra {
         self.cursor_on(row, t, cursor, place.clone(), false, 8.)
     }
 
-    fn has_pencil(&self, place: &SidebarRow, cursor: &Option<SidebarRow>) -> bool {
+    /// Whether a row's buttons show: under the pointer, and with the keys on it.
+    fn shows_buttons(&self, place: &SidebarRow, cursor: &Option<SidebarRow>) -> bool {
         cursor.as_ref() == Some(place) || self.calendar.pointed.as_ref() == Some(place)
     }
 
@@ -482,7 +452,7 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let keyed = cursor.as_ref() == Some(place);
-        let shown = self.has_pencil(place, cursor);
+        let shown = self.shows_buttons(place, cursor);
         let (place, hover) = (place.clone(), t.hover);
         div()
             .id(id)
@@ -508,6 +478,43 @@ impl Nimbra {
             .on_click(cx.listener(move |this, _, _, cx| {
                 cx.stop_propagation();
                 this.start_renaming(place.clone(), cx)
+            }))
+    }
+
+    /// The plus at the end of an account's row, for a new calendar in it (`manage`): there when
+    /// the pencil is, and always for a screen reader.
+    fn new_calendar_button(
+        &self,
+        t: &Theme,
+        i: usize,
+        account: &Account,
+        name: &str,
+        shown: bool,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let (id, hover) = (account.id.clone(), t.hover);
+        div()
+            .id(("calendar-account-new", i))
+            .debug_selector(move || format!("calendar-account-new-{i}"))
+            .role(gpui::Role::Button)
+            .labelled_tip(t.dark, t!("calendar-new-calendar"), "")
+            .aria_description(name.to_string())
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .overflow_hidden()
+            .h(dp(24.))
+            .w(dp(if shown { 24. } else { 0. }))
+            .rounded(dp(6.))
+            .cursor_pointer()
+            .own_press()
+            .hover(move |s| s.bg(hover))
+            .press(t)
+            .child(icon("plus", 14., t.text2))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.stop_propagation();
+                this.open_new_calendar(Some(id.clone()), cx)
             }))
     }
 
@@ -584,7 +591,7 @@ impl Nimbra {
         let button = super::super::sidebar::fold_actions(button, open, cx, toggle.clone());
         let button = self.tells_calendar_menu(button, About::Account(account.id.clone()), cx);
         let pencil = ("calendar-account-rename", i);
-        let lit = self.has_pencil(&place, cursor);
+        let lit = self.shows_buttons(&place, cursor);
         self.side_row(t, ("calendar-account", i), &place, cursor, cx)
             .cursor_pointer()
             .own_press()
@@ -594,14 +601,15 @@ impl Nimbra {
             .on_click(cx.listener(move |this, _, _, cx| toggle(this, cx)))
             .child(button)
             .child(self.rename_button(t, pencil, &name, &place, cursor, cx))
-            // The pencil takes its place.
+            .child(self.new_calendar_button(t, i, account, &name, lit, cx))
+            // The buttons take its place.
             .children(space.filter(|_| !lit).map(|space| {
                 div()
                     .flex_none()
                     .pl(dp(4.))
                     .child(super::super::spaces::space_glyph(space, 12., t.text3))
             }))
-            .when(!squares.is_empty(), |d| {
+            .when(!squares.is_empty() && !lit, |d| {
                 d.child(
                     div()
                         .flex()

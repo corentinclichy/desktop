@@ -17,8 +17,6 @@ calendar-month-before = 이전 달
 calendar-month-after = 다음 달
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = 숨긴 캘린더는 ‘바쁨’으로 표시됩니다.
-# Opens Settings › Calendar.
-calendar-add = 캘린더 추가
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = { $name } 이름 변경

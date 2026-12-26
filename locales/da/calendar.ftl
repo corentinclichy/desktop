@@ -18,8 +18,6 @@ calendar-month-before = Forrige måned
 calendar-month-after = Næste måned
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Skjulte kalendere vises som “Optaget”.
-# Opens Settings › Calendar.
-calendar-add = Tilføj en kalender
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Omdøb { $name }

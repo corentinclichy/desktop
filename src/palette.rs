@@ -552,7 +552,6 @@ impl Nimbra {
                 | SidebarRow::Calendar
                 | SidebarRow::OneCalendar { .. }
                 | SidebarRow::CalendarAccount(_)
-                | SidebarRow::AddCalendar
                 | SidebarRow::Spaces
                 | SidebarRow::Settings
                 | SidebarRow::Section(_) => continue,

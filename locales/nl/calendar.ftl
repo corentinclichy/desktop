@@ -18,8 +18,6 @@ calendar-month-before = Vorige maand
 calendar-month-after = Volgende maand
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Verborgen agenda’s zie je als “Bezet”.
-# Opens Settings › Calendar.
-calendar-add = Voeg een agenda toe
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Wijzig de naam van { $name }

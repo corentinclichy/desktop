@@ -18,8 +18,6 @@ calendar-month-before = Előző hónap
 calendar-month-after = Következő hónap
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = A rejtett naptárak „Foglalt” jelzéssel látszanak.
-# Opens Settings › Calendar.
-calendar-add = Naptár hozzáadása
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = { $name } átnevezése

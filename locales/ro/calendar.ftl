@@ -19,8 +19,6 @@ calendar-month-before = Luna anterioară
 calendar-month-after = Luna următoare
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Calendarele ascunse apar ca „Ocupat”.
-# Opens Settings › Calendar.
-calendar-add = Adaugă un calendar
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Redenumește { $name }

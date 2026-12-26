@@ -18,8 +18,6 @@ calendar-month-before = Edellinen kuukausi
 calendar-month-after = Seuraava kuukausi
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Piilotetuista kalentereista näkyy vain ”Varattu”.
-# Opens Settings › Calendar.
-calendar-add = Lisää kalenteri
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Nimeä uudelleen: { $name }

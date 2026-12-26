@@ -17,8 +17,6 @@ calendar-month-before = 上個月
 calendar-month-after = 下個月
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = 隱藏的行事曆會顯示為「忙碌」。
-# Opens Settings › Calendar.
-calendar-add = 新增行事曆
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = 重新命名 { $name }

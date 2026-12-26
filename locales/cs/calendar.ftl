@@ -20,8 +20,6 @@ calendar-month-before = Předchozí měsíc
 calendar-month-after = Další měsíc
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Skryté kalendáře se zobrazují jako „Obsazeno“.
-# Opens Settings › Calendar.
-calendar-add = Přidat kalendář
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Přejmenovat { $name }

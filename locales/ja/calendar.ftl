@@ -17,8 +17,6 @@ calendar-month-before = 前の月
 calendar-month-after = 次の月
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = 非表示のカレンダーは「予定あり」とだけ表示されます。
-# Opens Settings › Calendar.
-calendar-add = カレンダーを追加
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = { $name }の名前を変更

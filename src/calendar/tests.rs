@@ -1442,19 +1442,12 @@ fn the_keys_reach_every_calendar_in_the_sidebar() {
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
     assert_eq!(shown(&nimbra, cx), titles);
-    // Then the way to add one, and the Spaces.
+    // Then the Spaces.
     let rest = nimbra.read_with(cx, |n, _| {
         let rows = n.sidebar_now().rows();
-        rows[rows.len() - 3..].to_vec()
+        rows[rows.len() - 2..].to_vec()
     });
-    assert_eq!(
-        rest,
-        [
-            SidebarRow::AddCalendar,
-            SidebarRow::Spaces,
-            SidebarRow::Settings
-        ]
-    );
+    assert_eq!(rest, [SidebarRow::Spaces, SidebarRow::Settings]);
 }
 
 #[test]

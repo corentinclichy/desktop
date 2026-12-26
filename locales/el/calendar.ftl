@@ -18,8 +18,6 @@ calendar-month-before = Προηγούμενος μήνας
 calendar-month-after = Επόμενος μήνας
 # Under the calendars and their checkboxes.
 calendar-hidden-show-busy = Τα κρυφά ημερολόγια εμφανίζονται ως «Δεσμευμένο».
-# Opens Settings › Calendar.
-calendar-add = Προσθήκη ημερολογίου
 # The names the user gives an account or a calendar there, kept in Nimbra alone. The notes are
 # under the field; { $address } and { $name } are what it is called at its provider.
 calendar-rename = Μετονομασία: { $name }
