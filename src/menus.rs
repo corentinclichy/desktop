@@ -2180,8 +2180,8 @@ impl MenuPopup {
 
 impl MenuPopup {
     /// The colours for a sender's initials or an account, as a Space's menu has them: a
-    /// heading, then the automatic one and each of `label_colors::PALETTE`, scrolling sideways. A click picks
-    /// one; the menu stays open.
+    /// heading, then the automatic one and each of `label_colors::PALETTE`, scrolling
+    /// sideways. A click picks one; the menu stays open.
     fn color_row(
         &self,
         index: usize,
