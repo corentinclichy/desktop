@@ -280,3 +280,122 @@ fn clearing_the_kept_mail_keeps_the_switch_and_the_answers() {
     let gate = nimbra_core::screener::load(&store);
     assert!(gate.on && gate.known.contains("cleo@example.com"));
 }
+
+#[test]
+fn a_block_undone_before_it_is_carried_out_leaves_the_mail_in_the_inbox() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, fake, nimbra, cx) = screened(&mut app);
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        n.answer(&account, "ben@example.com", "Ben", false, cx);
+        n.undo(cx);
+    });
+    settle(cx);
+    assert_eq!(fake.labels_of("ben").len(), 2, "in no Blocked label");
+    assert!(fake.labels_of("ben").contains(&"INBOX".to_string()));
+    assert!(fake.labels_of("ben").contains(&"UNREAD".to_string()));
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(n.screened_count(), 2);
+        let store = n.store.as_ref().expect("the account's store");
+        assert!(crate::blocking::load(store).senders.is_empty());
+    });
+}
+
+#[test]
+fn a_block_that_fails_blocks_nobody_and_they_wait_again() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, fake, nimbra, cx) = screened(&mut app);
+    let counted = |nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext| {
+        nimbra.read_with(cx, |n, _| (n.inbox_unread(), n.screened_count()))
+    };
+    let before = counted(&nimbra, cx);
+    fake.offline
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        n.answer(&account, "ben@example.com", "Ben", false, cx);
+    });
+    settle(cx);
+    assert_eq!(counted(&nimbra, cx), before);
+    assert_eq!(fake.labels_of("ben"), ["INBOX", "UNREAD"]);
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.can_undo());
+        assert!(n.waits(&n.account_id, "ben"));
+        let store = n.store.as_ref().expect("the account's store");
+        assert!(crate::blocking::load(store).senders.is_empty());
+    });
+}
+
+#[test]
+fn mail_let_in_shows_in_a_list_of_messages_and_undo_takes_it_out() {
+    let mut app = gpui::TestAppContext::single();
+    let fake = Fake::new("me@example.com");
+    let now = chrono::Utc::now().timestamp_millis();
+    fake.add_message("old", "old", &["INBOX"], now - 60_000);
+    let (_one, _, nimbra, cx) = launched_with(&mut app, std::slice::from_ref(&fake));
+    settle(cx);
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        n.set_conversations(false, cx);
+        n.set_screener(&account, true, cx);
+    });
+    settle(cx);
+    fake.add_message("ana", "ana", &["INBOX", "UNREAD"], now + 60_000);
+    {
+        let mut changes = fake.changes.lock().unwrap();
+        changes.threads.push("ana".into());
+        changes.new_unread_inbox.push("ana".into());
+    }
+    list_inbox(&nimbra, cx);
+    let (ana, old) = (
+        mail::message_row_id("ana", "ana"),
+        mail::message_row_id("old", "old"),
+    );
+    assert_eq!(shown(&nimbra, cx), [old.as_str()]);
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        n.answer(&account, "ana@example.com", "Ana", true, cx);
+    });
+    settle(cx);
+    assert_eq!(shown(&nimbra, cx), [ana.as_str(), &old]);
+    nimbra.update(cx, |n, cx| n.undo(cx));
+    settle(cx);
+    assert_eq!(shown(&nimbra, cx), [old.as_str()]);
+}
+
+#[test]
+fn mail_let_in_that_a_filter_archives_does_not_stay_in_the_inbox() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, fake, nimbra, cx) = screened(&mut app);
+    nimbra.read_with(cx, |n, _| {
+        let store = n.store.as_ref().expect("the account's store");
+        let filter = nimbra_core::filters::Filter {
+            query: "from:ana@example.com".into(),
+            archive: true,
+            ..Default::default()
+        };
+        nimbra_core::filters::save(store, filter).unwrap();
+    });
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        n.answer(&account, "ana@example.com", "Ana", true, cx);
+    });
+    settle(cx);
+    assert!(!fake.labels_of("ana").contains(&"INBOX".to_string()));
+    // The server's feed says so, as it does after any change.
+    fake.changes.lock().unwrap().threads.push("ana".into());
+    nimbra.update(cx, |n, cx| n.refresh(cx));
+    settle(cx);
+    assert_eq!(shown(&nimbra, cx), ["old"]);
+}
+
+#[test]
+fn the_users_own_accounts_are_known_to_the_screener() {
+    let mut app = gpui::TestAppContext::single();
+    let servers = [Fake::new("Me@work.example"), Fake::new("me@home.example")];
+    let (_one, _, _nimbra, cx) = launched_with(&mut app, &servers);
+    settle(cx);
+    assert!(super::screener::is_saved_contact("me@work.example"));
+    assert!(super::screener::is_saved_contact("me@home.example"));
+    assert!(!super::screener::is_saved_contact("ana@example.com"));
+}

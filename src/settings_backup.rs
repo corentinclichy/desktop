@@ -722,6 +722,7 @@ mod tests {
             accounts: owned(accounts),
             added: owned(added),
             missing: owned(missing),
+            ..Plan::default()
         }
     }
 

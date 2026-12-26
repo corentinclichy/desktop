@@ -1372,8 +1372,6 @@ pub struct Nimbra {
     screened_changes: HashMap<(String, String), screener::Done>,
     /// The Screener's answer Z takes back.
     undo_answered: Option<screener::Answered>,
-    /// The last answer was taken back, perhaps before it was saved.
-    screener_undone: bool,
     /// The scheduled message Change time's menu is open for: (account, draft id).
     rescheduling: Option<(String, String)>,
     schedule_watch: bool,
@@ -2748,7 +2746,6 @@ impl Nimbra {
             screeners_asked: 0,
             screened_changes: HashMap::new(),
             undo_answered: None,
-            screener_undone: false,
             rescheduling: None,
             schedule_watch: false,
             details: None,

@@ -2133,7 +2133,16 @@ impl Nimbra {
                 counted(counts);
             }
         }
-        if !messages {
+        let held = self
+            .screeners
+            .get(account)
+            .is_some_and(|gate| gate.holds_row(&mail));
+        if held {
+            // Snoozed from the Screener, its sender still not answered: it waits there again.
+            self.screened_changes
+                .remove(&(account.to_string(), item.thread_id.clone()));
+            self.check_screener(cx);
+        } else if !messages {
             self.arrived(account, vec![mail], cx);
         }
     }

@@ -3,9 +3,13 @@
 //! other mailboxes, only while something waits. Off until turned on in Settings › Privacy &
 //! Security, for each account.
 
+use std::cell::Cell;
 use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::{PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
+use futures::channel::oneshot;
 use gpui::{Context, Div, SharedString, Window, div, prelude::*};
 use nimbra_core::mail::{self, View};
 use nimbra_core::screener::{self, Gate};
@@ -23,6 +27,11 @@ pub(super) struct Answered {
     /// What waited from the sender.
     rows: Vec<Row>,
     let_in: bool,
+    /// It was taken back, perhaps before it was saved.
+    undone: Rc<Cell<bool>>,
+    /// Says when it is carried out, and whether it was: Undo waits for it, or a block still
+    /// moving their mail would go on after it.
+    carried_out: oneshot::Receiver<bool>,
 }
 
 /// How long what was done here to waiting mail stands over what the store says, which
@@ -38,9 +47,15 @@ pub(super) struct Done {
     at: Instant,
 }
 
-/// Whether a saved contact has the address, for `screener::set_saved_contacts`.
+/// The addresses the signed-in accounts send from (lowercase), as of `read_screeners`.
+static OWN: RwLock<Vec<String>> = RwLock::new(Vec::new());
+
+/// Whether a saved contact, or one of the user's own accounts, has the address (lowercase),
+/// for `screener::set_saved_contacts`.
 pub(super) fn is_saved_contact(address: &str) -> bool {
-    crate::system_contacts::book().is_some_and(|book| book.name_of(address).is_some())
+    let own = OWN.read().unwrap_or_else(PoisonError::into_inner);
+    own.iter().any(|own| own == address)
+        || crate::system_contacts::book().is_some_and(|book| book.name_of(address).is_some())
 }
 
 impl Nimbra {
@@ -59,6 +74,13 @@ impl Nimbra {
         if self.is_demo() {
             return;
         }
+        *OWN.write().unwrap_or_else(PoisonError::into_inner) = self
+            .settings
+            .accounts
+            .iter()
+            .flat_map(|a| a.addresses())
+            .map(|address| address.trim().to_lowercase())
+            .collect();
         let stores: Vec<_> = self
             .settings
             .accounts
@@ -107,12 +129,54 @@ impl Nimbra {
         };
         let changed = signature(&self.screeners) != signature(&read);
         let anchor = self.list_anchor().filter(|_| changed);
+        // Who waited and was found to be known: their mail is in the inbox now.
+        let let_through: Vec<String> = self
+            .screeners
+            .iter()
+            .filter(|(id, old)| {
+                read.get(*id).is_some_and(|gate| {
+                    old.waiting.iter().any(|row| {
+                        let sender = mail::address_of(&row.sender_address);
+                        let known = gate.known.contains(&sender.trim().to_lowercase())
+                            || (row.id.as_ref()).is_some_and(|id| gate.passed.contains_key(id));
+                        gate.on && known && !gate.waiting.iter().any(|w| w.id == row.id)
+                    })
+                })
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
         self.screeners = read;
         if changed {
             // The inbox on screen was counted with what waited before.
             self.count_listed();
             self.screeners_changed(cx);
             self.hold(anchor);
+        }
+        for account in let_through {
+            self.relist_inbox(&account, cx);
+        }
+    }
+
+    /// Mail came into an account's inbox, or left it, with nothing new on the server: its
+    /// lists are listed again, as the change feed says nothing of it.
+    fn relist_inbox(&mut self, account: &str, cx: &mut Context<Self>) {
+        let open = self.mailbox;
+        self.cache
+            .retain(|view, _| *view == open || !inbox_like(*view));
+        if account == self.account_id {
+            for view in std::iter::once(View::Inbox).chain(super::mailbox::SPLIT_TABS) {
+                let record = self.record_for(view);
+                self.synced_to.remove(&record);
+            }
+        }
+        if !inbox_like(open) || !(open.is_every() || account == self.account_id) {
+            return;
+        }
+        if self.compose.is_some() {
+            // Once the message is written (`keep_up`).
+            self.sync_owed = true;
+        } else {
+            self.refresh(cx);
         }
     }
 
@@ -324,17 +388,21 @@ impl Nimbra {
     fn show_in_inbox(&mut self, account: &str, rows: Vec<Row>, cx: &mut Context<Self>) {
         if !rows.is_empty() {
             self.arrived(account, rows.into_iter().map(Mail::from).collect(), cx);
+            // What waited are conversations, which a list of messages is never given.
+            if self.messages_in(View::Inbox) {
+                self.relist_inbox(account, cx);
+            }
         }
     }
 
-    /// The account's filters, on mail just let in: they leave alone what waits. Nothing is
-    /// asked of the server without any.
-    fn filter_let_in(&mut self, account: &str, cx: &mut Context<Self>) {
+    /// The account's filters, on mail just let in (`rows`): they leave alone what waits.
+    /// Nothing is asked of the server without any.
+    fn filter_let_in(&mut self, account: &str, rows: Vec<Row>, cx: &mut Context<Self>) {
         let (Some(client), Some(store)) = (self.client_for(Some(account)), self.store_of(account))
         else {
             return;
         };
-        let generation = self.account_gen;
+        let account = account.to_string();
         let working = self.writes.begin();
         cx.spawn(async move |this, cx| {
             let changed = cx
@@ -346,12 +414,9 @@ impl Nimbra {
                 .await;
             if changed > 0 {
                 this.update(cx, |this, cx| {
-                    if this.account_gen == generation
-                        && inbox_like(this.mailbox)
-                        && !this.fetching()
-                    {
-                        this.refresh(cx);
-                    }
+                    // Not put back in the inbox when a filter took them out of it.
+                    this.forget_arrived(&account, &rows);
+                    this.relist_inbox(&account, cx);
                 })
                 .ok();
             }
@@ -405,40 +470,63 @@ impl Nimbra {
             },
             cx,
         );
+        let undone = Rc::new(Cell::new(false));
+        let (says, carried_out) = oneshot::channel();
         // After the pill: offering it forgets what Z did before.
         self.undo_answered = Some(Answered {
             account: account.clone(),
             address: address.clone(),
             rows: rows.clone(),
             let_in,
+            undone: undone.clone(),
+            carried_out,
         });
-        self.screener_undone = false;
         self.screeners_changed(cx);
         self.hold(anchor);
         let working = self.writes.begin();
+        let waited = rows.clone();
         cx.spawn(async move |this, cx| {
             let done = cx
                 .background_executor()
                 .spawn(async move {
                     let _working = working;
-                    if let_in {
+                    let done = if let_in {
                         screener::allow(&store, &address)
                     } else {
-                        crate::blocking::block(&*client, &store, &address).map(|_| ())
-                    }
+                        let blocked = crate::blocking::block(&*client, &store, &address);
+                        // Said to have failed, it leaves nobody blocked: they wait again.
+                        if blocked.is_err()
+                            && (crate::blocking::set(&store, &address, false).is_err()
+                                || screener::ask_again(&store, &address, &waited).is_err())
+                        {
+                            eprintln!("nimbra: could not save the blocked senders");
+                        }
+                        blocked.map(|_| ())
+                    };
+                    let _ = says.send(done.is_ok());
+                    done
                 })
                 .await;
             this.update(cx, |this, cx| {
                 match done {
                     // Undone meanwhile: it waits again.
-                    Ok(()) if let_in && !this.screener_undone => {
-                        this.show_in_inbox(&account, rows, cx);
-                        this.filter_let_in(&account, cx);
+                    Ok(()) if let_in && !undone.get() => {
+                        this.show_in_inbox(&account, rows.clone(), cx);
+                        this.filter_let_in(&account, rows, cx);
                     }
                     Ok(()) => {}
+                    // Undone meanwhile, which put the counts back.
+                    Err(_) if undone.get() => {}
                     Err(error) => {
-                        this.undo_answered = None;
-                        this.close_undo(cx);
+                        if !let_in {
+                            this.recount_screened(&account, &rows, 1);
+                        }
+                        // Something else may be there to undo by now.
+                        let last = this.undo_answered.as_ref();
+                        if last.is_some_and(|last| Rc::ptr_eq(&last.undone, &undone)) {
+                            this.undo_answered = None;
+                            this.close_undo(cx);
+                        }
                         this.fail(error, cx);
                     }
                 }
@@ -493,13 +581,15 @@ impl Nimbra {
         let Some(answer) = self.undo_answered.take() else {
             return false;
         };
-        self.screener_undone = true;
         let Answered {
             account,
             address,
             rows,
             let_in,
+            undone,
+            carried_out,
         } = answer;
+        undone.set(true);
         let (Some(client), Some(store)) =
             (self.client_for(Some(&account)), self.store_of(&account))
         else {
@@ -516,7 +606,9 @@ impl Nimbra {
                 .background_executor()
                 .spawn(async move {
                     let _working = working;
-                    if !let_in {
+                    let carried_out = carried_out.await.unwrap_or(true);
+                    // A block that failed moved nothing, and was taken back.
+                    if !let_in && carried_out {
                         let label = crate::blocking::known_label(&store);
                         let leave: Vec<&str> = label.iter().map(String::as_str).collect();
                         for row in &rows {
@@ -549,19 +641,27 @@ impl Nimbra {
         true
     }
 
-    /// Rows let in a moment ago leave every inbox list again.
-    fn take_out_of_inbox(&mut self, account: &str, rows: &[Row], cx: &mut Context<Self>) {
-        let ids: Vec<&str> = rows.iter().filter_map(|row| row.id.as_deref()).collect();
-        for id in &ids {
+    /// Rows let in a moment ago are no longer put in the inbox's lists (`arrived`): the
+    /// server's say whether they are there.
+    fn forget_arrived(&mut self, account: &str, rows: &[Row]) {
+        for id in rows.iter().filter_map(|row| row.id.as_deref()) {
             self.pending.forget(View::Inbox, account, id);
             for split in super::mailbox::SPLIT_TABS {
                 self.pending.forget(split, account, id);
             }
         }
+    }
+
+    /// Rows let in a moment ago leave every inbox list again.
+    fn take_out_of_inbox(&mut self, account: &str, rows: &[Row], cx: &mut Context<Self>) {
+        self.forget_arrived(account, rows);
+        let ids: Vec<&str> = rows.iter().filter_map(|row| row.id.as_deref()).collect();
         let shown = self.account_id.clone();
         let theirs = |m: &Mail| {
             m.account.as_deref().unwrap_or(&shown) == account
-                && m.id.as_deref().is_some_and(|id| ids.contains(&id))
+                && m.id
+                    .as_deref()
+                    .is_some_and(|id| ids.contains(&mail::thread_of_row(id)))
         };
         for (view, list) in self.cache.iter_mut() {
             if inbox_like(*view) {
