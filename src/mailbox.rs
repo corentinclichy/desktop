@@ -36,7 +36,7 @@ impl Wanted {
 const DRAFTS_SETTLE: [Duration; 2] = [Duration::from_secs(6), Duration::from_secs(30)];
 
 /// The inbox categories, each of which takes a thread by its labels.
-const SPLIT_TABS: [View; 6] = [
+pub(super) const SPLIT_TABS: [View; 6] = [
     View::Primary,
     View::Updates,
     View::Promotions,
@@ -328,6 +328,12 @@ impl Nimbra {
             self.show_listed(view, Some(self.scheduled_rows()), cx);
             return;
         }
+        if view.base() == View::Screener {
+            self.enter_mailbox(view);
+            self.show_listed(view, Some(self.screener_rows(view.is_every())), cx);
+            self.check_screener(cx);
+            return;
+        }
         // Show what we already have for this mailbox, then refresh it quietly.
         // A mailbox seen before (this session or on disk) shows at once, even when it
         // was empty: "Nothing in …" is known, so there is no loading screen for it.
@@ -414,6 +420,8 @@ impl Nimbra {
         let sources = self.stored_sources(view);
         if view.base() == View::Scheduled {
             self.show_listed(view, Some(self.scheduled_rows()), cx);
+        } else if view.base() == View::Screener {
+            self.show_listed(view, Some(self.screener_rows(view.is_every())), cx);
         } else if sources.is_empty() {
             self.show_listed(view, None, cx);
         } else {
@@ -829,6 +837,11 @@ impl Nimbra {
             self.show_scheduled(cx);
             return;
         }
+        if self.in_screener() {
+            self.check_screener(cx);
+            self.show_screener(cx);
+            return;
+        }
         if self.fetching() {
             self.sync_owed = true;
             return;
@@ -883,10 +896,6 @@ impl Nimbra {
         let stop = self.checks.stop_for(check);
         cx.spawn(async move |this, cx| {
             let result = within_unless(cx.background_executor(), stop, move || {
-                // Read before the feed: what it brings into an inbox is screened with it.
-                let screen = inbox_like(view)
-                    .then(|| store.as_deref().map(crate::blocking::Screen::load))
-                    .flatten();
                 let synced = listing::sync(
                     &*client,
                     &start,
@@ -903,6 +912,11 @@ impl Nimbra {
                     counts,
                     page,
                 } = synced;
+                // What the feed brings into an inbox is screened, its new senders looked up.
+                let screen = store.as_deref().filter(|_| inbox_like(view)).map(|store| {
+                    listing::screened_updates(&*client, store, view, &updates);
+                    crate::blocking::Screen::load(store)
+                });
                 anyhow::Ok(((latest, updates, counts, page), label_id, screen))
             })
             .await;
@@ -1921,6 +1935,8 @@ impl Nimbra {
     /// the next listing: on screen if one of those is, and kept (`pending`) for when one is
     /// opened, from memory or the store.
     pub(super) fn arrived(&mut self, account: &str, rows: Vec<Mail>, cx: &mut Context<Self>) {
+        // What did not arrive may be waiting in the Screener.
+        self.read_screeners(cx);
         let mut rows = rows;
         // A reply to a snoozed thread brought it back: its snooze is over now, whatever is
         // on screen, so it does not come back again at its time.
@@ -2825,6 +2841,11 @@ impl Nimbra {
             self.show_scheduled(cx);
             return;
         }
+        // So is the Screener.
+        if self.in_screener() {
+            self.show_screener(cx);
+            return;
+        }
         if self.mailbox.base() == View::Search && self.search_kept_only(cx) {
             return;
         }
@@ -2918,6 +2939,9 @@ impl Nimbra {
                     );
                 }
                 if let Some(store) = &store {
+                    if inbox_like(view) {
+                        nimbra_core::screener::judge(&*client, store, &page.threads);
+                    }
                     crate::blocking::Screen::load(store).drop_threads(view, &mut page.threads);
                 }
                 // Rows are made here: each takes the local time and its formatting.
@@ -3275,7 +3299,7 @@ impl Nimbra {
                                 }
                             }
                         }
-                        screened(store.as_deref(), view, &mut part.0);
+                        screened_new(&*client, store.as_deref(), view, &mut part.0);
                         // The sidebar's counts of every account's mailboxes, while here.
                         let counts = timed_step("counting the sidebar", || {
                             kept::counts_of(&*client, kept_mail.as_deref(), &ids)
@@ -3940,7 +3964,12 @@ impl Nimbra {
                     .iter()
                     .map(|&i| &self.mails[i])
                     .filter(|m| self.account_of(m) == account);
-                let value = crate::tally::listed(rows, total);
+                let mut value = crate::tally::listed(rows, total);
+                // Counts are kept as the server has them, with what waits in the Screener:
+                // it is taken off where they are shown.
+                if inbox_like(view) {
+                    value += self.screened_unread(&account, view.base());
+                }
                 (account, value)
             })
             .collect();
@@ -4551,6 +4580,8 @@ impl Nimbra {
             MarkUnread => now.unread = true,
             _ => {}
         }
+        // Back in the Screener, it is not in the inbox's lists.
+        let waits = self.waits(account, &thread);
         // Kept in `pending` for a while: without its text when the store can give it back.
         if self.store_has(account, &now) {
             without_text(&mut now.row);
@@ -4568,11 +4599,11 @@ impl Nimbra {
         } else {
             into
         };
-        for &view in into {
+        for &view in into.iter().filter(|view| !waits || **view != View::Inbox) {
             pending.add(view, account, &now);
         }
         // Back in the inbox: in its category too, when its labels already say which.
-        if into.contains(&View::Inbox) {
+        if into.contains(&View::Inbox) && !waits {
             let mut labels = now.labels.clone();
             labels.push("INBOX".into());
             for split in SPLIT_TABS {
@@ -5361,6 +5392,9 @@ impl Nimbra {
                     list_page(&*client, view, label_id.as_deref(), count, page, messages)
                 })?;
                 if let Some(store) = &store {
+                    if inbox_like(view) {
+                        nimbra_core::screener::judge(&*client, store, &threads);
+                    }
                     crate::blocking::Screen::load(store).drop_threads(view, &mut threads);
                 }
                 anyhow::Ok((threads, next))
@@ -5706,7 +5740,7 @@ fn more_of_account(
         && nimbra_core::mailstore::stored_name(view, label_id).is_some()
     {
         let mut page = kept::page_of(client, db, view, label_id, cursor, count, messages)?;
-        screened(store, view, &mut page.rows);
+        screened_new(client, store, view, &mut page.rows);
         let refills = kept::refills(&page, messages);
         let rows = page
             .rows
@@ -6593,6 +6627,20 @@ pub(super) fn screened<T: listing::Listed>(
     {
         crate::blocking::Screen::load(store).drop_rows(view, rows);
     }
+}
+
+/// `screened`, for a page the server just brought up to date: senders the account's Screener
+/// has not seen yet are looked up first. Blocking (network, while the Screener is on).
+pub(super) fn screened_new<T: listing::Listed>(
+    client: &mail::Client,
+    store: Option<&crate::store::Store>,
+    view: View,
+    rows: &mut Vec<T>,
+) {
+    if let Some(store) = store.filter(|_| inbox_like(view)) {
+        nimbra_core::screener::judge_rows(client, store, view, rows);
+    }
+    screened(store, view, rows);
 }
 
 /// Whether the next page is due, with `left` points of list below its view and a view

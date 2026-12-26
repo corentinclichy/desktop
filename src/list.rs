@@ -1014,7 +1014,7 @@ impl Nimbra {
         let quick = (selected || self.picked.len() < 2)
             && !self.in_scheduled()
             && !kept_here
-            && !self.settings.row_buttons.is_empty();
+            && (!self.settings.row_buttons.is_empty() || self.in_screener());
         let scheduled_at = self.scheduled_draft_at(m);
         let hover = if self.look.separation == Separation::Stripes {
             t.hover_striped()
@@ -1304,12 +1304,17 @@ impl Nimbra {
             (set, words)
         });
         // The row's own colour, solid: what parts two stacked faces (`row_faces`).
-        let ring = if selected || picked {
-            t.surface.blend(t.selected)
-        } else if striped {
-            t.surface.blend(t.stripe())
+        let ground = if self.in_screener() {
+            t.surface.blend(senders_tint(t))
         } else {
             t.surface
+        };
+        let ring = if selected || picked {
+            ground.blend(t.selected)
+        } else if striped {
+            ground.blend(t.stripe())
+        } else {
+            ground
         };
         div()
             .id(("row", row_id(m, self.account_of(m))))
@@ -2320,6 +2325,7 @@ impl Nimbra {
                             section = Some(next);
                         }
                         let el = match *slot {
+                            Slot::Senders(_) => self.new_senders_section(t, cx),
                             Slot::Section(section) => {
                                 // A date heading right under it has the line for both.
                                 let dated =
@@ -2361,6 +2367,23 @@ impl Nimbra {
                             },
                             _ => slot.height(row_h),
                         };
+                        // The new senders stand on a ground of their own, and so does all
+                        // of Gatekeeper.
+                        let ground = if self.in_screener() {
+                            Some((first + n == 0, first + n + 1 == slots.len()))
+                        } else {
+                            senders_ground(slots, first + n)
+                        }
+                        .map(|(starts, ends)| {
+                            let round = dp(ROW_RADIUS);
+                            div()
+                                .debug_selector(|| "senders-ground".into())
+                                .absolute()
+                                .inset_0()
+                                .bg(senders_tint(t))
+                                .when(starts, |d| d.rounded_t(round))
+                                .when(ends, |d| d.rounded_b(round))
+                        });
                         // A lit row has an edge of its own: no line over or under it.
                         let line = match (*slot, (first + n).checked_sub(1).map(|k| slots[k])) {
                             _ if separation != Separation::Lines => None,
@@ -2388,6 +2411,7 @@ impl Nimbra {
                             .relative()
                             .flex_none()
                             .pt(dp(gap))
+                            .children(ground)
                             .child(el)
                             .children(line)
                             .children(stripe)
@@ -2421,10 +2445,23 @@ impl Nimbra {
             .child(crate::scrollbars::bar(t, &self.list_scroll))
     }
 
-    /// Whether the list is in sections: Starred first (Settings › Appearance), in an inbox
-    /// (All inboxes and Split Inbox's tabs too) with starred threads listed. Without any,
-    /// it is the plain list.
+    /// Whether the list is in sections: an inbox (All inboxes and Split Inbox's tabs too)
+    /// with new senders over it (`new_senders.rs`), or with starred threads listed and
+    /// Starred first (Settings › Appearance). Without any, it is the plain list.
     pub(super) fn in_sections(&self) -> bool {
+        self.shows_new_senders() || self.has_starred_section()
+    }
+
+    /// The section row `i` is listed in.
+    pub(super) fn section_at(&self, i: usize) -> Section {
+        if self.look.starred_first && self.mails[i].starred {
+            Section::Starred
+        } else {
+            Section::Rest
+        }
+    }
+
+    fn has_starred_section(&self) -> bool {
         if !self.look.starred_first || !inbox_like(self.mailbox) {
             return false;
         }
@@ -2448,8 +2485,9 @@ impl Nimbra {
     /// away stays open, as the sidebar's open mailbox stays.
     fn toggle_section(&mut self, section: Section, cx: &mut Context<Self>) {
         if !self.folded(section) {
-            self.picked
-                .retain(|i| Section::of(self.mails[*i].starred) != section);
+            let mut picked = std::mem::take(&mut self.picked);
+            picked.retain(|i| self.section_at(*i) != section);
+            self.picked = picked;
         }
         self.toggle_fold(section.fold_key(), cx);
     }
@@ -2523,10 +2561,15 @@ impl Nimbra {
 
     fn thread_slots(&self, visible: &[usize]) -> Vec<Slot> {
         if self.in_sections() {
+            let senders = self
+                .shows_new_senders()
+                .then(|| super::new_senders::height(self.new_sender_count()));
             return sectioned(
                 visible
                     .iter()
-                    .map(|&i| (i, self.mails[i].starred, self.mails[i].age)),
+                    .map(|&i| (i, self.section_at(i), self.mails[i].age)),
+                senders,
+                self.has_starred_section(),
                 |section| self.folded_away(section),
                 self.more().is_some(),
             );
@@ -2535,8 +2578,9 @@ impl Nimbra {
             visible.iter().map(|&i| (i, self.mails[i].age)),
             self.more().is_some(),
         );
-        // Scheduled is ahead in time, soonest first: no groups over it.
-        if self.in_scheduled() {
+        // Scheduled is ahead in time, soonest first: no groups over it. Nor over
+        // Gatekeeper's, which are as the inbox's section has them.
+        if self.in_scheduled() || self.in_screener() {
             slots.retain(|slot| !matches!(slot, Slot::Header(_)));
         }
         slots
@@ -2688,10 +2732,15 @@ impl Nimbra {
         } else {
             (
                 super::palette::view_icon(self.mailbox),
-                t!("list-empty-title", mailbox = self.inbox_name()),
+                if self.in_screener() {
+                    t!("list-empty-screener-title")
+                } else {
+                    t!("list-empty-title", mailbox = self.inbox_name())
+                },
                 match self.mailbox.base() {
                     View::Snoozed => t!("list-empty-snoozed-line"),
                     View::Scheduled => t!("list-empty-scheduled-line"),
+                    View::Screener => t!("list-empty-screener-line"),
                     View::Reminders => t!("list-empty-reminders-line"),
                     _ => t!("list-empty-line"),
                 },
@@ -3685,6 +3734,8 @@ const OVERDRAW: f32 = 400.;
 /// of the placeholder rows for the next page.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Slot {
+    /// The new senders under their section's heading (`new_senders.rs`), and their height.
+    Senders(f32),
     Section(Section),
     Header(Age),
     Row(usize),
@@ -3699,7 +3750,7 @@ impl Slot {
         match self {
             Slot::Section(_) | Slot::Header(_) => HEADER_H,
             Slot::Row(_) => row_h,
-            Slot::Note(_, height) => height,
+            Slot::Senders(height) | Slot::Note(_, height) => height,
             Slot::Waiting(_) => WAITING_H,
         }
     }
@@ -3723,18 +3774,30 @@ pub(super) fn slots(rows: impl Iterator<Item = (usize, Age)>, more: bool) -> Vec
     slots
 }
 
-/// An inbox's two sections with Starred first (Settings › Appearance), each under its
-/// heading: the starred rows, newest first, then the rest in their groups (`slots`).
-/// Nothing under a folded one's heading.
+/// An inbox's sections, each under its heading: the new senders (`senders`, their height)
+/// while someone waits, the starred rows, newest first, with Starred first (`starred`),
+/// then the rest in their groups (`slots`). Nothing under a folded one's heading.
 pub(super) fn sectioned(
-    rows: impl Iterator<Item = (usize, bool, Age)>,
+    rows: impl Iterator<Item = (usize, Section, Age)>,
+    senders: Option<f32>,
+    starred: bool,
     folded: impl Fn(Section) -> bool,
     more: bool,
 ) -> Vec<Slot> {
-    let (starred, rest): (Vec<_>, Vec<_>) = rows.partition(|&(_, starred, _)| starred);
-    let mut out = vec![Slot::Section(Section::Starred)];
-    if !folded(Section::Starred) {
-        out.extend(starred.iter().map(|&(i, _, _)| Slot::Row(i)));
+    let (first, rest): (Vec<_>, Vec<_>) =
+        rows.partition(|&(_, section, _)| section == Section::Starred);
+    let mut out = Vec::new();
+    if let Some(height) = senders {
+        out.push(Slot::Section(Section::Senders));
+        if !folded(Section::Senders) {
+            out.push(Slot::Senders(height));
+        }
+    }
+    if starred {
+        out.push(Slot::Section(Section::Starred));
+        if !folded(Section::Starred) {
+            out.extend(first.iter().map(|&(i, _, _)| Slot::Row(i)));
+        }
     }
     out.push(Slot::Section(Section::Rest));
     if !folded(Section::Rest) {
@@ -3743,25 +3806,37 @@ pub(super) fn sectioned(
     out
 }
 
-/// The inbox's sections with Starred first: its starred threads, and everything else.
+/// The new senders' ground, over the list's own.
+fn senders_tint(t: &Theme) -> Hsla {
+    t.violet.opacity(if t.dark { 0.09 } else { 0.06 })
+}
+
+/// Whether entry `k` is on the new senders' tinted ground, and whether the ground starts
+/// and ends with it: their heading, and the lines under it unless folded away.
+fn senders_ground(slots: &[Slot], k: usize) -> Option<(bool, bool)> {
+    match slots[k] {
+        Slot::Section(Section::Senders) => {
+            Some((true, !matches!(slots.get(k + 1), Some(Slot::Senders(_)))))
+        }
+        Slot::Senders(_) => Some((false, true)),
+        _ => None,
+    }
+}
+
+/// The inbox's sections, in their order: the new senders, its starred threads with Starred
+/// first, and everything else.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Section {
+    Senders,
     Starred,
     Rest,
 }
 
 impl Section {
-    pub(super) fn of(starred: bool) -> Self {
-        if starred {
-            Section::Starred
-        } else {
-            Section::Rest
-        }
-    }
-
     /// Its key among the folded (`Settings::collapsed`), as the sidebar's sections have.
     pub(super) fn fold_key(self) -> &'static str {
         match self {
+            Section::Senders => "list:senders",
             Section::Starred => "list:starred",
             Section::Rest => "list:rest",
         }
@@ -3769,6 +3844,7 @@ impl Section {
 
     fn title(self) -> SharedString {
         match self {
+            Section::Senders => t!("list-section-senders"),
             Section::Starred => t!("list-section-starred"),
             Section::Rest => t!("list-section-rest"),
         }
@@ -4265,7 +4341,7 @@ fn row_button_id(button: RowButton) -> &'static str {
 }
 
 /// A row's corners.
-const ROW_RADIUS: f32 = 12.;
+pub(super) const ROW_RADIUS: f32 = 12.;
 /// How far the row's colour fades in to the left of its quick actions.
 const QUICK_FADE: f32 = 24.;
 
@@ -4392,6 +4468,23 @@ impl Nimbra {
         i: usize,
         mail: &Mail,
     ) -> Vec<(RowButton, &'static str, SharedString, SharedString)> {
+        // The Screener's rows wait for an answer, and nothing else.
+        if self.in_screener() {
+            return vec![
+                (
+                    RowButton::Done,
+                    "thumbs-up",
+                    t!("screener-yes-tip"),
+                    SharedString::default(),
+                ),
+                (
+                    RowButton::Spam,
+                    "thumbs-down",
+                    t!("screener-no-tip"),
+                    SharedString::default(),
+                ),
+            ];
+        }
         let base = self.mailbox.base();
         let key = crate::shortcuts::label;
         self.settings
@@ -4462,6 +4555,10 @@ impl Nimbra {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.in_screener() {
+            self.answer_sender(i, button == RowButton::Done, cx);
+            return;
+        }
         let Some(mail) = self.mails.get(i) else {
             return;
         };
@@ -4683,14 +4780,14 @@ mod tests {
     #[test]
     fn starred_first_puts_the_starred_above_the_rest_and_folds_either_away() {
         let rows = [
-            (0, false, Age::Today),
-            (1, true, Age::Today),
-            (2, false, Age::LastWeek),
-            (3, true, Age::Year(2025)),
+            (0, Section::Rest, Age::Today),
+            (1, Section::Starred, Age::Today),
+            (2, Section::Rest, Age::LastWeek),
+            (3, Section::Starred, Age::Year(2025)),
         ];
         // Starred rows without groups, newest first; the rest in theirs, then what is coming.
         assert_eq!(
-            sectioned(rows.into_iter(), |_| false, true),
+            sectioned(rows.into_iter(), None, true, |_| false, true),
             vec![
                 Slot::Section(Section::Starred),
                 Slot::Row(1),
@@ -4706,7 +4803,7 @@ mod tests {
         );
         // Folded, a section keeps its heading only.
         assert_eq!(
-            sectioned(rows.into_iter(), |s| s == Section::Rest, true),
+            sectioned(rows.into_iter(), None, true, |s| s == Section::Rest, true),
             vec![
                 Slot::Section(Section::Starred),
                 Slot::Row(1),
@@ -4715,7 +4812,13 @@ mod tests {
             ]
         );
         assert_eq!(
-            sectioned(rows.into_iter(), |s| s == Section::Starred, false)[..2],
+            sectioned(
+                rows.into_iter(),
+                None,
+                true,
+                |s| s == Section::Starred,
+                false
+            )[..2],
             [
                 Slot::Section(Section::Starred),
                 Slot::Section(Section::Rest)
@@ -4724,9 +4827,54 @@ mod tests {
     }
 
     #[test]
+    fn new_senders_are_a_section_of_their_own_on_one_ground() {
+        let rows = [
+            (0, Section::Rest, Age::Today),
+            (1, Section::Starred, Age::Today),
+        ];
+        let open = sectioned(rows.into_iter(), Some(52.), true, |_| false, false);
+        assert_eq!(
+            open[..4],
+            [
+                Slot::Section(Section::Senders),
+                Slot::Senders(52.),
+                Slot::Section(Section::Starred),
+                Slot::Row(1),
+            ]
+        );
+        let grounds: Vec<_> = (0..3).map(|k| senders_ground(&open, k)).collect();
+        assert_eq!(grounds, [Some((true, false)), Some((false, true)), None]);
+        // Without Starred first, and folded: its heading, round all over, then the rest.
+        let folded = sectioned(
+            rows[..1].iter().copied(),
+            Some(52.),
+            false,
+            |s| s == Section::Senders,
+            false,
+        );
+        assert_eq!(
+            folded[..2],
+            [
+                Slot::Section(Section::Senders),
+                Slot::Section(Section::Rest)
+            ]
+        );
+        assert_eq!(senders_ground(&folded, 0), Some((true, true)));
+    }
+
+    #[test]
     fn a_sections_heading_pushes_the_pinned_group_up_and_none_is_pinned_over_starred() {
         let s = sectioned(
-            (0..20).map(|i| (i, i < 10, if i < 15 { Age::Today } else { Age::LastWeek })),
+            (0..20).map(|i| {
+                let section = if i < 10 {
+                    Section::Starred
+                } else {
+                    Section::Rest
+                };
+                (i, section, if i < 15 { Age::Today } else { Age::LastWeek })
+            }),
+            None,
+            true,
             |_| false,
             false,
         );

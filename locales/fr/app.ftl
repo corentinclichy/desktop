@@ -35,6 +35,9 @@ app-view-other = Autres
 app-view-starred = Suivis
 app-view-snoozed = Reportés
 app-view-reminders = Rappels
+# Gatekeeper is the feature's name, the same in every language: mail from people the user
+# does not know waits there for an answer.
+app-view-screener = Gatekeeper
 app-view-scheduled = Programmés
 app-view-drafts = Brouillons
 app-view-sent = Envoyés

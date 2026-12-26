@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Nimbras log på denne computer tømmes, og n
 settings-diagnostics-clear-confirm = Ryd
 settings-diagnostics-clear-failed = Loggen kunne ikke ryddes.
 
+settings-screener = Gatekeeper
+settings-screener-what = Den første mail fra en, du ikke kender, venter i Gatekeeper, til du accepterer eller blokerer afsenderen. Den vises ikke i indbakken og giver ingen notifikation. Andre mailapps viser den stadig.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Blokerede afsendere

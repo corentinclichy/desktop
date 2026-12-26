@@ -1003,6 +1003,7 @@ impl Nimbra {
                     this.read_snoozed_elsewhere();
                     // Snoozes kept elsewhere for this account move to its own list.
                     this.refile_snoozes();
+                    this.read_screeners(cx);
                     this.scan_contacts(account.clone(), cx);
                     // Every account's mailbox on screen lists again, with this one's mail.
                     this.other_store_opened(&account, cx);
@@ -1151,7 +1152,8 @@ impl Nimbra {
         // While it was shown its count was kept in `counts`: hand that on, or the sidebar
         // and the Dock go back to the number from before it was shown.
         if listed(&self.account_id) && self.counts.contains_key("INBOX") {
-            let unread = self.inbox_unread();
+            // With what waits in the Screener, as the server counts it.
+            let unread = self.inbox_unread() + self.screened_unread(&self.account_id, View::Inbox);
             self.account_unread.insert(self.account_id.clone(), unread);
         }
         // Its other counts too, for the sidebar's counts of every account's mailboxes.
@@ -1799,6 +1801,7 @@ impl Nimbra {
         }
         self.leave_out_gone(&mut fresh);
         if inbox_like(self.mailbox) {
+            self.read_screeners(cx);
             self.unsnooze_answered(&fresh);
         }
         let (fresh, overlap) = self.deduplicate_rows(self.mailbox, fresh);

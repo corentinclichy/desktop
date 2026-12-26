@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = De log van Nimbra op deze computer wordt lee
 settings-diagnostics-clear-confirm = Wis
 settings-diagnostics-clear-failed = De log kon niet worden gewist.
 
+settings-screener = Gatekeeper
+settings-screener-what = De eerste e-mail van iemand die je niet kent wacht in Gatekeeper tot je diegene accepteert of blokkeert. Die staat niet in je inbox en geeft geen melding. Andere mailapps tonen de e-mail nog wel.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Geblokkeerde afzenders

@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Il log di Nimbra su questo computer viene sv
 settings-diagnostics-clear-confirm = Cancella
 settings-diagnostics-clear-failed = Non è stato possibile cancellare il log.
 
+settings-screener = Gatekeeper
+settings-screener-what = Il primo messaggio di chi non conosci aspetta in Gatekeeper finché non lo accetti o lo blocchi. Non compare nella Posta in arrivo e non invia notifiche. Le altre app di posta continuano a mostrarlo.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Mittenti bloccati

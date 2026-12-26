@@ -35,6 +35,7 @@ app-view-other = Άλλα
 app-view-starred = Με αστέρι
 app-view-snoozed = Σε αναβολή
 app-view-reminders = Υπενθυμίσεις
+app-view-screener = Gatekeeper
 app-view-scheduled = Προγραμματισμένα
 app-view-drafts = Πρόχειρα
 app-view-sent = Απεσταλμένα

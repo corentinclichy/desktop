@@ -35,6 +35,7 @@ app-view-other = Andet
 app-view-starred = Stjernemarkeret
 app-view-snoozed = Udsat
 app-view-reminders = Påmindelser
+app-view-screener = Gatekeeper
 app-view-scheduled = Planlagt
 app-view-drafts = Kladder
 app-view-sent = Sendt

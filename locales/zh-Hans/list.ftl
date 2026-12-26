@@ -76,6 +76,9 @@ list-empty-unlisted-line = 其余部分无法检查。请重新载入以重试�
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = { $mailbox }中没有内容
 list-empty-snoozed-line = 在对话上按 H 可将其暂时搁置，稍后再处理。
+new-senders-show-all = 显示全部 ({ $n })
+list-empty-screener-title = 没有人在等待
+list-empty-screener-line = 陌生人的邮件会在这里等待你的答复。
 list-empty-scheduled-line = 你选择“稍后发送”的邮件会在这里等待发送。
 list-empty-reminders-line = 按 H 并选择“如果无回复则提醒我”，无人回复时你会收到提醒。
 list-empty-line = 对话会显示在这里。
@@ -115,6 +118,7 @@ list-mailbox-done = 已完成
 
 ## The list's sections
 
+list-section-senders = 新发件人
 list-section-starred = 已加星标
 list-section-rest = 其他所有
 

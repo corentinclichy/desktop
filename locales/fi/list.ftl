@@ -80,6 +80,9 @@ list-empty-unlisted-line = Loppuja ei voitu tarkistaa. Lataa uudelleen yrittää
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = { $mailbox } on tyhjä
 list-empty-snoozed-line = Paina H keskustelun kohdalla siirtääksesi sen syrjään myöhemmäksi.
+new-senders-show-all = Näytä kaikki ({ $n })
+list-empty-screener-title = Kukaan ei odota
+list-empty-screener-line = Tuntemattomien lähettämät viestit odottavat täällä vastaustasi.
 list-empty-scheduled-line = Myöhemmin lähetettävät viestit odottavat täällä lähtöään.
 list-empty-reminders-line = Paina H ja valitse ”Muistuta, jos ei vastausta”, niin saat tiedon, kun kukaan ei vastaa.
 list-empty-line = Keskustelut näkyvät täällä.
@@ -120,6 +123,7 @@ list-mailbox-done = Valmiit
 
 ## The list's sections
 
+list-section-senders = UUDET LÄHETTÄJÄT
 list-section-starred = TÄHDELLISET
 list-section-rest = KAIKKI MUU
 

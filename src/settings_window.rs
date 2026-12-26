@@ -1239,6 +1239,65 @@ impl SettingsWindow {
         out
     }
 
+    /// Privacy & Security › Screener: a switch for each account signed in.
+    fn screener_group(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let n = self.owner.read(cx);
+        let accounts: Vec<(String, String, bool)> = n
+            .settings
+            .accounts
+            .iter()
+            .filter(|a| n.store_of(&a.id).is_some())
+            .map(|a| (a.id.clone(), a.email.clone(), n.screener_on(&a.id)))
+            .collect();
+        let setting = setting!(
+            Privacy,
+            "screener",
+            "settings-screener",
+            "settings-screener-what",
+            keywords = ["unknown senders", "new senders", "first time", "hey"]
+        );
+        if let [(account, _, on)] = accounts.as_slice() {
+            let (account, on) = (account.clone(), *on);
+            let row = self.setting_row(t, setting, |id| {
+                switch(t, id, on)
+                    .stop(self.stops.get(id, cx).tab_stop(true).round(10.5), t)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.owner
+                            .update(cx, |n, cx| n.set_screener(&account, !on, cx));
+                        cx.notify();
+                    }))
+            });
+            return group(t, None, vec![row]);
+        }
+        // No mail to screen yet.
+        if accounts.is_empty() {
+            let row = self.setting_row(t, setting, |id| self.disabled_toggle(t, id, false, cx));
+            return group(t, None, vec![row]);
+        }
+        // What it does, then each account's own switch.
+        let mut rows = vec![self.setting_row(t, setting, |_| div())];
+        for (i, (account, email, on)) in accounts.into_iter().enumerate() {
+            // Search in Settings lands on the first.
+            let id: gpui::ElementId = match i {
+                0 => "screener".into(),
+                i => ("screener-account", i).into(),
+            };
+            rows.push(row(
+                t,
+                &email,
+                "",
+                switch(t, id.clone(), on)
+                    .stop(self.stops.get(id, cx).tab_stop(true).round(10.5), t)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.owner
+                            .update(cx, |n, cx| n.set_screener(&account, !on, cx));
+                        cx.notify();
+                    })),
+            ));
+        }
+        group(t, None, rows)
+    }
+
     /// Privacy & Security's row that opens Blocked senders: how many there are, and a
     /// chevron.
     fn blocked_row(&mut self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
@@ -11229,6 +11288,7 @@ impl SettingsWindow {
                 .collect(),
         )];
         out.extend(contacts);
+        out.push(self.screener_group(t, cx));
         out.push(self.blocked_row(t, cx));
         out.push(self.picture_privacy(t, cx));
         out.extend([

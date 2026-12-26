@@ -995,7 +995,10 @@ impl Nimbra {
                 .count();
             return u32::try_from(unread).unwrap_or(u32::MAX);
         }
-        self.counts.get("INBOX").map_or(0, |(unread, _)| *unread)
+        self.counts
+            .get("INBOX")
+            .map_or(0, |(unread, _)| *unread)
+            .saturating_sub(self.screened_unread(&self.account_id, View::Inbox))
     }
 
     /// The Dock icon's number: unread conversations in every signed-in account's inbox, and
@@ -1044,11 +1047,19 @@ impl Nimbra {
         }
         let shown = (self.connection.is_some() && !off_badge(&self.settings, &self.account_id))
             .then(|| self.inbox_unread());
+        let unread: HashMap<String, u32> = self
+            .account_unread
+            .iter()
+            .map(|(id, n)| {
+                let waiting = self.screened_unread(id, View::Inbox);
+                (id.clone(), n.saturating_sub(waiting))
+            })
+            .collect();
         let raw = badge(
             self.settings.badge_count,
             &self.account_id,
             shown,
-            &self.account_unread,
+            &unread,
             &self.unread_elsewhere,
             |id| self.others.contains_key(id) && !off_badge(&self.settings, id),
         );

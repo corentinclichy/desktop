@@ -35,6 +35,7 @@ app-view-other = Diğer
 app-view-starred = Yıldızlı
 app-view-snoozed = Ertelenenler
 app-view-reminders = Anımsatıcılar
+app-view-screener = Gatekeeper
 app-view-scheduled = Planlananlar
 app-view-drafts = Taslaklar
 app-view-sent = Gönderilenler

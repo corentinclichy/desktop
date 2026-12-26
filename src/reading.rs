@@ -3295,6 +3295,9 @@ impl Nimbra {
                 under.push(self.brief(t, m).into_any_element());
             }
         }
+        if self.in_screener() {
+            under.push(self.screener_card(t, m, cx).into_any_element());
+        }
         // The writing help's card, in either view: an email in its own formatting has it
         // over its first message as the reader has it under the subject.
         if let Some(card) = self.ai_card_view(t, m, None, &selectable, cx) {

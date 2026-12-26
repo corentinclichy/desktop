@@ -35,6 +35,7 @@ app-view-other = Egyéb
 app-view-starred = Csillagozott
 app-view-snoozed = Elhalasztott
 app-view-reminders = Emlékeztetők
+app-view-screener = Gatekeeper
 app-view-scheduled = Ütemezett
 app-view-drafts = Piszkozatok
 app-view-sent = Elküldött

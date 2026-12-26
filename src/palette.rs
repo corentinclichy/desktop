@@ -225,6 +225,7 @@ pub(super) fn view_icon(view: View) -> &'static str {
         View::Important => "pulse",
         View::Snoozed => "clock",
         View::Scheduled => "clock-arrow-up",
+        View::Screener => "eye",
         View::Drafts => "draft",
         View::Sent => "send",
         View::Done => "done",

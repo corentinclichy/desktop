@@ -35,6 +35,7 @@ app-view-other = Altele
 app-view-starred = Cu stea
 app-view-snoozed = Amânate
 app-view-reminders = Mementouri
+app-view-screener = Gatekeeper
 app-view-scheduled = Programate
 app-view-drafts = Ciorne
 app-view-sent = Trimise

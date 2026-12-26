@@ -83,8 +83,12 @@ mod local_drafts;
 #[path = "outgoing.rs"]
 mod outgoing;
 
+#[path = "new_senders.rs"]
+mod new_senders;
 #[path = "scheduled_view.rs"]
 mod scheduled_view;
+#[path = "screener.rs"]
+mod screener;
 use outgoing::Unreached;
 use scheduled_view::{SCHEDULED_LABEL, scheduled_row};
 
@@ -254,6 +258,9 @@ mod reader_keys_tests;
 #[cfg(test)]
 #[path = "sample_spaces_tests.rs"]
 mod sample_spaces_tests;
+#[cfg(test)]
+#[path = "screener_tests.rs"]
+mod screener_tests;
 #[cfg(test)]
 #[path = "send_later_tests.rs"]
 mod send_later_tests;
@@ -745,7 +752,7 @@ pub(crate) fn record_of(view: View, label_id: Option<&str>, messages: bool) -> S
 pub(crate) fn can_list_messages(view: View) -> bool {
     !matches!(
         view.base(),
-        View::Snoozed | View::Reminders | View::Scheduled
+        View::Snoozed | View::Reminders | View::Scheduled | View::Screener
     )
 }
 
@@ -1357,6 +1364,16 @@ pub struct Nimbra {
     waiting_shown: Vec<(String, String, i64)>,
     /// A schedule just cancelled, by the account keeping it: what Undo puts back.
     undo_unscheduled: Option<(String, Scheduled)>,
+    /// Each account's Screener, as last read (`read_screeners`), by account id.
+    screeners: HashMap<String, nimbra_core::screener::Gate>,
+    /// Counts the looks at them, so an older one never lands over a newer.
+    screeners_asked: u64,
+    /// What was done here to mail that waits in one, by account and thread id.
+    screened_changes: HashMap<(String, String), screener::Done>,
+    /// The Screener's answer Z takes back.
+    undo_answered: Option<screener::Answered>,
+    /// The last answer was taken back, perhaps before it was saved.
+    screener_undone: bool,
     /// The scheduled message Change time's menu is open for: (account, draft id).
     rescheduling: Option<(String, String)>,
     schedule_watch: bool,
@@ -2725,6 +2742,11 @@ impl Nimbra {
             scheduled_fetching: HashSet::new(),
             waiting_shown: Vec::new(),
             undo_unscheduled: None,
+            screeners: HashMap::new(),
+            screeners_asked: 0,
+            screened_changes: HashMap::new(),
+            undo_answered: None,
+            screener_undone: false,
             rescheduling: None,
             schedule_watch: false,
             details: None,
@@ -3635,6 +3657,7 @@ impl Nimbra {
             View::Snoozed => t!("app-view-snoozed"),
             View::Reminders => t!("app-view-reminders"),
             View::Scheduled => t!("app-view-scheduled"),
+            View::Screener => t!("app-view-screener"),
             View::Drafts => t!("app-view-drafts"),
             View::Sent => t!("app-view-sent"),
             View::Done => t!("app-view-done"),
@@ -4662,13 +4685,11 @@ impl Nimbra {
         if self.sample_spaces {
             rows.sort_by_key(|&i| std::cmp::Reverse(self.mails[i].timestamp_ms));
         }
-        // Starred first: in the list's order, a folded section's rows left out (the open
+        // In sections: in the list's order, a folded section's rows left out (the open
         // thread stays open), so the keys move from one section to the next.
         if self.in_sections() {
-            rows.retain(|&i| {
-                i == self.selected || !self.folded_away(list::Section::of(self.mails[i].starred))
-            });
-            rows.sort_by_key(|&i| !self.mails[i].starred);
+            rows.retain(|&i| i == self.selected || !self.folded_away(self.section_at(i)));
+            rows.sort_by_key(|&i| self.section_at(i) == list::Section::Rest);
         }
         rows
     }
@@ -4677,9 +4698,7 @@ impl Nimbra {
     fn is_visible(&self, i: usize) -> bool {
         i < self.mails.len()
             && self.shows(i, &self.demo_query())
-            && (i == self.selected
-                || !self.folded_away(list::Section::of(self.mails[i].starred))
-                || !self.in_sections())
+            && (i == self.selected || !self.folded_away(self.section_at(i)) || !self.in_sections())
     }
 
     /// How many listed threads are unread, a folded section's too.
@@ -4713,7 +4732,8 @@ impl Nimbra {
             View::Inbox => return Some(self.inbox_unread()),
             View::Social => "CATEGORY_SOCIAL",
             base if mailbox::in_split(base) => {
-                return sidebar::category_unread(base, &self.counts);
+                return sidebar::category_unread(base, &self.counts)
+                    .map(|n| n.saturating_sub(self.screened_unread(&self.account_id, base)));
             }
             View::Spam => "SPAM",
             View::Label(index) => return self.counts.get(&self.labels.get(index)?.id).map(|c| c.0),
@@ -6104,7 +6124,7 @@ impl Nimbra {
         // list (or straight away when the list does not fill the pane yet), and one page is
         // kept ahead: a page that lands within that reach asks for the next one. A check
         // running meanwhile does not hold it up (`load_more` drops a page it outdated).
-        // Not under a folded Everything else (Starred first): its rows are not shown.
+        // Not under a folded Everything else: its rows are not shown.
         if self.more().is_some()
             && !self.loading_more
             && !(self.in_sections() && self.folded_away(list::Section::Rest))

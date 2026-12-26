@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Το αρχείο καταγραφής το�
 settings-diagnostics-clear-confirm = Εκκαθάριση
 settings-diagnostics-clear-failed = Δεν ήταν δυνατή η εκκαθάριση του αρχείου καταγραφής.
 
+settings-screener = Gatekeeper
+settings-screener-what = Το πρώτο μήνυμα από κάποιον που δεν γνωρίζετε περιμένει στο Gatekeeper μέχρι να αποδεχτείτε ή να αποκλείσετε τον αποστολέα. Δεν εμφανίζεται στα Εισερχόμενα και δεν δίνει γνωστοποίηση. Οι άλλες εφαρμογές αλληλογραφίας συνεχίζουν να το εμφανίζουν.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Αποκλεισμένοι αποστολείς

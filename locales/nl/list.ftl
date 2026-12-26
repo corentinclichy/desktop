@@ -80,6 +80,9 @@ list-empty-unlisted-line = De rest kon niet worden gecontroleerd. Laad opnieuw o
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Niets in { $mailbox }
 list-empty-snoozed-line = Druk op H bij een gesprek om het tot later weg te leggen.
+new-senders-show-all = Alles tonen ({ $n })
+list-empty-screener-title = Er wacht niemand
+list-empty-screener-line = E-mail van mensen die je niet kent wacht hier op je antwoord.
 list-empty-scheduled-line = Berichten die je later verstuurt, wachten hier tot ze weg zijn.
 list-empty-reminders-line = Druk op H en kies “Herinner me bij geen antwoord” om te horen wanneer niemand antwoordt.
 list-empty-line = Gesprekken verschijnen hier.
@@ -120,6 +123,7 @@ list-mailbox-done = Klaar
 
 ## The list's sections
 
+list-section-senders = NIEUWE AFZENDERS
 list-section-starred = MET STER
 list-section-rest = AL HET ANDERE
 

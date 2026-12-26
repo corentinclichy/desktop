@@ -124,6 +124,9 @@ settings-diagnostics-clear-detail = Dziennik Nimbry na tym komputerze zostanie o
 settings-diagnostics-clear-confirm = Wyczyść
 settings-diagnostics-clear-failed = Nie udało się wyczyścić dziennika.
 
+settings-screener = Gatekeeper
+settings-screener-what = Pierwsza wiadomość od osoby, której nie znasz, czeka w Gatekeeper, aż przyjmiesz lub zablokujesz nadawcę. Nie pojawia się w Odebranych i nie powiadamia. Inne aplikacje pocztowe nadal ją pokazują.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Zablokowani nadawcy

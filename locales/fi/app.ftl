@@ -35,6 +35,7 @@ app-view-other = Muut
 app-view-starred = Tähdelliset
 app-view-snoozed = Torkutetut
 app-view-reminders = Muistutukset
+app-view-screener = Gatekeeper
 app-view-scheduled = Ajastetut
 app-view-drafts = Luonnokset
 app-view-sent = Lähetetyt

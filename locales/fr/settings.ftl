@@ -114,6 +114,11 @@ settings-diagnostics-clear-detail = Le journal de Nimbra sur cet ordinateur est 
 settings-diagnostics-clear-confirm = Effacer
 settings-diagnostics-clear-failed = Le journal n’a pas pu être effacé.
 
+# Settings › Privacy & Security › Screener
+
+settings-screener = Gatekeeper
+settings-screener-what = Le premier message d’une personne que vous ne connaissez pas attend dans Gatekeeper que vous l’acceptiez ou le bloquiez. Il n’apparaît pas dans la boîte de réception et n’envoie pas de notification. Les autres apps de messagerie l’affichent toujours.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Expéditeurs bloqués

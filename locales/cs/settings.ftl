@@ -128,6 +128,9 @@ settings-diagnostics-clear-detail = Protokol Nimbry na tomto počítači se vypr
 settings-diagnostics-clear-confirm = Vymazat
 settings-diagnostics-clear-failed = Protokol se nepodařilo vymazat.
 
+settings-screener = Gatekeeper
+settings-screener-what = První zpráva od někoho, koho neznáte, čeká v Gatekeeper, dokud odesílatele nepřijmete nebo nezablokujete. V doručené poště se nezobrazí a neupozorní. Ostatní poštovní aplikace ji ukazují dál.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Blokovaní odesílatelé

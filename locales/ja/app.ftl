@@ -35,6 +35,7 @@ app-view-other = その他
 app-view-starred = スター付き
 app-view-snoozed = スヌーズ中
 app-view-reminders = リマインダー
+app-view-screener = Gatekeeper
 app-view-scheduled = 送信予定
 app-view-drafts = 下書き
 app-view-sent = 送信済み

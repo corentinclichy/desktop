@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Regjistri i Nimbra në këtë kompjuter zbra
 settings-diagnostics-clear-confirm = Pastro
 settings-diagnostics-clear-failed = Regjistri nuk u pastrua dot.
 
+settings-screener = Gatekeeper
+settings-screener-what = Posta e parë nga dikush që nuk e njeh pret te Gatekeeper derisa ta pranosh ose ta bllokosh. Nuk shfaqet te kutia hyrëse dhe nuk njofton. Aplikacionet e tjera të postës e shfaqin ende.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Dërguesit e bllokuar

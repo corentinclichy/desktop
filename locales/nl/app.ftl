@@ -35,6 +35,7 @@ app-view-other = Overig
 app-view-starred = Met ster
 app-view-snoozed = Uitgesteld
 app-view-reminders = Herinneringen
+app-view-screener = Gatekeeper
 app-view-scheduled = Gepland
 app-view-drafts = Concepten
 app-view-sent = Verstuurd

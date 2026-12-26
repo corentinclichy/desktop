@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = A Nimbra naplója ezen a számítógépen ki
 settings-diagnostics-clear-confirm = Törlés
 settings-diagnostics-clear-failed = A naplót nem sikerült törölni.
 
+settings-screener = Gatekeeper
+settings-screener-what = Az első levél valakitől, akit nem ismersz, a Gatekeeperben vár, amíg el nem fogadod vagy le nem tiltod a feladót. Nem jelenik meg a Bejövőben, és nem küld értesítést. A többi levelezőapp továbbra is mutatja.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Letiltott feladók

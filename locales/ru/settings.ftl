@@ -124,6 +124,9 @@ settings-diagnostics-clear-detail = Журнал Nimbra на этом компь
 settings-diagnostics-clear-confirm = Очистить
 settings-diagnostics-clear-failed = Не удалось очистить журнал.
 
+settings-screener = Gatekeeper
+settings-screener-what = Первое письмо от незнакомого человека ждёт в Gatekeeper, пока вы не примете или не заблокируете отправителя. Оно не появляется во входящих и не вызывает уведомления. Другие почтовые приложения по-прежнему его показывают.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Заблокированные отправители

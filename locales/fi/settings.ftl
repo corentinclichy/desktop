@@ -114,6 +114,9 @@ settings-diagnostics-clear-detail = Nimbran loki tällä tietokoneella tyhjennet
 settings-diagnostics-clear-confirm = Tyhjennä
 settings-diagnostics-clear-failed = Lokia ei voitu tyhjentää.
 
+settings-screener = Gatekeeper
+settings-screener-what = Tuntemattoman ensimmäinen viesti odottaa Gatekeeperissa, kunnes hyväksyt tai estät lähettäjän. Se ei näy Saapuneissa eikä aiheuta ilmoitusta. Muut sähköpostisovellukset näyttävät sen edelleen.
+
 # Settings › Privacy & Security › Blocked senders
 
 settings-blocked = Estetyt lähettäjät

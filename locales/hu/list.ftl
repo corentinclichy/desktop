@@ -80,6 +80,9 @@ list-empty-unlisted-line = A többit nem sikerült ellenőrizni. Töltse újra a
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Nincs semmi itt: { $mailbox }
 list-empty-snoozed-line = Nyomja meg a H billentyűt egy beszélgetésen, hogy későbbre félretegye.
+new-senders-show-all = Összes megjelenítése ({ $n })
+list-empty-screener-title = Senki sem vár
+list-empty-screener-line = Az ismeretlenek levelei itt várják a válaszodat.
 list-empty-scheduled-line = A Küldés később funkcióval küldött üzenetek itt várnak, amíg el nem mennek.
 list-empty-reminders-line = Nyomja meg a H billentyűt, és válassza az „Emlékeztessen, ha nincs válasz” lehetőséget, hogy szóljunk, ha senki sem válaszol.
 list-empty-line = A beszélgetések itt jelennek meg.
@@ -120,6 +123,7 @@ list-mailbox-done = Kész
 
 ## The list's sections
 
+list-section-senders = ÚJ FELADÓK
 list-section-starred = CSILLAGOZOTT
 list-section-rest = MINDEN MÁS
 

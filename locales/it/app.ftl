@@ -39,6 +39,7 @@ app-view-other = Altro
 app-view-starred = Speciali
 app-view-snoozed = Posticipati
 app-view-reminders = Promemoria
+app-view-screener = Gatekeeper
 app-view-scheduled = Programmati
 app-view-drafts = Bozze
 app-view-sent = Inviati
