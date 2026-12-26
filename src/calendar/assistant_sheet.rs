@@ -25,6 +25,7 @@ const LOOK: Duration = Duration::from_millis(500);
 
 const CHANGED: &str =
     "The event changed in the meantime, so nothing was changed: read it again first.";
+const UNREAD: &str = "Its calendar could not be read right now to make sure the event is still as the user saw it, so nothing was changed: try again in a moment.";
 const ASKING_ELSE: &str = "Nimbra is asking the user something else: try again in a moment";
 
 /// What the sheet shows, and the answer the assistant waits for.
@@ -62,7 +63,10 @@ impl AssistantEvent {
     /// The sheet's title, what it says under it, and its yes.
     pub(in crate::app) fn words(&self) -> (SharedString, SharedString, SharedString) {
         let name = crate::app::short(&assistant_name(&self.client), 30);
-        let calendar = format!("{} · {}", self.asking.calendar_name, self.asking.email);
+        let calendar = format!(
+            "{} · {}",
+            self.asking.calendar_name, self.asking.account_label
+        );
         match &self.asking.change {
             Change::Update { .. } | Change::Move { .. } => (
                 t!("calendar-assistant-change-title", name = &name),
@@ -232,13 +236,45 @@ impl AssistantEvent {
     }
 }
 
-/// When it is, with its year unless that is this one: nothing around the sheet says it, and an
-/// assistant can take one year for another.
+/// Whether the provider has `seen` as the user saw it. Blocking (network).
+fn still_there(provider: &dyn Provider, seen: &Event) -> anyhow::Result<bool> {
+    let first = seen.start.moment().date_naive();
+    let first = first.with_day(1).unwrap_or(first);
+    let next = first + chrono::Months::new(1);
+    let bounds = |day| nimbra_core::calendar::midnight(day).to_utc();
+    let events = provider.events(&seen.calendar, bounds(first), bounds(next))?;
+    let now = events.into_iter().find(|event| event.id == seen.id);
+    Ok(now.is_some_and(|mut now| {
+        // The user's own color for it is only kept here.
+        now.color = seen.color;
+        assistants::is_as_seen(seen, &now)
+    }))
+}
+
+/// When it is, with its year unless that is this one, or both when it ends in another: nothing
+/// around the sheet says it, and an assistant can take one year for another. An hour the clock
+/// shows twice that day has its offset.
 fn when_with_year(event: &Event, this_year: i32) -> String {
+    let mut said = when_said(event);
+    let twice = [event.start, event.end].into_iter().filter_map(|when| {
+        let When::At(at) = when else { return None };
+        let at = at.with_timezone(&Local);
+        let same = at.naive_local().and_local_timezone(Local);
+        matches!(same, chrono::LocalResult::Ambiguous(..)).then(|| at.format("UTC%:z").to_string())
+    });
+    let twice: Vec<String> = twice.collect();
+    if !twice.is_empty() {
+        said = format!("{said} · {}", twice.join(" – "));
+    }
     let year = event.start.moment().year();
-    match year == this_year {
-        true => when_said(event),
-        false => format!("{} · {year}", when_said(event)),
+    let last = match event.end {
+        When::Day(after) => nimbra_core::calendar::last_day(after).year(),
+        When::At(at) => at.with_timezone(&Local).year(),
+    };
+    match (year, last) {
+        (year, last) if year != last => format!("{said} · {year} – {last}"),
+        (year, _) if year != this_year => format!("{said} · {year}"),
+        _ => said,
     }
 }
 
@@ -494,7 +530,14 @@ impl Nimbra {
         let Some((event, _)) = change.about() else {
             return Ok(());
         };
+        const ON_ITS_WAY: &str = "The user cannot change that event right now, or another change to it is on its way: nothing was changed.";
         let key = EventKey::of(event);
+        // What would be done to it goes with what waits: into a whole series, or in the
+        // calendar it leaves, and the sheet says neither.
+        let mut waiting = self.calendar.sync.outbox.changes();
+        if changes::is_not_made_yet(event) || waiting.any(|change| change.is_of(&key)) {
+            return Err(ON_ITS_WAY);
+        }
         let form = self.calendar.form.as_ref();
         let written = form.and_then(|form| form.event());
         if written.is_some_and(|written| key.is(written)) {
@@ -507,23 +550,53 @@ impl Nimbra {
             Change::Update { draft, .. } if series::is_own(event, draft) => {
                 self.is_editable(event) || self.is_only_remindable(event)
             }
-            // It goes as its provider has it.
-            Change::Move { .. } => {
-                let mut waiting = self.calendar.sync.outbox.changes();
-                self.is_editable(event) && !waiting.any(|change| change.is_of(&key))
-            }
             _ => self.is_editable(event),
         };
         match can {
             true => Ok(()),
-            false => Err(
-                "The user cannot change that event right now, or another change to it is on its way: nothing was changed.",
-            ),
+            false => Err(ON_ITS_WAY),
         }
     }
 
-    /// The user said yes: it is done as if they did it, unless something is not as it was
-    /// when they were asked.
+    /// The user said yes. An event that is there is read once more first: it can have changed
+    /// elsewhere while they looked at it, and they said yes to what they saw.
+    pub(in crate::app) fn yes_for_assistant(
+        &mut self,
+        asked: Arc<AssistantEvent>,
+        cx: &mut Context<Self>,
+    ) {
+        let Some((event, _)) = asked.asking.change.about() else {
+            return self.change_for_assistant(&asked, cx);
+        };
+        let seen = event.clone();
+        let mut accounts = self.calendar.prefs.accounts.iter();
+        let Some(account) = accounts.find(|a| a.id == seen.account).cloned() else {
+            return self.change_for_assistant(&asked, cx);
+        };
+        let provider = self.calendar.sync.provider(&account.id).cloned();
+        let read = move || {
+            let provider = match provider {
+                Some(provider) => provider,
+                None => sync::connect(&account)?,
+            };
+            still_there(&*provider, &seen)
+        };
+        cx.spawn(async move |this, cx| {
+            let refuse = |why: &str| asked.answer.give(Err(why.into()));
+            match within(cx.background_executor(), read).await {
+                Err(_) => refuse(UNREAD),
+                Ok(false) => refuse(CHANGED),
+                Ok(true) => {
+                    this.update(cx, |this, cx| this.change_for_assistant(&asked, cx))
+                        .ok();
+                }
+            }
+        })
+        .detach();
+    }
+
+    /// It is done as if the user did it, unless something is not as it was when they were
+    /// asked.
     pub(in crate::app) fn change_for_assistant(
         &mut self,
         asked: &AssistantEvent,
@@ -634,14 +707,16 @@ impl Nimbra {
             let from = &asked.asking;
             rows.push(row(
                 t!("calendar-calendar"),
-                format!("{} · {}", to.name, to.email),
-                Some(format!("{} · {}", from.calendar_name, from.email)),
+                format!("{} · {}", to.name, to.label),
+                Some(format!("{} · {}", from.calendar_name, from.account_label)),
             ));
         }
+        // By when it is and not by what is said of it: two can be said the same.
+        let was_when = was.filter(|was| (was.start, was.end) != (event.start, event.end));
         rows.push(row(
             t!("calendar-assistant-when"),
             when_with_year(&event, this_year),
-            before(&|event| when_with_year(event, this_year)),
+            was_when.map(|was| when_with_year(was, this_year)),
         ));
         if let Some((repeat, was)) = asked.repeats() {
             rows.push(row(t!("calendar-repeat"), repeat, was));
@@ -785,6 +860,7 @@ impl Nimbra {
                         .then(|| (t!("calendar-assistant-guest-added"), t.text3)),
                     (*how == Guested::Removed)
                         .then(|| (t!("calendar-assistant-guest-removed"), t.text3)),
+                    guest.optional.then(|| (t!("calendar-optional"), t.text3)),
                     is_new.then(|| (t!("app-assistant-send-new"), t.rose)),
                 ];
                 let marks: Vec<_> = marks.into_iter().flatten().collect();

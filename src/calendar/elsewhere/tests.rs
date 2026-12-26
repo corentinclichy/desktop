@@ -45,6 +45,15 @@ impl Breaks {
         }
     }
 
+    /// The sample of an account, but for what `fails` says of it.
+    pub(in crate::app::calendar) fn that(sample: Arc<dyn Provider>, fails: Fails) -> Self {
+        Breaks {
+            fails,
+            unreadable: Mutex::default(),
+            ..Breaks::unreadable_in(sample, NaiveDate::MIN)
+        }
+    }
+
     fn ask(&self, what: &'static str) -> anyhow::Result<()> {
         self.asked.lock().unwrap().push(what);
         (self.fails)(what)

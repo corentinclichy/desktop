@@ -161,6 +161,9 @@ pub async fn ask_event(client: &str, asking: Asking) -> Result<String, String> {
 /// and what they were asked, as it is logged.
 #[cfg(test)]
 pub static TEST_EVENT_USER: Mutex<EventUser> = Mutex::new((None, Vec::new()));
+/// The questions on screen, when the tests' user leaves them there.
+#[cfg(test)]
+pub static TEST_HELD: Mutex<Option<Vec<EventAsked>>> = Mutex::new(None);
 #[cfg(test)]
 type EventUser = (Option<Result<String, String>>, Vec<String>);
 
@@ -170,6 +173,10 @@ fn answer_as_test_user(asked: EventAsked) {
         .lock()
         .unwrap_or_else(PoisonError::into_inner);
     user.1.push(asked.asking.logged());
+    let mut held = TEST_HELD.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(held) = held.as_mut() {
+        return held.push(asked);
+    }
     if let Some(said) = user.0.clone() {
         let _ = asked.answer.send(said);
     }

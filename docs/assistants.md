@@ -55,7 +55,10 @@ are Off until you choose, and an account's mail level gives nothing on its calen
 
 A calendar you can only read, such as holidays, has no Change. When free times are asked for
 and some of your calendars are Off, the assistant is told that some weren't looked at, and
-never which.
+never which. Your own addresses and a calendar that is Off are never looked up as a guest's:
+they come back as unknown.
+
+What you choose holds at once, for a call already under way too.
 
 ## Connecting an assistant
 
@@ -99,8 +102,10 @@ has to say which; Nimbra never guesses.
 
 Only your yes does it, and it's then done as if you had done it yourself: with your undo
 delay, and by the calendar's own rules. An event you can't change, an assistant can't ask to
-change. If you don't answer within five minutes, or the event changed since the assistant
-read it, nothing happens, and the assistant is told so.
+change. After your yes, Nimbra reads the event once more at its provider: if it changed since
+the assistant read it, or can't be read, nothing happens, and the assistant is told so. The
+same goes if you don't answer within five minutes, and the question goes away by itself when
+the assistant stops waiting. An event that still has a change on its way can't be changed yet.
 
 **Moving an event to another calendar** needs Change on both, and follows the rules of the
 event's own form. Inside one account the provider moves it where it can, with every time of

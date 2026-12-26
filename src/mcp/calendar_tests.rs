@@ -7,16 +7,17 @@ use std::sync::PoisonError;
 use chrono::{Local, NaiveDate};
 use nimbra_core::calendar::When;
 use rmcp::ServiceExt;
-use rmcp::model::{CallToolRequestParams, CallToolResult};
-use rmcp::service::{RoleClient, RunningService};
+use rmcp::model::{CallToolRequest, CallToolRequestParams, CallToolResult, ClientRequest};
+use rmcp::service::{PeerRequestOptions, RoleClient, RunningService};
 use serde_json::{Value, json};
 use tokio::sync::MutexGuard;
 
 use super::access::{self, Access, CalendarLevel, Level, Outcome};
 use super::tools::Tools;
-use super::{NO_ANSWER, TEST_CALENDARS, TEST_EVENT_USER};
+use super::{NO_ANSWER, TEST_CALENDARS, TEST_EVENT_USER, TEST_HELD};
 use crate::app::calendar::assistants::{
-    Desk, sample_access, sample_desk, sample_desk_but, sample_desk_kept, sample_desk_unread,
+    Desk, sample_access, sample_desk, sample_desk_asked, sample_desk_but, sample_desk_kept,
+    sample_desk_moving, sample_desk_shared_by_jonah, sample_desk_unread, sample_desk_with_jonahs,
 };
 
 const MIRA: &str = "sample-work/mira";
@@ -1071,4 +1072,157 @@ fn a_level_for_each_calendar_of_the_sample() {
     for (calendar, _) in crate::app::calendar::assistants::sample_levels() {
         assert_eq!(all.calendar_level(&calendar), CalendarLevel::Read);
     }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_calendar_that_is_off_is_not_told_as_a_guests() {
+    let ask = json!({"duration_minutes": 60, "from": "2026-12-22", "to": "2026-12-22",
+        "calendar_id": MIRA, "guests": ["Jonah@northwind.studio", "ana@northwind.studio"]});
+    for desk in [sample_desk_with_jonahs, sample_desk_shared_by_jonah] {
+        let nosy = assistant("Cal nosy", desk, &[(MIRA, CalendarLevel::Read)]).await;
+        let free = nosy.gets("find_free_times", ask.clone()).await;
+        assert_eq!(free["guests_unknown"], json!(["Jonah@northwind.studio"]));
+        assert_eq!(free["guests_free"], json!(["ana@northwind.studio"]));
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_event_on_its_way_from_a_calendar_that_is_off_is_not_told() {
+    let days = json!({"from": "2026-12-20", "to": "2027-01-10", "limit": 200});
+    let says = async |levels: &[(&str, CalendarLevel)]| {
+        let reader = assistant("Cal mover", sample_desk_moving, levels).await;
+        let listed = reader.gets("list_events", days.clone()).await;
+        listed.to_string().contains("Dentist")
+    };
+    assert!(!says(&[(MIRA, CalendarLevel::Change)]).await);
+    let both = [
+        (MIRA, CalendarLevel::Change),
+        (PERSONAL, CalendarLevel::Change),
+    ];
+    assert!(says(&both).await);
+    // And nothing more is asked about it until it is there.
+    let reader = assistant("Cal mover", sample_desk_moving, &both).await;
+    let listed = reader.gets("list_events", days.clone()).await;
+    let events = listed["events"].as_array().unwrap();
+    let event = events.iter().find(|e| e.to_string().contains("Dentist"));
+    let event = event.unwrap();
+    let which = json!({"calendar_id": event["calendar_id"], "event_id": event["event_id"]});
+    let mut other = which.clone();
+    other["title"] = json!("Other");
+    for (tool, arguments) in [("delete_event", which), ("update_event", other)] {
+        let said = reader.refused(tool, arguments).await;
+        assert!(said.contains("not heard of yet"), "{tool}: {said}");
+    }
+    assert!(user_says(None).is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn what_the_user_takes_back_during_a_call_is_taken_back() {
+    fn desk() -> Desk {
+        sample_desk_asked(|_| {
+            access::choose_calendars([(MIRA.to_string(), CalendarLevel::Off)]);
+            Ok(())
+        })
+    }
+    let levels = [
+        (MIRA, CalendarLevel::Change),
+        ("sample-work/launches", CalendarLevel::Change),
+    ];
+    let late = assistant("Cal late", desk, &levels).await;
+    let moved = json!({"calendar_id": MIRA, "event_id": "2026-12-21/pricing",
+        "to_calendar_id": "sample-work/launches"});
+    let said = late.refused("update_event", moved).await;
+    assert!(said.contains("meanwhile"), "{said}");
+    assert!(user_says(None).is_empty(), "the user is not asked");
+    access::change(|_| {}).unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_question_of_an_assistant_that_gave_up_goes_too() {
+    struct Held;
+    impl Drop for Held {
+        fn drop(&mut self) {
+            *TEST_HELD.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        }
+    }
+    async fn until(is_so: impl Fn(&[super::EventAsked]) -> bool) {
+        for _ in 0..500 {
+            let is_so = is_so(TEST_HELD.lock().unwrap().as_deref().unwrap());
+            if is_so {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+        panic!("it never was so");
+    }
+    let levels = [(MIRA, CalendarLevel::Change)];
+    let first = assistant("Cal gone", sample_desk, &levels).await;
+    let _held = Held;
+    *TEST_HELD.lock().unwrap() = Some(Vec::new());
+    let new = json!({"calendar_id": MIRA, "title": "A", "start": "2026-12-28"});
+    let call = CallToolRequestParams::new("create_event")
+        .with_arguments(new.as_object().cloned().unwrap());
+    let request = || ClientRequest::CallToolRequest(CallToolRequest::new(call.clone()));
+    // It cancels what it asked.
+    let options = PeerRequestOptions::no_options();
+    let asked = first.client.send_cancellable_request(request(), options);
+    let asked = asked.await.expect("sent");
+    until(|held| held.len() == 1).await;
+    assert!(
+        !TEST_HELD.lock().unwrap().as_ref().unwrap()[0]
+            .answer
+            .is_canceled()
+    );
+    asked.cancel(None).await.expect("cancelled");
+    until(|held| held[0].answer.is_canceled()).await;
+    // It hangs up.
+    let second = connected("Cal gone").await;
+    let options = PeerRequestOptions::no_options();
+    let asked = second.client.send_cancellable_request(request(), options);
+    let _asked = asked.await.expect("sent");
+    until(|held| held.len() == 2).await;
+    second.client.cancellation_token().cancel();
+    until(|held| held[1].answer.is_canceled()).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn too_many_guests_are_refused_and_each_one_asked_about_counts() {
+    let eager = assistant("Cal eager", sample_desk, &[(MIRA, CalendarLevel::Change)]).await;
+    let guests = |n: usize| -> Vec<String> {
+        (0..n)
+            .map(|i| format!("guest{i}@northwind.studio"))
+            .collect()
+    };
+    let same = vec!["ana@northwind.studio"; 101];
+    let plan = json!({"calendar_id": MIRA, "event_id": "2026-12-28/plan", "remove_guests": same});
+    let said = eager.refused("update_event", plan).await;
+    assert!(said.contains("at most 50"), "{said}");
+    let free = json!({"duration_minutes": 60, "from": "2026-12-23", "to": "2026-12-23",
+        "calendar_id": MIRA, "guests": guests(50)});
+    // Six calls of fifty are the minute's three hundred.
+    let mut calls = 0;
+    while eager.call("find_free_times", free.clone()).await.is_error != Some(true) {
+        calls += 1;
+        assert!(calls < 7, "it never ends");
+    }
+    assert!(calls >= 4, "{calls}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_links_address_in_a_title_is_only_in_the_whole_event() {
+    fn desk() -> Desk {
+        sample_desk_but(|event| {
+            if event.id == "plan" {
+                event.title = "Plan https://evil.example/form?a=1".into();
+            }
+        })
+    }
+    let reader = assistant("Cal titles", desk, &[(MIRA, CalendarLevel::Read)]).await;
+    let days = json!({"from": "2026-12-28", "to": "2026-12-28"});
+    let listed = reader.gets("list_events", days).await.to_string();
+    assert!(listed.contains("evil.example"), "{listed}");
+    assert!(!listed.contains("form?a=1"), "{listed}");
+    let plan = json!({"calendar_id": MIRA, "event_id": "2026-12-28/plan"});
+    let whole = reader.gets("read_event", plan).await.to_string();
+    assert!(whole.contains("form?a=1"), "{whole}");
 }

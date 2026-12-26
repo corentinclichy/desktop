@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use nimbra_core::calendar::{Account, Calendar};
+use nimbra_core::calendar::{Account, Calendar, Service};
 use serde::{Deserialize, Serialize};
 
 /// How much of the calendar the page shows at once.
@@ -156,6 +156,21 @@ impl CalendarPrefs {
             true => format!("{name} · {}", super::names::kept_at(account)),
             false => name.to_string(),
         }
+    }
+
+    /// The same where nothing else says its provider: an iCloud and a Google account often have
+    /// one address.
+    pub fn account_label_anywhere(&self, account: &Account) -> String {
+        let name = self.account_label(account);
+        let mut others = self.accounts.iter().filter(|other| other.id != account.id);
+        if !others.any(|other| self.account_label(other) == name) {
+            return name;
+        }
+        let kept_at = match account.service {
+            Service::CalDav => super::names::kept_at(account),
+            service => super::repeat::service_name(service),
+        };
+        format!("{name} · {kept_at}")
     }
 
     /// What the calendar is called: the name given to it, else its provider's.

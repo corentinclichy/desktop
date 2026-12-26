@@ -10,7 +10,7 @@ use nimbra_core::calendar::{Answer, Guest, Times, When};
 
 use super::super::assistants::sample_access;
 use super::super::assistants::{Asking, Edits, EventAsked, New, Open, OtherRepeat, id_of, key_of};
-use super::super::elsewhere::tests::edit;
+use super::super::elsewhere::tests::{breaks, edit};
 use super::super::tests::{Cx, event, on_the_calendar};
 use super::*;
 use crate::app::a11y_tests::{A11yTree, redraw, screen_reader_on};
@@ -142,7 +142,19 @@ fn is_asking(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> bool {
 
 fn say_yes(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
     nimbra.update(cx, |n, cx| n.confirm_yes(cx));
-    cx.run_until_parked();
+    // What is there is read once more first.
+    wait(cx, Duration::from_secs(1));
+}
+
+/// Changes an account's events at its provider, as another app does.
+fn change_elsewhere(nimbra: &Entity<Nimbra>, cx: &mut Cx, change: impl Fn(&mut Event)) {
+    nimbra.update(cx, |n, _| {
+        let changed = sample::Sample::new(sample::WORK, n.calendar.now());
+        changed.with_events(change);
+        n.calendar
+            .sync
+            .set_provider(sample::WORK, Arc::new(changed));
+    });
 }
 
 /// What it was told, once it was.
@@ -240,24 +252,19 @@ fn what_changed_since_is_not_changed_again() {
     // While the sheet is open.
     let asking = move_plan(&nimbra, cx);
     let mut answered = ask(&nimbra, cx, asking.clone());
-    nimbra.update(cx, |n, _| {
-        n.with_sample_events(|event| {
-            if event.id == "plan" {
-                event.place = "Studio B".into();
-            }
-        });
+    change_elsewhere(&nimbra, cx, |event| {
+        if event.id == "plan" {
+            event.place = "Studio B".into();
+        }
     });
     say_yes(&nimbra, cx);
     let said = told(&mut answered).unwrap_err();
     assert!(said.contains("changed in the meantime"), "{said}");
     // A guest's answer alone does not make it another event.
-    nimbra.update(cx, |n, _| {
-        n.with_sample_events(|event| {
-            if event.id == "plan" {
-                event.place = String::new();
-                event.guests[0].answer = Answer::Maybe;
-            }
-        });
+    change_elsewhere(&nimbra, cx, |event| {
+        if event.id == "plan" {
+            event.guests[0].answer = Answer::Maybe;
+        }
     });
     let mut answered = ask(&nimbra, cx, asking.clone());
     say_yes(&nimbra, cx);
@@ -271,6 +278,26 @@ fn what_changed_since_is_not_changed_again() {
     assert!(!is_asking(&nimbra, cx));
     let said = told(&mut answered).unwrap_err();
     assert!(said.contains("changed in the meantime"), "{said}");
+}
+
+#[test]
+fn a_yes_does_nothing_when_its_calendar_cannot_be_read_again() {
+    let _allowed = Allowed::new();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = opened(&mut app);
+    let asking = move_plan(&nimbra, cx);
+    let mut answered = ask(&nimbra, cx, asking);
+    let broken = breaks(&nimbra, cx, sample::WORK, |_| Ok(()));
+    *broken.unreadable.lock().unwrap() = NaiveDate::from_ymd_opt(2026, 12, 1);
+    say_yes(&nimbra, cx);
+    assert_eq!(told(&mut answered), Err(UNREAD.into()));
+    wait(cx, Duration::from_secs(60));
+    assert_eq!(still_to_tell(&nimbra, cx), 0);
+}
+
+/// How many changes wait to be told to their provider.
+fn still_to_tell(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> usize {
+    nimbra.read_with(cx, |n, _| n.calendar.sync.outbox.changes().count())
 }
 
 #[test]
@@ -404,6 +431,7 @@ fn the_sheet_shows_the_whole_change_and_who_hears_of_it() {
             notes: Some("Bring https://evil.example/form?a=1".into()),
             invite: vec![Guest {
                 email: "stranger@elsewhere.example".into(),
+                optional: true,
                 ..Guest::default()
             }],
             uninvite: vec!["jonah@northwind.studio".into()],
@@ -424,7 +452,7 @@ fn the_sheet_shows_the_whole_change_and_who_hears_of_it() {
         &said,
         "Guests: ",
         &[
-            "stranger@elsewhere.example, added, new",
+            "stranger@elsewhere.example, added, Optional, new",
             "jonah@northwind.studio",
             "removed",
         ],
@@ -669,6 +697,14 @@ fn the_sheet_says_the_year_unless_it_is_this_one() {
     event.start = When::Day(NaiveDate::from_ymd_opt(year + 1, 1, 13).unwrap());
     event.end = When::Day(NaiveDate::from_ymd_opt(year + 1, 1, 14).unwrap());
     assert!(when_with_year(&event, year).ends_with(&format!("· {}", year + 1)));
+    // Longer by eleven years, it is not the same: both are said.
+    event.end = When::Day(NaiveDate::from_ymd_opt(year + 12, 1, 14).unwrap());
+    let years = format!("· {} – {}", year + 1, year + 12);
+    assert!(when_with_year(&event, year).ends_with(&years));
+    // Its last day is the 31st, and not the 1st it is over on.
+    event.start = When::Day(NaiveDate::from_ymd_opt(year, 12, 31).unwrap());
+    event.end = When::Day(NaiveDate::from_ymd_opt(year + 1, 1, 1).unwrap());
+    assert_eq!(when_with_year(&event, year), when_said(&event));
 }
 
 #[test]

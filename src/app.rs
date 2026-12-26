@@ -4120,7 +4120,7 @@ impl Nimbra {
             Some(Ask::AllowAssistant(_, answer)) => answer.give(true),
             Some(Ask::SendForAssistant(send)) => self.send_for_assistant(send, cx),
             Some(Ask::FilterForAssistant(asked)) => asked.answer.give(true),
-            Some(Ask::EventForAssistant(asked)) => self.change_for_assistant(&asked, cx),
+            Some(Ask::EventForAssistant(asked)) => self.yes_for_assistant(asked, cx),
             None => {}
         }
         cx.notify();

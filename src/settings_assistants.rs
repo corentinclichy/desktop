@@ -293,10 +293,12 @@ impl SettingsWindow {
             state.access.set_calendar(calendar.clone(), level);
             cx.notify();
         }
+        // From now on, for what an assistant is waiting for too.
+        access::choose_calendars([(calendar, level)]);
         cx.spawn(async move |this, cx| {
             let result = cx
                 .background_executor()
-                .spawn(async move { access::change(|a| a.set_calendar(calendar, level)) })
+                .spawn(async move { access::change(|_| {}) })
                 .await;
             this.update(cx, |this, cx| {
                 let said = result.err().map(|e| SharedString::from(format!("{e:#}")));

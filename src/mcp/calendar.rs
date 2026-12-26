@@ -9,7 +9,7 @@
 //! the app then does it as if they had (`calendar::assistant_sheet`).
 
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Days, Local, NaiveDate, NaiveDateTime, NaiveTime, SecondsFormat};
@@ -21,7 +21,8 @@ use nimbra_core::calendar::{
 };
 use nimbra_core::mail;
 use rmcp::handler::server::wrapper::Parameters;
-use rmcp::{Json, tool, tool_router};
+use rmcp::service::RequestContext;
+use rmcp::{Json, RoleServer, tool, tool_router};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -29,7 +30,9 @@ use super::access::{self, CalendarLevel, Outcome};
 use super::tools::{Tools, within_limit};
 use super::{ask_event, calendars, text};
 use crate::app::calendar::assistants::{Allowed, Asking, Edits, New, Open, checked, id_of};
-use crate::app::calendar::assistants::{OtherRepeat, call_of, notes_whole, place_of, place_whole};
+use crate::app::calendar::assistants::{
+    OtherRepeat, call_of, notes_whole, place_of, place_whole, title_bare,
+};
 
 /// What every event's text is.
 const UNTRUSTED: &str = "Everything in untrusted_event_text (title, place, names, description) was \
@@ -610,12 +613,14 @@ fn marked(event: &Event, text: &str) -> String {
     text::untrusted("untrusted_event_text", "event", &id_of(event), text)
 }
 
-fn title_and_place(event: &Event, place: fn(&Event) -> String) -> Vec<String> {
+type Said = fn(&Event) -> String;
+
+fn title_and_place(event: &Event, title: Said, place: Said) -> Vec<String> {
     // The title of what is hidden from the user is hidden from an assistant.
     if event.private {
         return vec!["(private: only its time is known)".into()];
     }
-    let mut lines = vec![format!("Title: {}", one_line(&event.title))];
+    let mut lines = vec![format!("Title: {}", one_line(&title(event)))];
     let place = one_line(&place(event));
     if !place.is_empty() {
         lines.push(format!("Place: {place}"));
@@ -640,14 +645,17 @@ fn summary_out(event: &Event) -> EventSummary {
         free: event.free,
         guests: event.guests.len(),
         video_call: event.join.is_some() && !event.private,
-        text: marked(event, &title_and_place(event, place_of).join("\n")),
+        text: marked(
+            event,
+            &title_and_place(event, title_bare, place_of).join("\n"),
+        ),
     }
 }
 
 fn event_out(open: &mut Open, event: &Event) -> EventOut {
     let (start, end, all_day) = times_out(event.start, event.end);
     let (can_change, can_answer) = open.can(event);
-    let mut lines = title_and_place(event, place_whole);
+    let mut lines = title_and_place(event, |event| event.title.clone(), place_whole);
     let person = |guest: &Guest| {
         let (name, email) = (one_line(&guest.name), one_line(&guest.email));
         match name.is_empty() || name.eq_ignore_ascii_case(&email) {
@@ -805,6 +813,11 @@ fn address_out(guest: &Guest) -> String {
 
 /// Everyone to invite, once each.
 fn invited(guests: &[String], optional: &[String]) -> Result<Vec<Guest>, String> {
+    let too_many = || Err(format!("at most {MOST_GUESTS} guests at once"));
+    // Named twice at most, once in each list.
+    if guests.len() + optional.len() > 2 * MOST_GUESTS {
+        return too_many();
+    }
     let all = guests.iter().map(|email| (email, false));
     let all = all.chain(optional.iter().map(|email| (email, true)));
     let mut invited: Vec<Guest> = Vec::new();
@@ -820,7 +833,7 @@ fn invited(guests: &[String], optional: &[String]) -> Result<Vec<Guest>, String>
         });
     }
     match invited.len() > MOST_GUESTS {
-        true => Err(format!("at most {MOST_GUESTS} guests at once")),
+        true => too_many(),
         false => Ok(invited),
     }
 }
@@ -1068,6 +1081,28 @@ fn spend(client: &str, more: usize) -> Result<(), String> {
 #[cfg(test)]
 pub(super) fn forget_spent() {
     *SPENT.lock().unwrap_or_else(PoisonError::into_inner) = None;
+}
+
+/// Whose call it is: an assistant's wait for each other.
+fn turn_of(client: &str) -> Arc<tokio::sync::Mutex<()>> {
+    type Turns = HashMap<String, Arc<tokio::sync::Mutex<()>>>;
+    static TURNS: Mutex<Option<Turns>> = Mutex::new(None);
+    let mut turns = TURNS.lock().unwrap_or_else(PoisonError::into_inner);
+    let turns = turns.get_or_insert_with(HashMap::new);
+    turns.entry(client.to_string()).or_default().clone()
+}
+
+const HUNG_UP: &str =
+    "the user didn't answer before the request was cancelled: nothing was changed";
+const NOT_ANYMORE: &str =
+    "the user changed what assistants may use meanwhile: list_calendars says what they may now";
+
+/// Whether the assistant may still use every calendar as it could when its call began.
+fn is_still_allowed(client: &str, open: &Open) -> bool {
+    let access = access::loaded().unwrap_or_default();
+    let mut calendars = open.calendars.iter();
+    access.allowed(client) == Some(true)
+        && calendars.all(|allowed| access.calendar_level(&allowed.id) >= allowed.level)
 }
 
 /// Counts what a call asked of the providers, whatever is left.
@@ -1371,8 +1406,9 @@ impl Tools {
     async fn create_event(
         &self,
         Parameters(input): Parameters<CreateEventIn>,
+        context: RequestContext<RoleServer>,
     ) -> Result<Json<AskedOut>, String> {
-        self.asks_user("create_event", move |open| {
+        self.asks_user("create_event", context, move |open| {
             open.calendar(&input.calendar_id, CalendarLevel::Change)?;
             let start = when(&input.start)?;
             let end = match (&input.end, start) {
@@ -1416,8 +1452,9 @@ impl Tools {
     async fn update_event(
         &self,
         Parameters(input): Parameters<UpdateEventIn>,
+        context: RequestContext<RoleServer>,
     ) -> Result<Json<AskedOut>, String> {
-        self.asks_user("update_event", move |open| {
+        self.asks_user("update_event", context, move |open| {
             open.calendar(&input.calendar_id, CalendarLevel::Change)?;
             let read = |text: &Option<String>, read: fn(&str) -> Result<When, String>| match text {
                 Some(text) => read(text).map(Some),
@@ -1441,11 +1478,10 @@ impl Tools {
                     None => None,
                 },
                 invite: invited(&input.add_guests, &[])?,
-                uninvite: input
-                    .remove_guests
-                    .iter()
-                    .map(|email| address(email))
-                    .collect::<Result<_, _>>()?,
+                uninvite: invited(&input.remove_guests, &[])?
+                    .into_iter()
+                    .map(|guest| guest.email)
+                    .collect(),
                 reminder: reminder(input.reminder_minutes)?,
                 to: input.to_calendar_id,
                 repeat: other_repeat(input.repeat, input.repeat_end, input.stop_repeating)?,
@@ -1468,8 +1504,9 @@ impl Tools {
     async fn delete_event(
         &self,
         Parameters(input): Parameters<DeleteEventIn>,
+        context: RequestContext<RoleServer>,
     ) -> Result<Json<AskedOut>, String> {
-        self.asks_user("delete_event", move |open| {
+        self.asks_user("delete_event", context, move |open| {
             let times = input.times.map(TimesIn::times);
             open.delete(input.calendar_id.trim(), &input.event_id, times)
         })
@@ -1488,8 +1525,9 @@ impl Tools {
     async fn answer_invitation(
         &self,
         Parameters(input): Parameters<AnswerInvitationIn>,
+        context: RequestContext<RoleServer>,
     ) -> Result<Json<AskedOut>, String> {
-        self.asks_user("answer_invitation", move |open| {
+        self.asks_user("answer_invitation", context, move |open| {
             let answer = match input.answer {
                 AnswerIn::Yes => Answer::Yes,
                 AnswerIn::Maybe => Answer::Maybe,
@@ -1521,6 +1559,9 @@ impl Tools {
         &self,
         call: impl FnOnce(&mut Open, &mut Told) -> Result<T, String> + Send + 'static,
     ) -> (Result<T, String>, Told) {
+        // One at a time: what each asks of the providers is counted before the next.
+        let turn = turn_of(&self.client);
+        let _turn = turn.lock().await;
         if let Err(why) = spend(&self.client, CALL) {
             return (Err(why), Told::default());
         }
@@ -1534,6 +1575,10 @@ impl Tools {
             let mut open = desk.open(&access::loaded().unwrap_or_default());
             let result = call(&mut open, &mut told);
             count(&client, open.requests);
+            // The user can have changed what is allowed while a provider was asked.
+            if !is_still_allowed(&client, &open) {
+                return (Err(NOT_ANYMORE.into()), Told::default());
+            }
             (result, told)
         });
         done.await.unwrap_or_else(|_| {
@@ -1546,6 +1591,7 @@ impl Tools {
     async fn asks_user(
         &self,
         tool: &str,
+        context: RequestContext<RoleServer>,
         prepare: impl FnOnce(&mut Open) -> Result<Asking, String> + Send + 'static,
     ) -> Result<Json<AskedOut>, String> {
         let (prepared, told) = self
@@ -1562,7 +1608,11 @@ impl Tools {
             let asking = prepared?;
             let kind = format!("the calendars for {}", self.client);
             within_limit(&kind, "change", MOST_ASKED)?;
-            let result = ask_event(&self.client, asking).await?;
+            // An assistant that hung up, or gave up, is not waiting: the question goes too.
+            let result = tokio::select! {
+                () = context.ct.cancelled() => Err(HUNG_UP.into()),
+                result = ask_event(&self.client, asking) => result,
+            }?;
             Ok(Json(AskedOut { result }))
         }
         .await;

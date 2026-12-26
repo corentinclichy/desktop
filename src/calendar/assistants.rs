@@ -24,7 +24,6 @@ use nimbra_core::store::Store;
 
 use super::book::Stretch;
 use super::changes::Change;
-use super::repeat::service_name;
 use super::search::{Hit, results};
 use super::*;
 use crate::mcp::access::{Access, CalendarLevel};
@@ -70,6 +69,8 @@ pub struct Allowed {
     pub calendar: Calendar,
     pub name: String,
     pub email: String,
+    /// Its account as the user knows it, told apart from another at the same address.
+    pub(super) label: String,
     pub service: Service,
     pub level: CalendarLevel,
 }
@@ -101,7 +102,23 @@ pub struct Open {
     pub leaves_out: bool,
     /// How many times a provider was asked for something.
     pub requests: usize,
+    /// Whose time is never asked for as a guest's: the user's own addresses, and the calendars
+    /// known here that are off. Their provider would say when they are busy all the same.
+    closed: HashSet<String>,
     book: Book,
+}
+
+/// An address as its provider knows it: written another way, it is still the same person's.
+fn same_address(email: &str) -> String {
+    let email = email.trim().to_lowercase();
+    let Some((name, at)) = email.rsplit_once('@') else {
+        return email;
+    };
+    let name = name.split('+').next().unwrap_or(name);
+    match at {
+        "gmail.com" | "googlemail.com" => format!("{}@gmail.com", name.replace('.', "")),
+        _ => format!("{name}@{at}"),
+    }
 }
 
 /// What an assistant asks to do to an event, once the user said yes.
@@ -111,6 +128,7 @@ pub struct Asking {
     pub(super) calendar: Calendar,
     pub(super) calendar_name: String,
     pub(super) email: String,
+    pub(super) account_label: String,
     pub(super) change: Change,
     /// The other calendar it goes to.
     pub(super) to: Option<Allowed>,
@@ -263,6 +281,17 @@ impl Desk {
         };
         let (mut calendars, mut unlisted) = (Vec::new(), Vec::new());
         let mut leaves_out = false;
+        let mut closed: HashSet<String> = self.mine.iter().map(|m| same_address(m)).collect();
+        for account in &self.accounts {
+            closed.insert(same_address(&account.email));
+            closed.extend(account.identity.as_deref().map(same_address));
+        }
+        let is_off = |calendar: &&Calendar| {
+            let id = key_of(&calendar.account, &calendar.id);
+            access.calendar_level(&id) == CalendarLevel::Off
+        };
+        let known = self.agendas.values().flat_map(|agenda| &agenda.calendars);
+        closed.extend(known.filter(is_off).map(|c| same_address(&c.id)));
         for account in self.accounts.clone() {
             if !is_some_allowed(&account) {
                 leaves_out = true;
@@ -280,6 +309,8 @@ impl Desk {
                     }
                 }
             }
+            closed.extend(listed.iter().filter(is_off).map(|c| same_address(&c.id)));
+            let label = self.prefs.account_label_anywhere(&account);
             for calendar in &listed {
                 let id = key_of(&calendar.account, &calendar.id);
                 let level = access.calendar_level(&id);
@@ -292,6 +323,7 @@ impl Desk {
                     name: self.prefs.calendar_name(calendar).to_string(),
                     calendar: calendar.clone(),
                     email: account.email.clone(),
+                    label: label.clone(),
                     service: account.service,
                     level,
                 });
@@ -304,6 +336,7 @@ impl Desk {
             unlisted,
             leaves_out,
             requests: 0,
+            closed,
             book: Book::default(),
         };
         open.rebuild();
@@ -359,7 +392,16 @@ impl Open {
     /// What is on the calendars allowed: as the app shows it, with what the user did since.
     fn rebuild(&mut self) {
         let mut agendas = self.desk.agendas.clone();
-        sync::show_done(&self.desk.prefs, self.desk.changes.iter(), &mut agendas);
+        // What comes from a calendar that may not be read is there once it has left it: until
+        // then it can still go back, and is that one's.
+        let changes = self.desk.changes.iter().filter(|change| match change {
+            Change::Move { event, .. } => {
+                let from = self.allowed_of(event);
+                from.is_some_and(|from| from.level >= CalendarLevel::Read)
+            }
+            _ => true,
+        });
+        sync::show_done(&self.desk.prefs, changes, &mut agendas);
         let accounts = self.desk.accounts.iter();
         let mut book = Book::of(accounts.filter_map(|account| agendas.get(&account.id)));
         let allowed: HashSet<&str> = self.calendars.iter().map(|a| a.id.as_str()).collect();
@@ -552,16 +594,29 @@ impl Open {
     ) -> Result<Vec<Seen>, String> {
         let account = self.calendar(calendar, CalendarLevel::Read)?;
         let account = account.calendar.account.clone();
+        let is_asked = |guest: &str| !self.closed.contains(&same_address(guest));
+        let asks: Vec<bool> = guests.iter().map(|guest| is_asked(guest)).collect();
+        let asked = guests.iter().zip(&asks).filter(|(_, asks)| **asks);
+        let asked: Vec<String> = asked.map(|(guest, _)| guest.clone()).collect();
+        if asked.is_empty() {
+            return Ok(vec![Seen::Unread; guests.len()]);
+        }
+        // Some providers are asked for each.
+        self.requests += asked.len();
         let provider = self.provider(&account)?;
-        let mut seen = provider
-            .busy(guests, from.to_utc(), to.to_utc())
+        let seen = provider
+            .busy(&asked, from.to_utc(), to.to_utc())
             .unwrap_or_else(|error| {
                 eprintln!("nimbra: assistants: calendar: {error:#}");
                 Vec::new()
             });
-        // What was not said is not known.
-        seen.resize(guests.len(), Seen::Unread);
-        Ok(seen)
+        let mut seen = seen.into_iter();
+        // What was not said, or not asked, is not known.
+        let said = asks.into_iter().map(|is_asked| match is_asked {
+            true => seen.next().unwrap_or(Seen::Unread),
+            false => Seen::Unread,
+        });
+        Ok(said.collect())
     }
 
     /// Finds events by their words, as the calendar's own search does: in what is kept here
@@ -658,6 +713,7 @@ impl Open {
             calendar: allowed.calendar.clone(),
             calendar_name: allowed.name.clone(),
             email: allowed.email.clone(),
+            account_label: allowed.label.clone(),
             change,
             to: None,
             alone,
@@ -760,6 +816,7 @@ impl Open {
             return Err("an event goes to another calendar as it repeats: ask for one, then for the other once it is done".into());
         }
         let event = self.event(calendar, id)?;
+        self.is_settled(&event)?;
         let mut draft = Draft::of(&event);
         draft.title = edits.title.unwrap_or(draft.title);
         draft.place = edits.place.unwrap_or(draft.place);
@@ -937,13 +994,6 @@ impl Open {
                 return Err("an event that repeats goes to another calendar as it is: ask for its other changes once it is there".into());
             }
         }
-        let key = EventKey::of(&event);
-        if changes::is_not_made_yet(&event) || self.desk.changes.iter().any(|c| c.is_of(&key)) {
-            return Err(
-                "this event has a change its calendar has not heard of yet: try again in a moment"
-                    .into(),
-            );
-        }
         let way = moving::way(from.service, &from.calendar, &to.calendar);
         self.requests += 1;
         let ways = self.provider(&event.account)?.ways(&event).map_err(|error| {
@@ -966,6 +1016,21 @@ impl Open {
         })
     }
 
+    /// Its calendar has heard of all that was done to `event`. What would be done to one that
+    /// waits goes with what waits: into a whole series, or in the calendar it leaves.
+    fn is_settled(&self, event: &Event) -> Result<(), String> {
+        let key = EventKey::of(event);
+        let is_waiting = changes::is_not_made_yet(event)
+            || self.desk.changes.iter().any(|change| change.is_of(&key));
+        match is_waiting {
+            true => Err(
+                "this event has a change its calendar has not heard of yet: try again in a moment"
+                    .into(),
+            ),
+            false => Ok(()),
+        }
+    }
+
     pub fn delete(
         &mut self,
         calendar: &str,
@@ -974,6 +1039,7 @@ impl Open {
     ) -> Result<Asking, String> {
         let allowed = self.calendar(calendar, CalendarLevel::Change)?.clone();
         let event = self.event(calendar, id)?;
+        self.is_settled(&event)?;
         if !event.editable(&allowed.calendar) {
             return Err("the user cannot delete this event: it is someone else's (answer_invitation can decline it), or its calendar is read-only".into());
         }
@@ -995,6 +1061,7 @@ impl Open {
     ) -> Result<Asking, String> {
         let allowed = self.calendar(calendar, CalendarLevel::Change)?.clone();
         let event = self.event(calendar, id)?;
+        self.is_settled(&event)?;
         if !self.can(&event).1 {
             return Err("this event cannot be answered from Nimbra: it is no invitation of the user's, it is over, or its provider only takes the answer on its own page".into());
         }
@@ -1065,6 +1132,11 @@ fn on_its_first(
     }
     let away = (first - day).num_days();
     Ok((days_later(start, away), days_later(end, away)))
+}
+
+/// An event's title, without its links' addresses.
+pub fn title_bare(event: &Event) -> String {
+    without_links(&links::Linked::plain(&event.title))
 }
 
 /// Where an event is, without its links' addresses.
@@ -1272,20 +1344,7 @@ impl Nimbra {
                 name: prefs.calendar_name(calendar).to_string(),
                 takes_changes: calendar.writable || (calendar.own && calendar.answers),
             });
-            let name = prefs.account_label(account);
-            // An iCloud and a Google account often have one address.
-            let mut others = prefs.accounts.iter().filter(|other| other.id != account.id);
-            let name = match others.any(|other| prefs.account_label(other) == name) {
-                true => {
-                    let kept_at = match account.service {
-                        Service::CalDav => super::names::kept_at(account),
-                        service => service_name(service),
-                    };
-                    format!("{name} · {kept_at}")
-                }
-                false => name,
-            };
-            (name, listed.collect())
+            (prefs.account_label_anywhere(account), listed.collect())
         });
         accounts
             .filter(|(_, calendars): &(_, Vec<_>)| !calendars.is_empty())
@@ -1372,9 +1431,73 @@ pub fn sample_desk_unread() -> Desk {
     desk
 }
 
+/// The same, and `meanwhile` happens when that provider is asked how an event can move.
+#[cfg(test)]
+pub fn sample_desk_asked(meanwhile: fn(&str) -> anyhow::Result<()>) -> Desk {
+    let mut desk = sample_desk();
+    let sample = desk.providers[sample::WORK].clone();
+    let slow = elsewhere::tests::Breaks::that(sample, meanwhile);
+    desk.providers.insert(sample::WORK.into(), Arc::new(slow));
+    desk
+}
+
+/// The same, an event of another account's on its way to the user's own calendar.
+#[cfg(test)]
+pub fn sample_desk_moving() -> Desk {
+    let mut desk = sample_desk();
+    let (from, to) = (
+        desk.now.to_utc(),
+        desk.now.to_utc() + chrono::Duration::days(20),
+    );
+    let events = desk.providers[sample::HOME].events("personal", from, to);
+    let mut events = events.unwrap().into_iter();
+    let event = events.find(|event| event.id == "dentist").unwrap();
+    desk.changes.push(Change::Move {
+        to: (sample::WORK.into(), "mira".into()),
+        way: nimbra_core::calendar::moving::Way::Copied,
+        draft: Draft::of(&event),
+        event: Box::new(event),
+    });
+    desk
+}
+
+/// The same, Jonah's hours being those of another address of the user's.
+#[cfg(test)]
+pub fn sample_desk_with_jonahs() -> Desk {
+    let mut desk = sample_desk();
+    desk.mine.push("jonah@northwind.studio".into());
+    desk
+}
+
+/// The same, Jonah's calendar being one the user has here.
+#[cfg(test)]
+pub fn sample_desk_shared_by_jonah() -> Desk {
+    let mut desk = sample_desk();
+    let calendars = desk.providers[sample::HELLO].calendars().unwrap();
+    let mut shared = calendars[0].clone();
+    shared.id = "jonah@northwind.studio".into();
+    let agenda = Agenda {
+        calendars: vec![shared],
+        ..Agenda::default()
+    };
+    desk.agendas.insert(sample::HELLO.into(), agenda);
+    desk
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_address_is_the_same_however_it_is_written() {
+        for (one, other) in [
+            ("Mira.Kovac+x@googlemail.com", "mirakovac@gmail.com"),
+            (" Mira+a@Northwind.studio", "mira@northwind.studio"),
+        ] {
+            assert_eq!(same_address(one), same_address(other));
+        }
+        assert_ne!(same_address("m.k@a.example"), same_address("mk@a.example"));
+    }
 
     #[test]
     fn a_link_is_never_cut() {
