@@ -162,7 +162,7 @@ On the calendar, besides `B` (new event), `/` (search), `Z` (undo), `C` (new mes
 | `J` / `K` or `↓` / `↑` | Open the next / previous event |
 | `Y` / `M` / `N` | On an event you are invited to: yes, maybe, no (`Y` and `M` also in an email with an invitation) |
 | `↵` | On an invitation that overlaps another event: the way out it offers. After `⌫` on an event with guests: delete it |
-| `1` / `2` / `3` | While you move a meeting, on the calendar or in an email: pick one of the times. While you delete an event that repeats: `1` for this time, `2` for all of them |
+| `1` / `2` / `3` | While you move a meeting, on the calendar or in an email: pick one of the times. While you delete an event that repeats: `1` to `3` pick this time, this one and the following, or all of them, in the order they are listed |
 | `⌘↵` | Send the request, or save the event being written |
 | `E` / `⌫` | Edit / delete the open event |
 | `⇧D` | Duplicate the open event: its form opens filled in |

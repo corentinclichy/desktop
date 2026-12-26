@@ -56,7 +56,7 @@ pub const MAIL: &str = "Mail && !TextInput && !CalendarForm";
 pub const ANSWERING: &str = "Composer && !ComposeCard && !TextInput && !EditorLoading";
 /// The actions whose single-letter keys also work in `ANSWERING`.
 const ANSWERS: [&str; 3] = ["reply", "reply-all", "forward-message"];
-/// The actions whose single-letter keys also work on the calendar's page. Its own keys
+/// The actions whose single-letter keys also work on the calendar and in its sidebar. Its own keys
 /// (`calendar::keys`) are there alone, the mail's other ones are not.
 const ON_CALENDAR: [&str; 12] = [
     "new-event",
@@ -701,7 +701,7 @@ pub fn bindings(overrides: &Overrides) -> Vec<KeyBinding> {
                 app.extend(binding(
                     &key,
                     (shortcut.action)(),
-                    Some(crate::app::CALENDAR_PAGE),
+                    Some(crate::app::ON_THE_CALENDAR),
                 ));
             }
             app.extend(made);
@@ -1693,7 +1693,7 @@ mod tests {
                 if context_for(shortcut, key).is_some() {
                     expected.push((
                         spelled(key),
-                        Some(crate::app::CALENDAR_PAGE.to_string()),
+                        Some(crate::app::ON_THE_CALENDAR.to_string()),
                         (shortcut.action)().name().to_string(),
                     ));
                 }

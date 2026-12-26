@@ -687,9 +687,9 @@ impl Nimbra {
         self.start_form(about, times, cx);
     }
 
-    /// The email an event is about: the one being read, unless the calendar has the window.
+    /// The email an event is about: the one being read, not one that only waits in the list.
     fn mail_beside(&self) -> Option<Mail> {
-        let mail = (!self.calendar.open).then(|| self.open_mail()).flatten()?;
+        let mail = self.reads_mail().then(|| self.open_mail()).flatten()?;
         Some(mail.into_owned())
     }
 

@@ -11,6 +11,9 @@ use super::*;
 
 /// The page has the keys: not a field, the form, or the sidebar.
 pub const PAGE: &str = "Calendar && !Sidebar && !TextInput && !CalendarForm";
+/// The calendar has the window, the keys on its page or in the sidebar: where the mail's
+/// shortcuts that work there too do (`shortcuts::ON_CALENDAR`).
+pub const ANYWHERE: &str = "Calendar && !TextInput && !CalendarForm";
 /// A button of the form has them, or a time offered beside it: a field moves on by itself.
 const BUTTON: &str = "CalendarForm && !TextInput";
 /// The sidebar has them, beside the page.

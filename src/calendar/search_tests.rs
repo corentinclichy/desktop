@@ -346,3 +346,15 @@ fn a_meeting_moved_since_is_found_as_the_page_shows_it() {
 fn place_of((account, calendar): (&str, &str)) -> String {
     format!("{account}/{calendar}")
 }
+
+#[test]
+fn search_opens_with_the_keys_in_the_sidebar_too() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_keystrokes("tab");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.pane == Pane::Sidebar));
+    cx.simulate_keystrokes("/");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.calendar.search.is_some()));
+}

@@ -189,7 +189,7 @@ mod note_card;
 mod calendar;
 use calendar::MailEnd;
 pub(crate) use calendar::{
-    ALL_SPACES_KEY, PAGE as CALENDAR_PAGE, key_bindings as calendar_key_bindings,
+    ALL_SPACES_KEY, ANYWHERE as ON_THE_CALENDAR, key_bindings as calendar_key_bindings,
     page_bindings as calendar_page_bindings, page_keys as calendar_page_keys,
 };
 pub(crate) use calendar::{NewEvent, OpenCalendar, ToggleDayPanel};

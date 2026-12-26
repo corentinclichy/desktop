@@ -372,6 +372,23 @@ fn the_day_panel_opens_beside_the_mail_and_starts_an_event_about_the_email() {
 }
 
 #[test]
+fn with_no_email_open_an_event_is_about_none() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_keystrokes("b");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, cx| {
+        assert!(
+            n.reader_waits() && n.open_mail().is_some(),
+            "one waits in the list"
+        );
+        let form = n.calendar.form.as_ref().expect("a form in the panel");
+        assert_eq!(form.title_or_new(cx), t!("calendar-new-event"));
+        assert!(form.guests.is_empty());
+    });
+}
+
+#[test]
 fn an_invitation_is_answered_where_it_is_read() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = open(&mut app);
