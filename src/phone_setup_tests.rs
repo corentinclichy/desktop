@@ -12,7 +12,7 @@ use crate::app::a11y_tests::{A11yTree, press, redraw, screen_reader_on};
 use crate::app::app_tests::{OneApp, launched_with, server_with, wait};
 
 /// This computer's code with loopback as its only address. The offer listens on every
-/// interface, so the tests need nothing of the network but that there is one.
+/// interface, so the tests need nothing of the network.
 fn over_loopback(code: &str) -> String {
     let (rest, _) = code.rsplit_once(':').expect("a code ends with addresses");
     format!("{rest}:127.0.0.1")
@@ -21,6 +21,17 @@ fn over_loopback(code: &str) -> String {
 /// A phone that scans `code`, on a thread of its own.
 fn scan(code: String) -> std::thread::JoinHandle<Result<Vec<u8>, SetupError>> {
     std::thread::spawn(move || receive(&code, "Camille’s phone", &AtomicBool::new(false)))
+}
+
+/// Waits for the offer's own thread, two seconds at most.
+fn until(done: impl Fn() -> bool) {
+    for _ in 0..200 {
+        if done() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    panic!("the offer never got there");
 }
 
 /// The phone gives up at once: whether anything still answers at `code`.
@@ -96,10 +107,7 @@ fn code(window: WindowHandle<PhoneSetup>, cx: &mut VisualTestContext) -> String 
     window
         .read_with(cx, |phone, _| {
             let offer = phone.share.offer.as_ref();
-            offer
-                .expect("an offer: these tests need a network interface besides loopback")
-                .code()
-                .to_string()
+            offer.expect("an offer").code().to_string()
         })
         .expect("the window is open")
 }
@@ -198,9 +206,7 @@ fn every_account_goes_unless_it_is_turned_off() {
 
 #[test]
 fn an_export_that_comes_back_late_never_replaces_a_newer_choice() {
-    let Some(offer) = open_offer() else {
-        panic!("these tests need a network interface besides loopback");
-    };
+    let offer = open_offer().unwrap();
     let code = over_loopback(offer.code());
     let mut share = Share {
         offer: Some(offer),
@@ -224,9 +230,14 @@ fn an_export_that_comes_back_late_never_replaces_a_newer_choice() {
     assert!(!phone.is_finished(), "it waits for the last choice");
     assert!(share.ready(third, vec!["a".into()], export(20)));
     assert!(!share.ready(first, vec!["a".into(), "b".into()], export(10)));
-    assert_eq!(share.given, ["a"]);
     let got = Backup::read(&phone.join().unwrap().unwrap()).unwrap();
     assert_eq!(got.preferences.undo_send, Some(20));
+    until(|| share.offer.as_ref().unwrap().taken().is_some());
+    assert_eq!(share.sent(), ["a"]);
+    // A choice made too late: the list still says what the phone has.
+    let late = share.choose();
+    share.ready(late, vec!["b".into()], export(30));
+    assert_eq!(share.sent(), ["a"]);
 }
 
 #[test]

@@ -53,8 +53,8 @@ struct Share {
     offer: Option<Offer>,
     /// The last choice made: an export made for an earlier one is dropped.
     round: u64,
-    /// The accounts of the export the offer has, or had last.
-    given: Vec<String>,
+    /// The accounts of each export the offer was given, by its number (`Offer::put`).
+    given: Vec<(u64, Vec<String>)>,
 }
 
 impl Share {
@@ -74,9 +74,19 @@ impl Share {
         let Some(offer) = self.offer.as_ref().filter(|_| round == self.round) else {
             return false;
         };
-        offer.put(export);
-        self.given = ids;
+        let number = offer.put(export);
+        self.given.push((number, ids));
         true
+    }
+
+    /// The accounts the phone has: not always the last choice, which may have come while it was
+    /// already receiving the one before.
+    fn sent(&self) -> &[String] {
+        let taken = self.offer.as_ref().and_then(Offer::taken);
+        let mut given = self.given.iter().rev();
+        given
+            .find(|(number, _)| taken.is_none_or(|taken| taken == *number))
+            .map_or(&[], |(_, ids)| ids)
     }
 
     fn shown(&self) -> Shown {
@@ -221,6 +231,7 @@ impl PhoneSetup {
             .and_then(|offer| Qr::of(offer.code()))
             .map(Rc::new);
         self.share.offer = offer;
+        self.share.given.clear();
         self.shown = self.share.shown();
         self.export(cx);
         cx.notify();
@@ -304,7 +315,7 @@ impl PhoneSetup {
     /// A screenshot's state, with nothing offered behind it.
     fn pretend(&mut self, shown: Shown) {
         self.looking = Task::ready(());
-        self.share.given = self.chosen();
+        self.share.given = vec![(1, self.chosen())];
         self.share.offer = None;
         self.shown = shown;
     }
@@ -407,7 +418,7 @@ impl PhoneSetup {
         t!(
             "phone-setup-sent-detail",
             device = device.as_ref(),
-            n = self.share.given.len()
+            n = self.share.sent().len()
         )
     }
 
@@ -418,7 +429,7 @@ impl PhoneSetup {
             .rows
             .iter()
             .enumerate()
-            .filter(|(_, row)| !sent || self.share.given.contains(&row.id));
+            .filter(|(_, row)| !sent || self.share.sent().contains(&row.id));
         let rows: Vec<AnyElement> = shown
             .map(|(at, row)| self.row(at, row, sent, t, cx))
             .collect();

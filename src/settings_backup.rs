@@ -107,12 +107,8 @@ impl Nimbra {
     /// thread (`PhoneExport::bytes`).
     pub(in crate::app) fn phone_export(&self, ids: &[String]) -> PhoneExport {
         let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
-        let mut settings = backup::only_accounts(&self.settings, &ids);
-        if settings.accounts.len() < self.settings.accounts.len() {
-            forget_label_names(&mut settings);
-        }
         PhoneExport {
-            settings,
+            settings: backup::only_accounts(&self.settings, &ids),
             stores: self.filter_stores(),
             list: self.look,
         }
@@ -748,21 +744,6 @@ fn app_part(app: &std::collections::BTreeMap<String, serde_json::Value>) -> AppP
         notes: read(app, NOTES),
         display: read(app, DISPLAY),
     }
-}
-
-/// Takes out of the sidebar's folds and order the label and folder names that are not those
-/// of an account in `settings`, or that may be another's: All inboxes keeps every account's by
-/// name alone.
-fn forget_label_names(settings: &mut nimbra_core::settings::Settings) {
-    let own: Vec<String> = settings
-        .accounts
-        .iter()
-        .map(|account| format!("fold:labels:{}:", account.id))
-        .collect();
-    settings.collapsed.retain(|key| {
-        !key.starts_with("fold:") || own.iter().any(|scope| key.starts_with(scope.as_str()))
-    });
-    settings.sidebar_order.remove("labels:every");
 }
 
 /// Each account's id and address, which a backup's notes go by.
