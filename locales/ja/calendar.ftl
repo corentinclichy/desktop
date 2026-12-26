@@ -565,6 +565,7 @@ calendar-search-repeats = 繰り返し
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }：これより前や先の予定は、タイトルだけで検索されます。
 calendar-search-between = { $service }：検索されるのは { $from } から { $to } までの予定だけです。
+calendar-search-unread = { $service }：一部のカレンダーは検索されていません。数分後にもう一度お試しください。
 calendar-search-more = 表示しきれない予定があります。言葉を追加して絞り込んでください。
 calendar-search-failed = { $service } を検索できませんでした。このコンピュータに保存されている予定だけを表示しています。
 

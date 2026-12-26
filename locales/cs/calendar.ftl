@@ -656,6 +656,7 @@ calendar-search-repeats = Opakuje se
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: starší a pozdější události se hledají jen podle názvu.
 calendar-search-between = { $service }: hledá se jen v událostech od { $from } do { $to }.
+calendar-search-unread = { $service }: neprohledaly se všechny kalendáře. Zkus to znovu za pár minut.
 calendar-search-more = Událostí je víc, než je v seznamu. Hledání upřesníš dalším slovem.
 calendar-search-failed = V { $service } se nepodařilo hledat. V seznamu jsou jen události uložené v tomto počítači.
 

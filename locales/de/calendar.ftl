@@ -584,6 +584,7 @@ calendar-search-repeats = Wiederholt sich
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: Ältere und spätere Termine werden nur über den Titel gefunden.
 calendar-search-between = { $service }: Durchsucht werden nur Termine vom { $from } bis { $to }.
+calendar-search-unread = { $service }: Nicht alle Kalender wurden durchsucht. Versuch es in ein paar Minuten noch einmal.
 calendar-search-more = Es gibt mehr Termine als angezeigt. Gib ein weiteres Wort ein, um die Suche einzugrenzen.
 calendar-search-failed = { $service } konnte nicht durchsucht werden. Angezeigt werden nur die auf diesem Computer gespeicherten Termine.
 

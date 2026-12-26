@@ -587,6 +587,7 @@ calendar-search-repeats = Herhaalt
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: oudere en latere afspraken worden alleen op titel gevonden.
 calendar-search-between = { $service }: alleen afspraken van { $from } tot { $to } worden doorzocht.
+calendar-search-unread = { $service }: niet alle agenda’s zijn doorzocht. Probeer het over een paar minuten opnieuw.
 calendar-search-more = Er zijn meer afspraken dan er staan. Typ nog een woord om preciezer te zoeken.
 calendar-search-failed = { $service } kon niet worden doorzocht. Alleen de afspraken op deze computer staan in de lijst.
 

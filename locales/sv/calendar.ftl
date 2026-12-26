@@ -592,6 +592,7 @@ calendar-search-repeats = Upprepas
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: äldre och senare händelser hittas bara på titeln.
 calendar-search-between = { $service }: bara händelser från { $from } till { $to } genomsöks.
+calendar-search-unread = { $service }: alla kalendrar genomsöktes inte. Försök igen om några minuter.
 calendar-search-more = Det finns fler händelser än de som visas. Skriv ett ord till för att begränsa sökningen.
 calendar-search-failed = Det gick inte att söka i { $service }. Bara händelser som sparats på den här datorn visas.
 

@@ -204,6 +204,23 @@ fn it_says_what_could_not_be_searched() {
 }
 
 #[test]
+fn a_calendar_that_was_not_searched_is_said_and_no_other_word_is_asked_for() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    look_for(cx, "zzz");
+    let said = nimbra.update(cx, |n, _| {
+        let search = n.calendar.search.as_mut().unwrap();
+        let limits = Limits {
+            unread: true,
+            ..Limits::default()
+        };
+        search.limits = vec![(Service::Zoho, limits)];
+        search.limits_said()
+    });
+    assert_eq!(said, [t!("calendar-search-unread", service = "Zoho")]);
+}
+
+#[test]
 fn the_mails_own_search_is_there_without_a_calendar_and_from_the_mail() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);

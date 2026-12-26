@@ -576,6 +576,7 @@ calendar-search-repeats = Yineleniyor
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: daha eski ve daha ileri tarihli etkinlikler yalnızca başlıklarıyla bulunur.
 calendar-search-between = { $service }: yalnızca { $from } ile { $to } arasındaki etkinliklerde aranır.
+calendar-search-unread = { $service }: takvimlerin tümünde arama yapılmadı. Birkaç dakika sonra yeniden deneyin.
 calendar-search-more = Listelenenden daha fazla etkinlik var. Aramayı daraltmak için bir sözcük daha yazın.
 calendar-search-failed = { $service } içinde arama yapılamadı. Yalnızca bu bilgisayarda saklanan etkinlikler listeleniyor.
 

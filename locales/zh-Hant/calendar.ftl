@@ -562,6 +562,7 @@ calendar-search-repeats = 重複
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }：更早和更晚的行程只能依標題搜尋。
 calendar-search-between = { $service }：僅搜尋 { $from } 至 { $to } 的行程。
+calendar-search-unread = { $service }：部分行事曆未被搜尋。請幾分鐘後再試一次。
 calendar-search-more = 還有更多行程未列出。請再輸入一個詞以縮小範圍。
 calendar-search-failed = 無法搜尋 { $service }。僅列出儲存在這部電腦上的行程。
 

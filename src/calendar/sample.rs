@@ -256,7 +256,7 @@ impl Provider for Sample {
         let limits = Limits {
             titles_only: self.account == HELLO,
             between: (self.account == HOME).then(|| (away(-186), away(372))),
-            more: false,
+            ..Limits::default()
         };
         self.change(|events| {
             let of = events.iter().filter(|event| event.calendar == calendar);

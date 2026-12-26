@@ -582,6 +582,7 @@ calendar-search-repeats = Përsëritet
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: ngjarjet më të vjetra dhe më të vona gjenden vetëm nga titulli.
 calendar-search-between = { $service }: kërkohet vetëm te ngjarjet nga { $from } deri më { $to }.
+calendar-search-unread = { $service }: nuk u kërkua në të gjithë kalendarët. Provoni përsëri pas disa minutash.
 calendar-search-more = Ka më shumë ngjarje sesa shfaqen. Shkruani edhe një fjalë për ta ngushtuar kërkimin.
 calendar-search-failed = Nuk u arrit të kërkohej në { $service }. Shfaqen vetëm ngjarjet e ruajtura në këtë kompjuter.
 

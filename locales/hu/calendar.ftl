@@ -610,6 +610,7 @@ calendar-search-repeats = Ismétlődik
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: a régebbi és a későbbi események csak a címük alapján találhatók meg.
 calendar-search-between = { $service }: a keresés csak a { $from } és { $to } közötti eseményekre terjed ki.
+calendar-search-unread = { $service }: a keresés nem terjedt ki minden naptárra. Próbálja újra néhány perc múlva.
 calendar-search-more = Több esemény van, mint amennyi a listában látszik. Írjon be még egy szót a szűkítéshez.
 calendar-search-failed = Nem sikerült keresni itt: { $service }. Csak az ezen a számítógépen tárolt események láthatók.
 

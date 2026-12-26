@@ -589,6 +589,7 @@ calendar-search-repeats = Toistuu
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: vanhemmat ja myöhemmät tapahtumat löytyvät vain otsikon perusteella.
 calendar-search-between = { $service }: haku kattaa vain tapahtumat { $from } – { $to }.
+calendar-search-unread = { $service }: haku ei kattanut kaikkia kalentereita. Yritä uudelleen muutaman minuutin päästä.
 calendar-search-more = Tapahtumia on enemmän kuin luettelossa näkyy. Tarkenna hakua kirjoittamalla toinen sana.
 calendar-search-failed = Haku ei onnistunut: { $service }. Luettelossa ovat vain tälle tietokoneelle tallennetut tapahtumat.
 

@@ -582,6 +582,7 @@ calendar-search-repeats = Se répète
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service } : les événements plus anciens ou plus lointains sont trouvés par leur titre seulement.
 calendar-search-between = { $service } : la recherche va du { $from } au { $to } seulement.
+calendar-search-unread = { $service } : tous les calendriers n’ont pas été parcourus. Réessayez dans quelques minutes.
 calendar-search-more = Il y a plus d’événements que ceux affichés. Ajoutez un mot pour préciser.
 calendar-search-failed = La recherche dans { $service } n’a pas abouti. Seuls les événements gardés sur cet ordinateur sont affichés.
 

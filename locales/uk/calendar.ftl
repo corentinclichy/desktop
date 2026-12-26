@@ -655,6 +655,7 @@ calendar-search-repeats = Повторюється
 # { $from } and { $to } are dates.
 calendar-search-titles = { $service }: давніші та пізніші події можна знайти лише за назвою.
 calendar-search-between = { $service }: пошук лише серед подій з { $from } до { $to }.
+calendar-search-unread = { $service }: пошук виконано не в усіх календарях. Спробуйте ще раз за кілька хвилин.
 calendar-search-more = Подій більше, ніж у списку. Введіть ще одне слово, щоб уточнити пошук.
 calendar-search-failed = Не вдалося виконати пошук у { $service }. У списку лише події, збережені на цьому комп’ютері.
 

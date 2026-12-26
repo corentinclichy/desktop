@@ -99,6 +99,9 @@ impl Search {
                     to = day(to)
                 ));
             }
+            if limits.unread {
+                said.push(t!("calendar-search-unread", service = service.name()));
+            }
         }
         if self.cut || self.limits.iter().any(|(_, limits)| limits.more) {
             said.push(t!("calendar-search-more"));
