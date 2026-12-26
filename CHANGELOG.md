@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### New
+
+- **Decide who can reach your inbox with Gatekeeper.** Turn it on for an account in Settings › Privacy & Security, and the first mail from someone you don't know waits for your answer instead of landing in the inbox and notifying you. New senders shows them at the top of the inbox: Accept lets them in from then on, Block blocks them, and Z takes either back. It is off by default, and nothing is moved on the server. Thanks, [corentinclichy](https://github.com/corentinclichy).
+
 ### Changed
 
 - **See which account each color belongs to.** With Account colors on, each account's picture in the sidebar has a ring in the color of its emails' bar. Right-click an account to change its color or edit it. Automatic colors now come in an order that is easier to tell apart, so an account you chose no color for may change once. Thanks, [corentinclichy](https://github.com/corentinclichy).
