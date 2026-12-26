@@ -142,6 +142,7 @@ accounts-type-password = 계정 암호를 입력하십시오.
 accounts-proton-type-password = Bridge가 이 주소에 표시하는 암호를 입력하세요.
 accounts-proton-refused = Bridge가 이 암호를 받아들이지 않았습니다. Proton 암호가 아니라 Bridge가 이 주소에 표시하는 암호를 복사하세요.
 accounts-proton-not-reached = Proton Mail Bridge에 연결할 수 없습니다. Bridge를 연 다음 위의 포트가 Bridge에 표시된 것과 같은지 확인하세요.
+accounts-proton-local = Proton Mail Bridge는 이 컴퓨터에서 실행됩니다. 두 서버 모두 127.0.0.1을 사용하세요.
 accounts-smtp-login-missing = 발신 서버의 사용자 이름과 암호를 입력하십시오.
 accounts-smtp-login-refused = 발신(SMTP) 서버가 해당 사용자 이름과 암호를 받아들이지 않았습니다.
 # { $provider } is a provider’s name, such as Yahoo.

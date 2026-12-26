@@ -142,6 +142,7 @@ accounts-type-password = Scrieți parola contului.
 accounts-proton-type-password = Scrie parola pe care Bridge o afișează pentru această adresă.
 accounts-proton-refused = Bridge nu a acceptat această parolă. Copiaz-o pe cea afișată pentru această adresă, nu parola ta Proton.
 accounts-proton-not-reached = Nimbra nu a putut contacta Proton Mail Bridge. Deschide-l, apoi verifică dacă porturile de mai sus sunt cele afișate de el.
+accounts-proton-local = Proton Mail Bridge rulează pe acest computer: folosește 127.0.0.1 pentru ambele servere.
 accounts-smtp-login-missing = Scrieți numele de utilizator și parola serverului de trimitere.
 accounts-smtp-login-refused = Serverul de trimitere (SMTP) nu a acceptat numele său de utilizator și parola sa.
 # { $provider } is a provider’s name, such as Yahoo.

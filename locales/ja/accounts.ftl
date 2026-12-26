@@ -142,6 +142,7 @@ accounts-type-password = アカウントのパスワードを入力してくだ�
 accounts-proton-type-password = Bridgeがこのアドレスに表示するパスワードを入力してください。
 accounts-proton-refused = Bridgeがこのパスワードを受け付けませんでした。Protonのパスワードではなく、Bridgeがこのアドレスに表示するものをコピーしてください。
 accounts-proton-not-reached = Proton Mail Bridgeに接続できませんでした。Bridgeを開き、上のポートがBridgeの表示と同じか確認してください。
+accounts-proton-local = Proton Mail Bridgeはこのコンピュータで動作します。両方のサーバーに127.0.0.1を使ってください。
 accounts-smtp-login-missing = 送信サーバーのユーザ名とパスワードを入力してください。
 accounts-smtp-login-refused = 送信（SMTP）サーバーがそのユーザ名とパスワードを受け付けませんでした。
 # { $provider } is a provider’s name, such as Yahoo.

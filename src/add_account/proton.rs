@@ -46,6 +46,13 @@ pub(super) fn servers(email: &str, certificates: &(Option<String>, Option<String
     }
 }
 
+/// Whether both servers are on this computer, as Bridge is.
+pub(super) fn on_this_computer(servers: &Servers) -> bool {
+    [&servers.imap, &servers.smtp]
+        .iter()
+        .all(|server| crate::tls::is_local(&server.host))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -74,8 +81,8 @@ mod tests {
     fn bridge_is_reached_on_this_computer_only_and_securely() {
         let servers = servers(" ana@proton.me", &(Some("ab".into()), None));
         assert_eq!(servers.username, "ana@proton.me");
+        assert!(on_this_computer(&servers));
         for (server, port) in [(&servers.imap, 1143), (&servers.smtp, 1025)] {
-            assert!(crate::tls::is_local(&server.host));
             assert_eq!((server.port, server.security), (port, Security::StartTls));
         }
         assert_eq!(servers.imap.certificate.as_deref(), Some("ab"));

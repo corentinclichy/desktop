@@ -142,6 +142,7 @@ accounts-type-password = Πληκτρολογήστε το συνθηματικ�
 accounts-proton-type-password = Πληκτρολογήστε το συνθηματικό που δείχνει το Bridge για αυτή τη διεύθυνση.
 accounts-proton-refused = Το Bridge δεν δέχτηκε αυτό το συνθηματικό. Αντιγράψτε αυτό που δείχνει για αυτή τη διεύθυνση, όχι το συνθηματικό σας στο Proton.
 accounts-proton-not-reached = Το Nimbra δεν μπόρεσε να συνδεθεί με το Proton Mail Bridge. Ανοίξτε το και ελέγξτε ότι οι παραπάνω θύρες είναι αυτές που δείχνει.
+accounts-proton-local = Το Proton Mail Bridge εκτελείται σε αυτόν τον υπολογιστή: χρησιμοποιήστε 127.0.0.1 και για τους δύο διακομιστές.
 accounts-smtp-login-missing = Πληκτρολογήστε το όνομα χρήστη και το συνθηματικό του διακομιστή εξερχομένων.
 accounts-smtp-login-refused = Ο διακομιστής εξερχομένων (SMTP) δεν δέχτηκε το όνομα χρήστη και το συνθηματικό του.
 # { $provider } is a provider’s name, such as Yahoo.

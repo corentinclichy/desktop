@@ -605,8 +605,15 @@ impl Nimbra {
             } => {
                 if sheet.proton {
                     // Bridge shows the same certificate on both its ports: asked about
-                    // once. A different one on the other is still refused, and asked about.
-                    sheet.certificates = (Some(fingerprint.clone()), Some(fingerprint));
+                    // once. A different one on the other is still refused, and asked about,
+                    // without forgetting the first.
+                    let (this, other) = if incoming {
+                        (&mut sheet.certificates.0, &mut sheet.certificates.1)
+                    } else {
+                        (&mut sheet.certificates.1, &mut sheet.certificates.0)
+                    };
+                    other.get_or_insert_with(|| fingerprint.clone());
+                    *this = Some(fingerprint);
                 } else if incoming {
                     sheet.certificates.0 = Some(fingerprint);
                 } else {
@@ -770,6 +777,12 @@ impl Nimbra {
         }
         let typed = if sheet.manual {
             match typed_servers(sheet, cx) {
+                // Bridge's password is for this computer only.
+                Ok(servers) if sheet.proton && !proton::on_this_computer(&servers) => {
+                    sheet.error = Some(t!("accounts-proton-local").into());
+                    cx.notify();
+                    return;
+                }
                 Ok(servers) => Some(servers),
                 Err(error) => {
                     sheet.error = Some(error_text(&error).into());
@@ -4200,6 +4213,10 @@ impl AccountSheet {
         self.proton = true;
         self.jmap = false;
         self.fastmail = false;
+        // Nothing found for an address typed before offers its way back from here.
+        self.chose_password = None;
+        self.discovered_jmap = None;
+        self.looked_up = None;
         self.error = None;
         self.email
             .update(cx, |input, cx| input.set_placeholder("you@proton.me", cx));
@@ -5359,6 +5376,74 @@ mod window_tests {
             let sheet = nimbra.account_sheet.as_ref().unwrap();
             assert!(sheet.busy);
             assert_eq!(sheet.certificates, (Some("ab".into()), Some("ab".into())));
+        });
+    }
+
+    #[test]
+    fn two_bridge_certificates_are_each_trusted_for_their_own_server() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, _, nimbra, cx) =
+            launched_with(&mut app, &[server_with("me@work.example", "w1")]);
+        let mut attempt = proton_typed(&nimbra, cx);
+        for (incoming, fingerprint) in [(true, "ab"), (false, "cd")] {
+            attempt = nimbra.update(cx, |nimbra, cx| {
+                let fix = CertificateFix::Trust {
+                    incoming,
+                    host: "127.0.0.1".into(),
+                    fingerprint: fingerprint.into(),
+                };
+                let failure = proton_failure(false, false, Some(fix));
+                nimbra.account_checked(attempt, "ana@proton.me".into(), failure, cx);
+                nimbra.apply_certificate_fix(cx);
+                nimbra.account_sheet.as_ref().unwrap().attempt
+            });
+        }
+        nimbra.read_with(cx, |nimbra, _| {
+            let sheet = nimbra.account_sheet.as_ref().unwrap();
+            assert_eq!(sheet.certificates, (Some("ab".into()), Some("cd".into())));
+        });
+    }
+
+    #[test]
+    fn bridges_password_goes_to_no_other_computer() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, _, nimbra, cx) =
+            launched_with(&mut app, &[server_with("me@work.example", "w1")]);
+        let attempt = proton_typed(&nimbra, cx);
+        nimbra.update(cx, |nimbra, cx| {
+            let failure = proton_failure(false, true, None);
+            nimbra.account_checked(attempt, "ana@proton.me".into(), failure, cx);
+            let sheet = nimbra.account_sheet.as_ref().unwrap();
+            sheet.smtp_host.update(cx, |input, cx| {
+                input.set("smtp.example.com".into(), usize::MAX, cx)
+            });
+            nimbra.account_sheet_continue(cx);
+            let sheet = nimbra.account_sheet.as_ref().unwrap();
+            assert!(!sheet.busy);
+            assert_eq!(
+                sheet.error.as_ref().unwrap().text,
+                t!("accounts-proton-local")
+            );
+        });
+    }
+
+    #[test]
+    fn protons_form_forgets_the_password_chosen_over_jmap_before() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, _, nimbra, cx) =
+            launched_with(&mut app, &[server_with("me@work.example", "w1")]);
+        nimbra.update(cx, |nimbra, cx| {
+            nimbra.open_account_sheet(None, cx);
+            nimbra.choose_account(Choice::Other, cx);
+            let sheet = nimbra.account_sheet.as_mut().unwrap();
+            sheet.chose_password = Some("me@jmap.example".into());
+            sheet.email.update(cx, |input, cx| {
+                input.set("ana@proton.me".into(), usize::MAX, cx)
+            });
+            nimbra.look_up_jmap(cx);
+            let sheet = nimbra.account_sheet.as_ref().unwrap();
+            assert!(sheet.proton && !sheet.jmap);
+            assert_eq!(sheet.chose_password, None);
         });
     }
 

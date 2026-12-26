@@ -142,6 +142,7 @@ accounts-type-password = Shkruani fjalëkalimin e llogarisë.
 accounts-proton-type-password = Shkruani fjalëkalimin që Bridge tregon për këtë adresë.
 accounts-proton-refused = Bridge nuk e pranoi këtë fjalëkalim. Kopjoni atë që tregon për këtë adresë, jo fjalëkalimin tuaj të Proton.
 accounts-proton-not-reached = Nimbra nuk arriti të lidhej me Proton Mail Bridge. Hapeni, pastaj kontrolloni që portat më sipër të jenë ato që tregon.
+accounts-proton-local = Proton Mail Bridge punon në këtë kompjuter: përdorni 127.0.0.1 për të dy serverët.
 accounts-smtp-login-missing = Shkruani emrin e përdoruesit dhe fjalëkalimin e serverit dalës.
 accounts-smtp-login-refused = Serveri dalës (SMTP) nuk e pranoi emrin e tij të përdoruesit dhe fjalëkalimin.
 # { $provider } is a provider’s name, such as Yahoo.

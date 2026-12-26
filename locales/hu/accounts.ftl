@@ -142,6 +142,7 @@ accounts-type-password = Írja be a fiók jelszavát.
 accounts-proton-type-password = Írd be a jelszót, amelyet a Bridge ehhez a címhez mutat.
 accounts-proton-refused = A Bridge nem fogadta el ezt a jelszót. Azt másold ki, amelyet ehhez a címhez mutat, ne a Proton-jelszavadat.
 accounts-proton-not-reached = A Nimbra nem érte el a Proton Mail Bridge-et. Nyisd meg, majd ellenőrizd, hogy a fenti portok egyeznek-e az ott láthatókkal.
+accounts-proton-local = A Proton Mail Bridge ezen a számítógépen fut: mindkét kiszolgálónál a 127.0.0.1 címet használd.
 accounts-smtp-login-missing = Írja be a kimenő szerver felhasználónevét és jelszavát.
 accounts-smtp-login-refused = A kimenő (SMTP) szerver nem fogadta el a felhasználónevét és a jelszavát.
 # { $provider } is a provider’s name, such as Yahoo.

@@ -142,6 +142,7 @@ accounts-type-password = Hesabın parolasını yazın.
 accounts-proton-type-password = Bridge’in bu adres için gösterdiği parolayı yazın.
 accounts-proton-refused = Bridge bu parolayı kabul etmedi. Proton parolanızı değil, Bridge’in bu adres için gösterdiği parolayı kopyalayın.
 accounts-proton-not-reached = Nimbra, Proton Mail Bridge’e ulaşamadı. Bridge’i açın, sonra yukarıdaki bağlantı noktalarının orada gösterilenlerle aynı olduğunu kontrol edin.
+accounts-proton-local = Proton Mail Bridge bu bilgisayarda çalışır: her iki sunucu için de 127.0.0.1 kullanın.
 accounts-smtp-login-missing = Giden sunucunun kullanıcı adını ve parolasını yazın.
 accounts-smtp-login-refused = Giden (SMTP) sunucusu kendi kullanıcı adını ve parolasını kabul etmedi.
 # { $provider } is a provider’s name, such as Yahoo.

@@ -142,6 +142,7 @@ accounts-type-password = Введіть пароль облікового зап
 accounts-proton-type-password = Введіть пароль, який Bridge показує для цієї адреси.
 accounts-proton-refused = Bridge не прийняв цей пароль. Скопіюйте той, який він показує для цієї адреси, а не пароль Proton.
 accounts-proton-not-reached = Nimbra не вдалося з’єднатися з Proton Mail Bridge. Відкрийте його й перевірте, що порти вище збігаються з тими, які він показує.
+accounts-proton-local = Proton Mail Bridge працює на цьому комп’ютері: вкажіть 127.0.0.1 для обох серверів.
 accounts-smtp-login-missing = Введіть ім’я користувача й пароль сервера вихідної пошти.
 accounts-smtp-login-refused = Сервер вихідної пошти (SMTP) не прийняв свої ім’я користувача й пароль.
 # { $provider } is a provider’s name, such as Yahoo.

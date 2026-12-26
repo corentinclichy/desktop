@@ -162,6 +162,7 @@ accounts-type-password = Zadej heslo k účtu.
 accounts-proton-type-password = Zadejte heslo, které Bridge zobrazuje pro tuto adresu.
 accounts-proton-refused = Bridge toto heslo nepřijal. Zkopírujte to, které zobrazuje pro tuto adresu, ne své heslo k Protonu.
 accounts-proton-not-reached = Nimbra se nemohla spojit s Proton Mail Bridge. Otevřete ho a zkontrolujte, že porty výše odpovídají těm, které zobrazuje.
+accounts-proton-local = Proton Mail Bridge běží na tomto počítači: pro oba servery použijte 127.0.0.1.
 accounts-smtp-login-missing = Zadej uživatelské jméno a heslo odchozího serveru.
 accounts-smtp-login-refused = Odchozí server (SMTP) nepřijal své uživatelské jméno a heslo.
 # { $provider } is a provider’s name, such as Yahoo.

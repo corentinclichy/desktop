@@ -142,6 +142,7 @@ accounts-type-password = Skriv kontots lösenord.
 accounts-proton-type-password = Skriv lösenordet som Bridge visar för den här adressen.
 accounts-proton-refused = Bridge godtog inte lösenordet. Kopiera det som visas för den här adressen, inte ditt Proton-lösenord.
 accounts-proton-not-reached = Nimbra kunde inte nå Proton Mail Bridge. Öppna Bridge och kontrollera att portarna ovan är de som visas där.
+accounts-proton-local = Proton Mail Bridge körs på den här datorn: använd 127.0.0.1 för båda servrarna.
 accounts-smtp-login-missing = Skriv den utgående serverns användarnamn och lösenord.
 accounts-smtp-login-refused = Den utgående servern (SMTP) godtog inte sitt användarnamn och lösenord.
 # { $provider } is a provider’s name, such as Yahoo.

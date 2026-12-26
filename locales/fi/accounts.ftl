@@ -142,6 +142,7 @@ accounts-type-password = Kirjoita tilin salasana.
 accounts-proton-type-password = Kirjoita salasana, jonka Bridge näyttää tälle osoitteelle.
 accounts-proton-refused = Bridge ei hyväksynyt salasanaa. Kopioi se, jonka Bridge näyttää tälle osoitteelle, älä Proton-salasanaasi.
 accounts-proton-not-reached = Nimbra ei saanut yhteyttä Proton Mail Bridgeen. Avaa se ja tarkista, että yllä olevat portit ovat samat kuin Bridgessä.
+accounts-proton-local = Proton Mail Bridge toimii tällä tietokoneella: käytä molemmille palvelimille osoitetta 127.0.0.1.
 accounts-smtp-login-missing = Kirjoita lähtevän postin palvelimen käyttäjänimi ja salasana.
 accounts-smtp-login-refused = Lähtevän postin (SMTP) palvelin ei hyväksynyt käyttäjänimeään ja salasanaansa.
 # { $provider } is a provider’s name, such as Yahoo.

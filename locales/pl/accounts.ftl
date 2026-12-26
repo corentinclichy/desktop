@@ -142,6 +142,7 @@ accounts-type-password = Wpisz hasło do konta.
 accounts-proton-type-password = Wpisz hasło, które Bridge pokazuje dla tego adresu.
 accounts-proton-refused = Bridge nie przyjął tego hasła. Skopiuj to, które pokazuje dla tego adresu, a nie hasło do Protona.
 accounts-proton-not-reached = Nimbra nie może połączyć się z Proton Mail Bridge. Otwórz go i sprawdź, czy porty powyżej są takie, jakie pokazuje.
+accounts-proton-local = Proton Mail Bridge działa na tym komputerze: użyj 127.0.0.1 dla obu serwerów.
 accounts-smtp-login-missing = Wpisz nazwę użytkownika i hasło serwera wychodzącego.
 accounts-smtp-login-refused = Serwer wychodzący (SMTP) nie przyjął swojej nazwy użytkownika i hasła.
 # { $provider } is a provider’s name, such as Yahoo.
