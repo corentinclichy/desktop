@@ -82,6 +82,16 @@ impl Nimbra {
         (which.draft == form.draft(cx) && !form.is_elsewhere()).then_some((which, form.event()?))
     }
 
+    /// Whether guests can hear of what `draft` changes in `event`, for one of the answers to
+    /// which times it is for.
+    pub(super) fn is_heard(&self, event: &Event, draft: &Draft) -> bool {
+        let Some(service) = self.service_of(event) else {
+            return !series::is_own(event, draft);
+        };
+        let mut offered = series::choices(service, event, Some(draft)).iter();
+        offered.any(|times| series::is_heard(service, event, draft, *times))
+    }
+
     /// The answers the form offers, while it asks.
     #[cfg(test)]
     pub(super) fn offered_in_form(&self, cx: &App) -> &'static [Times] {
@@ -235,10 +245,8 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> Option<Stateful<Div>> {
         let (which, event) = self.asked_in_form(cx)?;
-        // The reminder is the user's own: nobody hears of it.
         let told = match which.draft.guests.as_slice() {
             [] => None,
-            _ if !remind::is_more(event, &which.draft) => None,
             [one] => Some(t!(
                 "calendar-guest-gets-change",
                 name = solve::first_name(one)
@@ -251,21 +259,39 @@ impl Nimbra {
             Some(n) => Some(t!("calendar-times-lost", n = n)),
             None => Some(t!("calendar-times-lost-some")),
         };
+        // The reminder is the user's own: nobody hears of it, or of one time alone.
+        let service = self.service_of(event);
+        let told_by = |times| {
+            let is_heard = match service {
+                Some(service) => series::is_heard(service, event, &which.draft, times),
+                None => !series::is_own(event, &which.draft),
+            };
+            told.clone().filter(|_| is_heard)
+        };
         let choices = which.offered.iter().map(|&times| {
+            let told = told_by(times);
             let is_split = which.draft.was.is_none() || anew::is_split(event, &which.draft);
             let splits = told.is_some() && times == Times::Following && is_split;
             let split = splits.then(|| t!("calendar-guests-get-split"));
             Choice {
                 times,
                 details: split.into_iter().chain(lost_by(times)).collect(),
-                told: told.clone(),
+                told,
                 is_ready: !which.is_checking(event, times),
             }
         });
+        let choices: Vec<Choice> = choices.collect();
+        // Said once for all of them, or with the name of the one it is true of.
+        let mut heard = choices.iter().filter(|choice| choice.told.is_some());
+        let told = match (heard.next(), heard.count() + 1 == choices.len()) {
+            (None, _) => None,
+            (Some(_), true) => told,
+            (Some(one), false) => told.map(|told| format!("{} · {told}", one.label()).into()),
+        };
         // The last one takes in the most times.
         let lost = which.offered.last().and_then(|times| lost_by(*times));
-        let said = gone.into_iter().chain(told.clone()).chain(lost).collect();
-        let asked = self.which_times(t, t!("calendar-change-which"), said, choices.collect(), cx);
+        let said = gone.into_iter().chain(told).chain(lost).collect();
+        let asked = self.which_times(t, t!("calendar-change-which"), said, choices, cx);
         Some(
             asked
                 .track_focus(&which.focus)
@@ -396,16 +422,18 @@ impl Nimbra {
 }
 
 /// `event` with what was written, given to `times` of it: moved with the others, it is no
-/// longer a time moved by itself.
+/// longer a time moved by itself. What becomes of a change to it alone is its provider's to say.
 pub fn given(event: &Event, draft: &Draft, times: Times) -> Event {
     let is_moved = (event.start, event.end) != (draft.start, draft.end);
     let given = rewritten(event, draft);
-    match is_moved && times != Times::This {
-        true => Event {
-            original: event.original.map(|_| given.start),
-            ..given
+    let is_alone = times == Times::This;
+    Event {
+        original: match is_moved && !is_alone {
+            true => event.original.map(|_| given.start),
+            false => given.original,
         },
-        false => given,
+        changed_alone: given.changed_alone && is_alone,
+        ..given
     }
 }
 
@@ -427,12 +455,13 @@ pub fn along(other: &Event, event: &Event, draft: &Draft) -> Event {
             ..written
         },
     );
-    match moved {
-        Some(_) => Event {
-            original: other.original.map(|_| start),
-            ..along
+    Event {
+        original: match moved {
+            Some(_) => other.original.map(|_| start),
+            None => along.original,
         },
-        None => along,
+        changed_alone: false,
+        ..along
     }
 }
 

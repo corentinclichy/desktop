@@ -1592,13 +1592,13 @@ impl Nimbra {
             .flat_map(|event| &event.guests)
             .filter(|guest| !guests.iter().any(|g| g.email == guest.email))
             .collect();
-        // The user's own reminder is nobody else's business.
+        // The user's own reminder is nobody else's business, where its provider keeps it so.
         let is_own = form.event.as_ref().is_some_and(|event| {
             let draft = Draft {
                 guests: guests.clone(),
                 ..draft.clone()
             };
-            !remind::is_more(event, &draft)
+            !self.is_heard(event, &draft)
         });
         let action = match (&form.event, guests.as_slice()) {
             (Some(_), _) if is_own => t!("calendar-save"),

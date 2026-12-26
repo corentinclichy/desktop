@@ -1,7 +1,7 @@
 //! Choosing a reminder: what the list has, what a new event starts with, and that nobody
 //! hears of it, on the sample.
 
-use super::super::book::tests::{at, event as an_event};
+use super::super::book::tests::at;
 use super::super::tests::{Cx, on_the_calendar};
 use super::*;
 use nimbra_core::calendar::When;
@@ -97,18 +97,6 @@ fn a_new_event_starts_with_its_calendars_reminder() {
 }
 
 #[test]
-fn only_what_guests_see_is_more_than_a_reminder() {
-    let mut meeting = an_event(("work", "team"), "review", at(22, 11, 0), at(22, 12, 0));
-    meeting.notes = "Bring notes\n".into();
-    let mut draft = Draft::of(&meeting);
-    draft.reminder = Some(5);
-    draft.notes = "Bring notes".into();
-    assert!(!is_more(&meeting, &draft));
-    draft.end = When::At(at(22, 12, 30).to_utc());
-    assert!(is_more(&meeting, &draft));
-}
-
-#[test]
 fn a_reminder_alone_is_saved_and_no_update_is_sent() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
@@ -137,6 +125,71 @@ fn a_reminder_alone_is_saved_and_no_update_is_sent() {
         assert_eq!(event(n, CONTRACT).reminder, Some(60));
         assert!(n.calendar.sync.is_holding(), "it can be undone");
     });
+}
+
+#[test]
+fn zohos_guests_are_said_to_hear_of_the_first_change_to_one_time_of_a_series() {
+    use crate::app::a11y_tests::A11yTree;
+    use nimbra_core::calendar::Service;
+    const WEEKLY: (&str, &str) = ("mira", "weekly-1");
+    const FREE: &str = "calendar-stay-available";
+    const PRIVATE: &str = "calendar-private";
+    // Of the user's own, one time alone tells its guests: at Zoho, and only the first time.
+    for (service, changed_alone, is_told) in [
+        (Service::Zoho, false, true),
+        (Service::Zoho, true, false),
+        (Service::Google, false, false),
+        (Service::Microsoft, false, false),
+    ] {
+        for own in ["reminder", FREE, PRIVATE] {
+            let mut app = gpui::TestAppContext::single();
+            let (_one, nimbra, cx) = on_the_calendar(&mut app);
+            crate::app::a11y_tests::screen_reader_on(cx);
+            nimbra.update(cx, |n, _| {
+                for account in &mut n.calendar.prefs.accounts {
+                    account.service = service;
+                }
+                let mut events = n.calendar.book.events.iter_mut();
+                let weekly = events.find(|e| (&*e.calendar, &*e.id) == WEEKLY).unwrap();
+                weekly.changed_alone = changed_alone;
+                assert!(weekly.mine && weekly.guests.len() == 1);
+            });
+            open_card(&nimbra, cx, WEEKLY);
+            cx.simulate_keystrokes("e");
+            cx.run_until_parked();
+            assert_eq!(action(cx), t!("calendar-save").as_ref());
+            match own {
+                "reminder" => choose(&nimbra, cx, false, Some(60)),
+                _ => {
+                    let node = A11yTree::of(cx).by_element_id(own).expect(own);
+                    crate::app::a11y_tests::press(cx, &node);
+                }
+            }
+            let case = format!("{service:?}, {changed_alone}, {own}");
+            let expected = match is_told {
+                true => t!("calendar-send-update"),
+                false => t!("calendar-save"),
+            };
+            assert_eq!(action(cx), expected.as_ref(), "{case}");
+            cx.simulate_keystrokes("cmd-enter");
+            cx.run_until_parked();
+            let told = t!("calendar-guest-gets-change", name = "Jonah");
+            let tree = A11yTree::of(cx);
+            for (id, is_heard) in [("times-this", is_told), ("times-all", false)] {
+                // Google has no answer for one time made private.
+                let Some(row) = tree.by_element_id(id) else {
+                    assert!(service == Service::Google && own == PRIVATE, "{case}, {id}");
+                    continue;
+                };
+                let label = row.label().unwrap_or_default().to_string();
+                assert_eq!(
+                    label.contains(told.as_ref()),
+                    is_heard,
+                    "{case}, {id}: {label}"
+                );
+            }
+        }
+    }
 }
 
 #[test]

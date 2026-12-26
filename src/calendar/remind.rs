@@ -1,7 +1,7 @@
-//! When an event reminds the user, chosen in its form: what the list offers, how it is said,
-//! and whether the reminder is all that changed, which nobody else hears of.
+//! When an event reminds the user, chosen in its form: what the list offers, and how it is
+//! said.
 
-use nimbra_core::calendar::{Draft, Reminds};
+use nimbra_core::calendar::Reminds;
 
 use super::*;
 use crate::when;
@@ -81,24 +81,6 @@ pub fn said(reminder: Option<u32>, all_day: bool) -> SharedString {
             t!("calendar-remind-before", length = length)
         }
     }
-}
-
-/// Whether what `draft` changes in `event` is more than what is the user's own: its reminder,
-/// its colour, whether they stay available and whether it is private.
-pub fn is_more(event: &Event, draft: &Draft) -> bool {
-    // A field gives its text without the spaces around it.
-    let bare = |draft: &Draft| Draft {
-        key: String::new(),
-        title: draft.title.trim().into(),
-        place: draft.place.trim().into(),
-        notes: draft.notes.trim().into(),
-        reminder: None,
-        color: None,
-        free: event.free,
-        marked_private: event.marked_private,
-        ..draft.clone()
-    };
-    bare(draft) != bare(&Draft::of(event))
 }
 
 impl Nimbra {

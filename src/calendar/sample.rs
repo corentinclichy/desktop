@@ -306,7 +306,7 @@ impl Provider for Sample {
         }
         self.change(|events| {
             let kept = events.iter().find(|e| e.id == event.id).ok_or(Gone)?;
-            let is_own = kept.account != HOME && !super::remind::is_more(kept, draft);
+            let is_own = kept.account != HOME && series::is_own(kept, draft);
             anyhow::ensure!(kept.can_change || is_own, NotAllowed);
             let made = given(kept, draft, times);
             let meant = events.iter_mut().filter(|e| is_one_of(e, event, times));
@@ -537,6 +537,7 @@ fn blank(account: &str, calendar: &str, id: &str) -> Event {
         uid: format!("{id}@sample.nimbra.me"),
         series: None,
         original: None,
+        changed_alone: false,
         title: String::new(),
         start: When::At(Utc::now()),
         end: When::At(Utc::now()),

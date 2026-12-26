@@ -211,7 +211,7 @@ fn guests_hear_of_a_new_description() {
     let draft = draft(&nimbra, cx);
     nimbra.read_with(cx, |n, _| {
         let event = n.calendar.form.as_ref().unwrap().event().unwrap();
-        assert!(!event.guests.is_empty() && remind::is_more(event, &draft));
+        assert!(!event.guests.is_empty() && !nimbra_core::calendar::series::is_own(event, &draft));
     });
 }
 

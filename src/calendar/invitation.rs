@@ -403,6 +403,7 @@ fn as_event(invitation: &invite::Event) -> Option<Event> {
         uid: invitation.uid.clone(),
         series: None,
         original: None,
+        changed_alone: false,
         title: invitation.title.clone().unwrap_or_default(),
         start,
         end,

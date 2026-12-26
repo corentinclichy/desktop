@@ -645,6 +645,7 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
         uid: String::new(),
         series: None,
         original: None,
+        changed_alone: false,
         title: String::new(),
         start: draft.start,
         end: draft.end,
