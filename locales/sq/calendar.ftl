@@ -753,3 +753,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } merr përgjigjen tuaj.
 calendar-assistant-video = Shtohet një lidhje video.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Kopjohet te { $to }, pastaj fshihet nga { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Një rregull tjetër
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Përsëritjet pas kësaj fshihen.

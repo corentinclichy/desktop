@@ -50,7 +50,7 @@ are Off until you choose, and an account's mail level gives nothing on its calen
 | ---------- | ------------------------------------------------------------------------- |
 | Off        | Nothing. It isn't told the calendar exists.                               |
 | Busy times | See when you're busy: starts and ends, never what or with whom.           |
-| Read       | Also list, search and read the calendar's events.                         |
+| Read       | Also list, search and read the calendar's events, with their links and the link of a video call. |
 | Change     | Also ask you to add, change, delete or answer an event (see [Changing an event](#changing-an-event)). |
 
 A calendar you can only read, such as holidays, has no Change. When free times are asked for
@@ -102,8 +102,21 @@ delay, and by the calendar's own rules. An event you can't change, an assistant 
 change. If you don't answer within five minutes, or the event changed since the assistant
 read it, nothing happens, and the assistant is told so.
 
-It can't move an event to another calendar or change how one repeats. It can't make, rename
-or delete a calendar either.
+**Moving an event to another calendar** needs Change on both, and follows the rules of the
+event's own form. Inside one account the provider moves it where it can, with every time of
+one that repeats; elsewhere Nimbra copies it, then deletes it where it was, and the sheet says
+so. An event with guests stays where it is, and so does one that would lose something on the
+way: its attachments, its video call, its color. The assistant is told why. An event that
+repeats moves as it is; its other changes are asked for afterwards.
+
+**Changing how an event repeats** is for this time and the following, or for all of them,
+never for one alone. An assistant can make an event repeat, give it another rule, another end
+or none, or stop it; the sheet shows the rule before and after, and how many times changed by
+themselves would be lost. A rule Nimbra has no words for is kept, unless a whole new one takes
+its place, and what the calendar's provider can't keep is refused (Microsoft and Zoho take one
+day a month).
+
+An assistant can't make, rename or delete a calendar.
 
 ## The tools
 
@@ -142,9 +155,9 @@ And for the calendar, at each calendar's own level:
 | `list_events`       | Busy times | Events between two dates (at most 100 days), each time of a repeating event on its own, with a cursor. Busy times give starts and ends only. |
 | `find_free_times`   | Busy times | When you're free for a given time, in at most 28 days, over every calendar allowed. With guests, their free time too where the provider of a calendar at Read says it; the others are named as unknown. |
 | `search_events`     | Read       | Events by words, at any date, as the calendar's own search. It says what a provider doesn't search: Microsoft only titles for old and far events, Zoho about half a year back and a year ahead. |
-| `read_event`        | Read       | One event: description, place, guests and their answers, organizer, reminder. |
+| `read_event`        | Read       | One event: description, place, guests and their answers, organizer, reminder, how it repeats, and the link of its video call. |
 | `create_event`      | Change     | A new event, with guests, a repeat, a reminder or a video link. Asks you first. |
-| `update_event`      | Change     | Another time, title, place, description, reminder or guests. Asks you first. |
+| `update_event`      | Change     | Another time, title, place, description, reminder or guests, another calendar, or another way to repeat. Asks you first. |
 | `delete_event`      | Change     | Deletes an event of yours. Asks you first.                    |
 | `answer_invitation` | Change     | Answers yes, maybe or no. Asks you first.                     |
 
@@ -255,8 +268,10 @@ Every email is written by its sender and can try to give an assistant instructio
   it until you cancel that.
 - Sending always waits for you, in Nimbra's window, which an assistant can't answer for you.
 - Events are treated the same way: anyone can send you an invitation, so titles, places,
-  descriptions and names come in the same kind of marker, and links in them (video calls too)
-  name only their site.
+  descriptions and names come in the same kind of marker. Lists and searches only say that an
+  event has a video call, and links there name only their site. Reading one event gives its
+  links whole, those its card in Nimbra would open: only `https` ones, each with its real
+  address when its words show another. The link of a video call can let in whoever has it.
 - Every change to an event waits for you in Nimbra's window, like sending.
 - Calls are limited per account and minute, so your own mail keeps up (Gmail's quota is
   shared). Calendar calls are limited per assistant.

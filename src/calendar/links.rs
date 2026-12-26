@@ -165,7 +165,7 @@ fn written_out(text: &str, made: &[(Range<usize>, Option<String>)]) -> Vec<(Rang
 
 /// Where a link goes, as the browser has it (a host in another alphabet spelled out): only an
 /// https page, and none with a name before its host, which reads as the host.
-fn destination(link: &str) -> Option<String> {
+pub fn destination(link: &str) -> Option<String> {
     let url = url::Url::parse(link.trim()).ok()?;
     let is_page = url.scheme() == "https" && url.host_str().is_some_and(|host| !host.is_empty());
     let names_no_one = url.username().is_empty() && url.password().is_none();

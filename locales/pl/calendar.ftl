@@ -827,3 +827,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } dostanie twoją odpowiedź.
 calendar-assistant-video = Wydarzenie dostanie link do wideo.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Zostanie skopiowane do kalendarza { $to }, a potem usunięte z kalendarza { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Inna reguła
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Powtórzenia po tym zostaną usunięte.

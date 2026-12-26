@@ -769,3 +769,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = Η απάντησή σας στέλνεται σε: { $name }.
 calendar-assistant-video = Προστίθεται σύνδεσμος βίντεο.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Αντιγράφεται στο { $to } και μετά διαγράφεται από το { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Άλλος κανόνας
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Οι επαναλήψεις μετά από αυτήν διαγράφονται.

@@ -763,3 +763,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } får ditt svar.
 calendar-assistant-video = Händelsen får en videolänk.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Den kopieras till { $to } och tas sedan bort från { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = En annan regel
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Gångerna efter den här tas bort.

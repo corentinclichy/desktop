@@ -728,3 +728,9 @@ calendar-assistant-told = { $n }명이 이메일을 받습니다.
 calendar-assistant-told-new = 그중 { $n }명에게는 메일을 보낸 적이 없습니다.
 calendar-assistant-gets-answer = { $name } 님이 응답을 받습니다.
 calendar-assistant-video = 화상 통화 링크가 추가됩니다.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = { $to }에 복사한 다음 { $from }에서 삭제합니다.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = 다른 규칙
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = 이후의 반복 일정은 삭제됩니다.

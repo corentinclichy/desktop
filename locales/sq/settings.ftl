@@ -837,7 +837,7 @@ settings-assistants-calendar-busy = Oraret e zëna
 settings-assistants-calendar-change = Ndryshim
 settings-assistants-calendar-off-detail = Asistentët nuk e shohin këtë kalendar.
 settings-assistants-calendar-busy-detail = Asistentët shohin kur keni diçka, por jo çfarë.
-settings-assistants-calendar-read-detail = Asistentët mund të kërkojnë dhe të lexojnë ngjarjet e tij.
+settings-assistants-calendar-read-detail = Asistentët mund të kërkojnë dhe të lexojnë ngjarjet e tij, me lidhjet dhe videothirrjet.
 settings-assistants-calendar-change-detail = Edhe të kërkojnë të shtojnë, të ndryshojnë ose të fshijnë një ngjarje, ose t’i përgjigjen një ftese. Nimbra jua tregon çdo kërkesë dhe vetëm “po”-ja juaj e kryen.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Skedarë në këtë { -device }

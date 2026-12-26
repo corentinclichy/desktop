@@ -791,3 +791,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } primește răspunsul dvs.
 calendar-assistant-video = Se adaugă un link video.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Este copiat în { $to }, apoi șters din { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Altă regulă
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Repetările de după aceasta sunt șterse.

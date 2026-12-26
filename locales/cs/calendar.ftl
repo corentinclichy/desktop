@@ -831,3 +831,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } dostane tvou odpověď.
 calendar-assistant-video = Událost dostane odkaz na video.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Zkopíruje se do kalendáře { $to }, potom se smaže z kalendáře { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Jiné pravidlo
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Opakování po tomto se smažou.

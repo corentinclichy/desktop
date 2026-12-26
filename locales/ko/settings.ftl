@@ -807,7 +807,7 @@ settings-assistants-calendar-busy = 바쁜 시간
 settings-assistants-calendar-change = 변경
 settings-assistants-calendar-off-detail = 어시스턴트가 이 캘린더를 볼 수 없습니다.
 settings-assistants-calendar-busy-detail = 어시스턴트가 바쁜 시간만 볼 수 있고 이유는 볼 수 없습니다.
-settings-assistants-calendar-read-detail = 어시스턴트가 이 캘린더의 일정을 검색하고 읽을 수 있습니다.
+settings-assistants-calendar-read-detail = 어시스턴트가 이 캘린더의 일정을 링크와 화상 통화까지 포함해 검색하고 읽을 수 있습니다.
 settings-assistants-calendar-change-detail = 일정을 추가, 변경, 삭제하거나 초대에 응답하도록 요청할 수도 있습니다. Nimbra가 각 요청을 보여 주며, 사용자가 승인해야만 실행됩니다.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = 이 { -device }의 파일

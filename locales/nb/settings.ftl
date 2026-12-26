@@ -834,7 +834,7 @@ settings-assistants-calendar-busy = Opptatte tider
 settings-assistants-calendar-change = Endre
 settings-assistants-calendar-off-detail = Assistenter kan ikke se denne kalenderen.
 settings-assistants-calendar-busy-detail = Assistenter kan se når du er opptatt, men ikke hvorfor.
-settings-assistants-calendar-read-detail = Assistenter kan søke i og lese hendelsene i kalenderen.
+settings-assistants-calendar-read-detail = Assistenter kan søke i og lese hendelsene i kalenderen, også lenker og videosamtaler.
 settings-assistants-calendar-change-detail = Kan også be om å legge til, endre eller slette en hendelse eller svare på en invitasjon. Nimbra viser deg hver forespørsel, og bare ditt ja utfører den.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Filer på denne { -device }

@@ -852,7 +852,7 @@ settings-assistants-calendar-busy = Ore ocupate
 settings-assistants-calendar-change = Modificare
 settings-assistants-calendar-off-detail = Asistenții nu pot vedea acest calendar.
 settings-assistants-calendar-busy-detail = Asistenții văd când aveți ceva programat, dar nu ce anume.
-settings-assistants-calendar-read-detail = Asistenții pot căuta și citi evenimentele lui.
+settings-assistants-calendar-read-detail = Asistenții pot căuta și citi evenimentele lui, cu linkurile și apelurile video.
 settings-assistants-calendar-change-detail = În plus, pot cere să adauge, să modifice sau să șteargă un eveniment ori să răspundă la o invitație. Nimbra vă arată fiecare cerere, care se face doar dacă spuneți da.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Fișiere pe acest { -device }

@@ -11,11 +11,14 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 
+use nimbra_core::calendar::anew::planned;
 use nimbra_core::calendar::busy::Seen;
-use nimbra_core::calendar::repeat::{Ends, Repeat};
+use nimbra_core::calendar::moving::{self, Stays};
+use nimbra_core::calendar::repeat::{Ends, On, Repeat};
 use nimbra_core::calendar::search::{Asked as SearchAsked, Limits, Words, search};
 use nimbra_core::calendar::{
-    Account, Answer, Draft, Guest, Service, Times, When, kept, midnight, series,
+    Account, Answer, Changed, Draft, Gone, Guest, Repeats, Service, Times, When, kept, midnight,
+    series,
 };
 use nimbra_core::store::Store;
 
@@ -36,6 +39,9 @@ pub const NO_CALENDAR: &str =
     "no calendar with that id that assistants may use (list_calendars names them)";
 /// And when its level is lower than what is asked for.
 pub const NOT_ALLOWED: &str = "this calendar doesn't allow this: the user can change it in Nimbra › Settings › Assistants MCP";
+/// And of one that is not the user's to change.
+const NOT_THEIRS: &str =
+    "the user cannot change this event: it is someone else's, or its calendar is read-only";
 /// And of an event that is not there.
 const NO_EVENT: &str = "no event with that id in this calendar (list_events and search_events name them; a moved event has a new id)";
 
@@ -105,11 +111,18 @@ pub struct Asking {
     pub(super) calendar_name: String,
     pub(super) email: String,
     pub(super) change: Change,
+    /// The other calendar it goes to.
+    pub(super) to: Option<Allowed>,
     /// The times of its series that were changed one by one: `None` when nobody knows.
     pub(super) alone: Option<Vec<When>>,
 }
 
 impl Asking {
+    /// The calendar it is in once it is done.
+    pub(super) fn is_in(&self) -> &Calendar {
+        self.to.as_ref().map_or(&self.calendar, |to| &to.calendar)
+    }
+
     pub fn email(&self) -> &str {
         &self.email
     }
@@ -118,26 +131,24 @@ impl Asking {
     /// word of the event.
     pub fn logged(&self) -> String {
         let (start, guests) = match &self.change {
-            Change::Create { draft, .. } | Change::Update { draft, .. } => {
-                (draft.start, draft.guests.len())
-            }
+            Change::Create { draft, .. }
+            | Change::Update { draft, .. }
+            | Change::Move { draft, .. } => (draft.start, draft.guests.len()),
             Change::Delete { event, .. } | Change::Answer { event, .. } => {
                 (event.start, event.guests.len())
             }
             _ => return self.calendar_name.clone(),
         };
         let day = start.moment().format("%Y-%m-%d");
-        let times = match &self.change {
-            Change::Update { event, times, .. }
-            | Change::Delete { event, times }
-            | Change::Answer { event, times, .. }
-                if event.series.is_some() =>
-            {
-                format!(", {}", times_word(*times))
-            }
+        let times = match self.change.about() {
+            Some((event, times)) if event.series.is_some() => format!(", {}", times_word(times)),
             _ => String::new(),
         };
-        format!("{}, {day}{times}, guests: {guests}", self.calendar_name)
+        let to = match &self.to {
+            Some(to) => format!(" → {}", to.name),
+            None => String::new(),
+        };
+        format!("{}{to}, {day}{times}, guests: {guests}", self.calendar_name)
     }
 }
 
@@ -152,6 +163,9 @@ pub struct EventAsked {
 /// What an assistant wants different in an event. What is `None` stays.
 #[derive(Default)]
 pub struct Edits {
+    /// The id of another calendar it goes to.
+    pub to: Option<String>,
+    pub repeat: Option<OtherRepeat>,
     pub title: Option<String>,
     pub start: Option<When>,
     pub end: Option<When>,
@@ -163,6 +177,18 @@ pub struct Edits {
     /// `Some(None)` for none at all.
     pub reminder: Option<Option<u32>>,
 }
+
+/// Another way to repeat, in an event that is there.
+pub enum OtherRepeat {
+    /// This one is the last.
+    Stop,
+    /// As it does, until then.
+    Ends(Ends),
+    /// Another rule whole, for an event on that day.
+    Rule(RuleOn),
+}
+
+pub type RuleOn = Box<dyn FnOnce(NaiveDate) -> Result<Repeat, String> + Send>;
 
 /// A new event, as an assistant wrote it.
 pub struct New {
@@ -632,6 +658,7 @@ impl Open {
             calendar_name: allowed.name.clone(),
             email: allowed.email.clone(),
             change,
+            to: None,
             alone,
         }
     }
@@ -665,24 +692,7 @@ impl Open {
         }
         let (mut start, mut end) = (new.start, new.end);
         if let Some(repeat) = &new.repeat {
-            if !repeat.fits(allowed.service) {
-                return Err(format!(
-                    "{} cannot keep an event that repeats so",
-                    allowed.service.name()
-                ));
-            }
-            // As in the form: on the first day it repeats on.
-            let day = start.moment().date_naive();
-            let forever = Repeat {
-                ends: Ends::Never,
-                ..repeat.clone()
-            };
-            let first = forever.days(day, allowed.service).next().unwrap_or(day);
-            if matches!(repeat.ends, Ends::On(last) if last < first) {
-                return Err("it would end before its first time".into());
-            }
-            let away = (first - day).num_days();
-            (start, end) = (days_later(start, away), days_later(end, away));
+            (start, end) = on_its_first((start, end), repeat, allowed.service)?;
         }
         let reminder = new.reminder.unwrap_or_else(|| {
             remind::Chosen::default().of(start.is_day(), None, allowed.calendar.reminds)
@@ -738,6 +748,16 @@ impl Open {
         edits: Edits,
     ) -> Result<Asking, String> {
         let allowed = self.calendar(calendar, CalendarLevel::Change)?.clone();
+        let to = match edits.to.as_deref().map(str::trim) {
+            Some(to) if to != calendar => Some(self.calendar(to, CalendarLevel::Change)?.clone()),
+            _ => None,
+        };
+        if to.as_ref().is_some_and(|to| !to.calendar.writable) {
+            return Err("the other calendar takes no events: the user can only read it".into());
+        }
+        if to.is_some() && edits.repeat.is_some() {
+            return Err("an event goes to another calendar as it repeats: ask for one, then for the other once it is done".into());
+        }
         let event = self.event(calendar, id)?;
         let mut draft = Draft::of(&event);
         draft.title = edits.title.unwrap_or(draft.title);
@@ -753,7 +773,7 @@ impl Open {
         }
         let mut invited = edits.invite;
         invited.retain(|guest| !known(&event.guests, &guest.email));
-        self.invitable(&allowed, &invited)?;
+        self.invitable(to.as_ref().unwrap_or(&allowed), &invited)?;
         let is_kept = |guest: &Guest| {
             let mut gone = edits.uninvite.iter();
             !gone.any(|email| email.trim().eq_ignore_ascii_case(guest.email.trim()))
@@ -769,7 +789,10 @@ impl Open {
             }
             draft.notes = notes;
         }
-        if draft == Draft::of(&event) {
+        if let Some(repeat) = edits.repeat {
+            self.repeat_anew(allowed.service, &event, &mut draft, repeat)?;
+        }
+        if to.is_none() && draft == Draft::of(&event) {
             return Err("nothing in that is different from the event as it is".into());
         }
         let is_editable = event.editable(&allowed.calendar);
@@ -778,10 +801,15 @@ impl Open {
                 reminder: draft.reminder,
                 ..Draft::of(&event)
             };
-        let can_remind =
-            is_reminder && event.remindable(&allowed.calendar) && event.start.moment() > self.now();
+        let can_remind = to.is_none()
+            && is_reminder
+            && event.remindable(&allowed.calendar)
+            && event.start.moment() > self.now();
         if !is_editable && !can_remind {
-            return Err("the user cannot change this event: it is someone else's, or its calendar is read-only".into());
+            return Err(NOT_THEIRS.into());
+        }
+        if let Some(to) = to {
+            return self.elsewhere(&allowed, to, event, times, draft);
         }
         let offered = series::choices(allowed.service, &event, Some(&draft));
         let times = Self::times(&event, times, offered)?;
@@ -797,6 +825,11 @@ impl Open {
                 return Err("this time was moved by itself: to move the whole series, start from another of its times".into());
             }
         }
+        let is_unknown =
+            draft.repeat.is_some() && planned(&event, &draft, times, allowed.service).is_none();
+        if is_unknown {
+            return Err("how it would repeat then is not certain: start from another of its times, or give the whole rule in repeat".into());
+        }
         let alone = match series::lost(None, &event, &draft, times) {
             Some(_) => None,
             None => {
@@ -810,6 +843,126 @@ impl Open {
             times,
         };
         Ok(self.asking(&allowed, change, alone))
+    }
+
+    /// How `event` repeats, for one whose repeat the user can change. `None` when it could not
+    /// be read. Blocking (network).
+    pub fn repeats(&mut self, event: &Event) -> Option<Repeats> {
+        if event.series.is_none() {
+            return Some(Repeats::Once);
+        }
+        if !event.mine || event.original.is_none() {
+            return None;
+        }
+        self.requests += 1;
+        let read = self.provider(&event.account).ok()?.repeats(event);
+        match read {
+            Ok(repeats @ Repeats::Series(_)) => Some(repeats),
+            Ok(Repeats::Once) => None,
+            Err(error) => {
+                eprintln!("nimbra: assistants: calendar: {error:#}");
+                None
+            }
+        }
+    }
+
+    /// Writes another way to repeat in `draft`, as the form does: on the first day it is on.
+    /// Blocking (network).
+    fn repeat_anew(
+        &mut self,
+        service: Service,
+        event: &Event,
+        draft: &mut Draft,
+        asked: OtherRepeat,
+    ) -> Result<(), String> {
+        if !event.mine {
+            return Err(NOT_THEIRS.into());
+        }
+        let was = self
+            .repeats(event)
+            .ok_or("how this event repeats could not be read right now: try again in a moment")?;
+        let day = |when: When| when.moment().date_naive();
+        let in_rule = day(event.original.unwrap_or(event.start));
+        // One moved by itself says nothing of the others' day.
+        let is_moved_alone = event.original.is_some_and(|at| at != event.start);
+        let on = match is_moved_alone {
+            true => in_rule,
+            false => day(draft.start),
+        };
+        let repeat = match (asked, &was) {
+            (OtherRepeat::Stop, _) => None,
+            (OtherRepeat::Rule(rule), _) => Some(rule(on)?),
+            (OtherRepeat::Ends(_), Repeats::Once) => {
+                return Err("this event does not repeat: say how in repeat".into());
+            }
+            (OtherRepeat::Ends(ends), Repeats::Series(series)) => {
+                let known = series.repeat.as_ref().ok_or(
+                    "this event repeats by a rule Nimbra has no words for, so it is kept as it is: only a whole new repeat, or stop_repeating, can take its place",
+                )?;
+                let known = repeat::moved(known, in_rule, on).ok_or(NO_EVENT)?;
+                Some(Repeat { ends, ..known })
+            }
+        };
+        if let Some(repeat) = &repeat {
+            let times = on_its_first((draft.start, draft.end), repeat, service)?;
+            if !is_moved_alone {
+                (draft.start, draft.end) = times;
+            }
+        }
+        if anew::is_other(&was, repeat.as_ref()) {
+            (draft.repeat, draft.was) = (repeat, Some(was));
+        }
+        Ok(())
+    }
+
+    /// `event` put on the calendar `to`, by the rules of the form (`elsewhere`). Blocking
+    /// (network).
+    fn elsewhere(
+        &mut self,
+        from: &Allowed,
+        to: Allowed,
+        event: Event,
+        times: Option<Times>,
+        draft: Draft,
+    ) -> Result<Asking, String> {
+        if let Some(why) = moving::stays(from.service, &event) {
+            return Err(stays_said(why).into());
+        }
+        if event.series.is_some() {
+            if times != Some(Times::All) {
+                return Err("this event repeats, and every time of it goes to the other calendar: give times all once the user means that".into());
+            }
+            if draft != Draft::of(&event) {
+                return Err("an event that repeats goes to another calendar as it is: ask for its other changes once it is there".into());
+            }
+        }
+        let key = EventKey::of(&event);
+        if changes::is_not_made_yet(&event) || self.desk.changes.iter().any(|c| c.is_of(&key)) {
+            return Err(
+                "this event has a change its calendar has not heard of yet: try again in a moment"
+                    .into(),
+            );
+        }
+        let way = moving::way(from.service, &from.calendar, &to.calendar);
+        self.requests += 1;
+        let ways = self.provider(&event.account)?.ways(&event).map_err(|error| {
+            eprintln!("nimbra: assistants: calendar: {error:#}");
+            match error.is::<Changed>() || error.is::<Gone>() {
+                true => "this event is not as it was read anymore: read it again in a moment",
+                false => "its provider could not say whether something of it would be lost, so it stays: try again in a moment",
+            }
+        })?;
+        if let Some(why) = ways
+            .stays(way)
+            .or_else(|| moving::left_out(&event, &to.calendar))
+        {
+            return Err(stays_said(why).into());
+        }
+        let change = super::elsewhere::saved(event, &to.calendar, Some(way), draft);
+        Ok(Asking {
+            to: Some(to),
+            ..self.asking(from, change, None)
+        })
     }
 
     pub fn delete(
@@ -857,14 +1010,130 @@ impl Open {
     }
 }
 
+/// Why an event stays in its calendar, as the form says it.
+fn stays_said(why: Stays) -> &'static str {
+    match why {
+        Stays::Guests => {
+            "an event with guests stays in its calendar: they would get a cancellation and another invitation"
+        }
+        Stays::Repeats => {
+            "an event that repeats cannot go to that calendar: its times would not all follow"
+        }
+        Stays::Kind => "this kind of event stays in its calendar",
+        Stays::Files => "it stays in its calendar: its attachments would be lost in the other one",
+        Stays::Color => "it stays in its calendar: its color would be lost in the other one",
+        Stays::Video => "it stays in its calendar: its video call would be lost in the other one",
+        Stays::Notes => {
+            "it stays in its calendar: the formatting of its description would be lost in the other one"
+        }
+        Stays::Details => {
+            "it stays in its calendar: some of its details would be lost in the other one"
+        }
+    }
+}
+
+/// `times` on the first day `repeat` is on from there, as the form puts it. Refused for what
+/// `service` cannot keep, and why.
+fn on_its_first(
+    (start, end): (When, When),
+    repeat: &Repeat,
+    service: Service,
+) -> Result<(When, When), String> {
+    if !repeat.fits(service) {
+        let name = service.name();
+        return Err(match &repeat.on {
+            On::MonthDates(dates) if dates.len() == 1 => {
+                format!("{name} cannot keep an event on the last day of every month: choose a date")
+            }
+            _ => format!(
+                "{name} keeps only one day a month for an event that repeats every month: choose one"
+            ),
+        });
+    }
+    let day = start.moment().date_naive();
+    let forever = Repeat {
+        ends: Ends::Never,
+        ..repeat.clone()
+    };
+    let first = forever
+        .days(day, service)
+        .next()
+        .ok_or("there is no day it would be on")?;
+    if matches!(repeat.ends, Ends::On(last) if last < first) {
+        return Err(format!("it would end before its first time, on {first}"));
+    }
+    let away = (first - day).num_days();
+    Ok((days_later(start, away), days_later(end, away)))
+}
+
 /// Where an event is, without its links' addresses.
 pub fn place_of(event: &Event) -> String {
     without_links(&links::Linked::plain(&event.place))
 }
 
-/// What is written of an event, as text, without its links' addresses.
-pub fn notes_of(event: &Event) -> String {
-    without_links(&links::Linked::notes(&event.notes))
+/// Where an event is, with the address of each link its card opens.
+pub fn place_whole(event: &Event) -> String {
+    let place = &links::Linked::plain(&event.place);
+    with_links(place, usize::MAX).0
+}
+
+/// What is written of an event, as text, with the address of each link its card opens: of
+/// `most` characters, and whether some is left out. A link is there whole or not at all, as
+/// what is left of its address could be another one.
+pub fn notes_whole(event: &Event, most: usize) -> (String, bool) {
+    with_links(&links::Linked::notes(&event.notes), most)
+}
+
+/// The address of an event's video call: only where it goes for one that is no page the app
+/// opens.
+pub fn call_of(event: &Event) -> Option<String> {
+    let link = event.join.as_deref()?;
+    let page = links::destination(link);
+    Some(page.unwrap_or_else(|| crate::mcp::text::destination(link)))
+}
+
+/// The text, each link of the card followed by its address, or in its place when its words are
+/// that address. Any other address says only where it goes.
+fn with_links(linked: &links::Linked, most: usize) -> (String, bool) {
+    let said = |text: &str| crate::mcp::text::clean(&without_addresses(text));
+    let mut out = String::new();
+    let mut left = most;
+    // The rest of the text, once a part does not fit.
+    let mut add = |part: &str, is_whole: bool| {
+        let (kept, is_cut) = crate::mcp::text::cut(part, left);
+        if !(is_cut && is_whole) {
+            out.push_str(&kept);
+        }
+        left -= kept.chars().count();
+        !is_cut
+    };
+    let mut at = 0;
+    let mut fits = true;
+    for (range, link) in &linked.links {
+        let (Some(before), Some(words)) = (
+            linked.text.get(at..range.start),
+            linked.text.get(range.clone()),
+        ) else {
+            continue;
+        };
+        // Words that are another address have theirs after them already (`links`).
+        let shown = format!("({link})");
+        let words = words.strip_suffix(&shown).unwrap_or(words).trim();
+        let is_address = links::destination(words).is_some_and(|to| to == *link);
+        let whole = match is_address || words.is_empty() {
+            true => link.clone(),
+            false => format!("{} {shown}", said(words)),
+        };
+        fits = add(&said(before), false) && add(&whole, true);
+        if !fits {
+            break;
+        }
+        at = range.end;
+    }
+    if fits {
+        fits = add(&said(linked.text.get(at..).unwrap_or_default()), false);
+    }
+    (out, !fits)
 }
 
 /// The text, each link in it saying only where it goes, as in a message
@@ -1068,6 +1337,16 @@ pub fn sample_desk_but(change: fn(&mut Event)) -> Desk {
     }
 }
 
+/// The same, the user's own series by a rule that has no words here.
+#[cfg(test)]
+pub fn sample_desk_kept() -> Desk {
+    let mut desk = sample_desk();
+    let sample = sample::Sample::new(sample::WORK, desk.now);
+    sample.keep_rule("weekly");
+    desk.providers.insert(sample::WORK.into(), Arc::new(sample));
+    desk
+}
+
 /// The same, one account's January 2027 not to be read.
 #[cfg(test)]
 pub fn sample_desk_unread() -> Desk {
@@ -1077,4 +1356,24 @@ pub fn sample_desk_unread() -> Desk {
     let broken = elsewhere::tests::Breaks::unreadable_in(sample, january);
     desk.providers.insert(sample::WORK.into(), Arc::new(broken));
     desk
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_link_is_never_cut() {
+        let notes = "<p>Read <a href=\"https://a.example/one\">bank.example/pay</a> now</p>";
+        let linked = links::Linked::notes(notes);
+        let whole = "Read bank.example/pay (https://a.example/one) now";
+        assert_eq!(with_links(&linked, usize::MAX), (whole.to_string(), false));
+        for most in 0..whole.len() {
+            let (kept, is_cut) = with_links(&linked, most);
+            assert!(is_cut && kept.chars().count() <= most, "{most}: {kept}");
+            // Its words do not go without where it leads.
+            let has_all = kept.contains("(https://a.example/one)");
+            assert!(has_all || kept.trim_end().len() <= "Read".len(), "{kept}");
+        }
+    }
 }

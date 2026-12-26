@@ -822,7 +822,7 @@ settings-assistants-calendar-busy = Meşgul saatler
 settings-assistants-calendar-change = Değiştirme
 settings-assistants-calendar-off-detail = Asistanlar bu takvimi göremez.
 settings-assistants-calendar-busy-detail = Asistanlar ne zaman meşgul olduğunuzu görür, nedenini görmez.
-settings-assistants-calendar-read-detail = Asistanlar bu takvimin etkinliklerinde arama yapabilir ve onları okuyabilir.
+settings-assistants-calendar-read-detail = Asistanlar bu takvimin etkinliklerinde arama yapabilir ve onları bağlantıları ve görüntülü aramalarıyla okuyabilir.
 settings-assistants-calendar-change-detail = Ayrıca bir etkinlik eklemeyi, değiştirmeyi, silmeyi veya bir daveti yanıtlamayı isteyebilir. Nimbra her isteği size gösterir ve yalnızca siz “evet” derseniz yapar.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Bu { -device } üzerindeki dosyalar

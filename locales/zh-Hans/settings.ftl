@@ -811,7 +811,7 @@ settings-assistants-calendar-busy = 忙碌时段
 settings-assistants-calendar-change = 更改
 settings-assistants-calendar-off-detail = 助手无法查看此日历。
 settings-assistants-calendar-busy-detail = 助手可以看到你何时忙碌，但看不到原因。
-settings-assistants-calendar-read-detail = 助手可以搜索和阅读其中的日程。
+settings-assistants-calendar-read-detail = 助手可以搜索和阅读其中的日程，包括链接和视频通话。
 settings-assistants-calendar-change-detail = 还可以请求添加、更改、删除日程或回复邀请。Nimbra 会逐项向你显示，只有你同意才会执行。
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = 这台{ -device }上的文件

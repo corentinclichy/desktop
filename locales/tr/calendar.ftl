@@ -739,3 +739,9 @@ calendar-assistant-told = { $n } kişiye e-posta gider.
 calendar-assistant-told-new = Bunlardan { $n } kişiye daha önce hiç yazmadınız.
 calendar-assistant-gets-answer = Yanıtınız şu kişiye gider: { $name }.
 calendar-assistant-video = Etkinliğe bir görüntülü görüşme bağlantısı eklenir.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = { $to } takvimine kopyalanır, sonra { $from } takviminden silinir.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Başka bir kural
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Bundan sonraki tekrarlar silinir.

@@ -760,3 +760,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } saa vastauksesi.
 calendar-assistant-video = Tapahtuma saa videolinkin.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Se kopioidaan kalenteriin { $to } ja poistetaan sitten kalenterista { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Muu sääntö
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Tämän jälkeiset kerrat poistetaan.

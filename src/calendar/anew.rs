@@ -48,6 +48,18 @@ impl Present {
     }
 }
 
+/// Whether `repeat` is another way to repeat than what `was` there.
+pub fn is_other(was: &Repeats, repeat: Option<&Repeat>) -> bool {
+    match (was, repeat) {
+        (Repeats::Once, None) => false,
+        (Repeats::Series(series), Some(repeat)) => {
+            let known = series.repeat.as_ref();
+            !known.is_some_and(|known| known.is_like(repeat))
+        }
+        _ => true,
+    }
+}
+
 fn day_of(when: When) -> NaiveDate {
     when.moment().date_naive()
 }
@@ -112,15 +124,7 @@ impl Form {
             return None;
         };
         let repeat = self.repeat.repeat();
-        let is_same = match (was, &repeat) {
-            (Repeats::Once, None) => true,
-            (Repeats::Series(series), Some(repeat)) => {
-                let known = series.repeat.as_ref();
-                known.is_some_and(|known| known.is_like(repeat))
-            }
-            _ => false,
-        };
-        (!is_same).then(|| (repeat, was.clone()))
+        is_other(was, repeat.as_ref()).then(|| (repeat, was.clone()))
     }
 
     /// What the row of a repeat that cannot be picked says, in place of its list.

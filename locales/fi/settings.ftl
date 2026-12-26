@@ -834,7 +834,7 @@ settings-assistants-calendar-busy = Varatut ajat
 settings-assistants-calendar-change = Muutokset
 settings-assistants-calendar-off-detail = Avustajat eivät näe tätä kalenteria.
 settings-assistants-calendar-busy-detail = Avustajat näkevät, milloin olet varattu, mutta eivät syytä.
-settings-assistants-calendar-read-detail = Avustajat voivat hakea ja lukea kalenterin tapahtumia.
+settings-assistants-calendar-read-detail = Avustajat voivat hakea ja lukea kalenterin tapahtumia, myös linkit ja videopuhelut.
 settings-assistants-calendar-change-detail = Lisäksi pyytää lisäämään, muuttamaan tai poistamaan tapahtuman tai vastaamaan kutsuun. Nimbra näyttää sinulle jokaisen pyynnön, ja se toteutuu vain sinun kyllä-vastauksellasi.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Tiedostot tässä { -device }

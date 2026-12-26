@@ -773,3 +773,9 @@ calendar-assistant-told = { $n } személy kap e-mailt.
 calendar-assistant-told-new = Közülük { $n } személynek még soha nem írt.
 calendar-assistant-gets-answer = { $name } megkapja a válaszát.
 calendar-assistant-video = Az esemény videohívás-hivatkozást kap.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Átmásoljuk ide: { $to }, majd töröljük innen: { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Más szabály
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Az ez utáni alkalmak törlődnek.

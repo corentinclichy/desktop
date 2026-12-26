@@ -47,10 +47,10 @@
     { "name": "list_calendars", "description": "The calendars assistants may use, and what each allows." },
     { "name": "list_events", "description": "The events between two dates, or only when the user is busy." },
     { "name": "search_events", "description": "Finds events by words, at any date." },
-    { "name": "read_event", "description": "One event whole: guests and their answers, place, description, reminder." },
+    { "name": "read_event", "description": "One event whole: guests and their answers, place, description, links, video call, reminder and repeat." },
     { "name": "find_free_times", "description": "When the user is free, and their guests as far as is known." },
     { "name": "create_event", "description": "Asks the user, in Nimbra, to add an event." },
-    { "name": "update_event", "description": "Asks the user, in Nimbra, to change or move an event." },
+    { "name": "update_event", "description": "Asks the user, in Nimbra, to change an event, how it repeats, or which calendar it is in." },
     { "name": "delete_event", "description": "Asks the user, in Nimbra, to delete an event." },
     { "name": "answer_invitation", "description": "Asks the user, in Nimbra, to answer an invitation." }
   ],

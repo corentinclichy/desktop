@@ -875,7 +875,7 @@ settings-assistants-calendar-busy = Zajęte terminy
 settings-assistants-calendar-change = Zmiany
 settings-assistants-calendar-off-detail = Asystenci nie widzą tego kalendarza.
 settings-assistants-calendar-busy-detail = Asystenci widzą, kiedy masz zajęty czas, ale nie czym.
-settings-assistants-calendar-read-detail = Asystenci mogą wyszukiwać i czytać jego wydarzenia.
+settings-assistants-calendar-read-detail = Asystenci mogą wyszukiwać i czytać jego wydarzenia, także linki i rozmowy wideo.
 settings-assistants-calendar-change-detail = Także prosić o dodanie, zmianę lub usunięcie wydarzenia albo o odpowiedź na zaproszenie. Nimbra pokazuje ci każdą prośbę i spełnia ją tylko po twoim „tak”.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Pliki na tym { -device }

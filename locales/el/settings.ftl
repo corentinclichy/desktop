@@ -834,7 +834,7 @@ settings-assistants-calendar-busy = Δεσμευμένες ώρες
 settings-assistants-calendar-change = Αλλαγή
 settings-assistants-calendar-off-detail = Οι βοηθοί δεν βλέπουν αυτό το ημερολόγιο.
 settings-assistants-calendar-busy-detail = Οι βοηθοί βλέπουν πότε δεν είστε διαθέσιμοι, όχι γιατί.
-settings-assistants-calendar-read-detail = Οι βοηθοί μπορούν να αναζητούν και να διαβάζουν τα συμβάντα του.
+settings-assistants-calendar-read-detail = Οι βοηθοί μπορούν να αναζητούν και να διαβάζουν τα συμβάντα του, με τους συνδέσμους και τις βιντεοκλήσεις τους.
 settings-assistants-calendar-change-detail = Επίσης αίτημα προσθήκης, αλλαγής ή διαγραφής συμβάντος ή απάντησης σε πρόσκληση. Το Nimbra σάς δείχνει κάθε αίτημα και μόνο το δικό σας «ναι» το εκτελεί.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Αρχεία σε αυτόν τον { -device }

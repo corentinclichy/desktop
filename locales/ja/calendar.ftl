@@ -728,3 +728,9 @@ calendar-assistant-told = { $n }人にメールが届きます。
 calendar-assistant-told-new = そのうち{ $n }人には、これまでメールを送ったことがありません。
 calendar-assistant-gets-answer = { $name }にあなたの返信が届きます。
 calendar-assistant-video = ビデオ通話のリンクが付きます。
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = { $to }にコピーしてから、{ $from }から削除します。
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = 別のルール
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = これより後の回は削除されます。

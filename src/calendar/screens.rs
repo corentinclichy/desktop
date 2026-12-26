@@ -186,6 +186,8 @@ impl Nimbra {
             // What an assistant asks to do to an event.
             "calendar-assistant"
             | "calendar-assistant-change"
+            | "calendar-assistant-move"
+            | "calendar-assistant-repeat"
             | "calendar-assistant-delete"
             | "calendar-assistant-answer" => self.show_sample_asked(screen, cx),
             "calendar-delete-calendar" => self.ask_delete_calendar(sample::WORK, "launches", cx),
@@ -316,7 +318,10 @@ DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\
     /// An assistant's question about an event of the sample's: a new one with a guest never
     /// written to, the weekly meeting moved from now on, deleted whole, and an invitation.
     fn show_sample_asked(&mut self, screen: &str, cx: &mut Context<Self>) {
-        use super::assistants::{Edits, EventAsked, New, id_of, key_of, sample_access};
+        use super::assistants::{
+            Edits, EventAsked, New, OtherRepeat, id_of, key_of, sample_access,
+        };
+        use nimbra_core::calendar::repeat::{Ends, On, Repeat, weekday};
         let mut open = self
             .calendar_desk()
             .open(&sample_access(CalendarLevel::Change));
@@ -338,6 +343,28 @@ DTSTART:{back}T170400\nDTEND:{back}T190200\nLOCATION:Lyon Part-Dieu\nEND:VEVENT\
                     start: Some(at(1, 17 * 60)),
                     place: Some("Studio B".into()),
                     invite: vec![guest("ana@northwind.studio")],
+                    ..Edits::default()
+                };
+                let id = id_of(&event);
+                open.change(&mira, &id, Some(Times::Following), edits).ok()
+            }),
+            "calendar-assistant-move" => event("mira", "pricing").and_then(|event| {
+                let edits = Edits {
+                    to: Some(key_of(sample::HELLO, "studio")),
+                    ..Edits::default()
+                };
+                open.change(&mira, &id_of(&event), None, edits).ok()
+            }),
+            "calendar-assistant-repeat" => event("mira", "weekly-1").and_then(|event| {
+                let fortnightly = |day| {
+                    let on = On::Weeks([weekday(day)].into());
+                    Ok(Repeat {
+                        ends: Ends::After(10),
+                        ..Repeat::new(2, on)
+                    })
+                };
+                let edits = Edits {
+                    repeat: Some(OtherRepeat::Rule(Box::new(fortnightly))),
                     ..Edits::default()
                 };
                 let id = id_of(&event);

@@ -5,7 +5,8 @@
 
 use std::time::Duration;
 
-use nimbra_core::calendar::{Answer, Draft, Guest, Service, Times, series};
+use nimbra_core::calendar::moving::Way;
+use nimbra_core::calendar::{Answer, Draft, Guest, Repeats, Service, Times, When, anew, series};
 
 use super::assistants::{self, Asking, Desk, EventAsked};
 use super::card::{said_times, when_said};
@@ -62,7 +63,7 @@ impl AssistantEvent {
         let name = crate::app::short(&assistant_name(&self.client), 30);
         let calendar = format!("{} · {}", self.asking.calendar_name, self.asking.email);
         match &self.asking.change {
-            Change::Update { .. } => (
+            Change::Update { .. } | Change::Move { .. } => (
                 t!("calendar-assistant-change-title", name = &name),
                 t!(
                     "calendar-assistant-change-body",
@@ -104,7 +105,9 @@ impl AssistantEvent {
     /// The event as it is to be, and as it is now when that is another.
     fn event(&self) -> (Event, Option<&Event>) {
         match &self.asking.change {
-            Change::Update { event, draft, .. } => (rewritten(event, draft), Some(event)),
+            Change::Update { event, draft, .. } | Change::Move { event, draft, .. } => {
+                (rewritten(event, draft), Some(event))
+            }
             Change::Delete { event, .. } | Change::Answer { event, .. } => {
                 ((**event).clone(), None)
             }
@@ -133,6 +136,32 @@ impl AssistantEvent {
             .collect()
     }
 
+    /// How it repeats once it is done, in the form's words, and how it did where that changes.
+    fn repeats(&self) -> Option<(String, Option<String>)> {
+        let day = |when: When| when.moment().date_naive();
+        let said = |repeat, on| repeat::Rule::of(repeat, on).said().to_string();
+        match &self.asking.change {
+            Change::Create { draft, .. } => {
+                let repeat = draft.repeat.as_ref()?;
+                Some((said(Some(repeat), day(draft.start)), None))
+            }
+            Change::Update { event, draft, .. } => {
+                let at = day(event.original.unwrap_or(event.start));
+                let was = match draft.was.as_ref()? {
+                    Repeats::Once => said(None, at),
+                    Repeats::Series(series) if series.repeat.is_none() => {
+                        t!("calendar-assistant-repeat-other").to_string()
+                    }
+                    Repeats::Series(series) => said(series.repeat.as_ref(), at),
+                };
+                let is_moved_alone = event.original.is_some_and(|at| at != event.start);
+                let on = if is_moved_alone { at } else { day(draft.start) };
+                Some((said(draft.repeat.as_ref(), on), Some(was)))
+            }
+            _ => None,
+        }
+    }
+
     fn times(&self) -> Option<SharedString> {
         let (event, times) = self.asking.change.about()?;
         said_times(event, times)
@@ -145,7 +174,7 @@ impl AssistantEvent {
         let has_guests = !self.event().0.guests.is_empty();
         let is_answer = matches!(self.asking.change, Change::Answer { .. });
         match (&self.told[..], &self.asking.change) {
-            ([], _) if has_guests && !is_answer && !self.asking.calendar.invites => {
+            ([], _) if has_guests && !is_answer && !self.asking.is_in().invites => {
                 said.push((t!("calendar-guests-not-told"), false));
             }
             ([], _) => said.push((t!("calendar-assistant-told-nobody"), false)),
@@ -165,10 +194,26 @@ impl AssistantEvent {
                 said.push((t!("calendar-all-get-cancellation"), false));
             }
             Change::Update {
+                event,
+                draft,
                 times: Times::Following,
-                ..
-            } if !self.told.is_empty() => {
+            } if !self.told.is_empty() && (draft.was.is_none() || anew::is_split(event, draft)) => {
                 said.push((t!("calendar-guests-get-split"), false));
+            }
+            _ => {}
+        }
+        match &self.asking.change {
+            Change::Update { draft, .. }
+                if draft.repeat.is_none() && matches!(draft.was, Some(Repeats::Series(_))) =>
+            {
+                said.push((t!("calendar-assistant-repeat-stops"), true));
+            }
+            Change::Move {
+                way: Way::Copied, ..
+            } => {
+                let to = self.asking.to.as_ref().map_or("", |to| to.name.as_str());
+                let from = self.asking.calendar_name.as_str();
+                said.push((t!("calendar-assistant-copied", to = to, from = from), false));
             }
             _ => {}
         }
@@ -206,7 +251,8 @@ fn told_of(change: &Change, calendar: &Calendar, service: Option<Service>) -> Ve
         organizer.cloned()
     };
     let mut told: Vec<Guest> = match change {
-        Change::Create { draft, .. } => draft.guests.clone(),
+        // One that goes to another calendar had none.
+        Change::Create { draft, .. } | Change::Move { draft, .. } => draft.guests.clone(),
         Change::Update {
             event,
             draft,
@@ -324,18 +370,22 @@ impl Nimbra {
     /// What `change` is about is here, as the assistant saw it. A new event only needs its
     /// calendar.
     fn is_there(&self, change: &Change) -> bool {
-        match change {
+        let takes_events = |account: &str, calendar: &str| {
+            let mut calendars = self.calendar.book.calendars.iter();
+            calendars.any(|c| c.account == account && c.id == calendar && c.writable)
+        };
+        let goes_somewhere = match change {
             Change::Create {
                 account, calendar, ..
-            } => {
-                let mut calendars = self.calendar.book.calendars.iter();
-                calendars.any(|c| c.account == *account && c.id == *calendar && c.writable)
-            }
-            _ => change.about().is_some_and(|(event, _)| {
+            } => return takes_events(account, calendar),
+            Change::Move { to, .. } => takes_events(&to.0, &to.1),
+            _ => true,
+        };
+        goes_somewhere
+            && change.about().is_some_and(|(event, _)| {
                 let now = self.calendar.book.find(&EventKey::of(event));
                 now.is_some_and(|now| assistants::is_as_seen(event, now))
-            }),
-        }
+            })
     }
 
     pub(super) fn show_event_for_assistant(&mut self, asked: EventAsked, cx: &mut Context<Self>) {
@@ -388,7 +438,7 @@ impl Nimbra {
         } = asked;
         let event = asking.change.about().map(|(event, _)| event);
         let service = event.and_then(|event| self.service_of(event));
-        let told = told_of(&asking.change, &asking.calendar, service);
+        let told = told_of(&asking.change, asking.is_in(), service);
         let emails: Vec<&str> = told.iter().map(|guest| guest.email.as_str()).collect();
         let mine = self.my_addresses();
         let mut new = self.never_written_to([&emails.join(","), "", ""]);
@@ -438,6 +488,11 @@ impl Nimbra {
             Change::Update { draft, .. } if series::is_own(event, draft) => {
                 self.is_editable(event) || self.is_only_remindable(event)
             }
+            // It goes as its provider has it.
+            Change::Move { .. } => {
+                let mut waiting = self.calendar.sync.outbox.changes();
+                self.is_editable(event) && !waiting.any(|change| change.is_of(&key))
+            }
             _ => self.is_editable(event),
         };
         match can {
@@ -462,8 +517,12 @@ impl Nimbra {
         let refuse = |why: &str| asked.answer.give(Err(why.into()));
         let calendar = &asked.asking.calendar;
         let access = access::loaded().unwrap_or_default();
-        let level = access.calendar_level(&prefs::key_of(&calendar.account, &calendar.id));
-        if access.allowed(&asked.client) != Some(true) || level < CalendarLevel::Change {
+        let is_allowed = |calendar: &Calendar| {
+            let key = prefs::key_of(&calendar.account, &calendar.id);
+            access.calendar_level(&key) >= CalendarLevel::Change
+        };
+        let are_allowed = is_allowed(calendar) && is_allowed(asked.asking.is_in());
+        if access.allowed(&asked.client) != Some(true) || !are_allowed {
             return refuse(assistants::NOT_ALLOWED);
         }
         let change = &asked.asking.change;
@@ -488,6 +547,9 @@ impl Nimbra {
                     ..draft
                 };
                 self.save_written(Some(*event), calendar, draft, times, cx);
+            }
+            Change::Move { event, draft, .. } => {
+                self.save_elsewhere(*event, asked.asking.is_in(), draft, cx);
             }
             Change::Delete { event, times } => self.delete_event(*event, times, cx),
             Change::Answer {
@@ -548,16 +610,21 @@ impl Nimbra {
             title_of(&event).to_string(),
             before(&|event| title_of(event).to_string()),
         ));
+        if let Some(to) = &asked.asking.to {
+            let from = &asked.asking;
+            rows.push(row(
+                t!("calendar-calendar"),
+                format!("{} · {}", to.name, to.email),
+                Some(format!("{} · {}", from.calendar_name, from.email)),
+            ));
+        }
         rows.push(row(
             t!("calendar-assistant-when"),
             when_said(&event),
             before(&when_said),
         ));
-        if let Change::Create { draft, .. } = &asked.asking.change
-            && let Some(repeat) = &draft.repeat
-        {
-            let rule = repeat::Rule::of(Some(repeat), draft.start.moment().date_naive());
-            rows.push(row(t!("calendar-repeat"), rule.said().to_string(), None));
+        if let Some((repeat, was)) = asked.repeats() {
+            rows.push(row(t!("calendar-repeat"), repeat, was));
         }
         if let Some(times) = asked.times() {
             rows.push(row(t!("calendar-assistant-which"), times.to_string(), None));
@@ -603,7 +670,7 @@ impl Nimbra {
             |event: &Event| remind::said(event.reminder, event.start.is_day()).to_string();
         let is_theirs = matches!(
             asked.asking.change,
-            Change::Create { .. } | Change::Update { .. }
+            Change::Create { .. } | Change::Update { .. } | Change::Move { .. }
         );
         if is_theirs && (event.reminder.is_some() || before(&all_day).is_some()) {
             rows.push(row(

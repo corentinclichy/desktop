@@ -104,6 +104,14 @@ impl Sample {
         self.events.lock().unwrap().iter_mut().for_each(change);
     }
 
+    /// A series whose rule has no words here: it is not on the day it starts.
+    #[cfg(test)]
+    pub fn keep_rule(&self, series: &str) {
+        if let Some((_, When::At(first))) = self.rules().get_mut(series) {
+            *first += Duration::days(1);
+        }
+    }
+
     fn rules(&self) -> MutexGuard<'_, BTreeMap<String, (Repeat, When)>> {
         self.rules.lock().unwrap_or_else(PoisonError::into_inner)
     }

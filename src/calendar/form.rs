@@ -1256,13 +1256,24 @@ impl Nimbra {
         self.calendar.close_over();
         self.pending_focus = Some(self.focus.clone());
         if let Some(event) = form.event.clone().filter(|_| is_elsewhere) {
-            let title = title_or_none(&draft);
-            let label = t!("calendar-moved", title = title.as_ref());
-            let change = self.save_event(event, &calendar, draft);
-            return self.save_change(label, change, &calendar, cx);
+            return self.save_elsewhere(event, &calendar, draft, cx);
         }
         let draft = Draft { agreed, ..draft };
         self.save_written(form.event, &calendar, draft, times, cx);
+    }
+
+    /// Puts `event` on another `calendar`, as written.
+    pub(super) fn save_elsewhere(
+        &mut self,
+        event: Event,
+        calendar: &Calendar,
+        draft: Draft,
+        cx: &mut Context<Self>,
+    ) {
+        let title = title_or_none(&draft);
+        let label = t!("calendar-moved", title = title.as_ref());
+        let change = self.save_event(event, calendar, draft);
+        self.save_change(label, change, calendar, cx);
     }
 
     /// Saves what was written: a new event in `calendar`, or these `times` of `event`, which

@@ -916,7 +916,7 @@ settings-assistants-calendar-busy = Obsazené časy
 settings-assistants-calendar-change = Změny
 settings-assistants-calendar-off-detail = Asistenti tento kalendář nevidí.
 settings-assistants-calendar-busy-detail = Asistenti vidí, kdy máš obsazeno, ale ne čím.
-settings-assistants-calendar-read-detail = Asistenti mohou vyhledávat a číst jeho události.
+settings-assistants-calendar-read-detail = Asistenti mohou vyhledávat a číst jeho události, i s odkazy a videohovory.
 settings-assistants-calendar-change-detail = Navíc žádat o přidání, změnu nebo smazání události nebo o odpověď na pozvánku. Nimbra ti každou žádost ukáže a splní ji jen po tvém „ano“.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = { $os ->

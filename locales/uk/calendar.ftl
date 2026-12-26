@@ -830,3 +830,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } отримає вашу відповідь.
 calendar-assistant-video = До події додасться посилання на відео.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = Подія копіюється до { $to }, потім видаляється з { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Інше правило
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = Повторення після цього видаляються.

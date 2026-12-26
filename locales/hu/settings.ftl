@@ -822,7 +822,7 @@ settings-assistants-calendar-busy = Foglalt időpontok
 settings-assistants-calendar-change = Módosítás
 settings-assistants-calendar-off-detail = Az asszisztensek nem látják ezt a naptárat.
 settings-assistants-calendar-busy-detail = Az asszisztensek látják, mikor foglalt, de azt nem, miért.
-settings-assistants-calendar-read-detail = Az asszisztensek kereshetnek a naptár eseményeiben, és elolvashatják őket.
+settings-assistants-calendar-read-detail = Az asszisztensek kereshetnek a naptár eseményeiben, és elolvashatják őket, a linkekkel és a videóhívásokkal együtt.
 settings-assistants-calendar-change-detail = Emellett kérhetik egy esemény hozzáadását, módosítását vagy törlését, illetve egy meghívó megválaszolását. A Nimbra minden kérést megmutat Önnek, és csak az Ön igenjére hajtja végre.
 # Settings › Assistants MCP: which files on this computer assistants may attach to their drafts.
 settings-assistants-files = Fájlok ezen a { -device }

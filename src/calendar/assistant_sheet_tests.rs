@@ -5,10 +5,11 @@
 use std::time::Duration;
 
 use futures::channel::oneshot::Receiver;
+use nimbra_core::calendar::repeat::{Ends, On, Repeat};
 use nimbra_core::calendar::{Answer, Guest, Times, When};
 
 use super::super::assistants::sample_access;
-use super::super::assistants::{Asking, Edits, EventAsked, New, Open, id_of, key_of};
+use super::super::assistants::{Asking, Edits, EventAsked, New, Open, OtherRepeat, id_of, key_of};
 use super::super::elsewhere::tests::edit;
 use super::super::tests::{Cx, event, on_the_calendar};
 use super::*;
@@ -457,6 +458,174 @@ fn the_sheet_shows_the_whole_change_and_who_hears_of_it() {
     assert!(!said.iter().any(|line| line.starts_with("Guests")));
 }
 
+/// Where the events of that title are, at the providers of two calendars.
+fn calendars_with(nimbra: &Entity<Nimbra>, cx: &mut Cx, title: &str) -> Vec<&'static str> {
+    nimbra.read_with(cx, |n, _| {
+        let now = n.calendar.now().to_utc();
+        let around = |days| now + chrono::Duration::days(days);
+        let places = [
+            (sample::WORK, "mira"),
+            (sample::WORK, "launches"),
+            (sample::HELLO, "studio"),
+        ];
+        let has = |(account, calendar): &(&str, &str)| {
+            let provider = n.calendar.sync.provider(account).unwrap();
+            let events = provider.events(calendar, around(-30), around(60)).unwrap();
+            events.iter().any(|event| event.title == title)
+        };
+        let held = places.iter().filter(|place| has(place));
+        held.map(|(_, calendar)| *calendar).collect()
+    })
+}
+
+fn go_to(to: String) -> Edits {
+    Edits {
+        to: Some(to),
+        ..Edits::default()
+    }
+}
+
+#[test]
+fn an_event_goes_to_another_calendar_by_the_apps_own_way() {
+    let _allowed = Allowed::new();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = opened(&mut app);
+    screen_reader_on(cx);
+    let pricing = id(&nimbra, cx, ("mira", "pricing"));
+    let title = "Pricing tiers, slide 14";
+    // To another account: copied, then deleted, and the sheet says so.
+    let studio = key_of(sample::HELLO, "studio");
+    let asking = prepared(&nimbra, cx, |open| {
+        open.change(&mira(), &pricing, None, go_to(studio.clone()))
+    });
+    assert!(asking.logged().starts_with("Mira Kovač → "));
+    let mut answered = ask(&nimbra, cx, asking.clone());
+    let said = sheet(cx, "Let Claude change an event?");
+    let to = [
+        "hello@northwind.studio",
+        "Was: Mira Kovač · mira@northwind.studio",
+    ];
+    has(&said, "Calendar: ", &to);
+    has(
+        &said,
+        "It is copied to ",
+        &["then deleted from Mira Kovač."],
+    );
+    has(&said, "Nobody gets an email.", &[]);
+    // The other calendar is not allowed anymore when the user says yes.
+    let mut access = access::loaded().unwrap();
+    access.set_calendar(studio, CalendarLevel::Read);
+    access::set_loaded(access);
+    say_yes(&nimbra, cx);
+    assert_eq!(told(&mut answered), Err(assistants::NOT_ALLOWED.into()));
+    allow(CalendarLevel::Change, &["claude"]);
+    let mut answered = ask(&nimbra, cx, asking.clone());
+    say_yes(&nimbra, cx);
+    told(&mut answered).expect("yes");
+    assert_eq!(calendars_with(&nimbra, cx, title), ["mira"]);
+    // Another change to it waits: it is not asked about over that one.
+    let mut again = ask(&nimbra, cx, asking);
+    wait(cx, Duration::from_secs(30));
+    told(&mut again).unwrap_err();
+    wait(cx, Duration::from_secs(30));
+    assert_eq!(calendars_with(&nimbra, cx, title), ["studio"]);
+
+    // In one account at Google it moves, with what else changes.
+    let new = prepared(&nimbra, cx, |open| {
+        open.add(&mira(), new_event("Board", &[]))
+    });
+    let mut answered = ask(&nimbra, cx, new);
+    say_yes(&nimbra, cx);
+    told(&mut answered).expect("yes");
+    wait(cx, Duration::from_secs(60));
+    let board = nimbra.read_with(cx, |n, _| {
+        let mut events = n.calendar.book.events.iter();
+        id_of(events.find(|event| event.title == "Board").unwrap())
+    });
+    let edits = Edits {
+        title: Some("Board, moved".into()),
+        ..go_to(key_of(sample::WORK, "launches"))
+    };
+    let asking = prepared(&nimbra, cx, |open| {
+        open.change(&mira(), &board, None, edits)
+    });
+    let mut answered = ask(&nimbra, cx, asking);
+    let said = sheet(cx, "Let Claude change an event?");
+    assert!(!said.iter().any(|line| line.contains("copied")), "{said:?}");
+    say_yes(&nimbra, cx);
+    told(&mut answered).expect("yes");
+    wait(cx, Duration::from_secs(60));
+    assert_eq!(calendars_with(&nimbra, cx, "Board, moved"), ["launches"]);
+    assert!(calendars_with(&nimbra, cx, "Board").is_empty());
+}
+
+#[test]
+fn another_way_to_repeat_is_shown_in_the_forms_words_and_done() {
+    let _allowed = Allowed::new();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = opened(&mut app);
+    screen_reader_on(cx);
+    let weekly = id(&nimbra, cx, WEEKLY);
+    let ask_for = |nimbra: &Entity<Nimbra>, cx: &mut Cx, repeat, times| {
+        let edits = Edits {
+            repeat: Some(repeat),
+            ..Edits::default()
+        };
+        let asking = prepared(nimbra, cx, |open| {
+            open.change(&mira(), &weekly, Some(times), edits)
+        });
+        ask(nimbra, cx, asking)
+    };
+    let close = |nimbra: &Entity<Nimbra>, cx: &mut Cx| {
+        nimbra.update(cx, |n, _| n.confirm = None);
+        wait(cx, Duration::from_secs(1));
+    };
+    let title = "Let Claude change an event?";
+    // Its end alone, for all of them: the same series, and nothing is split.
+    let _answered = ask_for(&nimbra, cx, OtherRepeat::Ends(Ends::After(10)), Times::All);
+    let said = sheet(cx, title);
+    has(
+        &said,
+        "Repeat: ",
+        &["Every week", "10 times", "Was: Every week"],
+    );
+    has(&said, "Which ones: Every time", &[]);
+    has(&said, "One person gets an email.", &[]);
+    assert!(!said.contains(&t!("calendar-guests-get-split").to_string()));
+    close(&nimbra, cx);
+    // It stops: said, and so are the times that go.
+    let _answered = ask_for(&nimbra, cx, OtherRepeat::Stop, Times::Following);
+    let said = sheet(cx, title);
+    has(&said, "Repeat: ", &["Does not repeat", "Was: Every week"]);
+    has(&said, "The times after this one are deleted.", &[]);
+    close(&nimbra, cx);
+    // Another rule from this one on: a new series, the time moved by itself lost.
+    let fortnightly = |day| {
+        let on = On::Weeks([nimbra_core::calendar::repeat::weekday(day)].into());
+        Ok(Repeat::new(2, on))
+    };
+    let rule = OtherRepeat::Rule(Box::new(fortnightly));
+    let mut answered = ask_for(&nimbra, cx, rule, Times::Following);
+    let said = sheet(cx, title);
+    has(&said, "Repeat: ", &["2 weeks", "Was: Every week"]);
+    has(&said, "Which ones: ", &["following"]);
+    has(&said, &t!("calendar-guests-get-split"), &[]);
+    has(&said, &t!("calendar-times-lost", n = 1), &[]);
+    say_yes(&nimbra, cx);
+    told(&mut answered).expect("yes");
+    let undo = undo_time(&nimbra, cx);
+    wait(cx, undo + Duration::from_secs(5));
+    let mut times = at_provider(&nimbra, cx, "Weekly with Jonah");
+    times.sort_by_key(|when| when.moment());
+    let days: Vec<_> = times
+        .iter()
+        .map(|when| when.moment().date_naive())
+        .collect();
+    let day = |month, day| NaiveDate::from_ymd_opt(2026 + (month == 1) as i32, month, day).unwrap();
+    assert_eq!(days[..3], [day(12, 16), day(12, 23), day(1, 6)]);
+    assert!(!days.contains(&day(12, 31)));
+}
+
 #[test]
 fn a_calendar_account_that_is_gone_is_not_allowed_anymore() {
     let _allowed = Allowed::new();
@@ -478,7 +647,7 @@ fn a_calendar_account_that_is_gone_is_not_allowed_anymore() {
 fn the_screens_show_an_assistants_question() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = on_the_calendar(&mut app);
-    for screen in ["", "-change", "-delete", "-answer"] {
+    for screen in ["", "-change", "-move", "-repeat", "-delete", "-answer"] {
         nimbra.update(cx, |n, cx| {
             n.confirm = None;
             n.show_calendar_screen(&format!("calendar-assistant{screen}"), cx);

@@ -758,3 +758,9 @@ calendar-assistant-told-new =
     }
 calendar-assistant-gets-answer = { $name } krijgt je antwoord.
 calendar-assistant-video = De afspraak krijgt een videolink.
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = De afspraak wordt gekopieerd naar { $to } en daarna verwijderd uit { $from }.
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = Een andere regel
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = De keren na deze worden verwijderd.

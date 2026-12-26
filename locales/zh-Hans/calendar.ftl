@@ -725,3 +725,9 @@ calendar-assistant-told = { $n } 人会收到邮件。
 calendar-assistant-told-new = 其中 { $n } 人你从未写过邮件。
 calendar-assistant-gets-answer = { $name } 会收到你的回复。
 calendar-assistant-video = 此日程会附上视频链接。
+# An event that goes to another calendar. { $to } and { $from } are the calendars’ names.
+calendar-assistant-copied = 先复制到 { $to }，再从 { $from } 中删除。
+# How an event repeated before the change, when it is by a rule that has no words here.
+calendar-assistant-repeat-other = 其他规则
+# Under an event that repeats no more from this time on.
+calendar-assistant-repeat-stops = 此次之后的重复日程将被删除。
