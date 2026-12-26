@@ -32,7 +32,35 @@ pub struct Event {
     /// It names a time zone that is not known and that the file does not describe: its hours
     /// are read on the clocks here.
     pub zone_unknown: bool,
+    /// Called off, in its own file or since (`calendar::called_off`).
     pub cancelled: bool,
+    pub edition: Edition,
+}
+
+/// Which copy of an event this is, for telling the last of several.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Edition {
+    /// How many times it was changed (`SEQUENCE`). `None` when it cannot be read.
+    sequence: Option<u64>,
+    /// When this copy was written (`DTSTAMP`). `None` when it does not say clearly.
+    written: Option<DateTime<Utc>>,
+    /// The address of who organizes it, in lowercase.
+    pub organizer: Option<String>,
+    /// This copy calls the event off.
+    pub cancels: bool,
+}
+
+impl Edition {
+    /// This copy surely comes after `other`.
+    pub fn is_after(&self, other: &Edition) -> bool {
+        match (self.sequence, other.sequence) {
+            (Some(this), Some(that)) if this == that => {
+                matches!((self.written, other.written), (Some(this), Some(that)) if this > that)
+            }
+            (Some(this), Some(that)) => this > that,
+            _ => false,
+        }
+    }
 }
 
 impl Event {
@@ -358,6 +386,8 @@ fn event(props: &[&Line], zones: &[Zone], cancel_all: bool) -> Option<Event> {
         .flatten()
         .find_map(phone);
     let is_guessed = |p: Option<&Line>| p.is_some_and(|p| exactly(p, zones).is_none());
+    let cancelled = cancel_all
+        || get("STATUS").is_some_and(|p| p.value.trim().eq_ignore_ascii_case("CANCELLED"));
     Some(Event {
         uid: said("UID").unwrap_or_default(),
         occurrence: occurrence(props, zones),
@@ -376,8 +406,19 @@ fn event(props: &[&Line], zones: &[Zone], cancel_all: bool) -> Option<Event> {
             .map(|l| one_line(&l))
             .filter(|l| !l.is_empty()),
         link,
-        cancelled: cancel_all
-            || get("STATUS").is_some_and(|p| p.value.eq_ignore_ascii_case("CANCELLED")),
+        cancelled,
+        edition: Edition {
+            sequence: get("SEQUENCE").map_or(Some(0), |p| p.value.trim().parse().ok()),
+            written: get("DTSTAMP").and_then(|p| {
+                let utc = p.value.trim().strip_suffix(['Z', 'z'])?;
+                clock(utc).map(|at| at.and_utc())
+            }),
+            organizer: said("ORGANIZER").map(|who| {
+                let who = who.to_lowercase();
+                who.strip_prefix("mailto:").unwrap_or(&who).to_string()
+            }),
+            cancels: cancelled,
+        },
     })
 }
 

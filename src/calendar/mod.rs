@@ -10,6 +10,7 @@
 //!   the drawing.
 //! - `sync`: reading the accounts, keeping them up to date, and telling them of changes, once
 //!   they can no longer be undone (`outbox`).
+//! - `called_off`: whether an invitation was cancelled by a later email.
 //! - `colors`: the colours the user picks, for a calendar or an event.
 //! - `elsewhere`: an event put on another calendar from its form.
 //! - `from_file`: an event of a calendar file, put on a calendar from its email.
@@ -30,6 +31,7 @@
 mod anew;
 mod ask;
 mod book;
+mod called_off;
 mod card;
 mod changes;
 mod colors;
@@ -71,6 +73,8 @@ mod zones;
 mod arrival_tests;
 #[cfg(test)]
 mod available_tests;
+#[cfg(test)]
+mod called_off_tests;
 #[cfg(test)]
 mod copies_tests;
 #[cfg(test)]
@@ -126,6 +130,7 @@ pub(super) struct CalendarState {
     /// Each connected account's calendars and events, by account id.
     agendas: BTreeMap<String, Agenda>,
     sync: sync::Sync,
+    called_off: called_off::CalledOff,
     /// The event whose card is open.
     card: Option<EventKey>,
     on_card: RefCell<links::OnCard>,
@@ -206,6 +211,7 @@ impl CalendarState {
             book: Book::default(),
             agendas: BTreeMap::new(),
             sync: sync::Sync::default(),
+            called_off: called_off::CalledOff::default(),
             card: None,
             on_card: RefCell::default(),
             lifted: Cell::default(),
