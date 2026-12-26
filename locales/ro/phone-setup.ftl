@@ -6,7 +6,7 @@ phone-setup-detail = Copiați conturile și setările prin Wi-Fi scanând un cod
 phone-setup-show = Arată codul…
 phone-setup-scan = Scanați acest cod cu telefonul
 # The quoted words are a button in Nimbra on the phone: use the phone app's own words.
-phone-setup-choose = În Nimbra, alegeți „Configurare de pe computerul meu”.
+phone-setup-choose = În Nimbra, alegeți „Configurează de pe computerul meu”.
 phone-setup-wifi = Ambele în aceeași rețea Wi-Fi.
 # { $time } is minutes and seconds, as "1:52".
 phone-setup-expires = Expiră în { $time }.

@@ -6,7 +6,7 @@ phone-setup-detail = Bir kod tarayarak hesaplarınızı ve ayarlarınızı Wi-Fi
 phone-setup-show = Kodu göster…
 phone-setup-scan = Bu kodu telefonunuzla tarayın
 # The quoted words are a button in Nimbra on the phone: use the phone app's own words.
-phone-setup-choose = Nimbra’da “Bilgisayarımdan kur” seçeneğini seçin.
+phone-setup-choose = Nimbra’da “Bilgisayarımdan ayarla” seçeneğini seçin.
 phone-setup-wifi = İkisi de aynı Wi-Fi ağında olmalı.
 # { $time } is minutes and seconds, as "1:52".
 phone-setup-expires = Kalan süre: { $time }.

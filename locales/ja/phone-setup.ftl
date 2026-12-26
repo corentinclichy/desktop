@@ -6,7 +6,7 @@ phone-setup-detail = コードをスキャンして、アカウントと設定�
 phone-setup-show = コードを表示…
 phone-setup-scan = このコードをスマートフォンでスキャン
 # The quoted words are a button in Nimbra on the phone: use the phone app's own words.
-phone-setup-choose = Nimbraで「コンピュータから設定」を選んでください。
+phone-setup-choose = Nimbraで「自分のコンピュータから設定」を選んでください。
 phone-setup-wifi = 両方を同じWi-Fiに接続してください。
 # { $time } is minutes and seconds, as "1:52".
 phone-setup-expires = 残り時間 { $time }
