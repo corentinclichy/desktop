@@ -7161,13 +7161,9 @@ impl SettingsWindow {
                 {
                     let id = account.id.clone();
                     move |this, color, cx| {
-                        let id = id.clone();
-                        this.set(cx, move |n| {
-                            if let Some(entry) = n.settings.accounts.iter_mut().find(|a| a.id == id)
-                            {
-                                entry.set_color(color);
-                            }
-                        });
+                        this.owner
+                            .update(cx, |n, cx| n.set_account_color(&id, color, cx));
+                        cx.notify();
                     }
                 },
             ),
@@ -11392,6 +11388,8 @@ impl SettingsWindow {
                                     .items_center()
                                     .justify_center()
                                     .size(dp(20.))
+                                    // As far from the field's right edge as from its top.
+                                    .mr(dp(-3.))
                                     .rounded(dp(5.))
                                     .cursor_pointer()
                                     .hover({

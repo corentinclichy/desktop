@@ -801,18 +801,14 @@ impl Nimbra {
             .find(|(_, label)| open != Some(label.id.as_str()))
     }
 
-    /// A search result's labels after its first (`first_label`): the next one, and how
-    /// many past it. Results come from everywhere, so each says all it is filed under.
-    pub(super) fn more_labels<'a>(
-        &'a self,
-        mail: &'a Mail,
-    ) -> (Option<(usize, &'a mail::Label)>, usize) {
+    /// A row's labels after its first (`first_label`), in the sidebar's order. Not the label
+    /// whose mailbox is open, as `first_label` leaves it out (Gmail's way).
+    pub(super) fn more_labels<'a>(&'a self, mail: &'a Mail) -> Vec<(usize, &'a mail::Label)> {
+        let open = self.open_label(self.account_of(mail));
         let first = self.first_label(mail).map(|(index, _)| index);
-        let mut rest = self
-            .labels_on(mail)
-            .filter(|(index, _)| Some(*index) != first);
-        let second = rest.next();
-        (second, rest.count())
+        self.labels_on(mail)
+            .filter(|(index, label)| Some(*index) != first && open != Some(label.id.as_str()))
+            .collect()
     }
 
     /// A label of `account` by its name as shown (`keyboard::shown_label`): one kept inside
