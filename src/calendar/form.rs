@@ -120,6 +120,8 @@ pub struct Form {
     marked_private: bool,
     /// Its calendar can have private events.
     keeps_private: bool,
+    /// The same of events that leave the user available.
+    keeps_free: bool,
     /// The event a new one is a copy of.
     pub copied: Option<duplicate::Copied>,
     /// The file in an email a new one is from.
@@ -255,10 +257,14 @@ impl Form {
         own.is_some() && own != self.calendar
     }
 
-    /// Back in the calendar the event is in.
-    pub fn keep_calendar(&mut self) {
+    /// Back in the calendar the event is in, one of `calendars`.
+    pub fn keep_calendar(&mut self, calendars: &[Calendar]) {
         if let Some(event) = &self.event {
             self.calendar = Some((event.account.clone(), event.calendar.clone()));
+        }
+        if let Some(calendar) = calendars.iter().find(|calendar| self.is_on(calendar)) {
+            self.keeps_private = calendar.keeps_private;
+            self.keeps_free = calendar.keeps_free;
         }
     }
 
@@ -309,7 +315,7 @@ impl Form {
 
     /// Its calendar lets the user choose whether it leaves them available.
     fn offers_free(&self) -> bool {
-        self.event.as_ref().is_none_or(|event| event.can_set_free)
+        self.keeps_free && self.event.as_ref().is_none_or(|event| event.can_set_free)
     }
 
     /// The same of whether it is private. A repeating event that goes to another calendar has
@@ -670,6 +676,7 @@ impl Nimbra {
             calendar: Some((calendar.account, calendar.id)),
             reminds: calendar.reminds,
             keeps_private: calendar.keeps_private,
+            keeps_free: calendar.keeps_free,
             ..form
         });
         self.focus_form_title(cx);
@@ -776,6 +783,7 @@ impl Nimbra {
             free: false,
             marked_private: false,
             keeps_private: false,
+            keeps_free: true,
             copied: None,
             from_file: None,
             elsewhere: Elsewhere::Any,
@@ -879,6 +887,7 @@ impl Nimbra {
         if let Some(calendar) = calendars.find(|calendar| form.is_on(calendar)) {
             form.reminds = calendar.reminds;
             form.keeps_private = calendar.keeps_private;
+            form.keeps_free = calendar.keeps_free;
         }
         form.event = event;
         if form.event.is_none() {
@@ -1401,6 +1410,7 @@ impl Nimbra {
                     form.video &= calendar.video;
                     form.reminds = calendar.reminds;
                     form.keeps_private = calendar.keeps_private;
+                    form.keeps_free = calendar.keeps_free;
                     form.calendar = Some((calendar.account.clone(), calendar.id.clone()));
                     if let Some(service) = service {
                         form.service = service;

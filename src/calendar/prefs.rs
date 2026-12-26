@@ -298,6 +298,7 @@ mod tests {
             own_reminders: true,
             deletable: true,
             keeps_private: true,
+            keeps_free: true,
         }
     }
 

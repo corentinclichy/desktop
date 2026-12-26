@@ -269,6 +269,7 @@ impl Nimbra {
             answers: false,
             deletable: false,
             keeps_private: false,
+            keeps_free: false,
             reminds: Default::default(),
             own_reminders: false,
         };

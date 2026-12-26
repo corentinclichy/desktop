@@ -147,7 +147,7 @@ impl Nimbra {
         if let Some(form) = &mut self.calendar.form {
             let chosen = calendars.iter().position(|calendar| form.is_on(calendar));
             if chosen.is_none() && elsewhere != Elsewhere::Asking {
-                form.keep_calendar();
+                form.keep_calendar(&calendars);
             }
             if form.choosing == Some(Choosing::Calendar) {
                 let at = calendars.iter().position(|calendar| form.is_on(calendar));

@@ -2,7 +2,7 @@
 //! available, and whether it is private. On the sample, whose accounts are at Google (Pricing
 //! tiers, Contract, Weekly with Jonah) and Zoho (Dentist).
 
-use nimbra_core::calendar::{Event, Times};
+use nimbra_core::calendar::{Draft, Event, Times};
 
 use super::super::a11y_tests::{A11yTree, press, screen_reader_on};
 use super::super::app_tests::wait;
@@ -186,6 +186,59 @@ fn a_box_a_calendar_cannot_do_is_not_there() {
     });
     edit(&nimbra, cx, "pricing");
     assert_eq!(boxes(cx), [Some(true), None]);
+}
+
+#[test]
+fn a_calendar_that_keeps_no_available_event_does_not_offer_it() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    screen_reader_on(cx);
+    nimbra.update(cx, |n, _| {
+        let mut calendars = n.calendar.book.calendars.iter_mut();
+        let team = calendars.find(|calendar| calendar.id == "team").unwrap();
+        team.keeps_free = false;
+    });
+    let put_on = |cx: &mut Cx, id: &str| {
+        nimbra.update(cx, |n, cx| {
+            n.choose(Choosing::Calendar, cx);
+            let to = n.form_calendars().iter().position(|c| c.id == id);
+            n.calendar.form.as_mut().unwrap().at = to.unwrap();
+            assert!(n.take_choice_at_cursor(cx));
+        });
+    };
+    let is_sent = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, cx| n.calendar.form.as_ref().unwrap().draft(cx).free)
+    };
+    cx.simulate_keystrokes("b");
+    cx.run_until_parked();
+    put_on(cx, "mira");
+    tick(cx, FREE);
+    assert!(is_sent(cx));
+    put_on(cx, "team");
+    assert_eq!(boxes(cx), [None, Some(false)]);
+    assert!(!is_sent(cx));
+    // Back where it can be, it is as it was ticked.
+    put_on(cx, "mira");
+    assert_eq!(boxes(cx), [Some(true), Some(false)]);
+    assert!(is_sent(cx));
+    // Opened there, as a copy is.
+    let team = nimbra.update(cx, |n, cx| {
+        let draft = n.calendar.form.as_ref().unwrap().draft(cx);
+        let calendars = n.form_calendars();
+        let team = calendars.iter().find(|c| c.id == "team").unwrap();
+        let team = (team.account.clone(), team.id.clone());
+        n.write_event(n.shown_place(), None, &draft, team.clone(), cx);
+        team
+    });
+    assert_eq!(boxes(cx), [None, Some(false)]);
+    assert!(!is_sent(cx));
+    // One with guests stays in its own calendar, which offers it.
+    nimbra.update(cx, |n, cx| {
+        let event = find(n, "contract");
+        let draft = Draft::of(&event);
+        n.write_event(n.shown_place(), Some(event), &draft, team, cx);
+    });
+    assert_eq!(boxes(cx), [Some(false), Some(false)]);
 }
 
 #[test]

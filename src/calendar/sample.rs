@@ -463,6 +463,7 @@ fn calendars() -> Vec<Calendar> {
         own_reminders: account != HOME,
         deletable: !primary,
         keeps_private: true,
+        keeps_free: true,
     };
     let holidays = Calendar {
         writable: false,
