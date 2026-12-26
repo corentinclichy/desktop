@@ -697,7 +697,7 @@ impl Nimbra {
         let optional_person = field(SharedString::default, cx);
         optional_person.update(cx, |input, _| input.set_label(t!("calendar-optional")));
         let room = field(|| t!("calendar-place"), cx);
-        let description = Description::new(cx, &t);
+        let description = Description::new(cx, &t, place);
         title_field.update(cx, |input, cx| {
             input.set(title.to_string(), title.len(), cx)
         });
@@ -1267,6 +1267,14 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// Cancel, and the cross of its pane: an open list is no step on the way.
+    pub(super) fn cancel_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(form) = &mut self.calendar.form {
+            form.choosing = None;
+        }
+        self.close_form(cx)
+    }
+
     /// Opens the list of calendars.
     pub(super) fn choose_calendar(&mut self, cx: &mut Context<Self>) {
         self.choose(Choosing::Calendar, cx);
@@ -1440,7 +1448,10 @@ impl Nimbra {
                 }
                 self.reveal_on_page(start, end);
             }
-            Where::Panel => self.show_panel_day(day, cx),
+            Where::Panel => {
+                self.show_panel_day(day, cx);
+                self.reveal_in_panel(start, end);
+            }
         }
         cx.notify();
     }
@@ -1515,6 +1526,15 @@ impl Nimbra {
     }
 
     /// The form, for its place on the page or in the day panel.
+    /// What the form is for.
+    pub(super) fn form_named(&self) -> SharedString {
+        match &self.calendar.form {
+            Some(form) if form.only_reminder => t!("calendar-edit-reminder"),
+            Some(form) if form.event.is_some() => t!("calendar-edit-event"),
+            _ => t!("calendar-new-event"),
+        }
+    }
+
     pub(super) fn event_form(&self, t: &Theme, cx: &mut Context<Self>) -> Stateful<Div> {
         let blank = div().id("calendar-form");
         let Some(form) = &self.calendar.form else {
@@ -1526,13 +1546,8 @@ impl Nimbra {
             .calendars
             .iter()
             .find(|calendar| form.is_on(calendar));
-        let named = if form.only_reminder {
-            t!("calendar-edit-reminder")
-        } else if form.event.is_some() {
-            t!("calendar-edit-event")
-        } else {
-            t!("calendar-new-event")
-        };
+        let named = self.form_named();
+        let in_pane = form.place == Where::Panel;
         let row = |glyph: &str| {
             div()
                 .flex()
@@ -1601,9 +1616,6 @@ impl Nimbra {
         };
         let is_new = form.event.is_none();
         let which = self.times_to_save(t, (!gone.is_empty()).then(|| said.clone()), cx);
-        // Beside "Cancel" with a long name, the key is the first thing to have no room.
-        let is_narrow = form.place == Where::Panel && self.day_panel_room() < panel::WIDTH;
-        let key = (!is_narrow).then_some("⌘↵");
         let buttons = div()
             .flex()
             .items_center()
@@ -1618,15 +1630,12 @@ impl Nimbra {
                     .press_soft()
                     .on_click(cx.listener(|this, _, _, cx| {
                         cx.stop_propagation();
-                        if let Some(form) = &mut this.calendar.form {
-                            form.choosing = None;
-                        }
-                        this.close_form(cx)
+                        this.cancel_form(cx)
                     })),
             )
             .child(
                 crate::ui::glow(
-                    button(t, ButtonKind::Primary, &action, key)
+                    button(t, ButtonKind::Primary, &action, Some("⌘↵"))
                         .id("calendar-form-save")
                         .debug_selector(|| "calendar-form-save".into())
                         .a11y_button(action.clone()),
@@ -1641,6 +1650,54 @@ impl Nimbra {
                     this.save_form(cx)
                 })),
             );
+        let where_kept = {
+            let row = {
+                let name = calendar.map_or_else(SharedString::default, |calendar| {
+                    let name = self.calendar.prefs.calendar_name(calendar);
+                    name.to_string().into()
+                });
+                let tone = self.calendar_color(t, calendar);
+                let dot = div()
+                    .flex()
+                    .flex_none()
+                    .justify_center()
+                    .w(dp(15.))
+                    .child(div().size(dp(11.)).rounded(dp(3.5)).bg(tone));
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(dp(10.))
+                    .min_h(dp(34.))
+                    .child(dot)
+                    .map(|d| {
+                        if self.can_choose_calendar(form) {
+                            d.child(self.chooser(t, form, Choosing::Calendar, name, cx))
+                        } else {
+                            d.child(div().pl(dp(9.)).text_color(t.text2).child(name))
+                                .children(self.account_with(calendar).zip(calendar).map(
+                                    |(account, calendar)| self.account_named(t, account, calendar),
+                                ))
+                        }
+                    })
+                    .child(div().flex_1())
+                    .child(self.color_chooser(t, form, cx))
+            };
+            let mut rows = vec![row.into_any_element()];
+            let note = self.form_calendar_note(t, form);
+            rows.extend(note.map(IntoElement::into_any_element));
+            let switches = self.sharing_row(t, form, cx);
+            rows.extend(switches.map(IntoElement::into_any_element));
+            rows
+        };
+        let video = (is_new && calendar.is_some_and(|c| c.video))
+            .then(|| row("video").child(self.video_switch(t, form, cx)));
+        let about: Vec<Div> = video
+            .into_iter()
+            .chain([
+                row("map-pin").child(boxed(&form.room)),
+                tall_row("pencil").child(form.description_row(t)),
+            ])
+            .collect();
         // They scroll where there is no room for them all. What the buttons will do stays in
         // sight with them.
         let fields = div()
@@ -1681,44 +1738,11 @@ impl Nimbra {
                     .then(|| self.guests_said(t, form, cx))
                     .flatten(),
             )
-            .child({
-                let name = calendar.map_or_else(SharedString::default, |calendar| {
-                    let name = self.calendar.prefs.calendar_name(calendar);
-                    name.to_string().into()
-                });
-                let tone = self.calendar_color(t, calendar);
-                let dot = div()
-                    .flex()
-                    .flex_none()
-                    .justify_center()
-                    .w(dp(15.))
-                    .child(div().size(dp(11.)).rounded(dp(3.5)).bg(tone));
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(10.))
-                    .min_h(dp(34.))
-                    .child(dot)
-                    .map(|d| {
-                        if self.can_choose_calendar(form) {
-                            d.child(self.chooser(t, form, Choosing::Calendar, name, cx))
-                        } else {
-                            d.child(div().pl(dp(9.)).text_color(t.text2).child(name))
-                                .children(self.account_with(calendar).zip(calendar).map(
-                                    |(account, calendar)| self.account_named(t, account, calendar),
-                                ))
-                        }
-                    })
-                    .child(div().flex_1())
-                    .child(self.color_chooser(t, form, cx))
-            })
-            .children(self.form_calendar_note(t, form))
-            .children(self.private_row(t, form, cx))
-            .when(is_new && calendar.is_some_and(|c| c.video), |d| {
-                d.child(row("video").child(self.video_switch(t, form, cx)))
-            })
-            .child(row("map-pin").child(boxed(&form.room)))
-            .child(tall_row("pencil").child(form.description_row(t)));
+            // In its pane, what is written comes first, and what is seldom changed is last.
+            .map(|d| match in_pane {
+                true => d.children(about).children(where_kept),
+                false => d.children(where_kept).children(about),
+            });
         let fields = match form.event.as_ref().filter(|_| form.only_reminder) {
             Some(event) => self.only_reminder(t, form, event, cx),
             None => fields,
@@ -1770,6 +1794,7 @@ impl Nimbra {
                 div()
                     .id("calendar-form-fields")
                     .min_h(dp(0.))
+                    .when(in_pane, |d| d.flex_1())
                     .overflow_y_scroll()
                     .track_scroll(&form.fields)
                     .child(fields),
@@ -1781,7 +1806,10 @@ impl Nimbra {
                     .flex_none()
                     .gap(dp(6.))
                     .px(dp(16.))
-                    .pb(dp(16.))
+                    .pb(dp(if in_pane { 12. } else { 16. }))
+                    .when(in_pane, |d| {
+                        d.pt(dp(4.)).border_t_1().border_color(t.border)
+                    })
                     .children(
                         // With guests, it is said of them all under their names.
                         (!form.only_reminder && !form.has_guests())
@@ -1871,7 +1899,8 @@ impl Nimbra {
             .child(self.day_switches(t, form, cx))
     }
 
-    /// Under its time: whether it is of whole days, and leaves the user available.
+    /// Under its time: whether it is of whole days, and leaves the user available, which its
+    /// pane has with who sees it.
     fn day_switches(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {
         let whole = t!("reading-event-all-day");
         div()
@@ -1890,21 +1919,29 @@ impl Nimbra {
                         cx.notify();
                     })),
             )
-            .when(form.offers_free(), |d| {
-                let words = t!("calendar-stay-available");
-                let switch = self.form_switch(t, "calendar-stay-available", words, form.free);
-                d.child(switch.on_click(cx.listener(|this, _, _, cx| {
+            .children(
+                (form.place == Where::Page)
+                    .then(|| self.free_switch(t, form, cx))
+                    .flatten(),
+            )
+    }
+
+    fn free_switch(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        form.offers_free().then(|| {
+            let words = t!("calendar-stay-available");
+            self.form_switch(t, "calendar-stay-available", words, form.free)
+                .on_click(cx.listener(|this, _, _, cx| {
                     cx.stop_propagation();
                     if let Some(form) = &mut this.calendar.form {
                         form.free = !form.free;
                     }
                     cx.notify();
-                })))
-            })
+                }))
+        })
     }
 
     /// Under its calendar: whether the others who see that calendar are not told what it is.
-    fn private_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Option<Div> {
+    fn sharing_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Option<Div> {
         let words = t!("calendar-private");
         let switch = form.offers_private().then(|| {
             self.form_switch(t, "calendar-private", words, form.marked_private)
@@ -1915,9 +1952,16 @@ impl Nimbra {
                     }
                     cx.notify();
                 }))
-        })?;
-        let row = div().flex().items_center().min_h(dp(34.)).pl(dp(25.));
-        Some(row.child(switch))
+        });
+        let free = (form.place == Where::Panel)
+            .then(|| self.free_switch(t, form, cx))
+            .flatten();
+        if free.is_none() && switch.is_none() {
+            return None;
+        }
+        let row = div().flex().flex_wrap().items_center();
+        let row = row.min_h(dp(34.)).pl(dp(25.));
+        Some(row.children(free).children(switch))
     }
 
     fn reminder_row(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {

@@ -451,6 +451,149 @@ fn a_sidebar_opened_by_hand_takes_the_days_room_and_the_day_takes_it_back() {
     assert_eq!(shown(cx), (false, true, false));
 }
 
+/// The sidebar, the list, the email's width, and whether the day and the event cover it.
+fn panes(nimbra: &Entity<Nimbra>, cx: &mut Cx, window: f32) -> (bool, bool, f32, bool) {
+    nimbra.read_with(cx, |n, _| {
+        let side = if n.sidebar_open { n.side_w() } else { 0. };
+        let list = if n.list_open { n.list_shown() } else { 0. };
+        let email = window - side - list - n.day_panel_room();
+        (n.sidebar_open, n.list_open, email, n.day_covers_mail())
+    })
+}
+
+#[test]
+fn an_event_beside_the_mail_takes_the_sidebar_then_the_list_and_gives_them_back() {
+    use super::super::list::READER_MIN;
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    for (window, has_list) in [(1480., true), (1280., false)] {
+        cx.simulate_resize(gpui::size(gpui::px(window), gpui::px(800.)));
+        cx.simulate_keystrokes("j d");
+        cx.run_until_parked();
+        let before = panes(&nimbra, cx, window);
+        cx.simulate_keystrokes("b");
+        cx.run_until_parked();
+        let (sidebar, list, email, covers) = panes(&nimbra, cx, window);
+        assert_eq!(
+            (sidebar, list, covers),
+            (false, has_list, false),
+            "{window}"
+        );
+        assert!(email >= READER_MIN, "{window}: {email}");
+        // The day keeps its height: the event is on its right.
+        let event = cx.debug_bounds("event-pane").expect("its pane");
+        assert_eq!(event.right(), gpui::px(window));
+        assert_eq!(event.size.height, gpui::px(800.));
+        cx.simulate_keystrokes("escape");
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("event-pane").is_none());
+        assert_eq!(panes(&nimbra, cx, window), before, "{window}");
+        cx.simulate_keystrokes("d");
+        cx.run_until_parked();
+    }
+}
+
+#[test]
+fn a_list_hidden_by_hand_stays_hidden_after_an_event() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_resize(gpui::size(gpui::px(1280.), gpui::px(800.)));
+    cx.simulate_keystrokes("j");
+    nimbra.update(cx, |n, cx| n.toggle_list(cx));
+    cx.simulate_keystrokes("d");
+    cx.run_until_parked();
+    let before = panes(&nimbra, cx, 1280.);
+    assert!(!before.1);
+    cx.simulate_keystrokes("b");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert_eq!(panes(&nimbra, cx, 1280.), before);
+    cx.simulate_keystrokes("d");
+    cx.run_until_parked();
+    assert!(!panes(&nimbra, cx, 1280.).1);
+}
+
+#[test]
+fn an_event_over_the_email_leaves_it_as_it_was() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_resize(gpui::size(gpui::px(1000.), gpui::px(800.)));
+    cx.simulate_keystrokes("j d");
+    cx.run_until_parked();
+    let mail = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            (n.selected, n.visible().len(), n.reads_mail(), n.list_open)
+        })
+    };
+    let before = (mail(cx), panes(&nimbra, cx, 1000.));
+    assert!(before.0.2);
+    cx.simulate_keystrokes("b");
+    cx.run_until_parked();
+    assert!(panes(&nimbra, cx, 1000.).3);
+    // The keys are out of its fields, on an email out of sight.
+    nimbra.update(cx, |n, cx| {
+        n.pending_focus = Some(n.focus.clone());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    for key in ["e", "j", "s", "u", "delete", "enter", "r"] {
+        cx.simulate_keystrokes(key);
+        cx.run_until_parked();
+    }
+    nimbra.read_with(cx, |n, _| assert!(n.compose.is_none()));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert_eq!((mail(cx), panes(&nimbra, cx, 1000.)), before);
+}
+
+#[test]
+fn a_click_in_the_day_moves_the_event_beside_it() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_keystrokes("j d b");
+    cx.run_until_parked();
+    // With no guest, and nothing written.
+    let starts = |cx: &mut Cx| {
+        nimbra.update(cx, |n, cx| {
+            let form = n.calendar.form.as_mut().expect("still there");
+            form.guests.clear();
+            cx.notify();
+            form.starts()
+        })
+    };
+    let before = starts(cx);
+    let event = cx.debug_bounds("event-pane").expect("its pane");
+    let hour = crate::ui::to_screen(super::panel::HOUR);
+    let at = gpui::point(event.left() - gpui::px(120.), gpui::px(300.));
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    let one = starts(cx);
+    cx.simulate_click(
+        at + gpui::point(gpui::px(0.), hour * 2.),
+        Default::default(),
+    );
+    cx.run_until_parked();
+    let other = starts(cx);
+    assert_eq!(other - one, chrono::Duration::hours(2), "{before} {one}");
+}
+
+#[test]
+fn closing_the_day_puts_the_event_beside_it_away() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_keystrokes("j d b");
+    cx.run_until_parked();
+    cx.simulate_input("Mood board ");
+    let close = cx.debug_bounds("day-panel-close").expect("its cross");
+    cx.simulate_click(close.center(), Default::default());
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.is_day_panel_shown() && n.day_panel_room() == 0.);
+        assert!(n.calendar.form.is_none() && n.calendar.unsaved.is_some());
+    });
+}
+
 #[test]
 fn the_calendar_opens_on_every_space() {
     let mut app = gpui::TestAppContext::single();
@@ -515,7 +658,7 @@ fn the_buttons_of_a_form_stay_in_sight_in_a_low_window() {
     for height in [900., 720., 480.] {
         cx.simulate_resize(gpui::size(gpui::px(740.), gpui::px(height)));
         cx.run_until_parked();
-        let form = cx.debug_bounds("day-panel-form").expect("the form");
+        let form = cx.debug_bounds("event-pane").expect("the form");
         let save = cx.debug_bounds("calendar-form-save").expect("its button");
         assert!(
             save.bottom() <= form.bottom(),

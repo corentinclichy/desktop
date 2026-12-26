@@ -218,6 +218,7 @@ calendar-guests-allow = Conectați-vă din nou la { $service } pentru a vedea c�
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Următoarea oră liberă: { $time }
+calendar-free-at = Liber la { $time }
 calendar-no-time-for-all = Nicio oră nu se potrivește tuturor în următoarele două săptămâni.
 calendar-put-at = Mută la această oră: { $time }
 calendar-place = Loc sau link

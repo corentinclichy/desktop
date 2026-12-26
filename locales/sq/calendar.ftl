@@ -209,6 +209,7 @@ calendar-guests-allow = Hyni përsëri në { $service } për të parë kur janë
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Ora tjetër e lirë: { $time }
+calendar-free-at = E lirë: { $time }
 calendar-no-time-for-all = Asnjë orë nuk u përshtatet të gjithëve në dy javët e ardhshme.
 calendar-put-at = Vendose në këtë orë: { $time }
 calendar-place = Vendi ose lidhja

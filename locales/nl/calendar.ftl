@@ -209,6 +209,7 @@ calendar-guests-allow = Log opnieuw in bij { $service } om te zien wanneer je ga
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Eerstvolgende vrije tijd: { $time }
+calendar-free-at = Vrij om { $time }
 calendar-no-time-for-all = Geen enkele tijd past iedereen in de komende twee weken.
 calendar-put-at = Zet op deze tijd: { $time }
 calendar-place = Locatie of link

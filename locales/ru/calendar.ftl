@@ -224,6 +224,7 @@ calendar-guests-allow = Войдите в { $service } снова, чтобы в
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Ближайшее свободное время: { $time }
+calendar-free-at = Свободно в { $time }
 calendar-no-time-for-all = В ближайшие две недели нет времени, удобного всем.
 calendar-put-at = Поставить на это время: { $time }
 calendar-place = Место или ссылка

@@ -210,6 +210,7 @@ calendar-guests-allow = Συνδεθείτε ξανά στο { $service } για
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Επόμενη ελεύθερη ώρα: { $time }
+calendar-free-at = Ελεύθερη ώρα: { $time }
 calendar-no-time-for-all = Καμία ώρα δεν βολεύει όλους τις επόμενες δύο εβδομάδες.
 calendar-put-at = Μεταφορά σε αυτή την ώρα: { $time }
 calendar-place = Τοποθεσία ή σύνδεσμος

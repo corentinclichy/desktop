@@ -695,7 +695,13 @@ impl Nimbra {
                 }))
         });
         let is_taken = met.is_some() || self.is_someone_busy();
-        let next = self.next_said(t, is_taken, cx);
+        let next = self.next_said(t, form, is_taken, cx);
+        // In its pane, on the line that says who cannot come.
+        let in_pane = form.place == Where::Panel;
+        let (beside, next) = match next {
+            Some(next) if in_pane && line.is_some() => (Some(next), None),
+            next => (None, next),
+        };
         let dot = |tone: Option<Hsla>| {
             div()
                 .flex_none()
@@ -719,31 +725,42 @@ impl Nimbra {
                 .py(dp(4.))
                 .child(
                     div()
-                        .id("calendar-guests-said")
-                        .debug_selector(|| "calendar-guests-said".into())
-                        .role(gpui::Role::Status)
-                        .aria_label(said)
                         .flex()
-                        .flex_col()
-                        .children(line.map(|(tone, words, times)| {
+                        .flex_wrap()
+                        .items_center()
+                        .justify_between()
+                        .child(
                             div()
+                                .id("calendar-guests-said")
+                                .debug_selector(|| "calendar-guests-said".into())
+                                .role(gpui::Role::Status)
+                                .aria_label(said)
+                                .max_w_full()
                                 .flex()
-                                .gap(dp(9.))
-                                .child(dot(tone))
-                                .child(
+                                .flex_col()
+                                .children(line.map(|(tone, words, times)| {
                                     div()
-                                        .min_w(dp(0.))
-                                        .font_weight(FontWeight::MEDIUM)
-                                        .child(words),
-                                )
-                                .children(times.map(|times| meta(times, t.text2).flex_none()))
-                        }))
-                        .children(
-                            [hidden, trouble]
-                                .into_iter()
-                                .flatten()
-                                .map(|words| meta(words, t.text2).pl(dp(16.))),
-                        ),
+                                        .flex()
+                                        .gap(dp(9.))
+                                        .child(dot(tone))
+                                        .child(
+                                            div()
+                                                .min_w(dp(0.))
+                                                .font_weight(FontWeight::MEDIUM)
+                                                .child(words),
+                                        )
+                                        .children(
+                                            times.map(|times| meta(times, t.text2).flex_none()),
+                                        )
+                                }))
+                                .children(
+                                    [hidden, trouble]
+                                        .into_iter()
+                                        .flatten()
+                                        .map(|words| meta(words, t.text2).pl(dp(16.))),
+                                ),
+                        )
+                        .children(beside.map(|next| div().pl(dp(9.)).child(next))),
                 )
                 .children(way_out.map(|button| div().flex().pl(dp(16.)).child(button)))
                 .children(next.map(|next| div().flex().min_w(dp(0.)).pl(dp(16.)).child(next))),
@@ -751,13 +768,52 @@ impl Nimbra {
     }
 
     /// The next time for everyone, when someone is busy and no time offered is in sight, or
-    /// that there is none.
-    fn next_said(&self, t: &Theme, is_taken: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// that there is none. The pane beside the day always has it.
+    fn next_said(
+        &self,
+        t: &Theme,
+        form: &Form,
+        is_taken: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let offered = self.times_for_all().filter(|_| is_taken)?;
         let Some(&(start, _)) = offered.first() else {
             let words = t!("calendar-no-time-for-all");
             return Some(meta(words, t.text2).into_any_element());
         };
+        if form.place == Where::Panel {
+            let label = if form.starts().date_naive() == start.date_naive() {
+                t!("calendar-free-at", time = when::local(start, when::TIME))
+            } else {
+                let when = when::local(start, when::WEEKDAY_DAY_TIME);
+                t!("calendar-next-for-all", time = when)
+            };
+            let (hover, focus) = (t.hover, t.focus);
+            return Some(
+                div()
+                    .id("calendar-next-for-all")
+                    .debug_selector(|| "calendar-next-for-all".into())
+                    .a11y_button(label.clone())
+                    .tab_index(0)
+                    .px(dp(6.))
+                    .py(dp(2.))
+                    .rounded(dp(6.))
+                    .border_1()
+                    .border_color(gpui::transparent_black())
+                    .focus_visible(move |s| s.border_color(focus))
+                    .cursor_pointer()
+                    .own_press()
+                    .hover(move |s| s.bg(hover))
+                    .text_color(t.violet)
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(label)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.put_form_at(start, cx)
+                    }))
+                    .into_any_element(),
+            );
+        }
         if offered.iter().any(|time| self.is_in_sight(*time)) {
             return None;
         }

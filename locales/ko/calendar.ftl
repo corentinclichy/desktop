@@ -197,6 +197,7 @@ calendar-guests-allow = 참석자가 언제 비어 있는지 보려면 { $servic
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = 다음으로 비는 시간: { $time }
+calendar-free-at = { $time }에 비어 있음
 calendar-no-time-for-all = 앞으로 2주 안에 모두 비는 시간이 없습니다.
 calendar-put-at = 이 시간으로 정하기: { $time }
 calendar-place = 장소 또는 링크

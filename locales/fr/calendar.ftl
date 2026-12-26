@@ -207,6 +207,7 @@ calendar-guests-allow = Reconnectez-vous à { $service } pour voir quand vos inv
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Prochain moment libre : { $time }
+calendar-free-at = Libre à { $time }
 calendar-no-time-for-all = Aucun moment commun dans les deux prochaines semaines.
 calendar-put-at = Mettre à ce moment : { $time }
 calendar-place = Lieu ou lien

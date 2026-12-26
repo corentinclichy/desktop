@@ -1288,6 +1288,7 @@ impl Nimbra {
         // The reading pane shows something else, or is not there.
         let away = self.picked.len() >= 2
             || self.list_fills()
+            || self.day_covers_mail()
             // Its reader shows nothing: the thread still open is the Space left's.
             || self.in_empty_space();
         !(under && crate::webview::OVER_THE_APP) && !away && self.visible().contains(&self.selected)

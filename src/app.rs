@@ -2135,6 +2135,8 @@ pub struct Nimbra {
     /// The message list: shown or hidden, its width, and an in-progress resize
     /// (mouse x at the start, width at the start).
     list_open: bool,
+    /// It was hidden by hand when an event beside the day took its room: it stays so after.
+    list_kept_hidden: bool,
     list_width: f32,
     /// No split and row density (`list_look.rs`).
     look: crate::list_look::ListLook,
@@ -2923,6 +2925,7 @@ impl Nimbra {
             recent_moves: Vec::new(),
             dark: std::env::var("NIMBRA_THEME").as_deref() != Ok("light"),
             list_open: std::env::var("NIMBRA_LIST").as_deref() != Ok("closed"),
+            list_kept_hidden: false,
             list_width,
             look: crate::list_look::load(),
             composer_place: crate::composer_place::load(),
@@ -6282,7 +6285,8 @@ impl Nimbra {
         let enabled = self.menu_state();
         div()
             .id("nimbra")
-            .key_context(if self.modal_open() {
+            // An event over the email leaves the mail's keys nothing to act on in sight.
+            .key_context(if self.modal_open() || self.day_covers_mail() {
                 crate::shortcuts::MODAL
             } else if self.compose.is_some() && !composing_elsewhere {
                 "Composer"
@@ -6790,6 +6794,7 @@ impl Nimbra {
                         .h_full()
                         .child(panes::embed(&panes.calendar)),
                 ),
+                _ if self.day_covers_mail() => d,
                 _ if self.in_empty_space() => {
                     d.child(self.empty_space(&t, viewport.0 - self.sidebar_width(0.), cx))
                 }

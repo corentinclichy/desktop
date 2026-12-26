@@ -1435,7 +1435,11 @@ impl Nimbra {
         let start = minute_of(day, half_hour.min(layout::DAY - LEAST));
         // With the hours of its guests in sight, a click puts the event being written there.
         let form = self.calendar.form.as_ref();
-        if form.is_some_and(|f| f.place == place && f.has_guests() && f.is_started(cx)) {
+        // So does one beside an event in the pane next to the day, which hides nothing of it.
+        if form.is_some_and(|f| {
+            let in_pane = place == Where::Panel && f.times().is_some() && !f.is_only_reminder();
+            f.place == place && (in_pane || (f.has_guests() && f.is_started(cx)))
+        }) {
             return self.put_form_at(start, cx);
         }
         // A click beside what is open puts it away, and does nothing else.

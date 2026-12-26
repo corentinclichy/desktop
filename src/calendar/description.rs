@@ -10,6 +10,9 @@ use crate::input::TextInput;
 /// How tall its field is, in lines: past the most, the text scrolls in it.
 const LEAST: usize = 3;
 const MOST: usize = 8;
+/// In a pane of its own, which has the window's height.
+const LEAST_IN_PANE: usize = 7;
+const MOST_IN_PANE: usize = 16;
 const LINE: f32 = 18.;
 
 /// Whether the description can be written.
@@ -28,6 +31,8 @@ pub struct Description {
     /// As it was put in the field, with the spaces and line ends a field does not keep.
     given: String,
     pub written: Written,
+    least: usize,
+    most: usize,
 }
 
 /// What a field gives of a text.
@@ -36,11 +41,15 @@ fn bare(text: &str) -> String {
 }
 
 impl Description {
-    pub fn new(cx: &mut Context<Nimbra>, t: &Theme) -> Self {
+    pub fn new(cx: &mut Context<Nimbra>, t: &Theme, place: super::grid::Where) -> Self {
+        let (least, most) = match place {
+            super::grid::Where::Page => (LEAST, MOST),
+            super::grid::Where::Panel => (LEAST_IN_PANE, MOST_IN_PANE),
+        };
         let field = cx.new(|cx| {
             let hint = || t!("calendar-description");
             let mut input = TextInput::translated(cx, hint, t.text3, t.violet);
-            input.lines(LEAST, MOST);
+            input.lines(least, most);
             input.tab_moves_focus();
             input
         });
@@ -48,6 +57,8 @@ impl Description {
             field,
             given: String::new(),
             written: Written::Here,
+            least,
+            most,
         }
     }
 
@@ -172,8 +183,8 @@ impl Form {
             // As tall as the field that takes its place.
             Written::Asking => boxed.child(
                 div()
-                    .min_h(dp(LEAST as f32 * LINE))
-                    .max_h(dp(MOST as f32 * LINE))
+                    .min_h(dp(self.description.least as f32 * LINE))
+                    .max_h(dp(self.description.most as f32 * LINE))
                     .overflow_hidden()
                     .child(bare(&self.description.given)),
             ),

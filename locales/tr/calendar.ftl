@@ -204,6 +204,7 @@ calendar-guests-allow = Davetlilerinizin ne zaman boş olduğunu görmek için {
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Sıradaki boş saat: { $time }
+calendar-free-at = Boş saat: { $time }
 calendar-no-time-for-all = Önümüzdeki iki haftada herkese uyan bir saat yok.
 calendar-put-at = Bu saate al: { $time }
 calendar-place = Yer veya bağlantı

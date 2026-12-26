@@ -227,6 +227,7 @@ calendar-guests-allow = Přihlas se znovu k { $service }, ať vidíš, kdy mají
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Nejbližší volný čas: { $time }
+calendar-free-at = Volno v { $time }
 calendar-no-time-for-all = V příštích dvou týdnech se žádný čas nehodí všem.
 calendar-put-at = Dát na tento čas: { $time }
 calendar-place = Místo nebo odkaz

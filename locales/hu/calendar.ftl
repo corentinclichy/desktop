@@ -205,6 +205,7 @@ calendar-guests-allow = Jelentkezzen be újra ide: { $service }, hogy lássa, mi
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Következő szabad időpont: { $time }
+calendar-free-at = Szabad: { $time }
 calendar-no-time-for-all = A következő két hétben nincs mindenkinek megfelelő időpont.
 calendar-put-at = Áthelyezés erre az időpontra: { $time }
 calendar-place = Hely vagy hivatkozás

@@ -392,9 +392,11 @@ impl Nimbra {
     /// reader, none has been opened since the mailbox showed (`reader_idle`).
     /// Nor on the calendar, whose page is over them.
     pub(super) fn aimless(&self) -> bool {
-        if self.on_calendar() {
-            return true;
-        }
+        self.on_calendar() || self.day_covers_mail() || self.has_no_aim()
+    }
+
+    /// The same of the mail itself, whether or not the calendar is over it.
+    pub(super) fn has_no_aim(&self) -> bool {
         self.picked.is_empty()
             && if self.list_fills() {
                 !self.list_cursor
@@ -441,7 +443,7 @@ impl Nimbra {
         if !self.aimless() {
             return true;
         }
-        if self.on_calendar() {
+        if self.on_calendar() || self.day_covers_mail() {
             return false;
         }
         // The row already lit for Space (`space_start`), else the top one beside the reader.

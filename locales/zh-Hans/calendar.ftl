@@ -197,6 +197,7 @@ calendar-guests-allow = 请重新登录 { $service }，以查看受邀者何时�
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = 下一个共同空闲时间：{ $time }
+calendar-free-at = { $time } 有空
 calendar-no-time-for-all = 未来两周没有大家都合适的时间。
 calendar-put-at = 改到这个时间：{ $time }
 calendar-place = 地点或链接

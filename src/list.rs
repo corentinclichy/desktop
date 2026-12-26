@@ -749,8 +749,13 @@ impl Nimbra {
         let mut narrow = Narrow::at(width, 0.);
         // The day beside the mail takes the sidebar's room before a readable email's.
         let day = self.day_panel_wants(width, 0.);
-        let no_sidebar =
-            narrow.no_sidebar || (day > 0. && width - self.side_w() - day < READER_MIN);
+        // An event being written beside that day takes it before the list's too.
+        let least = if self.is_writing_beside_mail() && !self.look.no_split {
+            LIST_MIN + READER_MIN
+        } else {
+            READER_MIN
+        };
+        let no_sidebar = narrow.no_sidebar || (day > 0. && width - self.side_w() - day < least);
         narrow.no_sidebar = no_sidebar;
         let was = self.narrow;
         self.narrow.no_sidebar = narrow.no_sidebar;
@@ -783,9 +788,19 @@ impl Nimbra {
         // Then the split's.
         let for_day = day > 0. && !narrow.no_split && width - docked - day < LIST_MIN + READER_MIN;
         narrow.no_split |= for_day;
-        let reading = !self.reader_waits();
+        let reading = self.list_fills() || !self.has_no_aim();
         self.narrow = narrow;
         if narrow.no_split != was.no_split && !self.look.no_split {
+            // Hidden by hand already, it stays so, then and after.
+            let hidden = &mut self.list_kept_hidden;
+            if narrow.no_split {
+                *hidden = for_day && reading && !self.list_open;
+                if *hidden {
+                    return;
+                }
+            } else if std::mem::take(hidden) && !self.list_open {
+                return;
+            }
             self.reset_list();
             // The conversation stays in view: the day is looked at for it.
             self.list_open = !(for_day && reading);

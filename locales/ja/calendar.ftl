@@ -197,6 +197,7 @@ calendar-guests-allow = ゲストの空き時間を見るには、{ $service }�
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = 次の空き時間：{ $time }
+calendar-free-at = { $time }に空き
 calendar-no-time-for-all = 今後2週間に全員が空いている時間はありません。
 calendar-put-at = この時間にする：{ $time }
 calendar-place = 場所またはリンク

@@ -226,7 +226,7 @@ fn a_long_description_scrolls_in_its_field_and_the_buttons_stay() {
     let empty = bounds(cx).size.height;
     focus(&nimbra, cx);
     let mut heights = vec![empty];
-    for n in 0..30 {
+    for n in 0..40 {
         cx.simulate_input(&format!("line {n}"));
         cx.simulate_keystrokes("enter");
         cx.run_until_parked();
@@ -248,7 +248,7 @@ fn a_long_description_scrolls_in_its_field_and_the_buttons_stay() {
         cx.simulate_resize(gpui::size(gpui::px(740.), gpui::px(height)));
         cx.simulate_input("a");
         cx.run_until_parked();
-        let form = cx.debug_bounds("day-panel-form").expect("the form");
+        let form = cx.debug_bounds("event-pane").expect("the form");
         let save = cx.debug_bounds("calendar-form-save").expect("its button");
         let field = bounds(cx);
         assert!(save.bottom() <= form.bottom(), "{height}");

@@ -209,6 +209,7 @@ calendar-guests-allow = Kirjaudu uudelleen palveluun { $service }, niin näet, m
 # A button that puts the event at the next time everyone has, and the times drawn on the week
 # as a screen reader says them. { $time } is a day and an hour.
 calendar-next-for-all = Seuraava vapaa aika: { $time }
+calendar-free-at = Vapaa klo { $time }
 calendar-no-time-for-all = Mikään aika ei sovi kaikille seuraavan kahden viikon aikana.
 calendar-put-at = Siirrä tähän aikaan: { $time }
 calendar-place = Paikka tai linkki
