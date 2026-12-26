@@ -527,6 +527,9 @@ calendar-change-failed = Kalenteri ei hyväksynyt muutosta. Yritä uudelleen.
 calendar-change-unsure = Kalenteri ei kertonut, hyväksyikö se muutoksen. Sitä luetaan uudelleen.
 calendar-change-signed-out = Kirjauduttu ulos: kalenteria ei muutettu. Kirjaudu ensin uudelleen.
 calendar-change-busy = Kalenteri ei ota juuri nyt vastaan enempää muutoksia. Yritä uudelleen muutaman minuutin päästä.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } ei kutsunut: { $who }.
 calendar-disconnect-failed = Tili poistettiin Nimbrasta, mutta kaikkia siitä säilytettyjä tietoja ei voitu poistaa.
 
 ## Settings › Calendar

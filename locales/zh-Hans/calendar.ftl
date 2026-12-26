@@ -502,6 +502,9 @@ calendar-change-failed = 日历没有接受此更改。请重试。
 calendar-change-unsure = 日历没有确认是否接受了此更改。正在重新读取。
 calendar-change-signed-out = 已退出登录：日历未更改。请先重新登录。
 calendar-change-busy = 日历暂时不再接受更改。请几分钟后重试。
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } 没有邀请 { $who }。
 calendar-disconnect-failed = 账户已从 Nimbra 中移除，但为它保存的部分数据未能删除。
 
 ## Settings › Calendar

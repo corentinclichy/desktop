@@ -505,6 +505,9 @@ calendar-change-failed = 변경 사항이 캘린더에 반영되지 않았습니
 calendar-change-unsure = 변경 사항이 반영되었는지 캘린더에서 응답이 없었습니다. 다시 불러오는 중입니다.
 calendar-change-signed-out = 로그아웃되어 캘린더를 변경하지 않았습니다. 먼저 다시 로그인하십시오.
 calendar-change-busy = 지금은 캘린더에서 더 이상 변경을 받지 않습니다. 몇 분 후 다시 시도하십시오.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service }에서 { $who }을(를) 초대하지 않았습니다.
 calendar-disconnect-failed = 계정은 Nimbra에서 제거되었지만, 보관된 데이터 일부를 삭제하지 못했습니다.
 
 ## Settings › Calendar

@@ -514,6 +514,9 @@ calendar-change-failed = Takvim değişikliği almadı. Yeniden deneyin.
 calendar-change-unsure = Takvim, değişikliği alıp almadığını bildirmedi. Yeniden okunuyor.
 calendar-change-signed-out = Oturum kapalı: takvim değiştirilmedi. Önce yeniden oturum açın.
 calendar-change-busy = Takvim şimdilik başka değişiklik almıyor. Birkaç dakika sonra yeniden deneyin.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } davet göndermedi: { $who }.
 calendar-disconnect-failed = Hesap Nimbra’dan kaldırıldı, ancak ondan saklananların tümü silinemedi.
 
 ## Settings › Calendar

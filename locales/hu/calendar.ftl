@@ -548,6 +548,9 @@ calendar-change-failed = A naptár nem fogadta el a módosítást. Próbálja ú
 calendar-change-unsure = A naptár nem jelezte, hogy elfogadta-e a módosítást. Az újbóli beolvasása folyamatban van.
 calendar-change-signed-out = Kijelentkezve: a naptár nem módosult. Előbb jelentkezzen be újra.
 calendar-change-busy = A naptár most nem fogad több módosítást. Próbálja újra néhány perc múlva.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = A { $service } nem hívta meg: { $who }.
 calendar-disconnect-failed = A fiók kikerült a Nimbrából, de nem sikerült minden tárolt adatát törölni.
 
 ## Settings › Calendar

@@ -590,6 +590,9 @@ calendar-change-failed = Kalendář změnu nepřijal. Zkus to znovu.
 calendar-change-unsure = Kalendář nepotvrdil, jestli změnu přijal. Právě se znovu načítá.
 calendar-change-signed-out = Odhlášeno: kalendář se nezměnil. Nejdřív se znovu přihlas.
 calendar-change-busy = Kalendář teď další změny nepřijímá. Zkus to znovu za pár minut.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } neodeslal pozvánku: { $who }.
 calendar-disconnect-failed = Účet už v Nimbře není, ale nepodařilo se smazat vše, co z něj bylo uložené.
 
 ## Settings › Calendar

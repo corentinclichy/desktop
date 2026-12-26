@@ -589,6 +589,9 @@ calendar-change-failed = Календар не прийняв зміну. Спр
 calendar-change-unsure = Календар не підтвердив, що прийняв зміну. Він завантажується знову.
 calendar-change-signed-out = Вхід не виконано: календар не змінено. Спершу увійдіть знову.
 calendar-change-busy = Календар поки не приймає нових змін. Спробуйте ще раз за кілька хвилин.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } не надіслав запрошення: { $who }.
 calendar-disconnect-failed = Облікового запису більше немає в Nimbra, але видалити всі його збережені дані не вдалося.
 
 ## Settings › Calendar

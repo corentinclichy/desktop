@@ -128,3 +128,63 @@ fn a_guest_is_dragged_to_the_word_that_opens_the_line() {
     cx.run_until_parked();
     assert!(guests(&nimbra, cx)[0].1);
 }
+
+#[test]
+fn someone_the_provider_left_out_is_named_once_the_event_is_saved() {
+    use super::super::changes::Change;
+    use super::super::elsewhere::tests::breaks;
+    use super::super::sync::Done;
+    use nimbra_core::calendar::{Draft, Times};
+    const HOME: &str = "ana@home.example";
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    let google = breaks(&nimbra, cx, sample::WORK, |_| Ok(()));
+    let guest = |email: &str| Guest {
+        email: email.into(),
+        ..Guest::default()
+    };
+    let said = |cx: &mut Cx| nimbra.read_with(cx, |n, _| n.notice.clone().unwrap_or_default());
+    // Whether it leaves someone out, a new event or a change to one: Pricing tiers.
+    for (leaves, is_new) in [(false, true), (true, true), (false, false), (true, false)] {
+        *google.leaves_out.lock().unwrap() = leaves.then_some(HOME);
+        nimbra.update(cx, |n, cx| {
+            n.notice = None;
+            let pricing = n.calendar.book.events.iter().find(|e| e.id == "pricing");
+            let pricing = pricing.unwrap().clone();
+            let mut draft = Draft {
+                key: Draft::new_key(),
+                ..Draft::of(&pricing)
+            };
+            draft.title = format!("Mood board {leaves}");
+            draft.guests = vec![guest("zoe@example.com"), guest(HOME)];
+            let change = match is_new {
+                true => Change::Create {
+                    account: sample::WORK.into(),
+                    calendar: "mira".into(),
+                    draft,
+                },
+                false => Change::Update {
+                    event: Box::new(Event {
+                        guests: Vec::new(),
+                        ..pricing
+                    }),
+                    draft,
+                    times: Times::This,
+                },
+            };
+            n.change_calendar(
+                Done {
+                    changes: vec![change],
+                    ..Done::default()
+                },
+                cx,
+            );
+        });
+        wait(cx, std::time::Duration::from_secs(60));
+        let title = format!("Mood board {leaves}");
+        let theirs = told(&nimbra, cx, sample::WORK, "mira");
+        assert!(theirs.iter().any(|e| e.title == title), "it is saved");
+        let words = "Google did not invite ana@home.example.";
+        assert_eq!(said(cx) == words, leaves, "{}", said(cx));
+    }
+}

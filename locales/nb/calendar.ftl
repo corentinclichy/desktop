@@ -529,6 +529,9 @@ calendar-change-failed = Kalenderen tok ikke imot endringen. Prøv igjen.
 calendar-change-unsure = Kalenderen sa ikke om den tok imot endringen. Den leses på nytt nå.
 calendar-change-signed-out = Logget av: kalenderen ble ikke endret. Logg på igjen først.
 calendar-change-busy = Kalenderen tar ikke imot flere endringer akkurat nå. Prøv igjen om noen minutter.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } inviterte ikke { $who }.
 calendar-disconnect-failed = Kontoen er borte fra Nimbra, men ikke alt som var lagret fra den, kunne slettes.
 
 ## Settings › Calendar

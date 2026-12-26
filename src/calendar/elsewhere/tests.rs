@@ -21,12 +21,22 @@ pub(in crate::app::calendar) struct Breaks {
     sample: Arc<dyn Provider>,
     fails: Fails,
     pub(in crate::app::calendar) asked: Mutex<Vec<&'static str>>,
+    /// An address it leaves out of the events it saves, without a word.
+    pub(in crate::app::calendar) leaves_out: Mutex<Option<&'static str>>,
 }
 
 impl Breaks {
     fn ask(&self, what: &'static str) -> anyhow::Result<()> {
         self.asked.lock().unwrap().push(what);
         (self.fails)(what)
+    }
+
+    fn without_left_out(&self, mut event: Event) -> Event {
+        let left_out = *self.leaves_out.lock().unwrap();
+        event
+            .guests
+            .retain(|guest| Some(guest.email.as_str()) != left_out);
+        event
     }
 }
 
@@ -61,7 +71,8 @@ impl Provider for Breaks {
         self.sample.delete_calendar(calendar)
     }
     fn create(&self, calendar: &str, draft: &Draft) -> anyhow::Result<Event> {
-        self.sample.create(calendar, draft)
+        let made = self.sample.create(calendar, draft)?;
+        Ok(self.without_left_out(made))
     }
     fn search(
         &self,
@@ -72,7 +83,8 @@ impl Provider for Breaks {
     }
     fn update(&self, event: &Event, draft: &Draft, times: Times) -> anyhow::Result<Event> {
         self.ask("update")?;
-        self.sample.update(event, draft, times)
+        let made = self.sample.update(event, draft, times)?;
+        Ok(self.without_left_out(made))
     }
     fn delete(&self, event: &Event, times: Times) -> anyhow::Result<()> {
         self.ask("delete")?;
@@ -114,6 +126,7 @@ pub(in crate::app::calendar) fn breaks(
             sample: sync.provider(account).unwrap().clone(),
             fails,
             asked: Mutex::default(),
+            leaves_out: Mutex::default(),
         });
         sync.set_provider(account, broken.clone());
         broken

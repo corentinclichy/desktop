@@ -536,6 +536,9 @@ calendar-change-failed = Το ημερολόγιο δεν δέχτηκε την 
 calendar-change-unsure = Το ημερολόγιο δεν επιβεβαίωσε αν δέχτηκε την αλλαγή. Διαβάζεται ξανά.
 calendar-change-signed-out = Έγινε αποσύνδεση: το ημερολόγιο δεν άλλαξε. Συνδεθείτε πρώτα ξανά.
 calendar-change-busy = Το ημερολόγιο δεν δέχεται άλλες αλλαγές προς το παρόν. Δοκιμάστε ξανά σε λίγα λεπτά.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = Το { $service } δεν προσκάλεσε: { $who }.
 calendar-disconnect-failed = Ο λογαριασμός αφαιρέθηκε από το Nimbra, αλλά δεν ήταν δυνατό να διαγραφούν όλα όσα φυλάσσονταν από αυτόν.
 
 ## Settings › Calendar

@@ -520,6 +520,9 @@ calendar-change-failed = Kalendari nuk e pranoi ndryshimin. Provoni përsëri.
 calendar-change-unsure = Kalendari nuk tregoi nëse e pranoi ndryshimin. Po lexohet përsëri.
 calendar-change-signed-out = Keni dalë nga llogaria: kalendari nuk u ndryshua. Fillimisht hyni përsëri.
 calendar-change-busy = Kalendari nuk pranon më ndryshime për momentin. Provoni përsëri pas disa minutash.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } nuk ftoi { $who }.
 calendar-disconnect-failed = Llogaria u hoq nga Nimbra, por nuk u fshi dot gjithçka që ruhej prej saj.
 
 ## Settings › Calendar

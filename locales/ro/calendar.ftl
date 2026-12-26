@@ -554,6 +554,9 @@ calendar-change-failed = Calendarul nu a acceptat modificarea. Încercați din n
 calendar-change-unsure = Calendarul nu a confirmat dacă a acceptat modificarea. Este recitit acum.
 calendar-change-signed-out = Deconectat: calendarul nu a fost modificat. Conectați-vă mai întâi din nou.
 calendar-change-busy = Deocamdată calendarul nu mai acceptă modificări. Încercați din nou peste câteva minute.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } nu a invitat { $who }.
 calendar-disconnect-failed = Contul nu mai este în Nimbra, dar nu s-a putut șterge tot ce era păstrat din el.
 
 ## Settings › Calendar

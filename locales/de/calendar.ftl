@@ -522,6 +522,9 @@ calendar-change-failed = Der Kalender hat die Änderung nicht angenommen. Versuc
 calendar-change-unsure = Der Kalender hat nicht gemeldet, ob er die Änderung angenommen hat. Er wird gerade neu gelesen.
 calendar-change-signed-out = Abgemeldet: Der Kalender wurde nicht geändert. Melde dich zuerst wieder an.
 calendar-change-busy = Der Kalender nimmt gerade keine Änderungen mehr an. Versuch es in ein paar Minuten noch einmal.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } hat { $who } nicht eingeladen.
 calendar-disconnect-failed = Das Konto ist aus Nimbra entfernt, aber nicht alles, was davon gespeichert war, konnte gelöscht werden.
 
 ## Settings › Calendar

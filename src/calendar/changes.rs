@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use anyhow::Result;
 use chrono::{Local, TimeZone as _};
 use nimbra_core::calendar::{
-    Answer, Calendar, Draft, Event, Gone, Provider, Service, Times, When,
+    Answer, Calendar, Draft, Event, Gone, Guest, Provider, Service, Times, When,
     kept::{Agenda, Month},
     moving::{self, Way},
 };
@@ -204,6 +204,27 @@ impl Change {
             Change::Answer { .. } => true,
             Change::NewCalendar { .. } | Change::DeleteCalendar { .. } => true,
         }
+    }
+
+    /// The addresses it invites that are not in the event as its provider `made` it: it left
+    /// them out, and they get nothing.
+    pub fn left_out(&self, made: &Event) -> Vec<String> {
+        let (before, draft) = match self {
+            Change::Create { draft, .. } => (&[][..], draft),
+            Change::Update { event, draft, .. } | Change::Move { event, draft, .. } => {
+                (&event.guests[..], draft)
+            }
+            _ => return Vec::new(),
+        };
+        let has = |guests: &[Guest], email: &str| {
+            let mut guests = guests.iter();
+            guests.any(|guest| guest.email.trim().eq_ignore_ascii_case(email.trim()))
+        };
+        let invited = draft.guests.iter().map(|guest| guest.email.as_str());
+        invited
+            .filter(|email| !has(before, email) && !has(&made.guests, email))
+            .map(String::from)
+            .collect()
     }
 
     /// Nobody but the user hears of it, and it makes a new event: it can go at once, as

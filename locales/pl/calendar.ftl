@@ -586,6 +586,9 @@ calendar-change-failed = Kalendarz nie przyjął zmiany. Spróbuj ponownie.
 calendar-change-unsure = Kalendarz nie potwierdził, czy przyjął zmianę. Trwa jego ponowny odczyt.
 calendar-change-signed-out = Wylogowano: kalendarz nie został zmieniony. Najpierw zaloguj się ponownie.
 calendar-change-busy = Kalendarz na razie nie przyjmuje więcej zmian. Spróbuj ponownie za kilka minut.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = { $service } nie wysłał zaproszenia: { $who }.
 calendar-disconnect-failed = Konta nie ma już w Nimbrze, ale nie udało się usunąć wszystkich jego zapisanych danych.
 
 ## Settings › Calendar

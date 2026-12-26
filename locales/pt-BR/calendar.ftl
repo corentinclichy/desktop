@@ -543,6 +543,9 @@ calendar-change-failed = O calendário não aceitou a alteração. Tente de novo
 calendar-change-unsure = O calendário não confirmou se aceitou a alteração. Ele está sendo lido de novo.
 calendar-change-signed-out = Sessão encerrada: o calendário não foi alterado. Entre de novo primeiro.
 calendar-change-busy = O calendário não aceita mais alterações por enquanto. Tente de novo em alguns minutos.
+# The event is saved, but its provider left out some of the people just invited, and sent them
+# nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
+calendar-not-invited = O { $service } não convidou { $who }.
 calendar-disconnect-failed = A conta não está mais no Nimbra, mas não foi possível excluir tudo o que ele guardava dela.
 
 ## Settings › Calendar

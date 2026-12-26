@@ -1195,6 +1195,7 @@ impl Nimbra {
                 self.follow_added(change, made);
             }
         }
+        let not_invited = self.not_invited(&told.done);
         let calendar = &mut self.calendar;
         calendar.sync.line.said(told.serial);
         let entry = calendar.sync.outbox.take(told.serial);
@@ -1250,10 +1251,37 @@ impl Nimbra {
             if let Some(change) = change {
                 self.say_change_failed(change, &error, &told.left, cx);
             }
+            // The notice of what failed is the one to act on: this goes with it.
+            if let Some((failed, words)) = self.notice.clone().zip(not_invited) {
+                let words = SharedString::from(format!("{failed} {words}"));
+                if let Some((text, _)) = &mut self.notice_action
+                    && *text == failed
+                {
+                    *text = words.clone();
+                }
+                self.tell_failure(words);
+            }
+        } else if let Some(words) = not_invited {
+            self.tell_failure(words);
         }
         self.rebuild_calendar_book();
         self.read_calendars(cx);
         cx.notify();
+    }
+
+    /// Who was invited in what is `done`, and left out by the provider without a word: the
+    /// user would take them for invited.
+    fn not_invited(&self, done: &[(Change, Option<Event>)]) -> Option<SharedString> {
+        let reach = self.calendar_reach();
+        let said = done.iter().filter_map(|(change, made)| {
+            let made = made.as_ref()?;
+            let left_out = change.left_out(made);
+            let service = reach.0.get(&made.account)?.account.service.name();
+            let who = left_out.join(", ");
+            (!who.is_empty()).then(|| t!("calendar-not-invited", service = service, who = who))
+        });
+        let said: Vec<SharedString> = said.collect();
+        (!said.is_empty()).then(|| said.join(" ").into())
     }
 
     /// A change its provider did not take. One written in the form is not lost: the notice
