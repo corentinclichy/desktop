@@ -2158,7 +2158,7 @@ impl Nimbra {
             // While mail is checked, a thin line glides along the top of the list, on the
             // header's line (`LoadingLine`).
             .child(self.checking_line.view(t, "checking-mail"))
-            .children(self.search_heading(t))
+            .children(self.search_heading(t, cx))
             .child(self.rows(t, &slots, window, cx))
     }
 
@@ -2673,10 +2673,36 @@ impl Nimbra {
 
     /// A search's own line above its results: what was searched for (the search field in
     /// the sidebar cuts a long one), and how many results there are in all.
-    fn search_heading(&self, t: &Theme) -> Option<Div> {
+    fn search_heading(&self, t: &Theme, cx: &mut Context<Self>) -> Option<Div> {
         if self.mailbox.base() != View::Search {
             return None;
         }
+        // A filter for new mail like what was found (Settings › Filters), in the account
+        // shown: the filter's page can pick another.
+        let query = self.typed_query();
+        let account = self.account_id.clone();
+        let hover = t.hover;
+        let create = (!self.is_demo() && !account.is_empty()).then(|| {
+            div()
+                .id("create-filter")
+                .a11y_button(t!("list-create-filter"))
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap(dp(5.))
+                .px(dp(8.))
+                .h(dp(24.))
+                .rounded(dp(6.))
+                .cursor_pointer()
+                .hover(move |s| s.bg(hover))
+                .text_size(dp(12.))
+                .text_color(t.text2)
+                .child(icon("funnel", 13., t.text3))
+                .child(t!("list-create-filter"))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.open_new_filter(account.clone(), query.clone(), cx)
+                }))
+        });
         let count = self.search_total().map(|(n, exact)| {
             let count = crate::i18n::number(n as u64);
             if exact {
@@ -2704,7 +2730,8 @@ impl Nimbra {
                         .text_color(t.text2)
                         .child(t!("list-search-for", query = self.typed_query())),
                 )
-                .children(count.map(|words| meta(words, t.text3).flex_none().whitespace_nowrap())),
+                .children(count.map(|words| meta(words, t.text3).flex_none().whitespace_nowrap()))
+                .children(create),
         )
     }
 

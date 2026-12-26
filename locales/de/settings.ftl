@@ -13,6 +13,7 @@ settings-tab-composing = Verfassen
 settings-tab-notifications = Benachrichtigungen
 settings-tab-privacy = Datenschutz & Sicherheit
 settings-tab-assistants = Assistenten MCP
+settings-tab-filters = Filter
 settings-tab-shortcuts = Kurzbefehle
 settings-tab-about = Über
 settings-tab-diagnostics = Diagnose
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = E-Mails, die ein Assistent liest, werden nac
 settings-assistants-fact-send-title = Du gibst jede Nachricht frei
 settings-assistants-fact-send = Nichts wird ohne dein Ja in Nimbra gesendet, und danach kannst du es noch einige Sekunden lang rückgängig machen.
 settings-assistants-fact-never-title = Manches bleibt tabu
-settings-assistants-fact-never = Assistenten können nie E-Mails endgültig löschen, Filter oder Einstellungen ändern oder deine Anmeldedaten sehen.
+settings-assistants-fact-never = Assistenten können nie E-Mails endgültig löschen, Einstellungen ändern oder deine Anmeldedaten sehen. Filter können sie nur mit deinem Ja hinzufügen oder löschen.
 settings-assistants-fact-injection-title = E-Mails können Anweisungen enthalten
 settings-assistants-fact-injection = Eine E-Mail kann versuchen, einem Assistenten Anweisungen zu geben. Gib jedem Konto nur die Stufe, die es braucht.
 settings-sidebar = Seitenleiste
@@ -993,6 +994,70 @@ settings-row-notes = Notizen in der Liste anzeigen
 settings-row-notes-detail = Zeigt jede Notiz unter ihrer E-Mail in der Liste.
 settings-note-color = Notizfarbe
 settings-note-color-detail = Für Notizen in der Liste und in geöffneten E-Mails.
+
+## Settings › Filters
+settings-filters-what = Neue E-Mails beim Eingang sortieren.
+settings-filters-none = Keine Filter
+settings-filters-how = Wähle zum Erstellen „Ähnliche Nachrichten filtern“ im ⋯-Menü einer Nachricht oder „Neuer Filter“.
+settings-filters-when = Filter sortieren neue E-Mails automatisch. E-Mails, die eintreffen, während Nimbra geschlossen ist, werden beim nächsten Start von Nimbra sortiert. Filter werden nur auf diesem Computer gespeichert.
+settings-filter-new = Neuer Filter
+settings-filter-edit = Filter bearbeiten
+settings-filter-edit-button = Bearbeiten
+settings-filter-delete = Löschen
+settings-filter-account = Konto
+settings-filter-matches = Wenn neue E-Mails Folgendes erfüllen
+settings-filter-do = Dann
+settings-filter-from = Von
+settings-filter-to = An
+settings-filter-subject = Betreff
+settings-filter-words = Enthält die Wörter
+settings-filter-without = Enthält nicht
+settings-filter-attachment = Mit Anhang
+settings-filter-from-placeholder = Name, Adresse oder Domain
+settings-filter-any = Beliebig
+settings-filter-words-placeholder = Wörter oder Suchbegriffe, z. B. Lieferung OR versandt
+settings-filter-none = Keine
+settings-filter-count =
+    { $count ->
+        [0] Keine vorhandenen Konversationen passen
+        [one] { $count } vorhandene Konversation passt
+       *[other] { $count } vorhandene Konversationen passen
+    }
+settings-filter-count-many = Mehr als { $count } vorhandene Konversationen passen
+settings-filter-archive = Posteingang überspringen
+settings-filter-read = Als gelesen markieren
+settings-filter-star = Mit Stern markieren
+settings-filter-label = Labels zuweisen
+settings-filter-move = In Ordner verschieben
+settings-filter-place-none = Keiner
+settings-filter-place-more = Weiteres Label
+settings-filter-trash = In den Papierkorb
+settings-filter-also = Auf vorhandene Nachrichten anwenden
+settings-filter-also-count =
+    { $count ->
+        [one] Auf { $count } vorhandene Konversation anwenden
+       *[other] Auf { $count } vorhandene Konversationen anwenden
+    }
+settings-filter-create = Filter erstellen
+settings-filter-save = Speichern
+settings-filter-gone = Dieses Label oder dieser Ordner existiert nicht mehr. Bearbeite den Filter, um einen anderen zu wählen.
+settings-filter-needs-match = Gib etwas an, das passende E-Mails enthalten müssen.
+settings-filter-needs-action = Wähle aus, was der Filter tun soll.
+settings-filter-too-many = Ein Konto hat höchstens 200 Filter.
+settings-filter-cannot-use = Ein Filter kann diese Suche nicht verwenden. Entferne, was nur die Gmail-Suche kennt, oder kürze sie.
+settings-filter-not-saved = Der Filter konnte nicht gespeichert werden. Versuche es noch einmal.
+settings-filter-applied =
+    { $count ->
+        [one] Auf { $count } Konversation angewendet.
+       *[other] Auf { $count } Konversationen angewendet.
+    }
+settings-filter-not-applied = Er konnte nicht auf vorhandene Nachrichten angewendet werden. Prüfe deine Verbindung und bearbeite den Filter, um es noch einmal zu versuchen.
+settings-filter-does-archive = Posteingang überspringen
+settings-filter-does-read = als gelesen markieren
+settings-filter-does-star = mit Stern markieren
+settings-filter-does-label = Label { $name }
+settings-filter-does-move = nach { $name } verschieben
+settings-filter-does-trash = in den Papierkorb
 settings-attachment-reminder = Anhang-Erinnerung
 settings-attachment-reminder-detail = Fragt vor dem Senden nach, wenn die Nachricht einen Anhang erwähnt, aber keinen hat.
 settings-compose-in-window = Neue Nachrichten und Antworten in einem neuen Fenster öffnen

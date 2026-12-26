@@ -111,6 +111,7 @@ actions-menu-print = Skriv ut
 actions-menu-avatar-color = Avatarfarge
 actions-menu-always-show-in = Vis alltid i…
 actions-menu-category-automatic = Automatisk
+actions-menu-filter-like-this = Filtrer meldinger som denne
 actions-menu-block-name = Blokker { $name }
 actions-menu-unblock-name = Opphev blokkering av { $name }
 actions-menu-delete-message = Slett denne meldingen

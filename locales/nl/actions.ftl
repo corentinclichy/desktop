@@ -111,6 +111,7 @@ actions-menu-print = Druk af
 actions-menu-avatar-color = Avatarkleur
 actions-menu-always-show-in = Altijd tonen in…
 actions-menu-category-automatic = Automatisch
+actions-menu-filter-like-this = Berichten zoals dit filteren
 actions-menu-block-name = Blokkeer { $name }
 actions-menu-unblock-name = Deblokkeer { $name }
 actions-menu-delete-message = Verwijder dit bericht

@@ -3,7 +3,7 @@
 settings-backup = Cópia de segurança
 settings-backup-title = Fazer cópia das definições
 # Shown under the buttons until one is used.
-settings-backup-detail = Preferências, contas, assinaturas, endereços, notas, cores das etiquetas, atalhos e ações de deslizar, num só ficheiro. Palavras-passe, credenciais e e-mail ficam de fora. O ficheiro não está encriptado.
+settings-backup-detail = Preferências, contas, assinaturas, filtros, endereços, notas, cores das etiquetas, atalhos e ações de deslizar, num só ficheiro. Palavras-passe, credenciais e e-mail ficam de fora. O ficheiro não está encriptado.
 settings-backup-export = Exportar…
 settings-backup-import = Importar…
 # The button of the system's Open dialog.
@@ -12,6 +12,7 @@ settings-backup-import-prompt = Importar
 settings-backup-not-made = Não foi possível criar a cópia de segurança: { $error }
 # { $name } is the file's name.
 settings-backup-saved = Guardado como “{ $name }”. Mantenha-o num local seguro.
+settings-backup-saved-without-filters = Não foi possível ler os filtros de { $accounts }, por isso não estão no ficheiro.
 settings-backup-not-saved = Não foi possível guardar “{ $name }”: { $error }
 # Why a file picked to import could not be used. { $error } is the system's reason.
 settings-backup-not-opened = Não foi possível abri-lo: { $error }
@@ -21,6 +22,12 @@ settings-backup-imported = Importado de “{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Inicie sessão em { $accounts } a partir da barra lateral.
+settings-backup-imported-filters-skipped =
+    { $n ->
+        [one] Não foi possível adicionar { $n } filtro.
+       *[other] Não foi possível adicionar { $n } filtros.
+    }
+settings-backup-imported-filters-failed = Não foi possível adicionar os filtros de { $accounts }.
 # { $accounts } lists the addresses not on this computer ("a, b and c"); { $n } is how many.
 settings-backup-imported-missing =
     { $n ->
@@ -51,3 +58,13 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Também adiciona { $accounts }, sem sessão iniciada: inicie sessão quando terminar.
 settings-backup-replace-spaces = Os { $n } espaços do ficheiro substituem os seus.
+settings-backup-replace-filters =
+    { $n ->
+        [one] Adiciona { $n } filtro aos seus.
+       *[other] Adiciona { $n } filtros aos seus.
+    }
+settings-backup-replace-filters-trash =
+    { $n ->
+        [one] { $n } deles move correio para o lixo.
+       *[other] { $n } deles movem correio para o lixo.
+    }

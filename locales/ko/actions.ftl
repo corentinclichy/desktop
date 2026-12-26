@@ -110,6 +110,7 @@ actions-menu-print = 프린트
 actions-menu-avatar-color = 아바타 색상
 actions-menu-always-show-in = 항상 표시할 위치…
 actions-menu-category-automatic = 자동
+actions-menu-filter-like-this = 이와 같은 메시지 필터링
 actions-menu-block-name = { $name } 차단
 actions-menu-unblock-name = { $name } 차단 해제
 actions-menu-delete-message = 이 메시지 삭제

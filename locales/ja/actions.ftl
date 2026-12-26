@@ -110,6 +110,7 @@ actions-menu-print = プリント
 actions-menu-avatar-color = アバターの色
 actions-menu-always-show-in = 常に表示する場所…
 actions-menu-category-automatic = 自動
+actions-menu-filter-like-this = このようなメッセージをフィルタ
 actions-menu-block-name = { $name }をブロック
 actions-menu-unblock-name = { $name }のブロックを解除
 actions-menu-delete-message = このメッセージを削除

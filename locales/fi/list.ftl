@@ -65,6 +65,7 @@ list-empty-search-title = Ei tuloksia
 # { $query } is what was searched for.
 list-empty-search-line = Mikään ei vastaa hakua ”{ $query }”.
 list-search-for = Tulokset haulle “{ $query }”
+list-create-filter = Luo suodatin
 list-search-count =
     { $n ->
         [one] { $count } tulos

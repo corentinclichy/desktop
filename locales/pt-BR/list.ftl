@@ -65,6 +65,7 @@ list-empty-search-title = Nenhum resultado
 # { $query } is what was searched for.
 list-empty-search-line = Nada corresponde a “{ $query }”.
 list-search-for = Resultados para “{ $query }”
+list-create-filter = Criar filtro
 list-search-count =
     { $n ->
         [one] { $count } resultado

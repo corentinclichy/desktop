@@ -100,6 +100,12 @@ app-assistant-send-subject = Subject
 app-assistant-send-files = Files
 app-assistant-sending = Sending for { $name }…
 app-assistant-unsent = Not sent. The draft is still in Drafts.
+# An assistant asks to make or delete a filter, which is shown below. { $name } is the
+# assistant, { $account } the address.
+app-assistant-filter-title = Let { $name } add a filter?
+app-assistant-filter-body = { $name } wants to add this filter to { $account }. It sorts new mail there from now on. You can change it in Settings › Filters.
+app-assistant-filter-delete-title = Let { $name } delete a filter?
+app-assistant-filter-delete-body = { $name } wants to delete this filter from { $account }. Mail it already sorted stays where it is.
 app-full-access-title = One more permission
 app-full-access-body = Deleting permanently needs Google’s full mail access, which Nimbra does not ask for until it is needed. Google opens in your browser to allow it; nothing is deleted until you do.
 app-full-access-continue = Continue in browser

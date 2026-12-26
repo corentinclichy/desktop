@@ -13,6 +13,7 @@ settings-tab-composing = 撰写
 settings-tab-notifications = 通知
 settings-tab-privacy = 隐私与安全性
 settings-tab-assistants = 助手 MCP
+settings-tab-filters = 过滤器
 settings-tab-shortcuts = 快捷键
 settings-tab-about = 关于
 settings-tab-diagnostics = 诊断
@@ -865,7 +866,7 @@ settings-assistants-fact-provider = 助手读取的邮件将按照该提供商�
 settings-assistants-fact-send-title = 每封邮件都由你批准
 settings-assistants-fact-send = 未经你在 Nimbra 中同意，不会发送任何内容；发送后几秒内你仍可撤销。
 settings-assistants-fact-never-title = 有些操作始终禁止
-settings-assistants-fact-never = 助手永远无法永久删除邮件、更改过滤规则或设置，也无法看到你的登录信息。
+settings-assistants-fact-never = 助手永远无法永久删除邮件、更改设置，也无法看到你的登录信息。只有经你同意，它们才能添加或删除过滤器。
 settings-assistants-fact-injection-title = 邮件可能包含指令
 settings-assistants-fact-injection = 电子邮件可能会试图向助手下达指令。只为每个账户授予所需的权限级别。
 settings-sidebar = 边栏
@@ -969,6 +970,67 @@ settings-row-notes = 在列表中显示备注
 settings-row-notes-detail = 在列表中每封邮件下方显示其备注。
 settings-note-color = 备注颜色
 settings-note-color-detail = 用于列表和已打开邮件中的备注。
+
+## Settings › Filters
+settings-filters-what = 在新邮件到达时进行整理。
+settings-filters-none = 没有过滤器
+settings-filters-how = 要创建过滤器，请在邮件的 ⋯ 菜单中选择“过滤类似邮件”，或选择“新建过滤器”。
+settings-filters-when = 过滤器会自动整理新邮件。Nimbra 关闭期间收到的邮件会在下次启动 Nimbra 时整理。过滤器仅保存在这台电脑上。
+settings-filter-new = 新建过滤器
+settings-filter-edit = 编辑过滤器
+settings-filter-edit-button = 编辑
+settings-filter-delete = 删除
+settings-filter-account = 账户
+settings-filter-matches = 当新邮件符合以下条件时
+settings-filter-do = 执行操作
+settings-filter-from = 发件人
+settings-filter-to = 收件人
+settings-filter-subject = 主题
+settings-filter-words = 包含字词
+settings-filter-without = 不包含
+settings-filter-attachment = 带附件
+settings-filter-from-placeholder = 名称、地址或域名
+settings-filter-any = 任意
+settings-filter-words-placeholder = 字词或搜索词，如 快递 OR 已发货
+settings-filter-none = 无
+settings-filter-count =
+    { $count ->
+        [0] 没有符合的现有会话
+       *[other] { $count } 个现有会话符合
+    }
+settings-filter-count-many = 超过 { $count } 个现有会话符合
+settings-filter-archive = 跳过收件箱
+settings-filter-read = 标记为已读
+settings-filter-star = 加星标
+settings-filter-label = 添加标签
+settings-filter-move = 移到文件夹
+settings-filter-place-none = 无
+settings-filter-place-more = 其他标签
+settings-filter-trash = 移到废纸篓
+settings-filter-also = 应用到现有邮件
+settings-filter-also-count =
+    { $count ->
+       *[other] 应用到 { $count } 个现有会话
+    }
+settings-filter-create = 创建过滤器
+settings-filter-save = 保存
+settings-filter-gone = 该标签或文件夹已不存在。请编辑过滤器另选一个。
+settings-filter-needs-match = 请添加邮件必须符合的条件。
+settings-filter-needs-action = 请选择过滤器要执行的操作。
+settings-filter-too-many = 每个账户最多 200 个过滤器。
+settings-filter-cannot-use = 过滤器无法使用此搜索。请去掉只有 Gmail 搜索才支持的内容，或将其缩短。
+settings-filter-not-saved = 无法保存过滤器。请重试。
+settings-filter-applied =
+    { $count ->
+       *[other] 已应用到 { $count } 个会话。
+    }
+settings-filter-not-applied = 无法应用到现有邮件。请检查网络连接，然后编辑过滤器重试。
+settings-filter-does-archive = 跳过收件箱
+settings-filter-does-read = 标记为已读
+settings-filter-does-star = 加星标
+settings-filter-does-label = 标签 { $name }
+settings-filter-does-move = 移到 { $name }
+settings-filter-does-trash = 移到废纸篓
 settings-attachment-reminder = 附件提醒
 settings-attachment-reminder-detail = 发送前，如果邮件提到附件却没有附件，会先询问。
 settings-compose-in-window = 在新窗口中打开新邮件和回复

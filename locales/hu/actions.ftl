@@ -111,6 +111,7 @@ actions-menu-print = Nyomtatás
 actions-menu-avatar-color = Avatar színe
 actions-menu-always-show-in = Mindig itt jelenjen meg…
 actions-menu-category-automatic = Automatikus
+actions-menu-filter-like-this = Hasonló üzenetek szűrése
 actions-menu-block-name = { $name } letiltása
 actions-menu-unblock-name = { $name } tiltásának feloldása
 actions-menu-delete-message = Ez az üzenet törlése

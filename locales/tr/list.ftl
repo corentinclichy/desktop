@@ -65,6 +65,7 @@ list-empty-search-title = Sonuç yok
 # { $query } is what was searched for.
 list-empty-search-line = “{ $query }” ile eşleşen bir şey yok.
 list-search-for = “{ $query }” için sonuçlar
+list-create-filter = Filtre oluştur
 list-search-count =
     { $n ->
         [one] { $count } sonuç

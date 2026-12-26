@@ -65,6 +65,7 @@ list-empty-search-title = Asnjë rezultat
 # { $query } is what was searched for.
 list-empty-search-line = Asgjë nuk përputhet me “{ $query }”.
 list-search-for = Rezultatet për “{ $query }”
+list-create-filter = Krijo filtër
 list-search-count =
     { $n ->
         [one] { $count } rezultat

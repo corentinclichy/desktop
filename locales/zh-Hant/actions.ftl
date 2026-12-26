@@ -110,6 +110,7 @@ actions-menu-print = 列印
 actions-menu-avatar-color = 頭像顏色
 actions-menu-always-show-in = 一律顯示於…
 actions-menu-category-automatic = 自動
+actions-menu-filter-like-this = 篩選類似郵件
 actions-menu-block-name = 封鎖{ $name }
 actions-menu-unblock-name = 解除封鎖{ $name }
 actions-menu-delete-message = 刪除此郵件

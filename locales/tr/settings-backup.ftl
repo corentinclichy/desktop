@@ -3,7 +3,7 @@
 settings-backup = Yedekleme
 settings-backup-title = Ayarları yedekle
 # Shown under the buttons until one is used.
-settings-backup-detail = Tercihler, hesaplar, imzalar, adresler, notlar, etiket renkleri, kısayollar ve kaydırma eylemleri tek bir dosyada. Parolalar, oturum bilgileri ve postalar dahil değildir. Dosya şifrelenmez.
+settings-backup-detail = Tercihler, hesaplar, imzalar, filtreler, adresler, notlar, etiket renkleri, kısayollar ve kaydırma eylemleri tek bir dosyada. Parolalar, oturum bilgileri ve postalar dahil değildir. Dosya şifrelenmez.
 settings-backup-export = Dışa aktar…
 settings-backup-import = İçe aktar…
 # The button of the system's Open dialog.
@@ -12,6 +12,7 @@ settings-backup-import-prompt = İçe aktar
 settings-backup-not-made = Yedek oluşturulamadı: { $error }
 # { $name } is the file's name.
 settings-backup-saved = “{ $name }” olarak kaydedildi. Güvenli bir yerde saklayın.
+settings-backup-saved-without-filters = { $accounts } filtreleri okunamadığı için dosyada yok.
 settings-backup-not-saved = “{ $name }” kaydedilemedi: { $error }
 # Why a file picked to import could not be used. { $error } is the system's reason.
 settings-backup-not-opened = Dosya açılamadı: { $error }
@@ -21,6 +22,8 @@ settings-backup-imported = “{ $name }” dosyasından içe aktarıldı.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Kenar çubuğundan { $accounts } hesaplarında oturum açın.
+settings-backup-imported-filters-skipped = { $n } filtre eklenemedi.
+settings-backup-imported-filters-failed = { $accounts } filtreleri eklenemedi.
 # { $accounts } lists the addresses not on this computer ("a, b and c"); { $n } is how many.
 settings-backup-imported-missing =
     { $n ->
@@ -51,3 +54,5 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Ayrıca { $accounts } hesaplarını oturum kapalı olarak ekler: bitince oturum açın.
 settings-backup-replace-spaces = İçindeki { $n } alan sizinkilerin yerini alır.
+settings-backup-replace-filters = Sizinkilere { $n } filtre ekler.
+settings-backup-replace-filters-trash = Bunlardan { $n } tanesi postaları çöp kutusuna taşır.

@@ -13,6 +13,7 @@ settings-tab-composing = 作成
 settings-tab-notifications = 通知
 settings-tab-privacy = プライバシーとセキュリティ
 settings-tab-assistants = アシスタント MCP
+settings-tab-filters = フィルタ
 settings-tab-shortcuts = ショートカット
 settings-tab-about = 情報
 settings-tab-diagnostics = 診断
@@ -861,7 +862,7 @@ settings-assistants-fact-provider = アシスタントが読んだメールは�
 settings-assistants-fact-send-title = すべてのメッセージをあなたが承認します
 settings-assistants-fact-send = Nimbraであなたが承認しない限り、何も送信されません。送信後も数秒間は取り消せます。
 settings-assistants-fact-never-title = 一部の操作はできません
-settings-assistants-fact-never = アシスタントは、メールを完全に削除したり、フィルタや設定を変更したり、サインイン情報を見たりすることはできません。
+settings-assistants-fact-never = アシスタントは、メールを完全に削除したり、設定を変更したり、サインイン情報を見たりすることはできません。フィルタの追加や削除も、あなたが承認したときだけです。
 settings-assistants-fact-injection-title = メールに指示が含まれていることがあります
 settings-assistants-fact-injection = メールがアシスタントに指示を与えようとすることがあります。各アカウントには必要なレベルだけを与えてください。
 settings-sidebar = サイドバー
@@ -965,6 +966,67 @@ settings-row-notes = リストにメモを表示
 settings-row-notes-detail = リストで各メールの下にメモを表示します。
 settings-note-color = メモの色
 settings-note-color-detail = リストと開いたメールのメモに使います。
+
+## Settings › Filters
+settings-filters-what = 新着メールを受信時に振り分けます。
+settings-filters-none = フィルタはありません
+settings-filters-how = 作成するには、メッセージの ⋯ メニューで「このようなメッセージをフィルタ」を選ぶか、「新しいフィルタ」を選びます。
+settings-filters-when = フィルタは新着メールを自動で振り分けます。Nimbra を閉じている間に届いたメールは、次に Nimbra を起動したときに振り分けられます。フィルタはこのコンピュータにのみ保存されます。
+settings-filter-new = 新しいフィルタ
+settings-filter-edit = フィルタを編集
+settings-filter-edit-button = 編集
+settings-filter-delete = 削除
+settings-filter-account = アカウント
+settings-filter-matches = 新着メールが次に一致したとき
+settings-filter-do = 実行する処理
+settings-filter-from = 差出人
+settings-filter-to = 宛先
+settings-filter-subject = 件名
+settings-filter-words = 含む語句
+settings-filter-without = 含まない語句
+settings-filter-attachment = 添付ファイルあり
+settings-filter-from-placeholder = 名前、アドレス、ドメイン
+settings-filter-any = すべて
+settings-filter-words-placeholder = 語句や検索キーワード（例: 配送 OR 発送）
+settings-filter-none = なし
+settings-filter-count =
+    { $count ->
+        [0] 一致する既存のスレッドはありません
+       *[other] { $count } 件の既存のスレッドが一致
+    }
+settings-filter-count-many = { $count } 件を超える既存のスレッドが一致
+settings-filter-archive = 受信トレイをスキップ
+settings-filter-read = 既読にする
+settings-filter-star = スターを付ける
+settings-filter-label = ラベルを付ける
+settings-filter-move = フォルダに移動
+settings-filter-place-none = なし
+settings-filter-place-more = ラベルを追加
+settings-filter-trash = ゴミ箱に移動
+settings-filter-also = 既存のメッセージにも適用
+settings-filter-also-count =
+    { $count ->
+       *[other] 既存の { $count } 件のスレッドに適用
+    }
+settings-filter-create = フィルタを作成
+settings-filter-save = 保存
+settings-filter-gone = そのラベルまたはフォルダはもうありません。フィルタを編集して別のものを選んでください。
+settings-filter-needs-match = 一致させる条件を入力してください。
+settings-filter-needs-action = フィルタで行う処理を選んでください。
+settings-filter-too-many = 1 つのアカウントのフィルタは 200 件までです。
+settings-filter-cannot-use = この検索はフィルタに使えません。Gmailの検索だけが使える語を外すか、短くしてください。
+settings-filter-not-saved = フィルタを保存できませんでした。もう一度お試しください。
+settings-filter-applied =
+    { $count ->
+       *[other] { $count } 件のスレッドに適用しました。
+    }
+settings-filter-not-applied = 既存のメッセージに適用できませんでした。接続を確認し、フィルタを編集してもう一度お試しください。
+settings-filter-does-archive = 受信トレイをスキップ
+settings-filter-does-read = 既読にする
+settings-filter-does-star = スターを付ける
+settings-filter-does-label = ラベル「{ $name }」
+settings-filter-does-move = { $name } に移動
+settings-filter-does-trash = ゴミ箱に移動
 settings-attachment-reminder = 添付ファイルのリマインダー
 settings-attachment-reminder-detail = 送信前に、本文で添付に触れているのに添付がない場合に確認します。
 settings-compose-in-window = 新規メッセージと返信を新しいウインドウで開く

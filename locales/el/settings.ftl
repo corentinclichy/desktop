@@ -13,6 +13,7 @@ settings-tab-composing = Σύνταξη
 settings-tab-notifications = Γνωστοποιήσεις
 settings-tab-privacy = Απόρρητο και ασφάλεια
 settings-tab-assistants = Βοηθοί MCP
+settings-tab-filters = Φίλτρα
 settings-tab-shortcuts = Συντομεύσεις
 settings-tab-about = Πληροφορίες
 settings-tab-diagnostics = Διαγνωστικά
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = Τα μηνύματα που διαβάζε�
 settings-assistants-fact-send-title = Εγκρίνετε κάθε μήνυμα
 settings-assistants-fact-send = Τίποτα δεν στέλνεται χωρίς το «ναι» σας στο Nimbra, και μπορείτε ακόμη να το αναιρέσετε για λίγα δευτερόλεπτα μετά.
 settings-assistants-fact-never-title = Ορισμένα πράγματα μένουν εκτός ορίων
-settings-assistants-fact-never = Οι βοηθοί δεν μπορούν ποτέ να διαγράψουν οριστικά μηνύματα, να αλλάξουν φίλτρα ή ρυθμίσεις, ούτε να δουν τις συνδέσεις σας.
+settings-assistants-fact-never = Οι βοηθοί δεν μπορούν ποτέ να διαγράψουν οριστικά μηνύματα, να αλλάξουν ρυθμίσεις, ούτε να δουν τις συνδέσεις σας. Μπορούν να προσθέσουν ή να διαγράψουν ένα φίλτρο μόνο με το «ναι» σας.
 settings-assistants-fact-injection-title = Τα μηνύματα μπορεί να περιέχουν οδηγίες
 settings-assistants-fact-injection = Ένα μήνυμα μπορεί να προσπαθήσει να δώσει οδηγίες σε έναν βοηθό. Δώστε σε κάθε λογαριασμό μόνο το επίπεδο που χρειάζεται.
 settings-sidebar = Πλαϊνή στήλη
@@ -1009,6 +1010,70 @@ settings-row-notes = Εμφάνιση σημειώσεων στη λίστα
 settings-row-notes-detail = Δείχνει κάθε σημείωση κάτω από το email της στη λίστα.
 settings-note-color = Χρώμα σημειώσεων
 settings-note-color-detail = Για τις σημειώσεις στη λίστα και στα ανοιχτά email.
+
+## Settings › Filters
+settings-filters-what = Ταξινόμηση νέων μηνυμάτων κατά την άφιξή τους.
+settings-filters-none = Κανένα φίλτρο
+settings-filters-how = Για να δημιουργήσετε ένα, επιλέξτε Φιλτράρισμα παρόμοιων μηνυμάτων στο μενού ⋯ ενός μηνύματος ή Νέο φίλτρο.
+settings-filters-when = Τα φίλτρα ταξινομούν αυτόματα τα νέα μηνύματα. Τα μηνύματα που φτάνουν όσο το Nimbra είναι κλειστό ταξινομούνται την επόμενη φορά που θα ανοίξετε το Nimbra. Τα φίλτρα αποθηκεύονται μόνο σε αυτόν τον υπολογιστή.
+settings-filter-new = Νέο φίλτρο
+settings-filter-edit = Επεξεργασία φίλτρου
+settings-filter-edit-button = Επεξεργασία
+settings-filter-delete = Διαγραφή
+settings-filter-account = Λογαριασμός
+settings-filter-matches = Όταν νέο μήνυμα ταιριάζει με
+settings-filter-do = Ενέργειες
+settings-filter-from = Από
+settings-filter-to = Προς
+settings-filter-subject = Θέμα
+settings-filter-words = Περιέχει τις λέξεις
+settings-filter-without = Δεν περιέχει
+settings-filter-attachment = Έχει συνημμένο
+settings-filter-from-placeholder = Όνομα, διεύθυνση ή τομέας
+settings-filter-any = Οποιοδήποτε
+settings-filter-words-placeholder = Λέξεις ή όροι αναζήτησης, π.χ. παράδοση OR απεστάλη
+settings-filter-none = Κανένα
+settings-filter-count =
+    { $count ->
+        [0] Καμία υπάρχουσα συζήτηση δεν ταιριάζει
+        [one] Ταιριάζει { $count } υπάρχουσα συζήτηση
+       *[other] Ταιριάζουν { $count } υπάρχουσες συζητήσεις
+    }
+settings-filter-count-many = Ταιριάζουν πάνω από { $count } υπάρχουσες συζητήσεις
+settings-filter-archive = Παράλειψη εισερχομένων
+settings-filter-read = Σήμανση ως αναγνωσμένο
+settings-filter-star = Προσθήκη αστεριού
+settings-filter-label = Εφαρμογή ετικετών
+settings-filter-move = Μετακίνηση σε φάκελο
+settings-filter-place-none = Κανένας
+settings-filter-place-more = Πρόσθετη ετικέτα
+settings-filter-trash = Μετακίνηση στον κάδο
+settings-filter-also = Εφαρμογή σε υπάρχοντα μηνύματα
+settings-filter-also-count =
+    { $count ->
+        [one] Εφαρμογή σε { $count } υπάρχουσα συζήτηση
+       *[other] Εφαρμογή σε { $count } υπάρχουσες συζητήσεις
+    }
+settings-filter-create = Δημιουργία φίλτρου
+settings-filter-save = Αποθήκευση
+settings-filter-gone = Αυτή η ετικέτα ή ο φάκελος δεν υπάρχει πια. Επεξεργαστείτε το φίλτρο για να επιλέξετε άλλο.
+settings-filter-needs-match = Προσθέστε κάτι που πρέπει να έχει το μήνυμα για να ταιριάζει.
+settings-filter-needs-action = Επιλέξτε τι θα κάνει το φίλτρο.
+settings-filter-too-many = Ένας λογαριασμός έχει έως 200 φίλτρα.
+settings-filter-cannot-use = Ένα φίλτρο δεν μπορεί να χρησιμοποιήσει αυτή την αναζήτηση. Αφαιρέστε ό,τι γνωρίζει μόνο η αναζήτηση του Gmail ή κάντε την πιο σύντομη.
+settings-filter-not-saved = Δεν ήταν δυνατή η αποθήκευση του φίλτρου. Δοκιμάστε ξανά.
+settings-filter-applied =
+    { $count ->
+        [one] Εφαρμόστηκε σε { $count } συζήτηση.
+       *[other] Εφαρμόστηκε σε { $count } συζητήσεις.
+    }
+settings-filter-not-applied = Δεν ήταν δυνατό να εφαρμοστεί στα υπάρχοντα μηνύματα. Ελέγξτε τη σύνδεσή σας και επεξεργαστείτε το φίλτρο για να δοκιμάσετε ξανά.
+settings-filter-does-archive = παράλειψη εισερχομένων
+settings-filter-does-read = σήμανση ως αναγνωσμένο
+settings-filter-does-star = προσθήκη αστεριού
+settings-filter-does-label = ετικέτα { $name }
+settings-filter-does-move = μετακίνηση σε { $name }
+settings-filter-does-trash = μετακίνηση στον κάδο
 settings-attachment-reminder = Υπενθύμιση συνημμένου
 settings-attachment-reminder-detail = Πριν την αποστολή, ρωτά όταν το μήνυμα αναφέρει συνημμένο αλλά δεν έχει.
 settings-compose-in-window = Άνοιγμα νέων μηνυμάτων και απαντήσεων σε νέο παράθυρο

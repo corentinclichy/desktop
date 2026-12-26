@@ -113,6 +113,7 @@ actions-menu-print = Drukuj
 actions-menu-avatar-color = Kolor awatara
 actions-menu-always-show-in = Zawsze pokazuj w…
 actions-menu-category-automatic = Automatycznie
+actions-menu-filter-like-this = Filtruj podobne wiadomości
 actions-menu-block-name = Zablokuj: { $name }
 actions-menu-unblock-name = Odblokuj: { $name }
 actions-menu-delete-message = Usuń tę wiadomość

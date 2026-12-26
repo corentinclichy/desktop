@@ -111,6 +111,7 @@ actions-menu-print = Εκτύπωση
 actions-menu-avatar-color = Χρώμα avatar
 actions-menu-always-show-in = Εμφάνιση πάντα σε…
 actions-menu-category-automatic = Αυτόματα
+actions-menu-filter-like-this = Φιλτράρισμα παρόμοιων μηνυμάτων
 actions-menu-block-name = Αποκλεισμός { $name }
 actions-menu-unblock-name = Άρση αποκλεισμού { $name }
 actions-menu-delete-message = Διαγραφή αυτού του μηνύματος

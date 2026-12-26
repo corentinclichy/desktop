@@ -13,6 +13,7 @@ settings-tab-composing = Skriva
 settings-tab-notifications = Notiser
 settings-tab-privacy = Integritet och säkerhet
 settings-tab-assistants = Assistenter MCP
+settings-tab-filters = Filter
 settings-tab-shortcuts = Kortkommandon
 settings-tab-about = Om
 settings-tab-diagnostics = Diagnostik
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = E-post som en assistent läser hanteras enli
 settings-assistants-fact-send-title = Du godkänner varje meddelande
 settings-assistants-fact-send = Inget skickas utan ditt ja i Nimbra, och du kan fortfarande ångra det i några sekunder efteråt.
 settings-assistants-fact-never-title = Vissa saker är alltid spärrade
-settings-assistants-fact-never = Assistenter kan aldrig radera e-post för gott, ändra filter eller inställningar eller se dina inloggningar.
+settings-assistants-fact-never = Assistenter kan aldrig radera e-post för gott, ändra inställningar eller se dina inloggningar. De kan bara lägga till eller radera ett filter med ditt ja.
 settings-assistants-fact-injection-title = E-post kan innehålla instruktioner
 settings-assistants-fact-injection = Ett mejl kan försöka ge en assistent instruktioner. Ge varje konto bara den nivå det behöver.
 settings-sidebar = Sidofält
@@ -993,6 +994,70 @@ settings-row-notes = Visa anteckningar i listvyn
 settings-row-notes-detail = Visar varje anteckning under dess mejl i listan.
 settings-note-color = Anteckningsfärg
 settings-note-color-detail = För anteckningar i listan och i öppnade mejl.
+
+## Settings › Filters
+settings-filters-what = Sortera ny e-post när den kommer.
+settings-filters-none = Inga filter
+settings-filters-how = Välj Filtrera meddelanden som detta i ett meddelandes ⋯-meny, eller Nytt filter, för att skapa ett.
+settings-filters-when = Filter sorterar ny e-post automatiskt. E-post som kommer medan Nimbra är stängt sorteras nästa gång du startar Nimbra. Filter sparas bara på den här datorn.
+settings-filter-new = Nytt filter
+settings-filter-edit = Redigera filter
+settings-filter-edit-button = Redigera
+settings-filter-delete = Radera
+settings-filter-account = Konto
+settings-filter-matches = När ny e-post matchar
+settings-filter-do = Gör detta
+settings-filter-from = Från
+settings-filter-to = Till
+settings-filter-subject = Ämne
+settings-filter-words = Innehåller orden
+settings-filter-without = Innehåller inte
+settings-filter-attachment = Har bilaga
+settings-filter-from-placeholder = Namn, adress eller domän
+settings-filter-any = Alla
+settings-filter-words-placeholder = Ord eller söktermer, som leverans OR skickad
+settings-filter-none = Inga
+settings-filter-count =
+    { $count ->
+        [0] Inga befintliga konversationer matchar
+        [one] { $count } befintlig konversation matchar
+       *[other] { $count } befintliga konversationer matchar
+    }
+settings-filter-count-many = Fler än { $count } befintliga konversationer matchar
+settings-filter-archive = Hoppa över inkorgen
+settings-filter-read = Markera som läst
+settings-filter-star = Stjärnmarkera
+settings-filter-label = Lägg till etiketter
+settings-filter-move = Flytta till mapp
+settings-filter-place-none = Ingen
+settings-filter-place-more = Ytterligare etikett
+settings-filter-trash = Flytta till papperskorgen
+settings-filter-also = Tillämpa på befintliga meddelanden
+settings-filter-also-count =
+    { $count ->
+        [one] Tillämpa på { $count } befintlig konversation
+       *[other] Tillämpa på { $count } befintliga konversationer
+    }
+settings-filter-create = Skapa filter
+settings-filter-save = Spara
+settings-filter-gone = Den etiketten eller mappen finns inte längre. Redigera filtret för att välja en annan.
+settings-filter-needs-match = Lägg till något som e-posten måste ha för att matcha.
+settings-filter-needs-action = Välj vad filtret ska göra.
+settings-filter-too-many = Ett konto kan ha högst 200 filter.
+settings-filter-cannot-use = Ett filter kan inte använda den här sökningen. Ta bort det som bara Gmails sökning förstår, eller gör den kortare.
+settings-filter-not-saved = Filtret kunde inte sparas. Försök igen.
+settings-filter-applied =
+    { $count ->
+        [one] Tillämpat på { $count } konversation.
+       *[other] Tillämpat på { $count } konversationer.
+    }
+settings-filter-not-applied = Det kunde inte användas på befintliga meddelanden. Kontrollera anslutningen och redigera filtret för att försöka igen.
+settings-filter-does-archive = hoppa över inkorgen
+settings-filter-does-read = markera som läst
+settings-filter-does-star = stjärnmarkera
+settings-filter-does-label = etikett { $name }
+settings-filter-does-move = flytta till { $name }
+settings-filter-does-trash = flytta till papperskorgen
 settings-attachment-reminder = Påminnelse om bilaga
 settings-attachment-reminder-detail = Frågar innan du skickar om meddelandet nämner en bilaga men saknar en.
 settings-compose-in-window = Öppna nya meddelanden och svar i ett nytt fönster

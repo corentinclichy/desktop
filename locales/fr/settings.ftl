@@ -13,6 +13,7 @@ settings-tab-composing = Rédaction
 settings-tab-notifications = Notifications
 settings-tab-privacy = Confidentialité et sécurité
 settings-tab-assistants = Assistants MCP
+settings-tab-filters = Filtres
 settings-tab-shortcuts = Raccourcis
 settings-tab-about = À propos
 settings-tab-diagnostics = Diagnostic
@@ -890,7 +891,7 @@ settings-assistants-fact-provider = Le courrier lu par un assistant est traité 
 settings-assistants-fact-send-title = Vous approuvez chaque message
 settings-assistants-fact-send = Rien n’est envoyé sans votre oui dans Nimbra, et vous pouvez encore annuler pendant quelques secondes après.
 settings-assistants-fact-never-title = Certaines choses restent interdites
-settings-assistants-fact-never = Les assistants ne peuvent jamais supprimer définitivement du courrier, modifier les filtres ou les réglages, ni voir vos identifiants.
+settings-assistants-fact-never = Les assistants ne peuvent jamais supprimer définitivement du courrier, modifier les réglages, ni voir vos identifiants. Ils ne peuvent ajouter ou supprimer un filtre qu’avec votre oui.
 settings-assistants-fact-injection-title = Un message peut contenir des instructions
 settings-assistants-fact-injection = Un e-mail peut tenter de donner des instructions à un assistant. N’accordez à chaque compte que le niveau dont il a besoin.
 settings-sidebar = Barre latérale
@@ -995,6 +996,70 @@ settings-row-notes = Afficher les notes dans la liste
 settings-row-notes-detail = Affiche chaque note sous son e-mail dans la liste.
 settings-note-color = Couleur des notes
 settings-note-color-detail = Pour les notes de la liste et des e-mails ouverts.
+
+## Settings › Filters
+settings-filters-what = Trier les nouveaux e-mails à leur arrivée.
+settings-filters-none = Aucun filtre
+settings-filters-how = Pour en créer un, choisissez Filtrer les messages similaires dans le menu ⋯ d’un message, ou Nouveau filtre.
+settings-filters-when = Les filtres trient les nouveaux e-mails automatiquement. Les e-mails reçus pendant que Nimbra est fermé sont triés au prochain lancement de Nimbra. Les filtres sont conservés sur cet ordinateur uniquement.
+settings-filter-new = Nouveau filtre
+settings-filter-edit = Modifier le filtre
+settings-filter-edit-button = Modifier
+settings-filter-delete = Supprimer
+settings-filter-account = Compte
+settings-filter-matches = Quand un nouvel e-mail correspond à
+settings-filter-do = Faire ceci
+settings-filter-from = De
+settings-filter-to = À
+settings-filter-subject = Objet
+settings-filter-words = Contient les mots
+settings-filter-without = Ne contient pas
+settings-filter-attachment = Contient une pièce jointe
+settings-filter-from-placeholder = Nom, adresse ou domaine
+settings-filter-any = Tous
+settings-filter-words-placeholder = Mots ou termes de recherche, comme livraison OR expédié
+settings-filter-none = Aucun
+settings-filter-count =
+    { $count ->
+        [0] Aucune conversation existante ne correspond
+        [one] { $count } conversation existante correspond
+       *[other] { $count } conversations existantes correspondent
+    }
+settings-filter-count-many = Plus de { $count } conversations existantes correspondent
+settings-filter-archive = Ignorer la boîte de réception
+settings-filter-read = Marquer comme lu
+settings-filter-star = Suivre
+settings-filter-label = Appliquer des libellés
+settings-filter-move = Déplacer vers le dossier
+settings-filter-place-none = Aucun
+settings-filter-place-more = Libellé supplémentaire
+settings-filter-trash = Placer dans la corbeille
+settings-filter-also = Appliquer aux messages existants
+settings-filter-also-count =
+    { $count ->
+        [one] Appliquer à { $count } conversation existante
+       *[other] Appliquer à { $count } conversations existantes
+    }
+settings-filter-create = Créer le filtre
+settings-filter-save = Enregistrer
+settings-filter-gone = Ce libellé ou dossier n’existe plus. Modifiez le filtre pour en choisir un autre.
+settings-filter-needs-match = Ajoutez ce que les e-mails doivent contenir pour correspondre.
+settings-filter-needs-action = Choisissez ce que le filtre doit faire.
+settings-filter-too-many = Un compte peut avoir 200 filtres au maximum.
+settings-filter-cannot-use = Un filtre ne peut pas utiliser cette recherche. Retirez ce que seule la recherche de Gmail connaît ou raccourcissez-la.
+settings-filter-not-saved = Le filtre n’a pas pu être enregistré. Réessayez.
+settings-filter-applied =
+    { $count ->
+        [one] Appliqué à { $count } conversation.
+       *[other] Appliqué à { $count } conversations.
+    }
+settings-filter-not-applied = Il n’a pas pu être appliqué aux messages existants. Vérifiez votre connexion, puis modifiez le filtre pour réessayer.
+settings-filter-does-archive = ignorer la boîte de réception
+settings-filter-does-read = marquer comme lu
+settings-filter-does-star = suivre
+settings-filter-does-label = libellé { $name }
+settings-filter-does-move = déplacer vers { $name }
+settings-filter-does-trash = placer dans la corbeille
 settings-attachment-reminder = Rappel de pièce jointe
 settings-attachment-reminder-detail = Avant l’envoi, demande confirmation si le message mentionne une pièce jointe sans en avoir.
 settings-compose-in-window = Ouvrir les nouveaux messages et les réponses dans une nouvelle fenêtre

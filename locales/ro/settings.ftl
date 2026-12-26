@@ -13,6 +13,7 @@ settings-tab-composing = Compunere
 settings-tab-notifications = Notificări
 settings-tab-privacy = Confidențialitate și securitate
 settings-tab-assistants = Asistenți MCP
+settings-tab-filters = Filtre
 settings-tab-shortcuts = Scurtături
 settings-tab-about = Despre
 settings-tab-diagnostics = Diagnosticare
@@ -906,7 +907,7 @@ settings-assistants-fact-provider = E-mailurile citite de un asistent sunt trata
 settings-assistants-fact-send-title = Aprobați fiecare mesaj
 settings-assistants-fact-send = Nu se trimite nimic fără acordul dvs. în Nimbra, iar după aceea mai puteți anula câteva secunde.
 settings-assistants-fact-never-title = Unele lucruri rămân interzise
-settings-assistants-fact-never = Asistenții nu pot niciodată să șteargă definitiv e-mailuri, să schimbe filtre sau setări ori să vă vadă datele de conectare.
+settings-assistants-fact-never = Asistenții nu pot niciodată să șteargă definitiv e-mailuri, să schimbe setări ori să vă vadă datele de conectare. Pot adăuga sau șterge un filtru doar cu acordul dvs.
 settings-assistants-fact-injection-title = E-mailurile pot conține instrucțiuni
 settings-assistants-fact-injection = Un e-mail poate încerca să dea instrucțiuni unui asistent. Dați fiecărui cont doar nivelul de care are nevoie.
 settings-sidebar = Bara laterală
@@ -1012,6 +1013,73 @@ settings-row-notes = Afișează notele în listă
 settings-row-notes-detail = Arată fiecare notă sub e-mailul ei din listă.
 settings-note-color = Culoarea notelor
 settings-note-color-detail = Pentru notele din listă și din e-mailurile deschise.
+
+## Settings › Filters
+settings-filters-what = Sortează e-mailurile noi pe măsură ce sosesc.
+settings-filters-none = Niciun filtru
+settings-filters-how = Pentru a crea unul, alege Filtrează mesaje similare din meniul ⋯ al unui mesaj sau Filtru nou.
+settings-filters-when = Filtrele sortează automat e-mailurile noi. E-mailurile care sosesc cât Nimbra este închis sunt sortate la următoarea pornire a Nimbra. Filtrele sunt păstrate doar pe acest computer.
+settings-filter-new = Filtru nou
+settings-filter-edit = Editează filtrul
+settings-filter-edit-button = Editează
+settings-filter-delete = Șterge
+settings-filter-account = Cont
+settings-filter-matches = Când un e-mail nou se potrivește cu
+settings-filter-do = Fă asta
+settings-filter-from = De la
+settings-filter-to = Către
+settings-filter-subject = Subiect
+settings-filter-words = Conține cuvintele
+settings-filter-without = Nu conține
+settings-filter-attachment = Are atașament
+settings-filter-from-placeholder = Nume, adresă sau domeniu
+settings-filter-any = Oricare
+settings-filter-words-placeholder = Cuvinte sau termeni de căutare, de ex. livrare OR expediat
+settings-filter-none = Niciunul
+settings-filter-count =
+    { $count ->
+        [0] Nicio conversație existentă nu se potrivește
+        [one] Se potrivește { $count } conversație existentă
+        [few] Se potrivesc { $count } conversații existente
+       *[other] Se potrivesc { $count } de conversații existente
+    }
+settings-filter-count-many = Se potrivesc peste { $count } de conversații existente
+settings-filter-archive = Omite Inboxul
+settings-filter-read = Marchează ca citit
+settings-filter-star = Marchează cu stea
+settings-filter-label = Aplică etichete
+settings-filter-move = Mută în dosar
+settings-filter-place-none = Niciunul
+settings-filter-place-more = Etichetă suplimentară
+settings-filter-trash = Mută în coșul de gunoi
+settings-filter-also = Aplică mesajelor existente
+settings-filter-also-count =
+    { $count ->
+        [one] Aplică pentru { $count } conversație existentă
+        [few] Aplică pentru { $count } conversații existente
+       *[other] Aplică pentru { $count } de conversații existente
+    }
+settings-filter-create = Creează filtru
+settings-filter-save = Salvează
+settings-filter-gone = Eticheta sau dosarul nu mai există. Editează filtrul pentru a alege altul.
+settings-filter-needs-match = Adaugă ceva ce trebuie să conțină e-mailul.
+settings-filter-needs-action = Alege ce să facă filtrul.
+settings-filter-too-many = Un cont poate avea cel mult 200 de filtre.
+settings-filter-cannot-use = Un filtru nu poate folosi această căutare. Scoateți ce cunoaște doar căutarea Gmail sau scurtați-o.
+settings-filter-not-saved = Filtrul nu a putut fi salvat. Încercați din nou.
+settings-filter-applied =
+    { $count ->
+        [one] Aplicat la { $count } conversație.
+        [few] Aplicat la { $count } conversații.
+       *[other] Aplicat la { $count } de conversații.
+    }
+settings-filter-not-applied = Nu a putut fi aplicat mesajelor existente. Verificați conexiunea, apoi editați filtrul pentru a încerca din nou.
+settings-filter-does-archive = omite Inboxul
+settings-filter-does-read = marchează ca citit
+settings-filter-does-star = marchează cu stea
+settings-filter-does-label = eticheta { $name }
+settings-filter-does-move = mută în { $name }
+settings-filter-does-trash = mută în coșul de gunoi
 settings-attachment-reminder = Memento pentru atașamente
 settings-attachment-reminder-detail = Înainte de trimitere, întreabă când mesajul pomenește un atașament, dar nu are.
 settings-compose-in-window = Deschide mesajele noi și răspunsurile într-o fereastră nouă

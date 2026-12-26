@@ -3,7 +3,7 @@
 settings-backup = Backup
 settings-backup-title = Back up settings
 # Shown under the buttons until one is used.
-settings-backup-detail = Preferences, accounts, signatures, addresses, notes, label colours, shortcuts and swipe actions, in one file. Passwords, sign-ins and mail stay out. The file is not encrypted.
+settings-backup-detail = Preferences, accounts, signatures, filters, addresses, notes, label colours, shortcuts and swipe actions, in one file. Passwords, sign-ins and mail stay out. The file is not encrypted.
 settings-backup-export = Export…
 settings-backup-import = Import…
 # The button of the system's Open dialog.
@@ -12,6 +12,8 @@ settings-backup-import-prompt = Import
 settings-backup-not-made = The backup could not be made: { $error }
 # { $name } is the file's name.
 settings-backup-saved = Saved as “{ $name }”. Keep it somewhere safe.
+# Follows that sentence. { $accounts } lists the accounts whose filters could not be read.
+settings-backup-saved-without-filters = The filters of { $accounts } could not be read, so they are not in it.
 settings-backup-not-saved = “{ $name }” could not be saved: { $error }
 # Why a file picked to import could not be used. { $error } is the system's reason.
 settings-backup-not-opened = It could not be opened: { $error }
@@ -21,6 +23,15 @@ settings-backup-imported = Imported from “{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Sign in to { $accounts } from the sidebar.
+# Follows the sentences after importing: { $n } is how many filters were not valid, or too
+# many.
+settings-backup-imported-filters-skipped =
+    { $n ->
+        [one] { $n } filter could not be added.
+       *[other] { $n } filters could not be added.
+    }
+# The same, for accounts whose filters could not be written. { $accounts } lists them.
+settings-backup-imported-filters-failed = The filters of { $accounts } could not be added.
 # { $accounts } lists the addresses not on this computer ("a, b and c"); { $n } is how many.
 settings-backup-imported-missing =
     { $n ->
@@ -54,3 +65,16 @@ settings-backup-replace-added = It also adds { $accounts }, signed out: sign in 
 # Follows the sentences above, when the file has Spaces (two or more): they replace this
 # device's. { $n } is how many.
 settings-backup-replace-spaces = Its { $n } Spaces replace yours.
+# Follows the sentences above, when the file has filters this device does not: they are
+# added, and this device's stay. { $n } is how many.
+settings-backup-replace-filters =
+    { $n ->
+        [one] It adds { $n } filter to yours.
+       *[other] It adds { $n } filters to yours.
+    }
+# Follows that sentence: { $n } is how many of the filters added move mail to Trash.
+settings-backup-replace-filters-trash =
+    { $n ->
+        [one] { $n } of them moves mail to Trash.
+       *[other] { $n } of them move mail to Trash.
+    }

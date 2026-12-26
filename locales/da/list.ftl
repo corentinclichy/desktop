@@ -65,6 +65,7 @@ list-empty-search-title = Ingen resultater
 # { $query } is what was searched for.
 list-empty-search-line = Intet matcher “{ $query }”.
 list-search-for = Resultater for “{ $query }”
+list-create-filter = Opret filter
 list-search-count =
     { $n ->
         [one] { $count } resultat

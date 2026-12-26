@@ -63,6 +63,7 @@ list-empty-search-title = 沒有結果
 # { $query } is what was searched for.
 list-empty-search-line = 沒有符合「{ $query }」的項目。
 list-search-for = 「{ $query }」的搜尋結果
+list-create-filter = 建立篩選器
 list-search-count =
     { $n ->
        *[other] { $count } 個結果

@@ -69,6 +69,7 @@ list-empty-search-title = Žádné výsledky
 # { $query } is what was searched for.
 list-empty-search-line = „{ $query }“ nic neodpovídá.
 list-search-for = Výsledky pro „{ $query }“
+list-create-filter = Vytvořit filtr
 list-search-count =
     { $n ->
         [one] { $count } výsledek

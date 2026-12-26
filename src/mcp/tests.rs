@@ -1016,6 +1016,75 @@ async fn a_server_ending_after_a_newer_one_started_leaves_it_running() {
     super::stop();
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_filter_is_made_or_deleted_only_with_the_users_yes() {
+    let _serial = super::tests_serial().await;
+    let user = |answer: Option<bool>| {
+        let mut user = super::TEST_FILTER_USER
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        user.0 = answer;
+        std::mem::take(&mut user.1)
+    };
+    user(None);
+    *TEST_ACCOUNTS.lock().unwrap() = vec![(
+        "af1".into(),
+        "filters@example.com".into(),
+        Fake::new("filters@example.com") as Arc<mail::Client>,
+    )];
+    let mut levels = Access::default();
+    levels.levels.insert("af1".into(), Level::Triage);
+    access::set_loaded(allowing(levels, &["Sorter"]));
+    let (server_end, client_end) = tokio::io::duplex(64 * 1024);
+    tokio::spawn(async move {
+        let server = Tools::new("Sorter")
+            .serve(server_end)
+            .await
+            .expect("server");
+        let _ = server.waiting().await;
+    });
+    let client = ().serve(client_end).await.expect("client");
+    let account = "filters@example.com";
+    let kept = || async {
+        let list = call(&client, "list_filters", json!({"account": account})).await;
+        structured(&list)["filters"].as_array().unwrap().clone()
+    };
+    // With a character nobody sees, which goes before it is shown.
+    let make = json!({"account": account, "query": "from:\u{200B}bank", "trash": true});
+
+    // The user closes the sheet: nothing is made.
+    let refused = call(&client, "create_filter", make.clone()).await;
+    assert_eq!(refused.is_error, Some(true));
+    assert!(kept().await.is_empty());
+    assert_eq!(user(Some(true)), [("from:bank".to_string(), false)]);
+    // One that cannot be is refused without asking.
+    let empty = call(
+        &client,
+        "create_filter",
+        json!({"account": account, "query": "from:bank"}),
+    )
+    .await;
+    assert_eq!(empty.is_error, Some(true));
+    assert!(user(Some(true)).is_empty());
+    // Yes: made, as it was shown.
+    structured(&call(&client, "create_filter", make).await);
+    let list = kept().await;
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0]["query"], "from:bank");
+    user(None);
+
+    // Deleting asks too.
+    let delete = json!({"account": account, "id": list[0]["id"]});
+    let refused = call(&client, "delete_filter", delete.clone()).await;
+    assert_eq!(refused.is_error, Some(true));
+    assert_eq!(kept().await.len(), 1);
+    assert_eq!(user(Some(true)), [("from:bank".to_string(), true)]);
+    let deleted = structured(&call(&client, "delete_filter", delete).await);
+    assert_eq!(deleted["deleted"], true);
+    assert!(kept().await.is_empty());
+    user(None);
+}
+
 /// A socket path of its own for a test of the helper's connecting; nothing listens there.
 #[cfg(unix)]
 fn quiet_socket(name: &str) -> std::path::PathBuf {

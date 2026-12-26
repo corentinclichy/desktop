@@ -13,6 +13,7 @@ settings-tab-composing = Skriving
 settings-tab-notifications = Varslinger
 settings-tab-privacy = Personvern og sikkerhet
 settings-tab-assistants = Assistenter MCP
+settings-tab-filters = Filtre
 settings-tab-shortcuts = Snarveier
 settings-tab-about = Om
 settings-tab-diagnostics = Diagnose
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = E-post som en assistent leser, behandles ett
 settings-assistants-fact-send-title = Du godkjenner hver melding
 settings-assistants-fact-send = Ingenting sendes uten ditt ja i Nimbra, og du kan fortsatt angre det i noen sekunder etterpå.
 settings-assistants-fact-never-title = Noe er alltid utenfor rekkevidde
-settings-assistants-fact-never = Assistenter kan aldri slette e-post for godt, endre filtre eller innstillinger eller se påloggingene dine.
+settings-assistants-fact-never = Assistenter kan aldri slette e-post for godt, endre innstillinger eller se påloggingene dine. De kan bare legge til eller slette et filter med ditt ja.
 settings-assistants-fact-injection-title = E-post kan inneholde instrukser
 settings-assistants-fact-injection = En e-post kan prøve å gi en assistent instrukser. Gi hver konto bare det nivået den trenger.
 settings-sidebar = Sidepanel
@@ -993,6 +994,70 @@ settings-row-notes = Vis notater i listevisning
 settings-row-notes-detail = Viser hvert notat under e-posten i listen.
 settings-note-color = Notatfarge
 settings-note-color-detail = Brukes for notater i listen og i åpne e-poster.
+
+## Settings › Filters
+settings-filters-what = Sorter ny e-post når den kommer.
+settings-filters-none = Ingen filtre
+settings-filters-how = Velg Filtrer meldinger som denne i ⋯-menyen til en melding, eller Nytt filter, for å lage et.
+settings-filters-when = Filtre sorterer ny e-post automatisk. E-post som kommer mens Nimbra er lukket, sorteres neste gang du starter Nimbra. Filtre lagres bare på denne datamaskinen.
+settings-filter-new = Nytt filter
+settings-filter-edit = Rediger filter
+settings-filter-edit-button = Rediger
+settings-filter-delete = Slett
+settings-filter-account = Konto
+settings-filter-matches = Når ny e-post samsvarer med
+settings-filter-do = Gjør dette
+settings-filter-from = Fra
+settings-filter-to = Til
+settings-filter-subject = Emne
+settings-filter-words = Inneholder ordene
+settings-filter-without = Inneholder ikke
+settings-filter-attachment = Har vedlegg
+settings-filter-from-placeholder = Navn, adresse eller domene
+settings-filter-any = Alle
+settings-filter-words-placeholder = Ord eller søkeord, som levering OR sendt
+settings-filter-none = Ingen
+settings-filter-count =
+    { $count ->
+        [0] Ingen eksisterende samtaler samsvarer
+        [one] { $count } eksisterende samtale samsvarer
+       *[other] { $count } eksisterende samtaler samsvarer
+    }
+settings-filter-count-many = Mer enn { $count } eksisterende samtaler samsvarer
+settings-filter-archive = Hopp over innboksen
+settings-filter-read = Merk som lest
+settings-filter-star = Stjernemerk
+settings-filter-label = Legg til etiketter
+settings-filter-move = Flytt til mappe
+settings-filter-place-none = Ingen
+settings-filter-place-more = Ekstra etikett
+settings-filter-trash = Flytt til papirkurven
+settings-filter-also = Bruk på eksisterende meldinger
+settings-filter-also-count =
+    { $count ->
+        [one] Bruk på { $count } eksisterende samtale
+       *[other] Bruk på { $count } eksisterende samtaler
+    }
+settings-filter-create = Opprett filter
+settings-filter-save = Lagre
+settings-filter-gone = Den etiketten eller mappen finnes ikke lenger. Rediger filteret for å velge en annen.
+settings-filter-needs-match = Legg til noe e-posten må ha for å samsvare.
+settings-filter-needs-action = Velg hva filteret skal gjøre.
+settings-filter-too-many = En konto kan ha høyst 200 filtre.
+settings-filter-cannot-use = Et filter kan ikke bruke dette søket. Ta ut det som bare Gmails søk kjenner, eller gjør det kortere.
+settings-filter-not-saved = Filteret kunne ikke lagres. Prøv igjen.
+settings-filter-applied =
+    { $count ->
+        [one] Brukt på { $count } samtale.
+       *[other] Brukt på { $count } samtaler.
+    }
+settings-filter-not-applied = Det kunne ikke brukes på eksisterende meldinger. Sjekk tilkoblingen, og rediger filteret for å prøve igjen.
+settings-filter-does-archive = hopp over innboksen
+settings-filter-does-read = merk som lest
+settings-filter-does-star = stjernemerk
+settings-filter-does-label = etikett { $name }
+settings-filter-does-move = flytt til { $name }
+settings-filter-does-trash = flytt til papirkurven
 settings-attachment-reminder = Påminnelse om vedlegg
 settings-attachment-reminder-detail = Spør før sending når meldingen nevner et vedlegg, men ikke har noe.
 settings-compose-in-window = Åpne nye meldinger og svar i et nytt vindu

@@ -13,6 +13,7 @@ settings-tab-composing = 작성
 settings-tab-notifications = 알림
 settings-tab-privacy = 개인정보 보호 및 보안
 settings-tab-assistants = 어시스턴트 MCP
+settings-tab-filters = 필터
 settings-tab-shortcuts = 단축키
 settings-tab-about = 정보
 settings-tab-diagnostics = 진단
@@ -861,7 +862,7 @@ settings-assistants-fact-provider = 어시스턴트가 읽은 메일은 해당 �
 settings-assistants-fact-send-title = 모든 메시지를 직접 승인합니다
 settings-assistants-fact-send = Nimbra에서 승인하지 않으면 아무것도 보내지지 않으며, 보낸 후에도 몇 초 동안은 실행 취소할 수 있습니다.
 settings-assistants-fact-never-title = 일부 작업은 허용되지 않습니다
-settings-assistants-fact-never = 어시스턴트는 메일을 영구적으로 삭제하거나, 필터나 설정을 변경하거나, 로그인 정보를 볼 수 없습니다.
+settings-assistants-fact-never = 어시스턴트는 메일을 영구적으로 삭제하거나, 설정을 변경하거나, 로그인 정보를 볼 수 없습니다. 필터는 사용자가 승인해야만 추가하거나 삭제할 수 있습니다.
 settings-assistants-fact-injection-title = 메일에 지시가 담겨 있을 수 있습니다
 settings-assistants-fact-injection = 이메일이 어시스턴트에게 지시를 내리려 할 수 있습니다. 각 계정에는 필요한 수준만 부여하십시오.
 settings-sidebar = 사이드바
@@ -965,6 +966,67 @@ settings-row-notes = 목록에 메모 표시
 settings-row-notes-detail = 목록에서 각 메일 아래에 메모를 보여 줍니다.
 settings-note-color = 메모 색상
 settings-note-color-detail = 목록과 열어 본 메일의 메모에 쓰입니다.
+
+## Settings › Filters
+settings-filters-what = 새 메일이 도착하면 분류합니다.
+settings-filters-none = 필터 없음
+settings-filters-how = 만들려면 메시지의 ⋯ 메뉴에서 이와 같은 메시지 필터링을 선택하거나 새 필터를 선택하세요.
+settings-filters-when = 필터는 새 메일을 자동으로 분류합니다. Nimbra가 닫혀 있는 동안 도착한 메일은 다음에 Nimbra를 실행할 때 분류됩니다. 필터는 이 컴퓨터에만 저장됩니다.
+settings-filter-new = 새 필터
+settings-filter-edit = 필터 편집
+settings-filter-edit-button = 편집
+settings-filter-delete = 삭제
+settings-filter-account = 계정
+settings-filter-matches = 새 메일이 다음과 일치하면
+settings-filter-do = 실행할 작업
+settings-filter-from = 보낸사람
+settings-filter-to = 받는사람
+settings-filter-subject = 제목
+settings-filter-words = 포함하는 단어
+settings-filter-without = 제외할 단어
+settings-filter-attachment = 첨부파일 있음
+settings-filter-from-placeholder = 이름, 주소 또는 도메인
+settings-filter-any = 모두
+settings-filter-words-placeholder = 단어 또는 검색어 (예: 배송 OR 발송)
+settings-filter-none = 없음
+settings-filter-count =
+    { $count ->
+        [0] 일치하는 기존 대화 없음
+       *[other] 기존 대화 { $count }개 일치
+    }
+settings-filter-count-many = 기존 대화 { $count }개 이상 일치
+settings-filter-archive = 받은편지함 건너뛰기
+settings-filter-read = 읽음으로 표시
+settings-filter-star = 별표 표시
+settings-filter-label = 라벨 적용
+settings-filter-move = 폴더로 이동
+settings-filter-place-none = 없음
+settings-filter-place-more = 라벨 추가
+settings-filter-trash = 휴지통으로 이동
+settings-filter-also = 기존 메시지에 적용
+settings-filter-also-count =
+    { $count ->
+       *[other] 기존 대화 { $count }개에 적용
+    }
+settings-filter-create = 필터 만들기
+settings-filter-save = 저장
+settings-filter-gone = 해당 라벨 또는 폴더가 더 이상 없습니다. 필터를 편집해 다른 것을 선택하세요.
+settings-filter-needs-match = 메일이 일치하려면 포함해야 할 조건을 추가하세요.
+settings-filter-needs-action = 필터가 할 작업을 선택하세요.
+settings-filter-too-many = 계정당 필터는 최대 200개입니다.
+settings-filter-cannot-use = 필터에 이 검색을 사용할 수 없습니다. Gmail 검색에서만 쓰는 검색어를 빼거나 더 짧게 줄이십시오.
+settings-filter-not-saved = 필터를 저장할 수 없습니다. 다시 시도하십시오.
+settings-filter-applied =
+    { $count ->
+       *[other] 대화 { $count }개에 적용했습니다.
+    }
+settings-filter-not-applied = 기존 메시지에 적용할 수 없습니다. 연결을 확인한 다음 필터를 편집하여 다시 시도하십시오.
+settings-filter-does-archive = 받은편지함 건너뛰기
+settings-filter-does-read = 읽음으로 표시
+settings-filter-does-star = 별표 표시
+settings-filter-does-label = 라벨 { $name }
+settings-filter-does-move = { $name }(으)로 이동
+settings-filter-does-trash = 휴지통으로 이동
 settings-attachment-reminder = 첨부 파일 알림
 settings-attachment-reminder-detail = 보내기 전에 메시지에서 첨부를 언급했는데 첨부 파일이 없으면 확인합니다.
 settings-compose-in-window = 새 메시지와 답장을 새 창에서 열기

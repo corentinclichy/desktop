@@ -2760,6 +2760,48 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// An assistant asks to make or delete a filter: it is shown, and only a yes does it.
+    /// One question at a time, as for a send, and never in the sample mail.
+    pub(super) fn ask_about_filter_for_assistant(
+        &mut self,
+        asked: crate::mcp::FilterAsked,
+        cx: &mut Context<Self>,
+    ) {
+        if self.is_demo() || self.confirm.is_some() {
+            let _ = asked.answer.send(false);
+            return;
+        }
+        let filter = Arc::new(AssistantFilter {
+            client: asked.client,
+            email: asked.email,
+            filter: asked.filter,
+            delete: asked.delete,
+            labels: asked.labels,
+            answer: Answer::new(asked.answer),
+        });
+        // Not held on to: closing the sheet drops the question, which is its no.
+        let asked = Arc::downgrade(&filter);
+        self.confirm = Some(Ask::FilterForAssistant(filter));
+        // The assistant stops waiting then: a yes after it would do nothing.
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(crate::mcp::SEND_WAIT).await;
+            this.update(cx, |this, cx| {
+                let still = matches!(&this.confirm, Some(Ask::FilterForAssistant(shown))
+                    if std::ptr::eq(Arc::as_ptr(shown), asked.as_ptr()));
+                if still {
+                    this.confirm = None;
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
+        // Nimbra may be behind the assistant's window, or Settings in front of the sheet's.
+        cx.activate(true);
+        cx.defer(crate::show_main_window);
+        cx.notify();
+    }
+
     /// The user chose to edit an assistant's message: it opens in the composer from its
     /// account, and the assistant hears it was not sent (the user sends it, or not).
     pub(super) fn edit_for_assistant(&mut self, send: Arc<AssistantSend>, cx: &mut Context<Self>) {

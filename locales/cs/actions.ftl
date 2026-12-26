@@ -113,6 +113,7 @@ actions-menu-print = Tisknout
 actions-menu-avatar-color = Barva avataru
 actions-menu-always-show-in = Vždy zobrazit v…
 actions-menu-category-automatic = Automaticky
+actions-menu-filter-like-this = Filtrovat podobné zprávy
 actions-menu-block-name = Blokovat { $name }
 actions-menu-unblock-name = Odblokovat { $name }
 actions-menu-delete-message = Smazat tuto zprávu

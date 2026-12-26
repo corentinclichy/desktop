@@ -271,6 +271,7 @@ static ICONS: &[(&str, &[u8])] = icons![
     "thumbs-down",
     "alert",
     "archive",
+    "funnel",
     "cloud-off",
     "pulse",
     "eye",

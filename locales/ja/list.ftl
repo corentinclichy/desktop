@@ -63,6 +63,7 @@ list-empty-search-title = 結果なし
 # { $query } is what was searched for.
 list-empty-search-line = 「{ $query }」に一致するものはありません。
 list-search-for = 「{ $query }」の検索結果
+list-create-filter = フィルタを作成
 list-search-count =
     { $n ->
        *[other] { $count }件の結果

@@ -2695,7 +2695,8 @@ impl Nimbra {
     }
 
     /// Moves what blocked senders left in an account's inbox (while Nimbra was closed),
-    /// learning the senders already in its Blocked label the first time.
+    /// learning the senders already in its Blocked label the first time, then lets its
+    /// filters catch up on that mail (`filters::sweep`).
     pub(super) fn sweep_blocked(&mut self, account: String, cx: &mut Context<Self>) {
         let (Some(client), Some(store)) =
             (self.client_for(Some(&account)), self.store_of(&account))
@@ -2709,7 +2710,9 @@ impl Nimbra {
                 .background_executor()
                 .spawn(async move {
                     let _working = working;
+                    // Blocked senders first: filters see what they left.
                     crate::blocking::sweep(&*client, &store)
+                        + nimbra_core::filters::sweep(&*client, &store)
                 })
                 .await;
             this.update(cx, |this, cx| this.read_screeners(cx)).ok();

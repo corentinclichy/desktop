@@ -12,6 +12,7 @@ settings-tab-reading = Reading
 settings-tab-composing = Composing
 settings-tab-notifications = Notifications
 settings-tab-privacy = Privacy & Security
+settings-tab-filters = Filters
 settings-tab-assistants = Assistants MCP
 settings-tab-shortcuts = Shortcuts
 settings-tab-about = About
@@ -915,7 +916,7 @@ settings-assistants-fact-provider = Mail an assistant reads is handled under tha
 settings-assistants-fact-send-title = You approve every message
 settings-assistants-fact-send = Nothing is sent without your yes in Nimbra, and you can still undo it for a few seconds after.
 settings-assistants-fact-never-title = Some things stay off limits
-settings-assistants-fact-never = Assistants can never delete mail for good, change filters or settings, or see your sign-ins.
+settings-assistants-fact-never = Assistants can never delete mail for good, change settings, or see your sign-ins. They can add or delete a filter only with your yes.
 settings-assistants-fact-injection-title = Mail can carry instructions
 settings-assistants-fact-injection = An email can try to give an assistant instructions. Give each account only the level it needs.
 
@@ -1025,3 +1026,76 @@ settings-row-notes = Show notes in list view
 settings-row-notes-detail = Shows each note under its email in the list.
 settings-note-color = Note color
 settings-note-color-detail = Used for notes in the list and in open emails.
+
+## Settings › Filters: what to do with new mail that matches a search, as Gmail's filters.
+settings-filters-what = Sort new mail as it arrives.
+settings-filters-none = No filters
+settings-filters-how = To make one, choose Filter messages like this in a message's ⋯ menu, or New filter.
+# Under the list of filters.
+settings-filters-when = Filters sort new mail automatically. Mail that arrives while Nimbra is closed is sorted the next time you launch Nimbra. Filters are kept on this computer only.
+settings-filter-new = New filter
+settings-filter-edit = Edit filter
+settings-filter-edit-button = Edit
+settings-filter-delete = Delete
+settings-filter-account = Account
+# Headings of the filter's page.
+settings-filter-matches = When new mail matches
+settings-filter-do = Do this
+settings-filter-from = From
+settings-filter-to = To
+settings-filter-subject = Subject
+settings-filter-words = Has the words
+settings-filter-without = Doesn't have
+settings-filter-attachment = Has an attachment
+# Placeholders of the filter's fields.
+settings-filter-from-placeholder = Name, address or domain
+settings-filter-any = Any
+settings-filter-words-placeholder = Words or search terms, like delivery OR shipped
+settings-filter-none = None
+settings-filter-count =
+    { $count ->
+        [0] No existing conversations match
+        [one] { $count } existing conversation matches
+       *[other] { $count } existing conversations match
+    }
+settings-filter-count-many = More than { $count } existing conversations match
+settings-filter-archive = Skip the inbox
+settings-filter-read = Mark as read
+settings-filter-star = Star it
+# Where a message can have several labels (Gmail).
+settings-filter-label = Apply labels
+# Where a message is in one folder (most IMAP accounts): it moves there.
+settings-filter-move = Move to folder
+settings-filter-place-none = None
+# The empty picker under the labels already picked, to add one more.
+settings-filter-place-more = Additional label
+settings-filter-trash = Move to Trash
+settings-filter-also = Apply to existing messages
+settings-filter-also-count =
+    { $count ->
+        [one] Apply to { $count } existing conversation
+       *[other] Apply to { $count } existing conversations
+    }
+settings-filter-create = Create filter
+settings-filter-save = Save
+settings-filter-gone = That label or folder is gone. Edit the filter to pick another.
+settings-filter-needs-match = Add something mail must have to match.
+settings-filter-needs-action = Choose something for the filter to do.
+settings-filter-too-many = An account keeps at most 200 filters.
+# A search with a word only Gmail knows, or too long.
+settings-filter-cannot-use = A filter can’t use this search. Take out what only Gmail’s search knows, or make it shorter.
+settings-filter-not-saved = The filter could not be saved. Try again.
+settings-filter-applied =
+    { $count ->
+        [one] Done to { $count } conversation.
+       *[other] Done to { $count } conversations.
+    }
+# Apply to existing messages failed (offline, say): the filter itself is saved.
+settings-filter-not-applied = It could not be applied to existing messages. Check your connection, then edit the filter to try again.
+# What a filter does, in a list: "Skip the inbox, mark as read, label Deliveries".
+settings-filter-does-archive = skip the inbox
+settings-filter-does-read = mark as read
+settings-filter-does-star = star it
+settings-filter-does-label = label { $name }
+settings-filter-does-move = move to { $name }
+settings-filter-does-trash = move to Trash

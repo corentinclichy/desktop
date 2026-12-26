@@ -3,7 +3,7 @@
 settings-backup = Säkerhetskopia
 settings-backup-title = Säkerhetskopiera inställningar
 # Shown under the buttons until one is used.
-settings-backup-detail = Inställningar, konton, signaturer, adresser, anteckningar, etikettfärger, kortkommandon och svepåtgärder, i en fil. Lösenord, inloggningar och e-post ingår inte. Filen är inte krypterad.
+settings-backup-detail = Inställningar, konton, signaturer, filter, adresser, anteckningar, etikettfärger, kortkommandon och svepåtgärder, i en fil. Lösenord, inloggningar och e-post ingår inte. Filen är inte krypterad.
 settings-backup-export = Exportera…
 settings-backup-import = Importera…
 # The button of the system's Open dialog.
@@ -12,6 +12,7 @@ settings-backup-import-prompt = Importera
 settings-backup-not-made = Säkerhetskopian kunde inte skapas: { $error }
 # { $name } is the file's name.
 settings-backup-saved = Sparad som ”{ $name }”. Förvara den på ett säkert ställe.
+settings-backup-saved-without-filters = Filtren för { $accounts } kunde inte läsas, så de är inte med.
 settings-backup-not-saved = ”{ $name }” kunde inte sparas: { $error }
 # Why a file picked to import could not be used. { $error } is the system's reason.
 settings-backup-not-opened = Den kunde inte öppnas: { $error }
@@ -21,6 +22,8 @@ settings-backup-imported = Importerat från ”{ $name }”.
 # Follows the sentence after importing. { $accounts } lists the accounts the file added,
 # signed out ("a, b and c").
 settings-backup-imported-added = Logga in på { $accounts } från sidofältet.
+settings-backup-imported-filters-skipped = { $n } filter kunde inte läggas till.
+settings-backup-imported-filters-failed = Filtren för { $accounts } kunde inte läggas till.
 # { $accounts } lists the addresses not on this computer ("a, b and c"); { $n } is how many.
 settings-backup-imported-missing =
     { $n ->
@@ -51,3 +54,5 @@ settings-backup-replace-missing =
 # device, signed out ("a, b and c"): passwords and sign-ins are never in the file.
 settings-backup-replace-added = Den lägger också till { $accounts }, utloggat: logga in när den är klar.
 settings-backup-replace-spaces = Dess { $n } områden ersätter dina.
+settings-backup-replace-filters = Den lägger till { $n } filter utöver dina.
+settings-backup-replace-filters-trash = { $n } av dem flyttar e-post till papperskorgen.

@@ -668,6 +668,7 @@ impl Nimbra {
                 cx.notify();
             }
             Event::McpSend(asked) => self.ask_to_send_for_assistant(*asked, cx),
+            Event::McpFilter(asked) => self.ask_about_filter_for_assistant(*asked, cx),
             Event::McpConnected { client, on } => {
                 if on {
                     self.assistants_connected.push(client);
@@ -2117,5 +2118,64 @@ mod window_tests {
             Some("claude"),
             "the second waits"
         );
+    }
+
+    #[test]
+    fn an_assistants_filter_waits_for_a_yes() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        let ask = |delete| {
+            let (answer, answered) = futures::channel::oneshot::channel();
+            let asked = crate::mcp::FilterAsked {
+                client: "claude".into(),
+                email: "me@example.com".into(),
+                filter: nimbra_core::filters::Filter {
+                    query: "from:bank".into(),
+                    trash: true,
+                    ..Default::default()
+                },
+                delete,
+                labels: Vec::new(),
+                answer,
+            };
+            (Event::McpFilter(Box::new(asked)), answered)
+        };
+        let asking = |nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext| {
+            nimbra.read_with(cx, |n, _| {
+                matches!(n.confirm, Some(Ask::FilterForAssistant(_)))
+            })
+        };
+        let (first, mut answered) = ask(false);
+        event(&nimbra, cx, first);
+        assert!(asking(&nimbra, cx));
+        assert_eq!(
+            answered.try_recv(),
+            Ok(None),
+            "nothing until the user answers"
+        );
+        // Another meanwhile is told to come back, and the first stays.
+        let (second, mut busy) = ask(true);
+        event(&nimbra, cx, second);
+        assert_eq!(busy.try_recv(), Ok(Some(false)));
+        assert!(asking(&nimbra, cx));
+        // Yes, by the sheet's button.
+        crate::app::a11y_tests::screen_reader_on(cx);
+        crate::app::a11y_tests::redraw(cx);
+        let tree = crate::app::a11y_tests::A11yTree::of(cx);
+        let sheet = tree.expect("AlertDialog", "Let Claude add a filter?");
+        assert!(
+            sheet
+                .description()
+                .is_some_and(|d| d.contains("me@example.com"))
+        );
+        tree.expect("Button", &t!("settings-filter-create"));
+        nimbra.update(cx, |n, cx| n.confirm_yes(cx));
+        assert_eq!(answered.try_recv(), Ok(Some(true)));
+        assert!(!asking(&nimbra, cx));
+        // Closed: no.
+        let (third, mut closed) = ask(true);
+        event(&nimbra, cx, third);
+        nimbra.update(cx, |n, _| n.confirm = None);
+        assert!(closed.try_recv().is_err());
     }
 }

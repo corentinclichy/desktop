@@ -13,6 +13,7 @@ settings-tab-composing = Pisanie
 settings-tab-notifications = Powiadomienia
 settings-tab-privacy = Prywatność i ochrona
 settings-tab-assistants = Asystenci MCP
+settings-tab-filters = Filtry
 settings-tab-shortcuts = Skróty
 settings-tab-about = Informacje
 settings-tab-diagnostics = Diagnostyka
@@ -929,7 +930,7 @@ settings-assistants-fact-provider = Poczta, którą czyta asystent, jest przetwa
 settings-assistants-fact-send-title = Zatwierdzasz każdą wiadomość
 settings-assistants-fact-send = Nic nie zostanie wysłane bez twojego „tak” w Nimbrze, a przez kilka sekund po wysłaniu nadal możesz to cofnąć.
 settings-assistants-fact-never-title = Niektóre rzeczy pozostają niedostępne
-settings-assistants-fact-never = Asystenci nigdy nie mogą trwale usunąć poczty, zmienić filtrów ani ustawień, ani zobaczyć twoich danych logowania.
+settings-assistants-fact-never = Asystenci nigdy nie mogą trwale usunąć poczty, zmienić ustawień ani zobaczyć twoich danych logowania. Filtr mogą dodać lub usunąć tylko za twoją zgodą.
 settings-assistants-fact-injection-title = Poczta może zawierać polecenia
 settings-assistants-fact-injection = E-mail może próbować wydawać asystentowi polecenia. Daj każdemu kontu tylko taki poziom, jakiego potrzebuje.
 settings-sidebar = Pasek boczny
@@ -1036,6 +1037,76 @@ settings-row-notes = Pokazuj notatki na liście
 settings-row-notes-detail = Pokazuje każdą notatkę pod jej e-mailem na liście.
 settings-note-color = Kolor notatek
 settings-note-color-detail = Dla notatek na liście i w otwartych e-mailach.
+
+## Settings › Filters
+settings-filters-what = Porządkuj nową pocztę, gdy przychodzi.
+settings-filters-none = Brak filtrów
+settings-filters-how = Aby utworzyć filtr, wybierz Filtruj podobne wiadomości w menu ⋯ wiadomości lub Nowy filtr.
+settings-filters-when = Filtry porządkują nową pocztę automatycznie. Poczta, która przyjdzie, gdy Nimbra jest zamknięta, zostanie uporządkowana przy następnym uruchomieniu Nimbry. Filtry są przechowywane tylko na tym komputerze.
+settings-filter-new = Nowy filtr
+settings-filter-edit = Edytuj filtr
+settings-filter-edit-button = Edytuj
+settings-filter-delete = Usuń
+settings-filter-account = Konto
+settings-filter-matches = Gdy nowa poczta pasuje do
+settings-filter-do = Wykonaj
+settings-filter-from = Od
+settings-filter-to = Do
+settings-filter-subject = Temat
+settings-filter-words = Zawiera słowa
+settings-filter-without = Nie zawiera
+settings-filter-attachment = Ma załącznik
+settings-filter-from-placeholder = Nazwa, adres lub domena
+settings-filter-any = Dowolne
+settings-filter-words-placeholder = Słowa lub wyszukiwane frazy, np. dostawa OR wysłano
+settings-filter-none = Brak
+settings-filter-count =
+    { $count ->
+        [0] Żadna istniejąca rozmowa nie pasuje
+        [one] Pasuje { $count } istniejąca rozmowa
+        [few] Pasują { $count } istniejące rozmowy
+        [many] Pasuje { $count } istniejących rozmów
+       *[other] Pasuje { $count } istniejącej rozmowy
+    }
+settings-filter-count-many = Pasuje ponad { $count } istniejących rozmów
+settings-filter-archive = Pomiń skrzynkę odbiorczą
+settings-filter-read = Oznacz jako przeczytane
+settings-filter-star = Oznacz gwiazdką
+settings-filter-label = Dodaj etykiety
+settings-filter-move = Przenieś do folderu
+settings-filter-place-none = Brak
+settings-filter-place-more = Dodatkowa etykieta
+settings-filter-trash = Przenieś do kosza
+settings-filter-also = Zastosuj do istniejących wiadomości
+settings-filter-also-count =
+    { $count ->
+        [one] Zastosuj do { $count } istniejącej rozmowy
+        [few] Zastosuj do { $count } istniejących rozmów
+        [many] Zastosuj do { $count } istniejących rozmów
+       *[other] Zastosuj do { $count } istniejącej rozmowy
+    }
+settings-filter-create = Utwórz filtr
+settings-filter-save = Zapisz
+settings-filter-gone = Ta etykieta lub folder już nie istnieje. Edytuj filtr, aby wybrać inny.
+settings-filter-needs-match = Dodaj coś, co poczta musi zawierać, aby pasowała.
+settings-filter-needs-action = Wybierz, co ma robić filtr.
+settings-filter-too-many = Konto może mieć najwyżej 200 filtrów.
+settings-filter-cannot-use = Filtr nie może użyć tego wyszukiwania. Usuń to, co zna tylko wyszukiwarka Gmaila, albo je skróć.
+settings-filter-not-saved = Nie udało się zapisać filtra. Spróbuj ponownie.
+settings-filter-applied =
+    { $count ->
+        [one] Zastosowano do { $count } rozmowy.
+        [few] Zastosowano do { $count } rozmów.
+        [many] Zastosowano do { $count } rozmów.
+       *[other] Zastosowano do { $count } rozmowy.
+    }
+settings-filter-not-applied = Nie udało się zastosować go do istniejących wiadomości. Sprawdź połączenie i edytuj filtr, aby spróbować ponownie.
+settings-filter-does-archive = pomiń skrzynkę odbiorczą
+settings-filter-does-read = oznacz jako przeczytane
+settings-filter-does-star = oznacz gwiazdką
+settings-filter-does-label = etykieta { $name }
+settings-filter-does-move = przenieś do { $name }
+settings-filter-does-trash = przenieś do kosza
 settings-attachment-reminder = Przypomnienie o załączniku
 settings-attachment-reminder-detail = Przed wysłaniem pyta, gdy wiadomość wspomina o załączniku, ale go nie ma.
 settings-compose-in-window = Otwieraj nowe wiadomości i odpowiedzi w nowym oknie

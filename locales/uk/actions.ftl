@@ -113,6 +113,7 @@ actions-menu-print = Друкувати
 actions-menu-avatar-color = Колір аватара
 actions-menu-always-show-in = Завжди показувати в…
 actions-menu-category-automatic = Автоматично
+actions-menu-filter-like-this = Фільтрувати схожі листи
 actions-menu-block-name = Заблокувати { $name }
 actions-menu-unblock-name = Розблокувати { $name }
 actions-menu-delete-message = Видалити цей лист

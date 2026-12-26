@@ -110,6 +110,7 @@ actions-menu-print = 打印
 actions-menu-avatar-color = 头像颜色
 actions-menu-always-show-in = 始终显示在…
 actions-menu-category-automatic = 自动
+actions-menu-filter-like-this = 过滤类似邮件
 actions-menu-block-name = 阻止{ $name }
 actions-menu-unblock-name = 取消阻止{ $name }
 actions-menu-delete-message = 删除此邮件

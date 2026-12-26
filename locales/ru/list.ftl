@@ -69,6 +69,7 @@ list-empty-search-title = Ничего не найдено
 # { $query } is what was searched for.
 list-empty-search-line = Нет совпадений с «{ $query }».
 list-search-for = Результаты по запросу «{ $query }»
+list-create-filter = Создать фильтр
 list-search-count =
     { $n ->
         [one] { $count } результат

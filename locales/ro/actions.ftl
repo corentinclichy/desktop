@@ -112,6 +112,7 @@ actions-menu-print = Tipărește
 actions-menu-avatar-color = Culoarea avatarului
 actions-menu-always-show-in = Afișează mereu în…
 actions-menu-category-automatic = Automat
+actions-menu-filter-like-this = Filtrează mesaje similare
 actions-menu-block-name = Blochează { $name }
 actions-menu-unblock-name = Deblochează { $name }
 actions-menu-delete-message = Șterge acest mesaj

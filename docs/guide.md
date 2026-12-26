@@ -13,6 +13,7 @@ Nimbra speaks English, German, French, Spanish, Italian, Portuguese (Brazil and 
 - [Snooze and reminders](#snooze-and-reminders)
 - [Blocking senders](#blocking-senders)
 - [Gatekeeper](#gatekeeper)
+- [Filters](#filters)
 - [Writing and sending](#writing-and-sending)
 
 ## Features
@@ -135,6 +136,14 @@ Snoozed threads leave the inbox and come back unread with a notification; a repl
 You know someone when you have written to them, when they are in Apple Contacts, when their mail came before you turned this on, or when you accepted them. A conversation you wrote in, or that someone you know wrote in, never waits.
 
 Mail that waits is not moved: it stays in the inbox on the server, so your other mail apps still show it. Turn this off and it all shows in the inbox again.
+
+## Filters
+
+**Settings › Filters › New filter** sorts an account's new mail as it arrives. Say what a message must match (From, To, Subject, words it has or doesn't have, an attachment), and what to do with it: skip the inbox, mark it as read, star it, add labels, or move it to Trash. An account that keeps mail in folders moves it to one folder instead of adding labels. **Filter messages like this**, in a message's ⋯ menu, and **Create filter**, over a search's results, fill the form in for you.
+
+A filter looks at each new message alone, never at the rest of its conversation, and runs after blocked senders. **Apply to existing messages** also does it once to the mail that matches now, leaving out what you wrote yourself.
+
+Filters are kept on this computer and run while Nimbra is open; mail that came while it was closed is sorted when it opens. They are not the filters Gmail keeps on its own site. A backup from **Settings › General** keeps them, and importing one adds them to those you have. An assistant you connected can ask to add or delete one, and Nimbra does it only when you say yes.
 
 ## Writing and sending
 

@@ -67,6 +67,7 @@ list-empty-search-title = Niciun rezultat
 # { $query } is what was searched for.
 list-empty-search-line = Nimic nu se potrivește cu „{ $query }”.
 list-search-for = Rezultate pentru „{ $query }”
+list-create-filter = Creează filtru
 list-search-count =
     { $n ->
         [one] { $count } rezultat

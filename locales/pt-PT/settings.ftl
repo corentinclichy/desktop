@@ -13,6 +13,7 @@ settings-tab-composing = Escrita
 settings-tab-notifications = Notificações
 settings-tab-privacy = Privacidade e segurança
 settings-tab-assistants = Assistentes MCP
+settings-tab-filters = Filtros
 settings-tab-shortcuts = Atalhos
 settings-tab-about = Acerca
 settings-tab-diagnostics = Diagnóstico
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = O e-mail que um assistente lê é tratado se
 settings-assistants-fact-send-title = Aprova cada mensagem
 settings-assistants-fact-send = Nada é enviado sem o seu sim no Nimbra, e ainda pode desfazer durante alguns segundos depois.
 settings-assistants-fact-never-title = Algumas coisas ficam fora de alcance
-settings-assistants-fact-never = Os assistentes nunca podem eliminar e-mail permanentemente, alterar filtros ou definições, nem ver os seus inícios de sessão.
+settings-assistants-fact-never = Os assistentes nunca podem eliminar e-mail permanentemente, alterar definições, nem ver os seus inícios de sessão. Só podem adicionar ou eliminar um filtro com o seu sim.
 settings-assistants-fact-injection-title = O e-mail pode trazer instruções
 settings-assistants-fact-injection = Um e-mail pode tentar dar instruções a um assistente. Dê a cada conta apenas o nível de que precisa.
 settings-sidebar = Barra lateral
@@ -993,6 +994,70 @@ settings-row-notes = Mostrar notas na lista
 settings-row-notes-detail = Mostra cada nota por baixo do e-mail na lista.
 settings-note-color = Cor das notas
 settings-note-color-detail = Para as notas na lista e nos e-mails abertos.
+
+## Settings › Filters
+settings-filters-what = Organize o correio novo assim que chega.
+settings-filters-none = Nenhum filtro
+settings-filters-how = Para criar um, escolha Filtrar mensagens como esta no menu ⋯ de uma mensagem, ou Novo filtro.
+settings-filters-when = Os filtros organizam o correio novo automaticamente. O correio que chega com o Nimbra fechado é organizado da próxima vez que abrir o Nimbra. Os filtros são guardados apenas neste computador.
+settings-filter-new = Novo filtro
+settings-filter-edit = Editar filtro
+settings-filter-edit-button = Editar
+settings-filter-delete = Eliminar
+settings-filter-account = Conta
+settings-filter-matches = Quando correio novo corresponder a
+settings-filter-do = Fazer isto
+settings-filter-from = De
+settings-filter-to = Para
+settings-filter-subject = Assunto
+settings-filter-words = Contém as palavras
+settings-filter-without = Não contém
+settings-filter-attachment = Tem anexo
+settings-filter-from-placeholder = Nome, endereço ou domínio
+settings-filter-any = Qualquer
+settings-filter-words-placeholder = Palavras ou termos de pesquisa, como entrega OR enviado
+settings-filter-none = Nenhum
+settings-filter-count =
+    { $count ->
+        [0] Nenhuma conversa existente corresponde
+        [one] { $count } conversa existente corresponde
+       *[other] { $count } conversas existentes correspondem
+    }
+settings-filter-count-many = Mais de { $count } conversas existentes correspondem
+settings-filter-archive = Ignorar a caixa de entrada
+settings-filter-read = Marcar como lida
+settings-filter-star = Marcar com estrela
+settings-filter-label = Aplicar etiquetas
+settings-filter-move = Mover para a pasta
+settings-filter-place-none = Nenhuma
+settings-filter-place-more = Etiqueta adicional
+settings-filter-trash = Mover para o lixo
+settings-filter-also = Aplicar às mensagens existentes
+settings-filter-also-count =
+    { $count ->
+        [one] Aplicar a { $count } conversa existente
+       *[other] Aplicar a { $count } conversas existentes
+    }
+settings-filter-create = Criar filtro
+settings-filter-save = Guardar
+settings-filter-gone = Essa etiqueta ou pasta já não existe. Edite o filtro para escolher outra.
+settings-filter-needs-match = Adicione algo que o correio tem de ter para corresponder.
+settings-filter-needs-action = Escolha o que o filtro deve fazer.
+settings-filter-too-many = Uma conta pode ter no máximo 200 filtros.
+settings-filter-cannot-use = Um filtro não pode usar esta pesquisa. Retire o que só a pesquisa do Gmail conhece ou torne-a mais curta.
+settings-filter-not-saved = Não foi possível guardar o filtro. Tente novamente.
+settings-filter-applied =
+    { $count ->
+        [one] Aplicado a { $count } conversa.
+       *[other] Aplicado a { $count } conversas.
+    }
+settings-filter-not-applied = Não foi possível aplicá-lo às mensagens existentes. Verifique a ligação e edite o filtro para tentar novamente.
+settings-filter-does-archive = ignorar a caixa de entrada
+settings-filter-does-read = marcar como lida
+settings-filter-does-star = marcar com estrela
+settings-filter-does-label = etiqueta { $name }
+settings-filter-does-move = mover para { $name }
+settings-filter-does-trash = mover para o lixo
 settings-attachment-reminder = Lembrete de anexo
 settings-attachment-reminder-detail = Antes de enviar, pergunta quando a mensagem menciona um anexo mas não tem nenhum.
 settings-compose-in-window = Abrir novas mensagens e respostas numa nova janela

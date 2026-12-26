@@ -13,6 +13,7 @@ settings-tab-composing = Kirjoittaminen
 settings-tab-notifications = Ilmoitukset
 settings-tab-privacy = Yksityisyys ja suojaus
 settings-tab-assistants = Avustajat MCP
+settings-tab-filters = Suodattimet
 settings-tab-shortcuts = Pikanäppäimet
 settings-tab-about = Tietoja
 settings-tab-diagnostics = Diagnostiikka
@@ -888,7 +889,7 @@ settings-assistants-fact-provider = Avustajan lukemia viestejä käsitellään s
 settings-assistants-fact-send-title = Hyväksyt jokaisen viestin
 settings-assistants-fact-send = Mitään ei lähetetä ilman hyväksyntääsi Nimbrassa, ja voit vielä kumota lähetyksen muutaman sekunnin ajan sen jälkeen.
 settings-assistants-fact-never-title = Osa asioista on aina kielletty
-settings-assistants-fact-never = Avustajat eivät koskaan voi poistaa viestejä pysyvästi, muuttaa suodattimia tai asetuksia eivätkä nähdä kirjautumistietojasi.
+settings-assistants-fact-never = Avustajat eivät koskaan voi poistaa viestejä pysyvästi, muuttaa asetuksia eivätkä nähdä kirjautumistietojasi. Suodattimen ne voivat lisätä tai poistaa vain hyväksynnälläsi.
 settings-assistants-fact-injection-title = Viestit voivat sisältää ohjeita
 settings-assistants-fact-injection = Sähköposti voi yrittää antaa avustajalle ohjeita. Anna kullekin tilille vain sen tarvitsema taso.
 settings-sidebar = Sivupalkki
@@ -1009,6 +1010,70 @@ settings-row-notes = Näytä muistiinpanot luettelossa
 settings-row-notes-detail = Näyttää kunkin muistiinpanon sen sähköpostin alla luettelossa.
 settings-note-color = Muistiinpanojen väri
 settings-note-color-detail = Luettelon ja avattujen sähköpostien muistiinpanoille.
+
+## Settings › Filters
+settings-filters-what = Lajittele uudet viestit saapuessaan.
+settings-filters-none = Ei suodattimia
+settings-filters-how = Luo suodatin valitsemalla viestin ⋯-valikosta Suodata tällaiset viestit tai Uusi suodatin.
+settings-filters-when = Suodattimet lajittelevat uudet viestit automaattisesti. Viestit, jotka saapuvat Nimbran ollessa suljettuna, lajitellaan, kun käynnistät Nimbran seuraavan kerran. Suodattimet tallennetaan vain tälle tietokoneelle.
+settings-filter-new = Uusi suodatin
+settings-filter-edit = Muokkaa suodatinta
+settings-filter-edit-button = Muokkaa
+settings-filter-delete = Poista
+settings-filter-account = Tili
+settings-filter-matches = Kun uusi viesti vastaa ehtoja
+settings-filter-do = Tee tämä
+settings-filter-from = Lähettäjä
+settings-filter-to = Vastaanottaja
+settings-filter-subject = Aihe
+settings-filter-words = Sisältää sanat
+settings-filter-without = Ei sisällä
+settings-filter-attachment = Sisältää liitteen
+settings-filter-from-placeholder = Nimi, osoite tai verkkotunnus
+settings-filter-any = Mikä tahansa
+settings-filter-words-placeholder = Sanoja tai hakuehtoja, esim. toimitus OR lähetetty
+settings-filter-none = Ei mitään
+settings-filter-count =
+    { $count ->
+        [0] Mikään olemassa oleva keskustelu ei vastaa
+        [one] { $count } olemassa oleva keskustelu vastaa
+       *[other] { $count } olemassa olevaa keskustelua vastaa
+    }
+settings-filter-count-many = Yli { $count } olemassa olevaa keskustelua vastaa
+settings-filter-archive = Ohita saapuneet
+settings-filter-read = Merkitse luetuksi
+settings-filter-star = Merkitse tähdellä
+settings-filter-label = Lisää tunnisteet
+settings-filter-move = Siirrä kansioon
+settings-filter-place-none = Ei mitään
+settings-filter-place-more = Lisätunniste
+settings-filter-trash = Siirrä roskakoriin
+settings-filter-also = Käytä olemassa oleviin viesteihin
+settings-filter-also-count =
+    { $count ->
+        [one] Käytä { $count } olemassa olevaan keskusteluun
+       *[other] Käytä { $count } olemassa olevaan keskusteluun
+    }
+settings-filter-create = Luo suodatin
+settings-filter-save = Tallenna
+settings-filter-gone = Tunnistetta tai kansiota ei enää ole. Valitse toinen muokkaamalla suodatinta.
+settings-filter-needs-match = Lisää jotain, mitä viestissä on oltava.
+settings-filter-needs-action = Valitse, mitä suodatin tekee.
+settings-filter-too-many = Tilillä voi olla enintään 200 suodatinta.
+settings-filter-cannot-use = Suodatin ei voi käyttää tätä hakua. Poista se, minkä vain Gmailin haku tuntee, tai lyhennä hakua.
+settings-filter-not-saved = Suodatinta ei voitu tallentaa. Yritä uudelleen.
+settings-filter-applied =
+    { $count ->
+        [one] Tehty { $count } keskustelulle.
+       *[other] Tehty { $count } keskustelulle.
+    }
+settings-filter-not-applied = Sitä ei voitu käyttää olemassa oleviin viesteihin. Tarkista yhteytesi ja yritä uudelleen muokkaamalla suodatinta.
+settings-filter-does-archive = ohita saapuneet
+settings-filter-does-read = merkitse luetuksi
+settings-filter-does-star = merkitse tähdellä
+settings-filter-does-label = tunniste { $name }
+settings-filter-does-move = siirrä kansioon { $name }
+settings-filter-does-trash = siirrä roskakoriin
 settings-attachment-reminder = Liitemuistutus
 settings-attachment-reminder-detail = Kysyy ennen lähettämistä, jos viesti mainitsee liitteen mutta siinä ei ole sitä.
 settings-compose-in-window = Avaa uudet viestit ja vastaukset uudessa ikkunassa

@@ -13,6 +13,7 @@ settings-tab-composing = Írás
 settings-tab-notifications = Értesítések
 settings-tab-privacy = Adatvédelem és biztonság
 settings-tab-assistants = Asszisztensek MCP
+settings-tab-filters = Szűrők
 settings-tab-shortcuts = Billentyűparancsok
 settings-tab-about = Névjegy
 settings-tab-diagnostics = Diagnosztika
@@ -876,7 +877,7 @@ settings-assistants-fact-provider = Az asszisztens által olvasott leveleket az 
 settings-assistants-fact-send-title = Minden üzenetet Ön hagy jóvá
 settings-assistants-fact-send = Az Ön igenje nélkül a Nimbra semmit sem küld el, és utána még néhány másodpercig visszavonhatja.
 settings-assistants-fact-never-title = Néhány dolog mindig tiltott
-settings-assistants-fact-never = Az asszisztensek soha nem törölhetnek véglegesen levelet, nem módosíthatnak szűrőket vagy beállításokat, és nem láthatják a bejelentkezési adatait.
+settings-assistants-fact-never = Az asszisztensek soha nem törölhetnek véglegesen levelet, nem módosíthatnak beállításokat, és nem láthatják a bejelentkezési adatait. Szűrőt csak az Ön igenjével adhatnak hozzá vagy törölhetnek.
 settings-assistants-fact-injection-title = A levelek utasításokat hordozhatnak
 settings-assistants-fact-injection = Egy e-mail megpróbálhat utasításokat adni egy asszisztensnek. Minden fióknak csak akkora szintet adjon, amekkorára szüksége van.
 settings-sidebar = Oldalsáv
@@ -997,6 +998,70 @@ settings-row-notes = Jegyzetek megjelenítése a listában
 settings-row-notes-detail = A listában minden levél alatt megmutatja a jegyzetét.
 settings-note-color = Jegyzetek színe
 settings-note-color-detail = A listában és a megnyitott levelekben lévő jegyzetekhez.
+
+## Settings › Filters
+settings-filters-what = Új levelek rendezése érkezéskor.
+settings-filters-none = Nincs szűrő
+settings-filters-how = Létrehozáshoz válaszd az üzenet ⋯ menüjében a Hasonló üzenetek szűrése lehetőséget, vagy az Új szűrőt.
+settings-filters-when = A szűrők automatikusan rendezik az új leveleket. A Nimbra bezárt állapotában érkező leveleket a Nimbra következő indításakor rendezi. A szűrők csak ezen a számítógépen tárolódnak.
+settings-filter-new = Új szűrő
+settings-filter-edit = Szűrő szerkesztése
+settings-filter-edit-button = Szerkesztés
+settings-filter-delete = Törlés
+settings-filter-account = Fiók
+settings-filter-matches = Ha az új levél megfelel ennek
+settings-filter-do = Művelet
+settings-filter-from = Feladó
+settings-filter-to = Címzett
+settings-filter-subject = Tárgy
+settings-filter-words = Tartalmazza a szavakat
+settings-filter-without = Nem tartalmazza
+settings-filter-attachment = Van melléklete
+settings-filter-from-placeholder = Név, cím vagy domain
+settings-filter-any = Bármi
+settings-filter-words-placeholder = Szavak vagy keresési kifejezések, pl. szállítás OR feladva
+settings-filter-none = Nincs
+settings-filter-count =
+    { $count ->
+        [0] Egy meglévő beszélgetés sem egyezik
+        [one] { $count } meglévő beszélgetés egyezik
+       *[other] { $count } meglévő beszélgetés egyezik
+    }
+settings-filter-count-many = Több mint { $count } meglévő beszélgetés egyezik
+settings-filter-archive = Beérkezett mappa kihagyása
+settings-filter-read = Megjelölés olvasottként
+settings-filter-star = Csillagozás
+settings-filter-label = Címkék hozzáadása
+settings-filter-move = Áthelyezés mappába
+settings-filter-place-none = Nincs
+settings-filter-place-more = További címke
+settings-filter-trash = Áthelyezés a kukába
+settings-filter-also = Alkalmazás a meglévő üzenetekre
+settings-filter-also-count =
+    { $count ->
+        [one] Alkalmazás { $count } meglévő beszélgetésre
+       *[other] Alkalmazás { $count } meglévő beszélgetésre
+    }
+settings-filter-create = Szűrő létrehozása
+settings-filter-save = Mentés
+settings-filter-gone = Ez a címke vagy mappa már nem létezik. Szerkeszd a szűrőt, és válassz másikat.
+settings-filter-needs-match = Adj meg valamit, aminek a levélben szerepelnie kell.
+settings-filter-needs-action = Válaszd ki, mit tegyen a szűrő.
+settings-filter-too-many = Egy fióknak legfeljebb 200 szűrője lehet.
+settings-filter-cannot-use = Szűrő nem használhatja ezt a keresést. Vegye ki, amit csak a Gmail keresője ismer, vagy rövidítse le.
+settings-filter-not-saved = A szűrőt nem sikerült menteni. Próbálja újra.
+settings-filter-applied =
+    { $count ->
+        [one] Alkalmazva { $count } beszélgetésre.
+       *[other] Alkalmazva { $count } beszélgetésre.
+    }
+settings-filter-not-applied = Nem sikerült alkalmazni a meglévő üzenetekre. Ellenőrizze a kapcsolatot, majd az újrapróbáláshoz szerkessze a szűrőt.
+settings-filter-does-archive = beérkezett mappa kihagyása
+settings-filter-does-read = megjelölés olvasottként
+settings-filter-does-star = csillagozás
+settings-filter-does-label = címke: { $name }
+settings-filter-does-move = áthelyezés ide: { $name }
+settings-filter-does-trash = áthelyezés a kukába
 settings-attachment-reminder = Csatolmány-emlékeztető
 settings-attachment-reminder-detail = Küldés előtt rákérdez, ha az üzenet csatolmányt említ, de nincs benne.
 settings-compose-in-window = Új üzenetek és válaszok megnyitása új ablakban

@@ -13,6 +13,7 @@ settings-tab-composing = Yazma
 settings-tab-notifications = Bildirimler
 settings-tab-privacy = Gizlilik ve Güvenlik
 settings-tab-assistants = Asistanlar MCP
+settings-tab-filters = Filtreler
 settings-tab-shortcuts = Kısayollar
 settings-tab-about = Hakkında
 settings-tab-diagnostics = Tanılama
@@ -876,7 +877,7 @@ settings-assistants-fact-provider = Bir asistanın okuduğu postalar o sağlayı
 settings-assistants-fact-send-title = Her iletiyi siz onaylarsınız
 settings-assistants-fact-send = Nimbra’da siz “evet” demeden hiçbir şey gönderilmez ve sonrasında birkaç saniye boyunca yine de geri alabilirsiniz.
 settings-assistants-fact-never-title = Bazı şeyler her zaman yasak
-settings-assistants-fact-never = Asistanlar postaları asla kalıcı olarak silemez, filtreleri veya ayarları değiştiremez ve oturum açma bilgilerinizi göremez.
+settings-assistants-fact-never = Asistanlar postaları asla kalıcı olarak silemez, ayarları değiştiremez ve oturum açma bilgilerinizi göremez. Yalnızca siz onaylarsanız filtre ekleyebilir veya silebilir.
 settings-assistants-fact-injection-title = Postalar talimat taşıyabilir
 settings-assistants-fact-injection = Bir e-posta, asistana talimat vermeye çalışabilir. Her hesaba yalnızca ihtiyaç duyduğu düzeyi verin.
 settings-sidebar = Kenar çubuğu
@@ -981,6 +982,70 @@ settings-row-notes = Notları listede göster
 settings-row-notes-detail = Listede her notu e-postasının altında gösterir.
 settings-note-color = Not rengi
 settings-note-color-detail = Listedeki ve açık e-postalardaki notlar için.
+
+## Settings › Filters
+settings-filters-what = Yeni postaları geldikçe sırala.
+settings-filters-none = Filtre yok
+settings-filters-how = Oluşturmak için bir iletinin ⋯ menüsünden Bunun gibi iletileri filtrele'yi ya da Yeni filtre'yi seçin.
+settings-filters-when = Filtreler yeni postaları otomatik olarak sıralar. Nimbra kapalıyken gelen postalar, Nimbra'yı bir sonraki açışınızda sıralanır. Filtreler yalnızca bu bilgisayarda saklanır.
+settings-filter-new = Yeni filtre
+settings-filter-edit = Filtreyi düzenle
+settings-filter-edit-button = Düzenle
+settings-filter-delete = Sil
+settings-filter-account = Hesap
+settings-filter-matches = Yeni posta şununla eşleştiğinde
+settings-filter-do = Şunu yap
+settings-filter-from = Kimden
+settings-filter-to = Kime
+settings-filter-subject = Konu
+settings-filter-words = Şu sözcükleri içeren
+settings-filter-without = İçermeyen
+settings-filter-attachment = Eki olan
+settings-filter-from-placeholder = Ad, adres veya alan adı
+settings-filter-any = Herhangi
+settings-filter-words-placeholder = Sözcükler veya arama terimleri, örn. teslimat OR gönderildi
+settings-filter-none = Yok
+settings-filter-count =
+    { $count ->
+        [0] Eşleşen mevcut ileti dizisi yok
+        [one] { $count } mevcut ileti dizisi eşleşiyor
+       *[other] { $count } mevcut ileti dizisi eşleşiyor
+    }
+settings-filter-count-many = { $count } taneden fazla mevcut ileti dizisi eşleşiyor
+settings-filter-archive = Gelen kutusunu atla
+settings-filter-read = Okundu olarak işaretle
+settings-filter-star = Yıldızla
+settings-filter-label = Etiket uygula
+settings-filter-move = Klasöre taşı
+settings-filter-place-none = Yok
+settings-filter-place-more = Ek etiket
+settings-filter-trash = Çöp kutusuna taşı
+settings-filter-also = Mevcut iletilere uygula
+settings-filter-also-count =
+    { $count ->
+        [one] { $count } mevcut ileti dizisine uygula
+       *[other] { $count } mevcut ileti dizisine uygula
+    }
+settings-filter-create = Filtre oluştur
+settings-filter-save = Kaydet
+settings-filter-gone = Bu etiket veya klasör artık yok. Başka birini seçmek için filtreyi düzenleyin.
+settings-filter-needs-match = Postanın eşleşmesi için içermesi gereken bir şey ekleyin.
+settings-filter-needs-action = Filtrenin ne yapacağını seçin.
+settings-filter-too-many = Bir hesapta en fazla 200 filtre olabilir.
+settings-filter-cannot-use = Bir filtre bu aramayı kullanamaz. Yalnızca Gmail aramasının bildiği kısmı çıkarın ya da aramayı kısaltın.
+settings-filter-not-saved = Filtre kaydedilemedi. Yeniden deneyin.
+settings-filter-applied =
+    { $count ->
+        [one] { $count } ileti dizisine uygulandı.
+       *[other] { $count } ileti dizisine uygulandı.
+    }
+settings-filter-not-applied = Mevcut iletilere uygulanamadı. Bağlantınızı denetleyin, ardından yeniden denemek için filtreyi düzenleyin.
+settings-filter-does-archive = gelen kutusunu atla
+settings-filter-does-read = okundu olarak işaretle
+settings-filter-does-star = yıldızla
+settings-filter-does-label = { $name } etiketi
+settings-filter-does-move = { $name } klasörüne taşı
+settings-filter-does-trash = çöp kutusuna taşı
 settings-attachment-reminder = Ek anımsatıcısı
 settings-attachment-reminder-detail = Göndermeden önce, ileti bir ekten bahsedip ek içermediğinde sorar.
 settings-compose-in-window = Yeni iletileri ve yanıtları yeni bir pencerede aç
