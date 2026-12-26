@@ -66,6 +66,8 @@ list-empty-search-title = No results
 list-empty-search-line = Nothing matches “{ $query }”.
 # Above the search's results: what was searched for. { $query } is what was typed.
 list-search-for = Results for “{ $query }”
+# Beside it: makes a filter for new mail like what was found (Settings › Filters).
+list-create-filter = Create filter
 # The search heading's count: how many results there are in all. { $count } is already written with
 # thousands separators.
 list-search-count =
@@ -84,6 +86,11 @@ list-empty-unlisted-line = The rest could not be checked. Reload to try again.
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Nothing in { $mailbox }
 list-empty-snoozed-line = Press H on a conversation to put it away until later.
+# Under the first new senders, over the inbox: opens all of them in Gatekeeper. { $n } is how
+# many people wait, 5 or more.
+new-senders-show-all = Show all ({ $n })
+list-empty-screener-title = Nobody is waiting
+list-empty-screener-line = Mail from people you don't know waits here for your answer.
 list-empty-scheduled-line = Messages you Send later wait here until they go.
 list-empty-reminders-line = Press H and pick “Remind me if no reply” to be told when nobody answers.
 list-empty-line = Conversations will show up here.
@@ -125,6 +132,7 @@ list-mailbox-done = Done
 
 ## The list's sections
 
+list-section-senders = NEW SENDERS
 list-section-starred = STARRED
 list-section-rest = EVERYTHING ELSE
 

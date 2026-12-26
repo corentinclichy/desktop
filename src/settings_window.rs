@@ -47,6 +47,9 @@ mod settings_assistants;
 // Settings › Spaces: the Spaces, and the accounts in each (`super::spaces`).
 #[path = "calendar/settings.rs"]
 mod settings_calendar;
+#[path = "settings_filters.rs"]
+mod settings_filters;
+pub(in crate::app) use settings_filters::does_line;
 #[path = "settings_spaces.rs"]
 mod settings_spaces;
 #[path = "settings_spaces_intro.rs"]
@@ -59,6 +62,8 @@ pub(super) mod settings_ai;
 mod settings_signature_ai;
 #[path = "settings_signature_picture.rs"]
 mod settings_signature_picture;
+#[path = "settings_templates.rs"]
+mod settings_templates;
 
 /// The app's icon on About, in points.
 const ABOUT_ICON: f32 = 96.;
@@ -109,6 +114,8 @@ const SCREENS: &[(&str, Tab)] = &[
     ("settings-notifications", Tab::Notifications),
     ("settings-appearance", Tab::Appearance),
     ("settings-privacy", Tab::Privacy),
+    ("settings-filters", Tab::Filters),
+    ("settings-filter-edit", Tab::Filters),
     ("settings-assistants", Tab::Assistants),
     ("settings-assistants-files", Tab::Assistants),
     ("settings-ai", Tab::Ai),
@@ -178,10 +185,11 @@ pub(super) enum Tab {
     About,
     Diagnostics,
     Calendar,
+    Filters,
 }
 
 impl Tab {
-    const ALL: [Tab; 14] = [
+    const ALL: [Tab; 15] = [
         Tab::General,
         Tab::Accounts,
         Tab::Appearance,
@@ -196,11 +204,12 @@ impl Tab {
         Tab::About,
         Tab::Diagnostics,
         Tab::Calendar,
+        Tab::Filters,
     ];
 
     /// The order the sections are drawn (and ↑ ↓ and the page keys go) in: Spaces and
     /// Calendar after Accounts. ⌘1 to ⌘9 go by `ALL`, so they keep the sections they had.
-    const DRAWN: [Tab; 14] = [
+    const DRAWN: [Tab; 15] = [
         Tab::General,
         Tab::Accounts,
         Tab::Spaces,
@@ -208,6 +217,7 @@ impl Tab {
         Tab::Appearance,
         Tab::Reading,
         Tab::Composing,
+        Tab::Filters,
         Tab::Notifications,
         Tab::Privacy,
         Tab::Assistants,
@@ -238,6 +248,7 @@ impl Tab {
             Tab::Shortcuts => "settings-tab-shortcuts",
             Tab::About => "settings-tab-about",
             Tab::Diagnostics => "settings-tab-diagnostics",
+            Tab::Filters => "settings-tab-filters",
         }
     }
 
@@ -257,6 +268,7 @@ impl Tab {
             Tab::Shortcuts => "list",
             Tab::About => "sparkles",
             Tab::Diagnostics => "pulse",
+            Tab::Filters => "funnel",
         }
     }
 }
@@ -330,6 +342,13 @@ pub(super) struct SettingsWindow {
     sig_source: Option<(String, String)>,
     /// The signature asking to be deleted (id, name), in a dialog.
     confirm_delete: Option<(String, String)>,
+    /// Composing › Templates: the one being renamed, its name field, and the one just
+    /// deleted with its place, for Undo (`settings_templates.rs`).
+    template_renaming: Option<settings_templates::Renaming>,
+    template_name: Entity<TextInput>,
+    template_deleted: Option<(usize, nimbra_core::settings::Template)>,
+    /// Why Undo could not put it back.
+    template_undo_error: Option<SharedString>,
     /// The formatted text and HTML editor: the composer's (a web view), a second one, made
     /// the first time it is needed.
     sig_editor: Option<std::rc::Rc<crate::editor::EditorView>>,
@@ -458,6 +477,9 @@ pub(super) struct SettingsWindow {
     usage_asked: u64,
     /// Privacy & Security shows its Blocked senders page (with Back) instead of itself.
     blocked_page: bool,
+    /// Filters: each account's filters, the filter being made or edited (its page, with
+    /// Back), and the editor's fields (`settings_filters`).
+    filters: settings_filters::FiltersPane,
     /// Assistants MCP shows every assistant's activity (with Back) instead of itself.
     activity_page: bool,
     /// Diagnostics: what the page shows and the report made from it, made when the section
@@ -688,6 +710,7 @@ impl SettingsWindow {
         };
         let sig_name = field(cx, || t!("settings-signature-name-placeholder"));
         let own_name = field(cx, || t!("settings-address-name-placeholder"));
+        let template_name = field(cx, || t!("compose-templates-name"));
         let always_bcc = field(cx, || t!("settings-always-bcc-placeholder"));
         let nickname = field(cx, SharedString::default);
         let smime_password = field(cx, || t!("settings-smime-password-placeholder"));
@@ -738,6 +761,21 @@ impl SettingsWindow {
                 crate::apply_shortcuts(cx);
             }
         }));
+        let filters =
+            settings_filters::FiltersPane::new(&mut subscriptions, cx, |cx, hint| field(cx, hint));
+        // NIMBRA_SCREEN=settings-filter-edit opens a new filter's page for the first account.
+        if screen == "settings-filter-edit"
+            && let Some(account) = owner
+                .read(cx)
+                .settings
+                .accounts
+                .first()
+                .map(|a| a.id.clone())
+        {
+            owner.update(cx, |n, _| {
+                n.pending_filter = Some((account, "from:parcel.example".into()))
+            });
+        }
         // Return in either field adds the address; typing clears why the last was refused.
         for field in [&alias_address, &alias_name] {
             subscriptions.push(cx.subscribe(
@@ -788,6 +826,21 @@ impl SettingsWindow {
                 this.ai_save_key(cx);
             }
         }));
+        subscriptions.push(
+            cx.subscribe(
+                &template_name,
+                |this, _, event: &InputEvent, cx| match event {
+                    InputEvent::Enter | InputEvent::Blur => this.finish_renaming(true, cx),
+                    InputEvent::Changed => {
+                        if let Some(renaming) = this.template_renaming.as_mut() {
+                            renaming.error = None;
+                        }
+                        cx.notify();
+                    }
+                    _ => {}
+                },
+            ),
+        );
         subscriptions.push(cx.subscribe(&own_name, |this, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Changed) {
                 this.own_name_changed(cx);
@@ -839,6 +892,10 @@ impl SettingsWindow {
             nickname_for: None,
             sig_source: None,
             confirm_delete: None,
+            template_renaming: None,
+            template_name,
+            template_deleted: None,
+            template_undo_error: None,
             sig_editor: None,
             sig_ai: None,
             sig_ai_memory: None,
@@ -981,6 +1038,7 @@ impl SettingsWindow {
             openpgp: Default::default(),
             openpgp_passphrase,
             blocked_page: false,
+            filters,
             activity_page: false,
             _activation: None,
             titled_in: crate::i18n::language(),
@@ -1016,6 +1074,7 @@ impl SettingsWindow {
         self.blocked = None;
         self.forget_usage();
         self.blocked_page = false;
+        self.filters.leave();
         self.activity_page = false;
         if let Some(account) = account {
             if self.alias_account.as_ref() != Some(&account) {
@@ -1041,6 +1100,10 @@ impl SettingsWindow {
         crate::ui::set_keyboard_focus(true);
         self.reveal_in_diagnostics(id);
         self.pending_focus = Some(self.stops.handle(id, cx));
+        // The templates end Composing: down to them, so the list shows under its heading.
+        if id == "templates" {
+            self.stops.scroll.scroll_to_bottom();
+        }
         self.stops.reveal();
         cx.notify();
     }
@@ -1123,6 +1186,9 @@ impl SettingsWindow {
     fn came_forward(&mut self, cx: &mut Context<Self>) {
         if self.blocked.is_some() {
             self.read_blocked(cx);
+        }
+        if self.filters.listed() {
+            self.read_filters(cx);
         }
         if self.usage.is_some() {
             self.read_usage(cx);
@@ -1251,6 +1317,65 @@ impl SettingsWindow {
                 .into_any_element(),
         );
         out
+    }
+
+    /// Privacy & Security › Screener: a switch for each account signed in.
+    fn screener_group(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let n = self.owner.read(cx);
+        let accounts: Vec<(String, String, bool)> = n
+            .settings
+            .accounts
+            .iter()
+            .filter(|a| n.store_of(&a.id).is_some())
+            .map(|a| (a.id.clone(), a.email.clone(), n.screener_on(&a.id)))
+            .collect();
+        let setting = setting!(
+            Privacy,
+            "screener",
+            "settings-screener",
+            "settings-screener-what",
+            keywords = ["unknown senders", "new senders", "first time", "hey"]
+        );
+        if let [(account, _, on)] = accounts.as_slice() {
+            let (account, on) = (account.clone(), *on);
+            let row = self.setting_row(t, setting, |id| {
+                switch(t, id, on)
+                    .stop(self.stops.get(id, cx).tab_stop(true).round(10.5), t)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.owner
+                            .update(cx, |n, cx| n.set_screener(&account, !on, cx));
+                        cx.notify();
+                    }))
+            });
+            return group(t, None, vec![row]);
+        }
+        // No mail to screen yet.
+        if accounts.is_empty() {
+            let row = self.setting_row(t, setting, |id| self.disabled_toggle(t, id, false, cx));
+            return group(t, None, vec![row]);
+        }
+        // What it does, then each account's own switch.
+        let mut rows = vec![self.setting_row(t, setting, |_| div())];
+        for (i, (account, email, on)) in accounts.into_iter().enumerate() {
+            // Search in Settings lands on the first.
+            let id: gpui::ElementId = match i {
+                0 => "screener".into(),
+                i => ("screener-account", i).into(),
+            };
+            rows.push(row(
+                t,
+                &email,
+                "",
+                switch(t, id.clone(), on)
+                    .stop(self.stops.get(id, cx).tab_stop(true).round(10.5), t)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.owner
+                            .update(cx, |n, cx| n.set_screener(&account, !on, cx));
+                        cx.notify();
+                    })),
+            ));
+        }
+        group(t, None, rows)
     }
 
     /// Privacy & Security's row that opens Blocked senders: how many there are, and a
@@ -1670,11 +1795,13 @@ impl Render for SettingsWindow {
             Tab::Shortcuts => self.shortcuts(&t, window, cx),
             Tab::About => self.about(&t, cx),
             Tab::Diagnostics => self.diagnostics(&t, cx),
+            Tab::Filters => self.filters(&t, cx),
         };
         let hover = t.hover;
         // A page under the section: the back link's label and the page's title.
         let subpage = match tab {
             Tab::Privacy if self.blocked_page => Some((tab.label(), t!("settings-blocked"))),
+            Tab::Filters => self.filters.title().map(|title| (tab.label(), title)),
             Tab::Assistants if self.activity_page => {
                 Some((tab.label(), t!("settings-assistants-activity-all")))
             }
@@ -1759,6 +1886,11 @@ impl Render for SettingsWindow {
             // Escape goes back from a page, as its back link does, and closes the window
             // from a section, as ⌘W does.
             .on_action(cx.listener(|this, _: &Dismiss, window, cx| {
+                // Naming a template: Escape keeps its old name.
+                if this.template_renaming.is_some() {
+                    this.finish_renaming(false, cx);
+                    return;
+                }
                 // From the search field, or with a query still behind the page (after a
                 // resize, say): the query goes and the sections have the keyboard again.
                 let in_field = this
@@ -3641,7 +3773,8 @@ impl SettingsWindow {
         // From the form opened on an account's page, back to that page; from the page, back
         // to the list.
         let editing = !adding && self.editing_account.take().is_some();
-        let on_page = self.blocked_page || self.activity_page || adding || editing;
+        let on_page =
+            self.blocked_page || self.activity_page || adding || editing || self.filters.leave();
         self.blocked_page = false;
         self.activity_page = false;
         self.owner.update(cx, |n, cx| n.account_settings_back(cx));
@@ -6614,6 +6747,36 @@ impl SettingsWindow {
                 by_address,
             ));
         }
+        let templates = self.template_rows(t, cx);
+        groups.push(self.setting_group(
+            t,
+            setting!(
+                Composing,
+                "templates",
+                "compose-templates",
+                keywords = [
+                    "canned responses",
+                    "snippets",
+                    "quick replies",
+                    "saved replies"
+                ]
+            ),
+            group(t, None, templates),
+            cx,
+        ));
+        let has_templates = !self.owner.read(cx).settings.templates.is_empty();
+        if has_templates {
+            groups.push(
+                div()
+                    .id("templates-caption")
+                    .role(Role::Label)
+                    .aria_label(t!("settings-templates-how"))
+                    .px(dp(4.))
+                    .mt(dp(-4.))
+                    .child(meta(t!("settings-templates-how"), t.text3))
+                    .into_any_element(),
+            );
+        }
         groups
     }
 
@@ -7167,13 +7330,9 @@ impl SettingsWindow {
                 {
                     let id = account.id.clone();
                     move |this, color, cx| {
-                        let id = id.clone();
-                        this.set(cx, move |n| {
-                            if let Some(entry) = n.settings.accounts.iter_mut().find(|a| a.id == id)
-                            {
-                                entry.set_color(color);
-                            }
-                        });
+                        this.owner
+                            .update(cx, |n, cx| n.set_account_color(&id, color, cx));
+                        cx.notify();
                     }
                 },
             ),
@@ -8849,6 +9008,30 @@ impl SettingsWindow {
             .update(cx, |input, cx| input.set(name, usize::MAX, cx));
     }
 
+    /// Where the account field for `pick` is in the window, set as it draws.
+    fn account_anchor(&self, pick: AccountPick) -> &ChoiceAnchor {
+        match pick {
+            AccountPick::Signatures => &self.sig_anchor,
+            AccountPick::SendFrom => &self.send_anchor,
+            AccountPick::Addresses => &self.alias_anchor,
+            AccountPick::Filter => &self.filters.account_anchor,
+        }
+    }
+
+    /// The accounts (id, address) the list for `pick` offers, `selected` the one picked.
+    fn accounts_for(&self, pick: AccountPick, selected: &str, cx: &App) -> Vec<(String, String)> {
+        let n = self.owner.read(cx);
+        let mut accounts = n.signature_accounts();
+        accounts.retain(|(id, _)| match pick {
+            AccountPick::Signatures | AccountPick::Addresses => true,
+            // New messages are never from an account turned off.
+            AccountPick::SendFrom => !n.settings.is_off(id),
+            // One signed out keeps no filters for now.
+            AccountPick::Filter => id == selected || n.store_of(id).is_some(),
+        });
+        accounts
+    }
+
     /// An account's photo and address in a field; with several accounts, a click opens the
     /// list to pick another (for `pick`).
     fn account_field(
@@ -8863,16 +9046,8 @@ impl SettingsWindow {
         let initials =
             crate::data::account_initials_of(&self.owner.read(cx).settings.accounts, email);
         let face = super::menus::account_face(&initials, email, photo, 24.);
-        let anchor = match pick {
-            AccountPick::Signatures => self.sig_anchor.clone(),
-            AccountPick::SendFrom => self.send_anchor.clone(),
-            AccountPick::Addresses => self.alias_anchor.clone(),
-        };
-        let field_id = match pick {
-            AccountPick::Signatures => "signature-account",
-            AccountPick::SendFrom => "send-from-account",
-            AccountPick::Addresses => "addresses-account",
-        };
+        let anchor = self.account_anchor(pick).clone();
+        let field_id = pick.field_id();
         let expanded = self.sig_picker.is_some() && self.list_from == Some(field_id);
         div()
             .id(field_id)
@@ -10108,13 +10283,12 @@ impl SettingsWindow {
             AccountPick::Signatures => self.sig_account(cx).map(|(id, _)| id),
             AccountPick::SendFrom => n.settings.default_account().map(str::to_string),
             AccountPick::Addresses => self.alias_account(cx).map(|a| a.id),
+            AccountPick::Filter => self.filters.account().map(str::to_string),
         }
         .unwrap_or_default();
-        let accounts: Vec<super::menus::AccountChoice> = n
-            .signature_accounts()
+        let accounts: Vec<super::menus::AccountChoice> = self
+            .accounts_for(pick, &selected, cx)
             .into_iter()
-            // New messages are never from an account turned off.
-            .filter(|(id, _)| pick != AccountPick::SendFrom || !n.settings.is_off(id))
             .map(|(id, email)| super::menus::AccountChoice {
                 initials: crate::data::account_initials_of(&n.settings.accounts, &email),
                 photo: n.photos.get(&id).cloned(),
@@ -10123,11 +10297,7 @@ impl SettingsWindow {
                 email,
             })
             .collect();
-        let anchor = match pick {
-            AccountPick::Signatures => self.sig_anchor.get(),
-            AccountPick::SendFrom => self.send_anchor.get(),
-            AccountPick::Addresses => self.alias_anchor.get(),
-        };
+        let anchor = self.account_anchor(pick).get();
         self.open_list(
             ListPick::Account(pick),
             accounts,
@@ -11244,6 +11414,7 @@ impl SettingsWindow {
                 .collect(),
         )];
         out.extend(contacts);
+        out.push(self.screener_group(t, cx));
         out.push(self.blocked_row(t, cx));
         out.push(self.picture_privacy(t, cx));
         out.extend([
@@ -11398,6 +11569,8 @@ impl SettingsWindow {
                                     .items_center()
                                     .justify_center()
                                     .size(dp(20.))
+                                    // As far from the field's right edge as from its top.
+                                    .mr(dp(-3.))
                                     .rounded(dp(5.))
                                     .cursor_pointer()
                                     .hover({
@@ -12849,6 +13022,20 @@ enum AccountPick {
     SendFrom,
     /// The account whose other addresses Settings › Composing shows.
     Addresses,
+    /// The account a new filter is for (Settings › Filters).
+    Filter,
+}
+
+impl AccountPick {
+    /// The id of its field.
+    fn field_id(self) -> &'static str {
+        match self {
+            AccountPick::Signatures => "signature-account",
+            AccountPick::SendFrom => "send-from-account",
+            AccountPick::Addresses => "addresses-account",
+            AccountPick::Filter => "filter-account",
+        }
+    }
 }
 
 /// Gmail's settings, on the accounts tab, where "Send mail as" addresses are added.
@@ -13102,6 +13289,7 @@ impl AccountPicker {
                     .update(cx, |settings, cx| match pick {
                         AccountPick::Signatures => settings.pick_account(picked, cx),
                         AccountPick::Addresses => settings.pick_alias_account(picked, cx),
+                        AccountPick::Filter => settings.pick_filter_account(picked, cx),
                         AccountPick::SendFrom => settings
                             .owner
                             .update(cx, |n, cx| n.set_default_account(picked, cx)),

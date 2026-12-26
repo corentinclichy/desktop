@@ -69,6 +69,7 @@ list-empty-search-title = Немає результатів
 # { $query } is what was searched for.
 list-empty-search-line = Нічого не відповідає запиту «{ $query }».
 list-search-for = Результати за запитом «{ $query }»
+list-create-filter = Створити фільтр
 list-search-count =
     { $n ->
         [one] { $count } результат
@@ -88,6 +89,9 @@ list-empty-unlisted-line = Решту не вдалося перевірити. 
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = У «{ $mailbox }» порожньо
 list-empty-snoozed-line = Натисніть H на розмові, щоб відкласти її на потім.
+new-senders-show-all = Показати всі ({ $n })
+list-empty-screener-title = Ніхто не чекає
+list-empty-screener-line = Листи від незнайомих людей чекають тут на вашу відповідь.
 list-empty-scheduled-line = Листи, надіслані пізніше, чекають тут, доки не підуть.
 list-empty-reminders-line = Натисніть H і виберіть «Нагадати, якщо немає відповіді», щоб дізнатися, коли ніхто не відповість.
 list-empty-line = Тут з’являтимуться розмови.
@@ -130,6 +134,7 @@ list-mailbox-done = Готові
 
 ## The list's sections
 
+list-section-senders = НОВІ ВІДПРАВНИКИ
 list-section-starred = ІЗ ЗІРОЧКОЮ
 list-section-rest = РЕШТА
 

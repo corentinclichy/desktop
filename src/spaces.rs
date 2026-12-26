@@ -262,7 +262,11 @@ impl Nimbra {
         if id == self.account_id {
             self.inbox_unread()
         } else {
-            self.account_unread.get(id).copied().unwrap_or(0)
+            self.account_unread
+                .get(id)
+                .copied()
+                .unwrap_or(0)
+                .saturating_sub(self.screened_unread(id, View::Inbox))
         }
     }
 

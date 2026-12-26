@@ -1505,7 +1505,13 @@ impl Nimbra {
                     mut page,
                     changed,
                 } = request.load(&*client, &db)?;
-                super::mailbox::screened(store.as_deref(), view, &mut page.rows);
+                super::mailbox::screened_new(
+                    &*client,
+                    store.as_deref(),
+                    view,
+                    &mut page.rows,
+                    true,
+                );
                 let refills = refills(&page, messages);
                 let rows: Vec<Mail> = page
                     .rows
@@ -1617,7 +1623,13 @@ impl Nimbra {
                         messages,
                     )
                 })?;
-                super::mailbox::screened(store.as_deref(), view, &mut page.rows);
+                super::mailbox::screened_new(
+                    &*client,
+                    store.as_deref(),
+                    view,
+                    &mut page.rows,
+                    false,
+                );
                 let refills = refills(&page, messages);
                 let rows: Vec<Mail> = page
                     .rows
@@ -2622,6 +2634,7 @@ mod tests {
             snippet: String::new(),
             timestamp_ms,
             received_ms: None,
+            arrived_ms: None,
             message_count: 1,
             unread: false,
             starred: false,

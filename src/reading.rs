@@ -3319,6 +3319,9 @@ impl Nimbra {
                 under.push(self.brief(t, m).into_any_element());
             }
         }
+        if self.in_screener() {
+            under.push(self.screener_card(t, m, cx).into_any_element());
+        }
         // The writing help's card, in either view: an email in its own formatting has it
         // over its first message as the reader has it under the subject.
         if let Some(card) = self.ai_card_view(t, m, None, &selectable, cx) {
@@ -5643,6 +5646,7 @@ impl Nimbra {
                                 let name = self.label_shown(&account, &label.name);
                                 div()
                                     .id(("thread-label", index))
+                                    .debug_selector(move || format!("thread-label-{n}"))
                                     .role(gpui::Role::ListItem)
                                     .when(listening(), |d| d.aria_label(name.to_string()))
                                     .aria_position_in_set(n + 1)
@@ -5651,7 +5655,9 @@ impl Nimbra {
                                     .items_center()
                                     .gap(dp(6.))
                                     .pl(dp(8.))
-                                    .pr(dp(3.))
+                                    // Its × has the same room on its right as over and
+                                    // under it.
+                                    .pr(dp(2.))
                                     .py(dp(2.))
                                     .rounded_full()
                                     .bg(t.hover)
@@ -5678,6 +5684,9 @@ impl Nimbra {
                                                 // The kit's `x` icon, centred as the
                                                 // recipient chip's (a "×" letter sits low).
                                                 crate::ui::small_target_face(16.)
+                                                    .debug_selector(move || {
+                                                        format!("thread-label-x-{n}")
+                                                    })
                                                     .rounded_full()
                                                     .group_hover(
                                                         crate::ui::TARGET_GROUP,

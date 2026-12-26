@@ -63,6 +63,7 @@ list-empty-search-title = 結果なし
 # { $query } is what was searched for.
 list-empty-search-line = 「{ $query }」に一致するものはありません。
 list-search-for = 「{ $query }」の検索結果
+list-create-filter = フィルタを作成
 list-search-count =
     { $n ->
        *[other] { $count }件の結果
@@ -76,6 +77,9 @@ list-empty-unlisted-line = 残りを確認できませんでした。再読み�
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = { $mailbox }には何もありません
 list-empty-snoozed-line = 会話でHを押すと、あとまで片付けておけます。
+new-senders-show-all = すべて表示 ({ $n })
+list-empty-screener-title = 待っている人はいません
+list-empty-screener-line = 知らない人からのメールは、ここで返答を待ちます。
 list-empty-scheduled-line = 「あとで送信」にしたメッセージは、送信されるまでここで待機します。
 list-empty-reminders-line = Hを押して「返信がなければリマインド」を選ぶと、誰も返信しないときに知らせます。
 list-empty-line = 会話はここに表示されます。
@@ -115,6 +119,7 @@ list-mailbox-done = 完了
 
 ## The list's sections
 
+list-section-senders = 新しい送信者
 list-section-starred = スター付き
 list-section-rest = その他すべて
 

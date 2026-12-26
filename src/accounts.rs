@@ -1003,6 +1003,7 @@ impl Nimbra {
                     this.read_snoozed_elsewhere();
                     // Snoozes kept elsewhere for this account move to its own list.
                     this.refile_snoozes();
+                    this.read_screeners(cx);
                     this.scan_contacts(account.clone(), cx);
                     // Every account's mailbox on screen lists again, with this one's mail.
                     this.other_store_opened(&account, cx);
@@ -1151,7 +1152,8 @@ impl Nimbra {
         // While it was shown its count was kept in `counts`: hand that on, or the sidebar
         // and the Dock go back to the number from before it was shown.
         if listed(&self.account_id) && self.counts.contains_key("INBOX") {
-            let unread = self.inbox_unread();
+            // With what waits in the Screener, as the server counts it.
+            let unread = self.inbox_unread() + self.screened_unread(&self.account_id, View::Inbox);
             self.account_unread.insert(self.account_id.clone(), unread);
         }
         // Its other counts too, for the sidebar's counts of every account's mailboxes.
@@ -1799,6 +1801,7 @@ impl Nimbra {
         }
         self.leave_out_gone(&mut fresh);
         if inbox_like(self.mailbox) {
+            self.read_screeners(cx);
             self.unsnooze_answered(&fresh);
         }
         let (fresh, overlap) = self.deduplicate_rows(self.mailbox, fresh);
@@ -1983,6 +1986,20 @@ impl Nimbra {
     /// The order is the sidebar's, All inboxes' and From's.
     pub(super) fn move_account(&mut self, id: &str, to: usize, cx: &mut Context<Self>) {
         if self.settings.move_account(id, to) {
+            self.save_settings(cx);
+            cx.notify();
+        }
+    }
+
+    /// Colours account `id` `color`; None gives back the automatic one.
+    pub(super) fn set_account_color(
+        &mut self,
+        id: &str,
+        color: Option<&str>,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(account) = self.settings.accounts.iter_mut().find(|a| a.id == id) {
+            account.set_color(color);
             self.save_settings(cx);
             cx.notify();
         }
@@ -2655,9 +2672,10 @@ fn check_shared_mailbox(
 /// Empties an account's record store and mail database (`clear_kept_of`, and Clear all for
 /// the accounts turned off), keeping the picture the user chose and the messages to send
 /// later, with the records of those on their way.
-fn clear_store(store: &Arc<crate::store::Store>) {
+pub(super) fn clear_store(store: &Arc<crate::store::Store>) {
     let chosen = store.load::<serde_json::Value>(nimbra_core::accounts::CHOSEN_PHOTO);
-    store.clear_mail_soon();
+    // Gatekeeper's switch and answers stay too.
+    nimbra_core::screener::clear_mail_soon(store);
     if let Some(chosen) = chosen {
         store.save_soon(nimbra_core::accounts::CHOSEN_PHOTO, chosen);
     }

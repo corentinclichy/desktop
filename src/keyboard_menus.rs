@@ -36,6 +36,8 @@ pub(super) enum Keyed {
     Row(usize),
     /// A row of the sidebar.
     Sidebar(View),
+    /// An account's row in the sidebar, by its key (`glide::key_of` its id).
+    Account(u64),
     /// A Space in the switcher, by its place.
     Space(usize),
     /// A calendar's or its account's row in the sidebar.
@@ -48,18 +50,19 @@ impl Keyed {
             Keyed::Row(_) => 0,
             Keyed::Sidebar(_) => 1,
             Keyed::Space(_) => 2,
-            Keyed::Calendar => 3,
+            Keyed::Account(_) => 3,
+            Keyed::Calendar => 4,
         }
     }
 }
 
 /// Where the item the keys are on was drawn, by kind (`Keyed::slot`).
-type Places = [Option<(Keyed, Bounds<Pixels>)>; 4];
+type Places = [Option<(Keyed, Bounds<Pixels>)>; 5];
 
 thread_local! {
     /// Where each kind's keyed item was last drawn (window pixels): one of each, so it costs
     /// nothing per row.
-    static PLACES: Cell<Places> = const { Cell::new([None; 4]) };
+    static PLACES: Cell<Places> = const { Cell::new([None; 5]) };
 }
 
 /// Laid over the item the keys are on: notes where it is drawn, for its menu.
@@ -231,13 +234,15 @@ impl Nimbra {
             return;
         }
         match self.pane {
-            Pane::Sidebar => {
-                if let Some(view) = self.keyed_sidebar_view() {
-                    self.open_sidebar_menu_by_keys(view, window, cx);
-                } else if let Some(about) = self.keyed_calendar() {
-                    self.open_calendar_menu_by_keys(about, window, cx);
+            Pane::Sidebar => match self.keyed_sidebar_row() {
+                Some(SidebarRow::Mailbox(view)) => self.open_sidebar_menu_by_keys(view, window, cx),
+                Some(SidebarRow::Account(id)) => self.open_account_menu_by_keys(id, window, cx),
+                _ => {
+                    if let Some(about) = self.keyed_calendar() {
+                        self.open_calendar_menu_by_keys(about, window, cx);
+                    }
                 }
-            }
+            },
             Pane::List => {
                 let index = self.selected;
                 if self.visible().contains(&index) {
@@ -289,6 +294,34 @@ impl Nimbra {
         super::calendar::About::row(self.sidebar_now().rows().get(self.sidebar_cursor)?)
     }
 
+    /// Opens the menu of account `id`'s row in the sidebar (its colour, Edit account) at
+    /// `at` (window pixels): a right-click there, or a key on it.
+    pub(super) fn open_account_menu(
+        &mut self,
+        id: String,
+        at: gpui::Point<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.menu_at = design(at);
+        self.menu_account = id;
+        // A second right-click opens it again, never just closes it.
+        self.menu_dismissed = None;
+        self.toggle_menu(Menu::Account, window, cx);
+    }
+
+    /// An account's menu, from a key or a screen reader, at its row.
+    pub(super) fn open_account_menu_by_keys(
+        &mut self,
+        id: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let at = menu_place(Keyed::Account(crate::glide::key_of(&id)), window);
+        self.open_account_menu(id, at, window, cx);
+        self.light_first_item(cx);
+    }
+
     /// The menu of the Space at place `at` in the switcher, from a key or a screen reader:
     /// opening upward from its top left, as from the pointer.
     pub(super) fn open_space_menu_by_keys(
@@ -322,14 +355,20 @@ impl Nimbra {
         }
     }
 
-    /// The mailbox or label the sidebar's keys are on.
-    fn keyed_sidebar_view(&self) -> Option<View> {
+    /// The row the sidebar's keys are on.
+    fn keyed_sidebar_row(&self) -> Option<SidebarRow> {
         if self.pane != Pane::Sidebar {
             return None;
         }
         let rows = self.sidebar_now().rows();
-        match rows.get(self.sidebar_cursor.min(rows.len().saturating_sub(1))) {
-            Some(SidebarRow::Mailbox(view)) => Some(*view),
+        rows.get(self.sidebar_cursor.min(rows.len().saturating_sub(1)))
+            .cloned()
+    }
+
+    /// The mailbox or label the sidebar's keys are on.
+    fn keyed_sidebar_view(&self) -> Option<View> {
+        match self.keyed_sidebar_row() {
+            Some(SidebarRow::Mailbox(view)) => Some(view),
             _ => None,
         }
     }

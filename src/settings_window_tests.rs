@@ -717,6 +717,7 @@ fn every_titled_row_drawn_is_in_search() {
         "settings-assistants-loading",
         "settings-assistants-no-activity",
         "settings-blocked-none",
+        "settings-filters-none",
         "settings-images-from-none",
         "settings-signature-none",
         // The same words as list items drawn as titles: Gmail's All Mail among an
@@ -3280,8 +3281,36 @@ fn community_themes_open_in_the_browser() {
     keys(settings, cx, "secondary-3");
     press(settings, cx, "community-themes", "space");
     let opened = cx.opened_url();
-    assert_eq!(
-        opened.as_deref(),
-        Some("https://nimbra-mail.github.io/themes/")
-    );
+    assert_eq!(opened.as_deref(), Some("https://themes.nimbra.me/"));
+}
+
+#[test]
+fn a_new_filters_account_is_picked_in_the_field_composing_has() {
+    let mut app = gpui::TestAppContext::single();
+    let servers = [
+        server_with("me@work.example", "w1"),
+        server_with("me@home.example", "h1"),
+    ];
+    let (_one, _, nimbra, cx) = launched_with(&mut app, &servers);
+    let ids: Vec<String> = nimbra.read_with(cx, |n, _| {
+        n.settings.accounts.iter().map(|a| a.id.clone()).collect()
+    });
+    let settings = open_settings(&nimbra, cx);
+    settings
+        .update(cx, |s, _, cx| {
+            s.tab = Tab::Filters;
+            s.new_filter(ids[0].clone(), "from:shop", cx);
+        })
+        .expect("the Settings window is open");
+    cx.run_until_parked();
+    settings
+        .update(cx, |s, _, cx| {
+            let (_, _, width, _) = s.account_anchor(AccountPick::Filter).get();
+            assert!(width > 0., "the field is on the page");
+            let offered = s.accounts_for(AccountPick::Filter, &ids[0], cx);
+            assert_eq!(offered.len(), 2);
+            s.pick_filter_account(ids[1].clone(), cx);
+            assert_eq!(s.filters.account(), Some(ids[1].as_str()));
+        })
+        .expect("the Settings window is open");
 }

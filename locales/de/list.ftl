@@ -65,6 +65,7 @@ list-empty-search-title = Keine Ergebnisse
 # { $query } is what was searched for.
 list-empty-search-line = Nichts passt zu „{ $query }“.
 list-search-for = Ergebnisse für „{ $query }“
+list-create-filter = Filter erstellen
 list-search-count =
     { $n ->
         [one] { $count } Ergebnis
@@ -80,6 +81,9 @@ list-empty-unlisted-line = Der Rest konnte nicht abgerufen werden. Neu laden, um
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Nichts in { $mailbox }
 list-empty-snoozed-line = Drück H in einer Konversation, um sie für später zurückzustellen.
+new-senders-show-all = Alle anzeigen ({ $n })
+list-empty-screener-title = Niemand wartet
+list-empty-screener-line = E-Mails von Personen, die du nicht kennst, warten hier auf deine Antwort.
 list-empty-scheduled-line = Nachrichten, die du später sendest, warten hier, bis sie rausgehen.
 list-empty-reminders-line = Drück H und wähle „Nur ohne Antwort“, um erinnert zu werden, wenn niemand antwortet.
 list-empty-line = Konversationen erscheinen hier.
@@ -120,6 +124,7 @@ list-mailbox-done = Erledigt
 
 ## The list's sections
 
+list-section-senders = NEUE ABSENDER
 list-section-starred = MARKIERT
 list-section-rest = ALLES ANDERE
 

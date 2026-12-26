@@ -67,6 +67,7 @@ list-empty-search-title = Niciun rezultat
 # { $query } is what was searched for.
 list-empty-search-line = Nimic nu se potrivește cu „{ $query }”.
 list-search-for = Rezultate pentru „{ $query }”
+list-create-filter = Creează filtru
 list-search-count =
     { $n ->
         [one] { $count } rezultat
@@ -84,6 +85,9 @@ list-empty-unlisted-line = Restul nu a putut fi verificat. Reîncărcați pentru
 # { $mailbox } is the mailbox's name, such as Snoozed.
 list-empty-title = Nimic în { $mailbox }
 list-empty-snoozed-line = Apăsați H pe o conversație pentru a o lăsa deoparte până mai târziu.
+new-senders-show-all = Afișează tot ({ $n })
+list-empty-screener-title = Nu așteaptă nimeni
+list-empty-screener-line = Mesajele de la persoane pe care nu le cunoști așteaptă aici răspunsul tău.
 list-empty-scheduled-line = Mesajele pe care le trimiteți mai târziu așteaptă aici până pleacă.
 list-empty-reminders-line = Apăsați H și alegeți „Amintește-mi dacă nu răspunde” pentru a afla când nu răspunde nimeni.
 list-empty-line = Conversațiile vor apărea aici.
@@ -125,6 +129,7 @@ list-mailbox-done = Finalizate
 
 ## The list's sections
 
+list-section-senders = EXPEDITORI NOI
 list-section-starred = CU STEA
 list-section-rest = TOATE CELELALTE
 

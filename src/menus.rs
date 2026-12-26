@@ -40,6 +40,8 @@ pub(super) enum MessageAction {
     Restore,
     /// It and every later one unread, then back to the list (`mark_unread_from`).
     MarkUnreadFromHere,
+    /// A new filter for mail from its sender (Settings › Filters, `open_new_filter`).
+    Filter,
     /// Its sender, by name (`toggle_block_from`); unblocks one whose thread is in Blocked.
     Block,
     /// The emails' text size (`text_size.rs`), from under the ⋯.
@@ -70,7 +72,12 @@ impl MessageAction {
             Self::EditDraft | Self::MarkUnreadFromHere | Self::ForwardAsAttachment => 0,
             Self::AiSummarize | Self::AiTranslate | Self::TextSize | Self::ToggleLight => 1,
             Self::Print | Self::CopyLink | Self::ViewSource => 2,
-            Self::Category | Self::Block | Self::Delete | Self::DiscardDraft | Self::Restore => 3,
+            Self::Category
+            | Self::Filter
+            | Self::Block
+            | Self::Delete
+            | Self::DiscardDraft
+            | Self::Restore => 3,
         }
     }
 }
@@ -169,11 +176,13 @@ impl Menu {
             Menu::Mailbox(_) | Menu::Hidden(_) => t!("actions-menu-mailbox-a11y"),
             Menu::Calendar => t!("calendar-menu-a11y"),
             Menu::Signature => t!("settings-signatures"),
+            Menu::Templates => t!("compose-templates"),
             Menu::Answer => t!("compose-answer-tip"),
             Menu::Copy | Menu::Email => t!("actions-menu-copy"),
             Menu::Ai(_) => t!("settings-ai-on"),
             Menu::Queue => t!("queue-title"),
             Menu::AvatarColor(_) => t!("actions-menu-avatar-color"),
+            Menu::Account => t!("actions-menu-account-a11y"),
             Menu::Category(_) => t!("actions-menu-always-show-in"),
         }
     }
@@ -213,6 +222,8 @@ pub(super) enum Menu {
     Calendar,
     /// The From account's signatures, from the handle above the composer's signature.
     Signature,
+    /// The composer's templates, Save as template and Manage templates (`templates.rs`).
+    Templates,
     /// Reply, Reply all or Forward, from the composer's switch on an answer (`switch_answer`).
     Answer,
     /// Right-click on the reader's text: Copy (`copy_from` says which reader).
@@ -231,6 +242,9 @@ pub(super) enum Menu {
     /// The colours for the initials of a message's sender, from a click on their avatar
     /// in the reader (`set_avatar_color`), by the message's place as `Message`'s.
     AvatarColor(usize),
+    /// The right-click menu of an account in the sidebar: its colour, or its page in
+    /// Settings (`menu_account` says which).
+    Account,
     /// Automatic or a inbox category for a message's sender, from its ⋯
     /// (`choose_category`), by the message's place as `Message`'s.
     Category(usize),
@@ -554,6 +568,38 @@ pub(super) fn account_face(
     }
 }
 
+/// An account's face as `account_face`, in the same room, inside a ring of the account's
+/// `color` when it has one to show (`Nimbra::account_ring`).
+pub(super) fn ringed_face(
+    initials: &str,
+    email: &str,
+    photo: Option<&Arc<gpui::Image>>,
+    size: f32,
+    color: Option<Hsla>,
+) -> AnyElement {
+    let Some(color) = color else {
+        return account_face(initials, email, photo, size);
+    };
+    div()
+        .relative()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(dp(size))
+        // A point past the face's own edge, so the photo inside stays large enough.
+        .child(
+            div()
+                .absolute()
+                .inset(dp(-1.))
+                .rounded_full()
+                .border(dp(2.))
+                .border_color(color),
+        )
+        .child(account_face(initials, email, photo, size - 4.))
+        .into_any_element()
+}
+
 /// An account pill, as Search's row of accounts draws them: its face (an account's photo,
 /// or `every_accounts_face`) and its label, on surface/selected while picked. The caller
 /// adds what a click does.
@@ -815,8 +861,9 @@ pub(super) struct MenuPopup {
     /// A message's menu: the row with the light and dark switch (`toggle_light`), and
     /// whether its email is light.
     pub(super) switch: Option<(usize, bool)>,
-    /// A message's menu: the row of colours for its sender's initials (`set_avatar_color`),
-    /// the one picked (None: the automatic one), and the swatches' sideways scroll.
+    /// The row of colours, for a sender's initials (`set_avatar_color`) or an account
+    /// (`set_account_color`): its place, the one picked (None: the automatic one), and the
+    /// swatches' sideways scroll.
     pub(super) colors: Option<(usize, Option<String>, crate::side_scroll::SideScroll)>,
     /// Opened beside a row's menu, as its submenu (`Nimbra::row_sub`).
     pub(super) sub: bool,
@@ -832,6 +879,9 @@ pub(super) struct MenuPopup {
     pub(super) pending: Option<usize>,
     /// Labels and Move to, with labels: a search over them, as a tree.
     pub(super) picker: Option<Picker>,
+    /// Label: each label's tick, by item (`Nimbra::label_ticks`). A label picked here goes
+    /// on, or off when all have it, and the menu stays open for the next.
+    pub(super) ticks: Vec<Tick>,
     /// Actions: the queue as it was last told (`Nimbra::queue_rows`). Kept here, not read
     /// from the owner as it is drawn: a window of its own draws as it opens, while the
     /// owner is still being changed.
@@ -912,6 +962,27 @@ const MENU_ROW: f32 = 32.;
 const MENU_LINE: f32 = 9.;
 /// The widest the picker grows for its labels' names.
 const PICK_WIDTH: f32 = 320.;
+/// The room a Label menu's tick takes after a label's name: the tick and the gap before it.
+const TICK_ROOM: f32 = 15. + 10.;
+
+/// Whether the threads a Label menu is for have a label: none, only some, or all of them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Tick {
+    None,
+    Some,
+    All,
+}
+
+impl Tick {
+    /// The tick for a label that `on` of `of` threads have.
+    pub(super) fn of(on: usize, of: usize) -> Tick {
+        match on {
+            0 => Tick::None,
+            on if on == of => Tick::All,
+            _ => Tick::Some,
+        }
+    }
+}
 
 /// Where an update's progress is shown: over the main window's `frame`, in its look, and
 /// as big as the notice that takes its place when the update is ready.
@@ -1937,6 +2008,19 @@ impl MenuPopup {
             cx.notify();
             return;
         }
+        // A label goes on or off where it is, the menu staying open. Gone, or the threads
+        // it was for moved: picked as before, which says so.
+        if index < self.ticks.len()
+            && let Some(ticks) = self
+                .owner
+                .update(cx, |owner, cx| owner.tick_label(index, cx))
+                .ok()
+                .flatten()
+        {
+            self.ticks = ticks;
+            cx.notify();
+            return;
+        }
         // Writing help's languages: what was typed, for the row that takes it.
         let typed = self
             .picker
@@ -2090,8 +2174,13 @@ impl MenuPopup {
                 }
                 cx.notify();
             }
-            // Space types in the picker's search.
-            "enter" | "space" if keystroke.key == "enter" || self.picker.is_none() => {
+            // Space types in the picker's search, unless it is empty in Label, where it
+            // ticks the lit label as Return does (a search starting with a space is none).
+            "enter" | "space"
+                if keystroke.key == "enter"
+                    || self.picker.is_none()
+                    || (!self.ticks.is_empty() && !self.searching(cx)) =>
+            {
                 if let Some(index) = self.active.filter(|i| order.contains(i)) {
                     self.choose(index, window, cx)
                 }
@@ -2103,9 +2192,9 @@ impl MenuPopup {
 }
 
 impl MenuPopup {
-    /// The colours for a sender's initials, as a Space's menu has them: a heading, then the
-    /// automatic one and each of `label_colors::PALETTE`, scrolling sideways. A click picks
-    /// one; the menu stays open.
+    /// The colours for a sender's initials or an account, as a Space's menu has them: a
+    /// heading, then the automatic one and each of `label_colors::PALETTE`, scrolling
+    /// sideways. A click picks one; the menu stays open.
     fn color_row(
         &self,
         index: usize,
@@ -2144,10 +2233,16 @@ impl MenuPopup {
         )
         .mx(dp(-edge));
         let (_, label, _) = &self.items[index];
+        // Beside other items, the keys show when they are on it.
+        let lit = self.active == Some(index) && self.items.len() > 1;
         div()
             .id(("menu-item", index))
             .role(gpui::Role::RadioGroup)
             .aria_label(label.clone())
+            .when(lit, |d| d.bg(t.hover).aria_active_descendant())
+            .when(lit && crate::ui::keyboard_focus(), |d| {
+                d.relative().child(crate::ui::focus_edge(t, 8.))
+            })
             .flex()
             .flex_none()
             .flex_col()
@@ -2184,21 +2279,27 @@ impl MenuPopup {
         self.pick_color(hex, cx);
     }
 
-    /// `hex` (None: the automatic colour) for the sender of the message the menu is for.
+    /// `hex` (None: the automatic colour) for the sender of the message, or the account, the
+    /// menu is for.
     fn pick_color(&mut self, hex: Option<String>, cx: &mut Context<Self>) {
-        let Menu::AvatarColor(at) = self.menu else {
-            return;
-        };
+        let menu = self.menu;
         let Some((_, picked, side)) = &mut self.colors else {
             return;
         };
         side.reveal(super::space_menu::swatch_index(hex.as_deref()));
         *picked = hex.clone();
         self.owner
-            .update(cx, |owner, cx| {
-                if let Some(at) = owner.menu_message_at(at) {
-                    owner.set_avatar_color(at, hex.as_deref(), cx);
+            .update(cx, |owner, cx| match menu {
+                Menu::AvatarColor(at) => {
+                    if let Some(at) = owner.menu_message_at(at) {
+                        owner.set_avatar_color(at, hex.as_deref(), cx);
+                    }
                 }
+                Menu::Account => {
+                    let id = owner.menu_account.clone();
+                    owner.set_account_color(&id, hex.as_deref(), cx);
+                }
+                _ => {}
             })
             .ok();
         cx.notify();
@@ -2455,9 +2556,21 @@ impl MenuPopup {
             .switch
             .filter(|(row, _)| *row == index)
             .map(|(_, light)| light);
+        let tick = self.ticks.get(index).copied();
         div()
             .id(("menu-item", index))
-            .role(gpui::Role::MenuItem)
+            .role(if tick.is_some() {
+                gpui::Role::MenuItemCheckBox
+            } else {
+                gpui::Role::MenuItem
+            })
+            .when_some(tick, |d, tick| {
+                d.aria_toggled(match tick {
+                    Tick::None => gpui::Toggled::False,
+                    Tick::Some => gpui::Toggled::Mixed,
+                    Tick::All => gpui::Toggled::True,
+                })
+            })
             .aria_label(spoken)
             .aria_position_in_set(index + 1)
             .aria_size_of_set(self.items.len())
@@ -2502,6 +2615,11 @@ impl MenuPopup {
                     .child(div().min_w(dp(0.)).truncate().child(label))
                     .children(after),
             )
+            .children(tick.and_then(|tick| match tick {
+                Tick::None => None,
+                Tick::Some => Some(icon("minus", 15., t.text3)),
+                Tick::All => Some(icon("done", 15., t.violet)),
+            }))
             .children(
                 self.switch
                     .filter(|(row, _)| *row == index)
@@ -2571,6 +2689,7 @@ impl MenuPopup {
                 })
                 .collect()
         };
+        let chrome = MENU_ROW_CHROME + if self.ticks.is_empty() { 0. } else { TICK_ROOM };
         let labels = shown
             .into_iter()
             .map(|(label, folding)| {
@@ -2602,7 +2721,7 @@ impl MenuPopup {
                 let fit = |text: &str, room: f32| sidebar::fit_at(text, room, 13., cx);
                 if searching {
                     // Its own name, then the labels it is in, dimmed and cut off first.
-                    let room = picker.width - MENU_ROW_CHROME;
+                    let room = picker.width - chrome;
                     let path = label.whole.strip_suffix(&label.own).unwrap_or_default();
                     let path = path.trim_end_matches('/');
                     let left = room - text_width(&label.own, 13., crate::theme::SANS, cx) - 4.;
@@ -2617,7 +2736,7 @@ impl MenuPopup {
                 } else {
                     // Its own part of the name, in from the label it is under.
                     let room = picker.width
-                        - MENU_ROW_CHROME
+                        - chrome
                         - sidebar::LABEL_INDENT * label.depth as f32
                         - if label.parent {
                             sidebar::FOLD_ARROW + 4.
@@ -2875,6 +2994,7 @@ impl Nimbra {
         let mut breaks = Vec::new();
         let mut switch = None;
         let mut colors = None;
+        let mut template_tree = Vec::new();
         let items: Vec<(&'static str, SharedString, Hsla)> = match menu {
             Menu::Labels if self.is_demo() => {
                 vec![("tag", t!("actions-menu-labels-need-account"), t.text3)]
@@ -3027,6 +3147,11 @@ impl Nimbra {
                 self.signature_choices = choices;
                 items
             }
+            Menu::Templates => {
+                let (items, tree) = self.template_items(&t, cx);
+                template_tree = tree;
+                items
+            }
             // Edit, make one inside, move, delete (`keyboard_menus::SideAction`).
             Menu::Label(_) | Menu::EveryLabel(_) => self
                 .side_actions(menu)
@@ -3072,6 +3197,17 @@ impl Nimbra {
             Menu::AvatarColor(at) => {
                 colors = Some((0, self.avatar_color_at(at), Default::default()));
                 vec![("palette", t!("actions-menu-avatar-color"), t.text2)]
+            }
+            // Its colours, then its page in Settings.
+            Menu::Account => {
+                let picked = self
+                    .account_ref(&self.menu_account)
+                    .and_then(|account| account.color.clone());
+                colors = Some((0, picked, Default::default()));
+                vec![
+                    ("palette", t!("settings-account-color"), t.text2),
+                    ("pencil", t!("settings-account-edit"), t.text2),
+                ]
             }
             Menu::Message(index) => {
                 let menu = self.message_menu(index);
@@ -3278,9 +3414,19 @@ impl Nimbra {
         let picking = if let Menu::Ai(super::ai_compose::AiPage::Translate(_)) = menu {
             // Writing help's languages, with the row for a typed one last.
             Some((self.ai_language_tree(), items.len(), Some(items.len() - 1)))
+        } else if menu == Menu::Templates {
+            // The templates, searched, then Save as template and Manage templates.
+            let rest = template_tree.len();
+            (rest > 0).then_some((template_tree, rest, None))
         } else {
             (matches!(menu, Menu::Labels | Menu::MoveTo) && enabled && !tree.is_empty())
                 .then_some((tree, account_labels.len(), None))
+        };
+        // Label ticks the labels the threads already have.
+        let ticks = if menu == Menu::Labels && picking.is_some() {
+            self.label_ticks()
+        } else {
+            Vec::new()
         };
 
         // Where the menu goes, in window coordinates: under its button.
@@ -3328,7 +3474,8 @@ impl Nimbra {
                 .iter()
                 .map(|(_, label, _)| text_width(label, 13., crate::theme::SANS, cx))
                 .fold(0., f32::max);
-            let width = MENU_WIDTH.max((longest + MENU_ROW_CHROME).ceil());
+            let tick = if ticks.is_empty() { 0. } else { TICK_ROOM };
+            let width = MENU_WIDTH.max((longest + MENU_ROW_CHROME + tick).ceil());
             // A label's whole name can be long: the picker cuts it off.
             if picking.is_some() {
                 width.min(PICK_WIDTH)
@@ -3384,6 +3531,14 @@ impl Nimbra {
                 Some((_, bottom, right)) => (right - width, bottom + 4.),
                 None => (from_screen(viewport.width) - 20. - width, 50.),
             },
+            // Above the composer's Templates button, from its left edge.
+            Menu::Templates => (
+                self.menu_at
+                    .0
+                    .min(from_screen(viewport.width) - width - 8.)
+                    .max(8.),
+                (self.menu_at.1 - height - 6.).max(8.),
+            ),
             // Under the composer's From button, its photos over the button's.
             Menu::From => {
                 let (left, bottom) = self.from_anchor.get();
@@ -3396,6 +3551,7 @@ impl Nimbra {
             | Menu::Label(_)
             | Menu::EveryLabel(_)
             | Menu::Mailbox(_)
+            | Menu::Account
             | Menu::Hidden(_)
             | Menu::Calendar
             | Menu::Signature
@@ -3503,6 +3659,8 @@ impl Nimbra {
                     let t = Theme::of(dark);
                     let placeholder = if free.is_some() {
                         t!("ai-language-search")
+                    } else if menu == Menu::Templates {
+                        t!("compose-templates-search")
                     } else {
                         t!("actions-menu-search")
                     };
@@ -3517,11 +3675,18 @@ impl Nimbra {
                             this.searched(cx);
                         }
                     });
+                    // Label opens the labels that hold one the threads have, so each tick
+                    // shows.
+                    let open = tree
+                        .iter()
+                        .filter(|l| ticks.get(l.item).is_some_and(|t| *t != Tick::None))
+                        .flat_map(|l| l.above.iter().copied())
+                        .collect();
                     Picker {
                         tree,
                         rest,
                         search,
-                        open: HashSet::new(),
+                        open,
                         folding: HashMap::new(),
                         folds: 0,
                         scroll: gpui::ScrollHandle::new(),
@@ -3538,6 +3703,7 @@ impl Nimbra {
                     inline,
                     focus,
                     picker,
+                    ticks: ticks.clone(),
                     queue: queue_rows,
                     owner,
                     menu,
@@ -4078,6 +4244,11 @@ impl Nimbra {
             } else {
                 t!("actions-menu-block-name", name = name)
             };
+            items.push((
+                MessageAction::Filter,
+                "funnel",
+                t!("actions-menu-filter-like-this"),
+            ));
             items.push((MessageAction::Block, "user-round-x", label));
         }
         // Last. With others beside it, this one alone, out of a bin (there the conversation
@@ -4311,6 +4482,7 @@ impl Nimbra {
                 }
             }
             (Menu::Calendar, index) => self.run_calendar_menu(index, cx),
+            (Menu::Account, 1) => self.open_account_page(self.menu_account.clone(), cx),
             (Menu::MoveTo, index) if index == self.move_targets.len() => {
                 self.open_new_label(true, cx)
             }
@@ -4381,6 +4553,19 @@ impl Nimbra {
                 Some(MessageAction::DiscardDraft) => self.discard_message(at, cx),
                 Some(MessageAction::Restore) => self.restore_message(at, cx),
                 Some(MessageAction::MarkUnreadFromHere) => self.mark_unread_from(at, cx),
+                Some(MessageAction::Filter) => {
+                    let address = self
+                        .message_header_at(at)
+                        .map(|h| h.from.address.trim().to_lowercase())
+                        .unwrap_or_default();
+                    let account = self
+                        .mails
+                        .get(self.selected)
+                        .map(|mail| self.account_of(mail).to_string());
+                    if let Some(account) = account.filter(|_| !address.is_empty()) {
+                        self.open_new_filter(account, format!("from:{address}"), cx);
+                    }
+                }
                 Some(MessageAction::Block) => {
                     let from = self.message_header_at(at).map(|h| h.from);
                     self.toggle_block_from(from, cx)
@@ -4463,6 +4648,7 @@ impl Nimbra {
                     self.switch_answer(kind, cx);
                 }
             }
+            (Menu::Templates, index) => self.template_chosen(index, cx),
             (Menu::Signature, index) => match self.signature_choices.get(index).cloned() {
                 Some(SignatureChoice::Use(id) | SignatureChoice::Reset(id)) => {
                     self.set_compose_signature(Some(id), cx)
@@ -4499,7 +4685,7 @@ impl Nimbra {
             }
             // Actions has no items: its rows have buttons of their own; nor the colours,
             // whose swatches pick (`MenuPopup::pick_color`).
-            (Menu::Queue | Menu::AvatarColor(_), _) => {}
+            (Menu::Queue | Menu::AvatarColor(_) | Menu::Account, _) => {}
         }
     }
 
@@ -4763,6 +4949,7 @@ impl Nimbra {
         let countdown = sending.map(|(_, countdown)| countdown);
         // Something else to undo now: Z no longer schedules a cancelled message again.
         self.undo_unscheduled = None;
+        self.undo_answered = None;
         // A message being sent stays until it is sent (`show_sent`); this is in case it
         // never says.
         // An action's stays while it runs, and a few seconds after (`keep_undo`).
@@ -5446,12 +5633,14 @@ impl Nimbra {
             | Menu::EveryLabel(_)
             | Menu::From
             | Menu::Signature
+            | Menu::Templates
             | Menu::Answer
             | Menu::Category(_)
             | Menu::Copy
             | Menu::Email
             | Menu::Ai(_)
             | Menu::Mailbox(_)
+            | Menu::Account
             | Menu::Hidden(_)
             | Menu::Calendar
             | Menu::Queue
