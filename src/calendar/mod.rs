@@ -68,7 +68,11 @@ mod together;
 mod zones;
 
 #[cfg(test)]
+mod arrival_tests;
+#[cfg(test)]
 mod available_tests;
+#[cfg(test)]
+mod copies_tests;
 #[cfg(test)]
 mod links_tests;
 #[cfg(test)]

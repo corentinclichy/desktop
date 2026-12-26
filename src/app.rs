@@ -3286,6 +3286,12 @@ impl Nimbra {
         // NIMBRA_SCREEN=settings (or settings-<section>, see `settings_window::SCREENS`)
         // opens the Settings window on that section (screenshots). settings-account opens
         // it on Add account, settings-remove asks to remove an account.
+        // NIMBRA_SCREEN=settings-calendar-failed: a sign-in to a calendar that did not work.
+        if screen == "settings-calendar-failed" {
+            let service = nimbra_core::calendar::Service::Google;
+            let words = t!("calendar-connect-unticked", service = service.name());
+            this.say_not_connected(service, words);
+        }
         // The Space shown's item in the switcher in view, as it first draws.
         if this.spaces_shown() {
             this.space_band_scroll.reveal(this.space_index());

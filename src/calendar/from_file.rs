@@ -171,7 +171,9 @@ impl Nimbra {
         let shown = self.invitations_in(mail).into_iter();
         let of_file = shown.filter(|(_, from)| super::super::reading::attachment_key(from) == key);
         let events = of_file.map(|(event, _)| event);
-        let events = events.filter(|event| !event.cancelled && !self.has_invitation(event));
+        let events = events.filter(|event| {
+            !event.cancelled && !self.has_invitation(event) && !self.is_invitation_awaited(event)
+        });
         Some(events.collect())
     }
 

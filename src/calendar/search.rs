@@ -114,7 +114,7 @@ impl Search {
 
 /// A result that was opened, until the user goes elsewhere: Esc goes back from it.
 pub struct Visit {
-    event: Event,
+    pub(super) event: Event,
     /// Its card opened. Until then its day is being read.
     is_open: bool,
     /// The day it is on, and where the calendar was before.
@@ -149,20 +149,17 @@ fn which(event: &Event) -> Which {
 /// The results among `events`, as `view` may show them: those to come first, the soonest
 /// first, then those that are over, the last first. A series is its next time, else its last.
 fn results(book: &Book, view: &View, events: Vec<Event>, now: DateTime<Local>) -> Vec<Hit> {
-    let mut events: Vec<(bool, Event)> = events
+    let mut events: Vec<Event> = events
         .into_iter()
         .filter(|event| !event.private && event.answer != Some(Answer::No))
-        .filter_map(|event| {
-            let calendar = book.calendar_of(&event).filter(|c| view.shows(c))?;
-            Some((calendar.primary, event))
-        })
+        .filter(|event| book.calendar_of(event).is_some_and(|c| view.shows(c)))
         .collect();
     // Of a meeting in two calendars, the copy the page shows (`Book::shown`).
-    events.sort_by_key(|(primary, event)| (event.answer.is_none(), !primary));
+    events.sort_by_key(|event| book.rank(event));
     let is_upcoming = |event: &Event| event.end.moment() > now;
     let mut order = Vec::new();
     let mut best: HashMap<Which, Event> = HashMap::new();
-    for (_, event) in events {
+    for event in events {
         match best.entry(which(&event)) {
             std::collections::hash_map::Entry::Vacant(free) => {
                 order.push(which(&event));
@@ -526,15 +523,14 @@ impl Nimbra {
 
     /// The card of `event`, when the calendar holds it by now.
     fn show_found(&mut self, event: &Event) -> bool {
-        let book = &self.calendar.book;
-        let known = book.find(&EventKey::of(event)).or_else(|| {
-            let mut copies = book.events.iter().filter(|known| known.is_copy_of(event));
-            copies.find(|known| self.calendar_shows(known))
+        let known = self.in_calendar_view(|book, view| {
+            let known = book.shown_copy(view, event);
+            known.or_else(|| book.find(&EventKey::of(event))).cloned()
         });
         let Some(known) = known else {
             return false;
         };
-        let (key, known) = (EventKey::of(known), known.clone());
+        let key = EventKey::of(&known);
         let (start, end) = (known.start.moment(), known.end.moment());
         self.calendar.card = Some(key);
         self.reveal_on_page(start, end);

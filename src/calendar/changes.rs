@@ -11,7 +11,7 @@ use nimbra_core::calendar::{
     moving::{self, Way},
 };
 
-use super::{anew, series};
+use super::{anew, book::one_time, series};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Change {
@@ -323,6 +323,7 @@ impl Change {
         if matches!(self, Change::Move { .. }) {
             return self.put_elsewhere(made, agendas);
         }
+        self.withdraw(agendas);
         let Some(agenda) = agendas.get_mut(self.account()) else {
             return;
         };
@@ -374,6 +375,29 @@ impl Change {
             let start = event.start.moment().to_utc().date_naive();
             let month = agenda.months.entry(Month::of(start)).or_default();
             month.push(event);
+        }
+    }
+
+    /// A meeting the user organises and deletes goes from their other accounts that were
+    /// invited to it too, before those hear of it.
+    fn withdraw(&self, agendas: &mut BTreeMap<String, Agenda>) {
+        let Change::Delete { event, times } = self else {
+            return;
+        };
+        if !event.mine || event.guests.is_empty() || event.uid.is_empty() {
+            return;
+        }
+        let at = |event: &Event| event.original.unwrap_or(event.start).moment();
+        let is_meant = |other: &Event| match times {
+            Times::This => one_time(other) == one_time(event),
+            Times::Following => at(other) >= at(event),
+            Times::All => true,
+        };
+        let months = agendas.values_mut().flat_map(|a| a.months.values_mut());
+        for events in months {
+            events.retain(|other| {
+                other.answer.is_none() || other.uid != event.uid || !is_meant(other)
+            });
         }
     }
 
@@ -654,6 +678,7 @@ fn made(account: &str, calendar: &str, draft: &Draft) -> Event {
         join: None,
         page: None,
         organizer: None,
+        made_by: None,
         guests: Vec::new(),
         mine: true,
         can_change: true,

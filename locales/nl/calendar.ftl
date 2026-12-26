@@ -63,6 +63,7 @@ calendar-connect-detail = Verbind de agenda’s die je al hebt. Nimbra praat er 
 calendar-connect-service = Verbind { $service }
 calendar-connecting = Rond het inloggen bij { $service } af in je browser.
 calendar-connect-failed = Inloggen bij { $service } is niet gelukt. Probeer het opnieuw.
+calendar-connect-unticked = { $service } heeft geen toegang tot je agenda gegeven. Probeer het opnieuw en vink op de pagina alle vakjes aan.
 calendar-connect-sample = Dit is de voorbeeldagenda. Open Nimbra met je eigen e-mail om die van jou te verbinden.
 calendar-cancel = Annuleer
 calendar-try-again = Probeer opnieuw
@@ -415,6 +416,7 @@ calendar-yes-and-move-other = Ja, en verplaats de andere
 calendar-say-yes-and-move = Zeg ja en verplaats { $title }
 calendar-say-yes-and-ask = Zeg ja en vraag om { $title } te verplaatsen
 calendar-suggest-another-time = Vraag { $name } om een andere tijd
+calendar-nobody-to-ask = ‘{ $name }’ is een agenda, geen persoon: er is niemand om een andere tijd aan te vragen.
 calendar-ask-title = Vraag { $name } om { $title } te verplaatsen
 calendar-move-title = Verplaats { $title }
 calendar-next-free-times = Je eerstvolgende vrije momenten, alle agenda’s meegerekend
@@ -479,6 +481,7 @@ calendar-not-all-read = Niet al je agenda’s konden voor die dag worden gelezen
 # The email itself, signed with the user's name.
 calendar-ask-subject = Kunnen we “{ $title }” verplaatsen?
 calendar-ask-hello = Hallo { $name },
+calendar-ask-hello-unnamed = Hallo,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Ik heb een conflict op { $day } om { $time }.
 calendar-ask-offer = Kunnen we onze afspraak verzetten naar { $day } om { $time }?

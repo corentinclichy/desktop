@@ -46,7 +46,7 @@ impl Letter {
         if self.tells {
             solve::who_is_told(&self.event)
         } else {
-            self.event.organizer.iter().collect()
+            self.event.to_ask().into_iter().collect()
         }
     }
 
@@ -138,10 +138,23 @@ impl Nimbra {
             && (self.is_editable(event) || self.can_ask(event))
     }
 
+    /// Why nobody can be asked for another time of this meeting: a calendar organises it, and
+    /// its provider does not say who made it. `None` for any other.
+    pub(super) fn nobody_to_ask(&self, event: &Event) -> Option<SharedString> {
+        let organizer = event.organizer.as_ref().filter(|_| !event.mine)?;
+        let is_nobody = organizer.is_calendar() && event.to_ask().is_none();
+        (is_nobody && !self.is_editable(event)).then(|| {
+            t!(
+                "calendar-nobody-to-ask",
+                name = solve::first_name(organizer)
+            )
+        })
+    }
+
     /// Whether its organizer can be written to: there is one, and an account to write from.
     fn can_ask(&self, event: &Event) -> bool {
         !event.mine
-            && event.organizer.is_some()
+            && event.to_ask().is_some()
             && (self.is_demo() || self.asks_from(event).is_some())
     }
 
@@ -433,7 +446,7 @@ impl Nimbra {
             return None;
         }
         let title = title_of(met);
-        let label = match met.organizer.as_ref().filter(|_| !self.is_editable(met)) {
+        let label = match met.to_ask().filter(|_| !self.is_editable(met)) {
             Some(organizer) => t!(
                 "calendar-ask-title",
                 name = solve::first_name(organizer),
@@ -584,7 +597,8 @@ impl Nimbra {
             .unwrap_or(!letter.tells)
     }
 
-    /// "Don't send" and "Write to": whether the email about a meeting goes.
+    /// "Don't send", "Write to" and "Add a message": whether the email about a meeting goes.
+    /// One that does is there to be written in, whatever the help makes of it meanwhile.
     fn send_letter(&mut self, about: &EventKey, goes: bool, cx: &mut Context<Self>) {
         self.calendar.writing.retain(|w| w.about != *about);
         if self.is_written_in(about) {
@@ -595,6 +609,9 @@ impl Nimbra {
         }
         self.pending_focus = Some(self.focus.clone());
         self.write_like_me(cx);
+        if goes {
+            self.open_letter(about, cx);
+        }
         cx.notify();
     }
 
@@ -701,7 +718,7 @@ impl Nimbra {
                 ..Done::default()
             },
             Some(request) => {
-                let name = request.event.organizer.as_ref().map(solve::first_name);
+                let name = request.event.to_ask().map(solve::first_name);
                 let name = name.unwrap_or_default();
                 Done {
                     label: match with_it.as_ref().filter(|_| untold) {
@@ -803,7 +820,8 @@ impl Nimbra {
             return;
         };
         let words = self.words_of(solving, &letter);
-        let busy = calendar.writing.iter().any(|w| w.about == message.about);
+        let mut writing = calendar.writing.iter();
+        let busy = writing.any(|w| w.about == message.about && !w.by_itself);
         message.input.update(cx, |input, cx| {
             if input.text() != words {
                 let end = words.len();
@@ -815,13 +833,18 @@ impl Nimbra {
 
     /// Writes the message where it is: a click on its words.
     pub(super) fn edit_letter(&mut self, about: &EventKey, cx: &mut Context<Self>) {
-        use gpui::Focusable as _;
         let writing = &mut self.calendar.writing;
         // From here on the words are the user's: the help does not change them by itself.
         writing.retain(|w| w.about != *about || !w.by_itself);
         if writing.iter().any(|w| w.about == *about) {
             return;
         }
+        self.open_letter(about, cx);
+    }
+
+    /// Opens the field of a message, with the keys in it.
+    fn open_letter(&mut self, about: &EventKey, cx: &mut Context<Self>) {
+        use gpui::Focusable as _;
         if !self.is_written_in(about) {
             let t = self.theme();
             let solving = self.calendar.solving.as_ref();
@@ -840,6 +863,8 @@ impl Nimbra {
             let typed = cx.subscribe(&input, move |this, input, event, cx| match event {
                 InputEvent::Changed => {
                     let text = input.read(cx).text();
+                    // The help does not write over what the user types.
+                    this.calendar.writing.retain(|w| w.about != key);
                     if let Some(solving) = &mut this.calendar.solving {
                         solving.write(&key, text);
                     }
@@ -1548,7 +1573,7 @@ impl Nimbra {
         let mut said = Vec::new();
         let request = self.request_of(solving);
         if let Some(request) = &request {
-            let name = request.event.organizer.as_ref().map(solve::first_name);
+            let name = request.event.to_ask().map(solve::first_name);
             let (name, time) = (name.unwrap_or_default(), at(request.at));
             said.push(if !self.goes(solving, request) {
                 t!("calendar-untold", name = name)
@@ -2011,6 +2036,93 @@ pub(super) mod tests {
         });
     }
 
+    /// Pricing review as a calendar shared at Google organises it.
+    fn of_a_calendar(n: &mut Nimbra, made_by: Option<Guest>) {
+        n.with_sample_events(|event| {
+            if event.id == "pricing-review" {
+                event.organizer = Some(Guest {
+                    email: "c_12@group.calendar.google.com".into(),
+                    name: "Sales Team".into(),
+                    ..Guest::default()
+                });
+                event.made_by = made_by.clone();
+            }
+        });
+    }
+
+    #[test]
+    fn the_person_who_made_it_is_asked_when_a_calendar_organises_it() {
+        let fake = Fake::new("me@example.com");
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        asking(&nimbra, cx, "me@example.com");
+        nimbra.update(cx, |n, cx| {
+            let zoe = Guest {
+                email: "zoe@example.com".into(),
+                name: "Zoe Martin".into(),
+                ..Guest::default()
+            };
+            of_a_calendar(n, Some(zoe));
+            assert!(n.can_move(&find(n, "pricing-review")));
+            let solving = n.calendar.solving.clone().unwrap();
+            let letter = n.request_of(&solving).unwrap();
+            assert_eq!(letter.addresses(), ["zoe@example.com"]);
+            let facts = letter.said(n.calendar.now()).facts();
+            assert!(facts.contains("Zoe") && !facts.contains("Sales"), "{facts}");
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes("cmd-enter");
+        let undo = undo_time(&nimbra, cx);
+        wait(cx, undo);
+        wait(cx, Duration::from_secs(5));
+        let sent = fake.sent.lock().unwrap();
+        let [mail] = sent.as_slice() else {
+            panic!("{} messages", sent.len());
+        };
+        assert!(mail.to.contains("zoe@example.com"), "{}", mail.to);
+        assert!(!mail.to.contains("calendar.google.com"), "{}", mail.to);
+    }
+
+    #[test]
+    fn nobody_is_asked_when_only_a_calendar_organises_it_and_that_is_said() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        nimbra.update(cx, |n, cx| {
+            n.calendar.drop_plan();
+            of_a_calendar(n, None);
+            let (pricing, crit) = (find(n, "pricing-review"), find(n, "crit"));
+            assert!(!n.can_move(&pricing));
+            let why = n.nobody_to_ask(&pricing).expect("why");
+            assert!(why.contains("Sales Team"), "{why}");
+            assert_eq!(n.nobody_to_ask(&crit), None);
+            assert!(solve::who_is_told(&pricing).is_empty());
+            // An answer is still given, and goes by the calendar's whole name.
+            assert_eq!(
+                solve::first_name(pricing.organizer.as_ref().unwrap()),
+                "Sales Team"
+            );
+            // The other way round: it is the invitation in the way of the user's own.
+            n.with_sample_events(|event| match event.id.as_str() {
+                "pricing-review" => event.answer = Some(Answer::Waiting),
+                "crit" => event.answer = Some(Answer::Yes),
+                _ => {}
+            });
+            let pricing = find(n, "pricing-review");
+            n.with_sample_events(|event| {
+                if event.id == "crit" {
+                    event.organizer = None;
+                }
+            });
+            n.calendar.card = Some(EventKey::of(&pricing));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("calendar-nobody-to-ask").is_some());
+        assert!(cx.debug_bounds("calendar-solve").is_none());
+    }
+
     #[test]
     fn a_request_that_may_not_have_gone_gives_no_yes_and_says_so() {
         let fake = Fake::new("me@example.com");
@@ -2200,6 +2312,15 @@ pub(super) mod tests {
 
     /// The words about Pricing review, once the help has written them or been given up on.
     fn words_once_helped(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> String {
+        helped(nimbra, cx);
+        nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().unwrap();
+            n.words_of(solving, &n.request_of(solving).unwrap())
+        })
+    }
+
+    /// Waits for the help to be done, or not to have been asked.
+    fn helped(nimbra: &Entity<Nimbra>, cx: &mut Cx) {
         wait(cx, SETTLED);
         for _ in 0..500 {
             cx.run_until_parked();
@@ -2208,11 +2329,8 @@ pub(super) mod tests {
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        nimbra.read_with(cx, |n, _| {
-            assert!(n.calendar.writing.is_empty(), "still writing");
-            let solving = n.calendar.solving.as_ref().unwrap();
-            n.words_of(solving, &n.request_of(solving).unwrap())
-        })
+        let is_done = nimbra.read_with(cx, |n, _| n.calendar.writing.is_empty());
+        assert!(is_done, "still writing");
     }
 
     #[test]
@@ -2267,6 +2385,96 @@ pub(super) mod tests {
         });
         assert_eq!(words_once_helped(&nimbra, cx), "Mine");
         assert_eq!(server.asked().len(), 3);
+    }
+
+    /// The words about the lunch, and whether they are being written in.
+    fn lunch_words(nimbra: &Entity<Nimbra>, cx: &mut Cx, lunch: &EventKey) -> (String, bool) {
+        nimbra.read_with(cx, |n, _| {
+            let solving = n.calendar.solving.as_ref().expect("still open");
+            let letter = n.letter_about(solving, lunch).unwrap();
+            (n.words_of(solving, &letter), n.is_written_in(lunch))
+        })
+    }
+
+    #[test]
+    fn a_message_that_is_added_takes_the_keys() {
+        // With the pointer, and with a screen reader.
+        for is_read in [false, true] {
+            let mut app = gpui::TestAppContext::single();
+            let (_one, nimbra, cx) = crate::app::calendar::tests::on_the_calendar(&mut app);
+            let lunch = nimbra.update(cx, |n, cx| {
+                let lunch = find(n, "lunch");
+                let later = chrono::Duration::hours(2);
+                let to = (lunch.start.moment() + later, lunch.end.moment() + later);
+                let key = EventKey::of(&lunch);
+                n.move_event(lunch, to, cx);
+                key
+            });
+            cx.run_until_parked();
+            if is_read {
+                use crate::app::a11y_tests::{A11yTree, press, redraw, screen_reader_on};
+                screen_reader_on(cx);
+                redraw(cx);
+                let button = A11yTree::of(cx).expect("Button", &t!("calendar-add-message"));
+                press(cx, &button);
+            } else {
+                let button = cx.debug_bounds("calendar-tell-1").expect("the button");
+                cx.simulate_click(button.center(), Default::default());
+            }
+            cx.run_until_parked();
+            let (made, is_open) = lunch_words(&nimbra, cx, &lunch);
+            assert!(is_open && made.contains("I moved"), "{is_read}: {made}");
+            // Keys of the page, which go in the message.
+            let span = nimbra.read_with(cx, |n, _| n.calendar.prefs.span);
+            cx.simulate_input("dqp 2");
+            cx.run_until_parked();
+            let typed = format!("{made}dqp 2");
+            assert_eq!(lunch_words(&nimbra, cx, &lunch), (typed.clone(), true));
+            assert_eq!(nimbra.read_with(cx, |n, _| n.calendar.prefs.span), span);
+            cx.simulate_keystrokes("escape");
+            cx.run_until_parked();
+            assert_eq!(lunch_words(&nimbra, cx, &lunch), (typed, false));
+        }
+    }
+
+    #[test]
+    fn the_help_writes_an_added_message_until_the_user_types_in_it() {
+        use crate::ai::loopback::{Answer as Reply, LocalAi, Loopback};
+        for types in [false, true] {
+            let says = Arc::new(std::sync::Mutex::new(String::new()));
+            let said = says.clone();
+            let server =
+                Loopback::start(move |_| Reply::Stream(vec![said.lock().unwrap().clone()]));
+            let mut app = gpui::TestAppContext::single();
+            let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+            let _ai = LocalAi::on(&server);
+            ai_settings::change(|s| s.voice = true);
+            let lunch = lunch_later(&nimbra, cx);
+            cx.run_until_parked();
+            nimbra.read_with(cx, |n, _| {
+                let at = n.calendar.solving.as_ref().unwrap().picked().0;
+                *says.lock().unwrap() = format!("hey ana, {}", day_then_time(at));
+            });
+            nimbra.update(cx, |n, cx| n.send_letter(&lunch, true, cx));
+            cx.run_until_parked();
+            let (made, _) = lunch_words(&nimbra, cx, &lunch);
+            if types {
+                cx.simulate_input("!");
+            }
+            helped(&nimbra, cx);
+            let (words, is_open) = lunch_words(&nimbra, cx, &lunch);
+            assert!(is_open);
+            if types {
+                assert_eq!(words, format!("{made}!"));
+                assert!(server.asked().is_empty());
+            } else {
+                assert!(words.starts_with("hey ana"), "{words}");
+                // What is typed next goes after them.
+                cx.simulate_input("!");
+                cx.run_until_parked();
+                assert_eq!(lunch_words(&nimbra, cx, &lunch).0, format!("{words}!"));
+            }
+        }
     }
 
     #[test]

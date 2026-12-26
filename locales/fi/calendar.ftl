@@ -63,6 +63,7 @@ calendar-connect-detail = Yhdistä kalenterit, jotka sinulla jo on. Nimbra on ni
 calendar-connect-service = Yhdistä { $service }
 calendar-connecting = Viimeistele { $service }-kirjautuminen selaimessa.
 calendar-connect-failed = { $service }-kirjautuminen ei onnistunut. Yritä uudelleen.
+calendar-connect-unticked = { $service } ei antanut pääsyä kalenteriisi. Yritä uudelleen ja valitse sivulla kaikki ruudut.
 calendar-connect-sample = Tämä on esimerkkikalenteri. Avaa Nimbra omalla sähköpostillasi, niin voit yhdistää omasi.
 calendar-cancel = Peruuta
 calendar-try-again = Yritä uudelleen
@@ -417,6 +418,7 @@ calendar-yes-and-move-other = Kyllä, ja siirrä toinen
 calendar-say-yes-and-move = Vastaa kyllä ja siirrä { $title }
 calendar-say-yes-and-ask = Vastaa kyllä ja pyydä siirtämään { $title }
 calendar-suggest-another-time = Pyydä toista aikaa: { $name }
+calendar-nobody-to-ask = ”{ $name }” on kalenteri, ei henkilö: keneltäkään ei voi pyytää toista aikaa.
 calendar-ask-title = Siirtopyyntö: { $title } ({ $name })
 calendar-move-title = Siirrä { $title }
 calendar-next-free-times = Seuraavat vapaat aikasi, kaikki kalenterit tarkistettu
@@ -481,6 +483,7 @@ calendar-not-all-read = Kaikkia kalentereitasi ei voitu lukea tältä päivält�
 # The email itself, signed with the user's name.
 calendar-ask-subject = Voitaisiinko { $title } siirtää?
 calendar-ask-hello = Hei { $name },
+calendar-ask-hello-unnamed = Hei,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Minulla on päällekkäinen meno ({ $day } klo { $time }).
 calendar-ask-offer = Voisimmeko siirtää tapaamisemme toiseen aikaan ({ $day } klo { $time })?

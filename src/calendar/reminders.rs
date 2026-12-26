@@ -114,18 +114,17 @@ fn meetings<'a>(
         .filter(|(_, event)| event.answer == Some(Answer::No))
         .map(|(id, _)| id.clone())
         .collect();
+    let organized = book.organized(|calendar| prefs.shows(ALL_SPACES, calendar));
     found.retain(|(id, event)| {
         let calendar = book.calendar_of(event);
         !refused.contains(id)
+            && !organized.sent(event)
             // It has another id once it is made.
             && !changes::is_not_made_yet(event)
             && calendar.is_some_and(|c| c.own && prefs.shows(ALL_SPACES, c))
     });
-    // The copy that was answered speaks for the others, then the account's own calendar's.
-    found.sort_by_key(|(_, event)| {
-        let is_primary = book.calendar_of(event).is_some_and(|c| c.primary);
-        (event.start.moment(), event.answer.is_none(), !is_primary)
-    });
+    // Of a meeting in two calendars, the copy the page shows (`Book::shown`).
+    found.sort_by_key(|(_, event)| (event.start.moment(), book.rank(event)));
     let mut seen = HashSet::new();
     found.retain(|(id, _)| seen.insert(id.clone()));
     found
@@ -347,6 +346,31 @@ mod tests {
             ..event(("work", "team"), "review", at(22, 11, 5), at(22, 12, 0))
         };
         assert_eq!(told(vec![review(), next], &now), [2]);
+    }
+
+    #[test]
+    fn a_meeting_the_user_organises_is_told_by_its_own_copy_at_its_own_time() {
+        let mut own = review();
+        own.guests = vec![Default::default()];
+        let mut asked = Event {
+            id: "asked".into(),
+            account: "home".into(),
+            calendar: "personal".into(),
+            mine: false,
+            can_change: false,
+            answer: Some(Answer::Yes),
+            ..own.clone()
+        };
+        let (prefs, now) = (CalendarPrefs::default(), at(22, 10, 55));
+        let both = book(vec![asked.clone(), own.clone()]);
+        let id = id_of(&own);
+        assert_eq!(find(&both, &prefs, &id, now).unwrap().id, "review");
+        assert_eq!(told(both.events, &[now]), [1]);
+        // Moved by its organizer, the invited copy not read since: not told at the old time.
+        asked.start = When::At(at(22, 11, 1).to_utc());
+        own.start = When::At(at(22, 15, 0).to_utc());
+        own.end = When::At(at(22, 16, 0).to_utc());
+        assert_eq!(told(vec![asked, own], &[now]), [0]);
     }
 
     #[test]

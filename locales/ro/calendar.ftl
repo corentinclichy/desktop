@@ -65,6 +65,7 @@ calendar-connect-detail = Conectați calendarele pe care le aveți deja. Nimbra 
 calendar-connect-service = Conectează { $service }
 calendar-connecting = Finalizați conectarea la { $service } în browser.
 calendar-connect-failed = Conectarea la { $service } nu a reușit. Încercați din nou.
+calendar-connect-unticked = { $service } nu a dat acces la calendar. Încercați din nou și bifați toate casetele de pe pagina sa.
 calendar-connect-sample = Acesta este calendarul demonstrativ. Deschideți Nimbra cu propriile e-mailuri pentru a vă conecta calendarul.
 calendar-cancel = Anulează
 calendar-try-again = Încearcă din nou
@@ -441,6 +442,7 @@ calendar-yes-and-move-other = Da, și mută cealaltă
 calendar-say-yes-and-move = Acceptă și mută { $title }
 calendar-say-yes-and-ask = Acceptă și cere mutarea: { $title }
 calendar-suggest-another-time = Stabilește altă oră cu { $name }
+calendar-nobody-to-ask = „{ $name }” este un calendar, nu o persoană: nu este nimeni căruia să îi ceri altă oră.
 calendar-ask-title = Cerere către { $name }: altă oră pentru { $title }
 calendar-move-title = Mută { $title }
 calendar-next-free-times = Următoarele ore libere, în toate calendarele
@@ -506,6 +508,7 @@ calendar-not-all-read = Nu toate calendarele dvs. au putut fi citite pentru ziua
 # The email itself, signed with the user's name.
 calendar-ask-subject = Am putea muta { $title }?
 calendar-ask-hello = Bună, { $name },
+calendar-ask-hello-unnamed = Bună ziua,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Am un conflict { $day }, la { $time }.
 calendar-ask-offer = Putem muta întâlnirea noastră pe { $day }, la { $time }?

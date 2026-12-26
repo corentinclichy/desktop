@@ -61,6 +61,7 @@ calendar-connect-detail = 连接你已有的日历。Nimbra 会直接与它们�
 calendar-connect-service = 连接 { $service }
 calendar-connecting = 请在浏览器中完成 { $service } 登录。
 calendar-connect-failed = 未能登录 { $service }。请重试。
+calendar-connect-unticked = { $service } 未授予日历访问权限。请重试，并在其页面上勾选所有复选框。
 calendar-connect-sample = 这是示例日历。要连接你自己的日历，请用你自己的邮件账户打开 Nimbra。
 calendar-cancel = 取消
 calendar-try-again = 重试
@@ -395,6 +396,7 @@ calendar-yes-and-move-other = 接受并移动另一个
 calendar-say-yes-and-move = 接受并更改“{ $title }”的时间
 calendar-say-yes-and-ask = 接受并请对方更改“{ $title }”的时间
 calendar-suggest-another-time = 请 { $name } 换个时间
+calendar-nobody-to-ask = “{ $name }”是日历，不是人：没有人可以商量换个时间。
 calendar-ask-title = 请 { $name } 更改“{ $title }”的时间
 calendar-move-title = 更改“{ $title }”的时间
 calendar-next-free-times = 你接下来的空闲时间（已检查所有日历）
@@ -458,6 +460,7 @@ calendar-not-all-read = 那一天有些日历未能读取。
 # The email itself, signed with the user's name.
 calendar-ask-subject = “{ $title }”能否改个时间？
 calendar-ask-hello = { $name }，你好！
+calendar-ask-hello-unnamed = 你好！
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = { $day } { $time } 我有个时间冲突。
 calendar-ask-offer = 我们的会议可以改到 { $day } { $time } 吗？

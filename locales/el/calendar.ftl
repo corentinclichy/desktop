@@ -63,6 +63,7 @@ calendar-connect-detail = Συνδέστε τα ημερολόγια που έχ
 calendar-connect-service = Σύνδεση { $service }
 calendar-connecting = Ολοκληρώστε τη σύνδεση με { $service } στο πρόγραμμα περιήγησης.
 calendar-connect-failed = Η σύνδεση με { $service } δεν πέτυχε. Δοκιμάστε ξανά.
+calendar-connect-unticked = Το { $service } δεν έδωσε πρόσβαση στο ημερολόγιό σας. Δοκιμάστε ξανά και επιλέξτε όλα τα πλαίσια στη σελίδα του.
 calendar-connect-sample = Αυτό είναι το ημερολόγιο δείγματος. Ανοίξτε το Nimbra με τη δική σας αλληλογραφία για να συνδέσετε το δικό σας.
 calendar-cancel = Ακύρωση
 calendar-try-again = Δοκιμάστε ξανά
@@ -426,6 +427,7 @@ calendar-yes-and-move-other = Ναι, και μεταφορά του άλλου
 calendar-say-yes-and-move = Αποδοχή και μεταφορά του «{ $title }»
 calendar-say-yes-and-ask = Αποδοχή και αίτημα μεταφοράς του «{ $title }»
 calendar-suggest-another-time = Αίτημα για άλλη ώρα: { $name }
+calendar-nobody-to-ask = Το «{ $name }» είναι ημερολόγιο, όχι άτομο: δεν υπάρχει κανείς για να ζητήσετε άλλη ώρα.
 calendar-ask-title = Αίτημα μεταφοράς: «{ $title }» ({ $name })
 calendar-move-title = Μεταφορά του «{ $title }»
 calendar-next-free-times = Οι επόμενες ελεύθερες ώρες σας, σε όλα τα ημερολόγια
@@ -490,6 +492,7 @@ calendar-not-all-read = Δεν ήταν δυνατή η ανάγνωση όλω�
 # The email itself, signed with the user's name.
 calendar-ask-subject = Μπορούμε να μεταφέρουμε τη συνάντηση «{ $title }»;
 calendar-ask-hello = Γεια σας { $name },
+calendar-ask-hello-unnamed = Γεια σας,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Έχω κάτι άλλο εκείνη την ώρα ({ $day }, { $time }).
 calendar-ask-offer = Μπορούμε να μεταφέρουμε τη συνάντησή μας σε άλλη ώρα ({ $day }, { $time });

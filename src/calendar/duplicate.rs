@@ -39,20 +39,13 @@ fn later(at: When, days: i64) -> When {
     }
 }
 
-/// Google's address of a calendar, which is the organizer of what is made in it, and nobody.
-/// A room's (`@resource.`) is one to invite.
-fn is_calendars(guest: &Guest) -> bool {
-    let email = guest.email.to_ascii_lowercase();
-    email.ends_with("calendar.google.com") && !email.ends_with("@resource.calendar.google.com")
-}
-
 /// Who was in `event`, its organizer too when it is a meeting: alone in it, they are whose
 /// calendar it is in.
 fn people(event: &Event) -> impl Iterator<Item = &Guest> {
     let is_meeting = !event.guests.is_empty() || event.answer.is_some();
     let organizer = event.organizer.iter().filter(move |_| is_meeting);
     let all = organizer.chain(&event.guests);
-    all.filter(|guest| !is_calendars(guest))
+    all.filter(|guest| !guest.is_calendar())
 }
 
 /// Its provider made its video link: one written in its place or its notes is copied there.

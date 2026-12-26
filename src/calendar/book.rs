@@ -55,6 +55,24 @@ impl View<'_> {
     }
 }
 
+/// The meetings the user organises, one time of each (`Book::organized`).
+pub struct Organized<'a>(HashSet<(&'a str, Option<When>)>);
+
+impl Organized<'_> {
+    /// `event` is the copy an account of the user's was sent of one of them. It says nothing
+    /// the organizer's does not, and stays at the old time until that account hears of a move.
+    pub fn sent(&self, event: &Event) -> bool {
+        event.answer.is_some() && !event.uid.is_empty() && self.0.contains(&one_time(event))
+    }
+}
+
+/// One time of a meeting, moved since or not, the same in every calendar it is in.
+pub fn one_time(event: &Event) -> (&str, Option<When>) {
+    let is_repeated = event.series.is_some();
+    let at = is_repeated.then(|| event.original.unwrap_or(event.start));
+    (&event.uid, at)
+}
+
 /// A free or taken stretch of time.
 pub type Stretch = (DateTime<Local>, DateTime<Local>);
 
@@ -118,19 +136,61 @@ impl Book {
         self.calendar_of(event).is_some_and(|calendar| calendar.own)
     }
 
-    /// Every event that takes the user's time, shown or not.
-    pub fn taken(&self) -> impl Iterator<Item = &Event> {
+    /// The user's own copy of a meeting they invited others to: the one they can change.
+    fn is_organizers(&self, event: &Event) -> bool {
+        // Google calls a colleague the organizer of theirs in their calendar, and a copy read
+        // from a file has nobody else for one.
+        event.mine
+            && event.can_change
+            && event.answer.is_none()
+            && !event.guests.is_empty()
+            && self.is_own_time(event)
+    }
+
+    /// What the user organises in the calendars that count.
+    pub fn organized(&self, counts: impl Fn(&Calendar) -> bool) -> Organized<'_> {
+        let own = self.events.iter().filter(|event| self.is_organizers(event));
+        let own = own.filter(|event| self.calendar_of(event).is_some_and(&counts));
+        Organized(own.map(one_time).collect())
+    }
+
+    /// Of the copies of a meeting, the lowest is the one that stands for it: the organizer's,
+    /// then one that can be answered, then the one in the account's own calendar.
+    pub fn rank(&self, event: &Event) -> (bool, bool, bool) {
+        let primary = self.calendar_of(event).is_some_and(|c| c.primary);
+        (!self.is_organizers(event), event.answer.is_none(), !primary)
+    }
+
+    /// The copy of `event` a view shows in its place, or itself. `None` when it shows none.
+    pub fn shown_copy(&self, view: &View, event: &Event) -> Option<&Event> {
+        let is_copy = |other: &&Event| {
+            other.is_copy_of(event) || (!event.uid.is_empty() && one_time(other) == one_time(event))
+        };
         self.events
             .iter()
-            .filter(|event| event.busy() && self.is_own_time(event))
+            .filter(is_copy)
+            .filter(|other| other.answer != Some(Answer::No))
+            .filter(|other| self.calendar_of(other).is_some_and(|c| view.shows(c)))
+            .min_by_key(|other| self.rank(other))
+    }
+
+    /// Every event that takes the user's time, shown or not.
+    pub fn taken(&self) -> impl Iterator<Item = &Event> {
+        let organized = self.organized(|_| true);
+        self.events
+            .iter()
+            .filter(move |event| event.busy() && self.is_own_time(event) && !organized.sent(event))
     }
 
     /// What the user has already said yes to over that time, in any calendar. Two
     /// invitations not answered yet are no conflict.
     pub fn clashes(&self, moved: Option<&Event>, start: When, end: When) -> Vec<&Event> {
-        let settled = self
+        let mut settled: Vec<&Event> = self
             .taken()
-            .filter(|event| event.answer != Some(Answer::Waiting));
+            .filter(|event| event.answer != Some(Answer::Waiting))
+            .collect();
+        // Of a meeting in two calendars, the first stands for it.
+        settled.sort_by_key(|event| self.rank(event));
         planning::clashes(settled, moved, start, end)
     }
 
@@ -145,24 +205,22 @@ impl Book {
     }
 
     /// The events a view shows between two moments, each once: a meeting that is in two
-    /// calendars is the user's own copy of it.
+    /// calendars is the user's own copy of it, the organizer's when that is them.
     pub fn shown<'a>(
         &'a self,
         view: &View,
         from: DateTime<Local>,
         to: DateTime<Local>,
     ) -> Vec<&'a Event> {
+        let organized = self.organized(|calendar| view.shows(calendar));
         let mut found: Vec<&Event> = self
             .events
             .iter()
             .filter(|event| event.within(from, to) && event.answer != Some(Answer::No))
+            .filter(|event| !organized.sent(event))
             .filter(|event| self.calendar_of(event).is_some_and(|c| view.shows(c)))
             .collect();
-        // The copy that can be answered first, then the account's own calendar's.
-        found.sort_by_key(|event| {
-            let primary = self.calendar_of(event).is_some_and(|c| c.primary);
-            (event.answer.is_none(), !primary)
-        });
+        found.sort_by_key(|event| self.rank(event));
         let mut seen = HashSet::new();
         found.retain(|event| event.uid.is_empty() || seen.insert((&event.uid, event.start)));
         found.sort_by_key(|event| (event.start.moment(), std::cmp::Reverse(event.end.moment())));
@@ -222,12 +280,15 @@ impl Book {
             .collect()
     }
 
-    /// Invitations the view shows that wait for the user's answer, those over left out.
+    /// Invitations the view shows that wait for the user's answer, those over left out, and
+    /// those to a meeting of their own.
     pub fn to_answer(&self, view: &View, now: DateTime<Local>) -> usize {
+        let organized = self.organized(|calendar| view.shows(calendar));
         let mut series = HashSet::new();
         self.events
             .iter()
             .filter(|event| event.answer == Some(Answer::Waiting) && event.end.moment() > now)
+            .filter(|event| !organized.sent(event))
             .filter(|event| {
                 self.calendar_of(event)
                     .is_some_and(|calendar| calendar.own && view.shows(calendar))
@@ -308,6 +369,7 @@ pub mod tests {
             join: None,
             page: None,
             organizer: None,
+            made_by: None,
             guests: Vec::new(),
             mine: true,
             can_change: true,

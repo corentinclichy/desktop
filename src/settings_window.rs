@@ -120,6 +120,7 @@ const SCREENS: &[(&str, Tab)] = &[
     ("settings-shortcuts-search", Tab::Shortcuts),
     ("settings-shortcuts-reset", Tab::Shortcuts),
     ("settings-calendar", Tab::Calendar),
+    ("settings-calendar-failed", Tab::Calendar),
     ("settings-about", Tab::About),
     ("settings-diagnostics", Tab::Diagnostics),
     ("settings-diagnostics-accounts", Tab::Diagnostics),

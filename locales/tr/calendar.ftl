@@ -63,6 +63,7 @@ calendar-connect-detail = Zaten kullandığınız takvimleri bağlayın. Nimbra 
 calendar-connect-service = { $service } hesabını bağla
 calendar-connecting = { $service } ile oturum açmayı tarayıcınızda tamamlayın.
 calendar-connect-failed = { $service } ile oturum açılamadı. Yeniden deneyin.
+calendar-connect-unticked = { $service } takviminize erişim vermedi. Yeniden deneyin ve sayfasındaki tüm kutuları işaretleyin.
 calendar-connect-sample = Bu, örnek takvim. Kendi takviminizi bağlamak için Nimbra’yı kendi postanızla açın.
 calendar-cancel = Vazgeç
 calendar-try-again = Yeniden dene
@@ -404,6 +405,7 @@ calendar-yes-and-move-other = Evet, ve diğerini taşı
 calendar-say-yes-and-move = Evet de ve “{ $title }” etkinliğini taşı
 calendar-say-yes-and-ask = Evet de ve “{ $title }” için yeni zaman iste
 calendar-suggest-another-time = { $name } kişisinden başka bir zaman iste
+calendar-nobody-to-ask = “{ $name }” bir kişi değil, takvim: başka bir zaman istenecek kimse yok.
 calendar-ask-title = { $name } kişisinden “{ $title }” için yeni zaman iste
 calendar-move-title = “{ $title }” etkinliğini taşı
 calendar-next-free-times = Sıradaki boş zamanlarınız (tüm takvimlere bakıldı)
@@ -468,6 +470,7 @@ calendar-not-all-read = O gün için takvimlerinizin tümü okunamadı.
 # The email itself, signed with the user's name.
 calendar-ask-subject = “{ $title }” başka bir zamana alınabilir mi?
 calendar-ask-hello = Merhaba { $name },
+calendar-ask-hello-unnamed = Merhaba,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = { $day } saat { $time } için bir çakışmam var.
 calendar-ask-offer = Toplantımızı { $day } saat { $time } olarak değiştirebilir miyiz?

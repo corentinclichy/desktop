@@ -61,6 +61,7 @@ calendar-connect-detail = 이미 사용 중인 캘린더를 연결하십시오. 
 calendar-connect-service = { $service } 연결
 calendar-connecting = 브라우저에서 { $service } 로그인을 완료하십시오.
 calendar-connect-failed = { $service }에 로그인하지 못했습니다. 다시 시도하십시오.
+calendar-connect-unticked = { $service }에서 캘린더 접근이 허용되지 않았습니다. 다시 시도하여 해당 페이지의 모든 확인란을 선택하십시오.
 calendar-connect-sample = 샘플 캘린더입니다. 내 캘린더를 연결하려면 내 메일 계정으로 Nimbra를 여십시오.
 calendar-cancel = 취소
 calendar-try-again = 다시 시도
@@ -398,6 +399,7 @@ calendar-yes-and-move-other = 참석하고 다른 일정 옮기기
 calendar-say-yes-and-move = 참석으로 응답하고 “{ $title }” 시간 변경
 calendar-say-yes-and-ask = 참석으로 응답하고 “{ $title }” 시간 변경 요청
 calendar-suggest-another-time = { $name }님에게 다른 시간 요청
+calendar-nobody-to-ask = “{ $name }”은(는) 사람이 아니라 캘린더입니다. 다른 시간을 요청할 사람이 없습니다.
 calendar-ask-title = { $name }님에게 “{ $title }” 시간 변경 요청
 calendar-move-title = “{ $title }” 시간 변경
 calendar-next-free-times = 다음 빈 시간(모든 캘린더 확인됨)
@@ -461,6 +463,7 @@ calendar-not-all-read = 해당 날짜의 일정을 불러오지 못한 캘린더
 # The email itself, signed with the user's name.
 calendar-ask-subject = “{ $title }” 시간을 변경할 수 있을까요?
 calendar-ask-hello = { $name }님, 안녕하세요.
+calendar-ask-hello-unnamed = 안녕하세요.
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = { $day } { $time }에 다른 일정과 겹칩니다.
 calendar-ask-offer = 저희 미팅을 { $day } { $time }(으)로 옮길 수 있을까요?

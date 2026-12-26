@@ -63,6 +63,7 @@ calendar-connect-detail = Verbinde die Kalender, die du schon hast. Nimbra spric
 calendar-connect-service = { $service } verbinden
 calendar-connecting = Schließe die Anmeldung bei { $service } in deinem Browser ab.
 calendar-connect-failed = Die Anmeldung bei { $service } hat nicht geklappt. Versuch es noch einmal.
+calendar-connect-unticked = { $service } hat keinen Zugriff auf deinen Kalender gegeben. Versuch es noch einmal und setze auf der Seite alle Häkchen.
 calendar-connect-sample = Das ist der Beispielkalender. Öffne Nimbra mit deinen eigenen E-Mails, um deinen zu verbinden.
 calendar-cancel = Abbrechen
 calendar-try-again = Erneut versuchen
@@ -412,6 +413,7 @@ calendar-yes-and-move-other = Ja, und den anderen verschieben
 calendar-say-yes-and-move = Zusagen und { $title } verschieben
 calendar-say-yes-and-ask = Zusagen und bitten, { $title } zu verschieben
 calendar-suggest-another-time = { $name } um eine andere Zeit bitten
+calendar-nobody-to-ask = „{ $name }“ ist ein Kalender, keine Person: Es gibt niemanden, den man um eine andere Zeit bitten kann.
 calendar-ask-title = { $name } bitten, { $title } zu verschieben
 calendar-move-title = { $title } verschieben
 calendar-next-free-times = Deine nächsten freien Zeiten, alle Kalender berücksichtigt
@@ -476,6 +478,7 @@ calendar-not-all-read = Nicht alle deine Kalender konnten für diesen Tag gelese
 # The email itself, signed with the user's name.
 calendar-ask-subject = Könnten wir „{ $title }“ verschieben?
 calendar-ask-hello = Hallo { $name },
+calendar-ask-hello-unnamed = Hallo,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = ich habe am { $day } um { $time } einen Terminkonflikt.
 calendar-ask-offer = Können wir unseren Termin auf { $day } um { $time } verschieben?

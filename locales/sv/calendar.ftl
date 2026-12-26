@@ -63,6 +63,7 @@ calendar-connect-detail = Anslut kalendrarna du redan har. Nimbra pratar direkt 
 calendar-connect-service = Anslut { $service }
 calendar-connecting = Slutför inloggningen med { $service } i webbläsaren.
 calendar-connect-failed = Det gick inte att logga in med { $service }. Försök igen.
+calendar-connect-unticked = { $service } gav inte åtkomst till din kalender. Försök igen och markera alla rutor på sidan.
 calendar-connect-sample = Det här är exempelkalendern. Öppna Nimbra med din egen e-post för att ansluta din egen.
 calendar-cancel = Avbryt
 calendar-try-again = Försök igen
@@ -420,6 +421,7 @@ calendar-yes-and-move-other = Ja, och flytta det andra
 calendar-say-yes-and-move = Tacka ja och flytta { $title }
 calendar-say-yes-and-ask = Tacka ja och be om att få flytta { $title }
 calendar-suggest-another-time = Be { $name } om en annan tid
+calendar-nobody-to-ask = ”{ $name }” är en kalender, inte en person: det finns ingen att be om en annan tid.
 calendar-ask-title = Be { $name } att flytta { $title }
 calendar-move-title = Flytta { $title }
 calendar-next-free-times = Dina närmaste lediga tider, alla kalendrar inräknade
@@ -484,6 +486,7 @@ calendar-not-all-read = Det gick inte att läsa in alla dina kalendrar för den 
 # The email itself, signed with the user's name.
 calendar-ask-subject = Kan vi flytta ”{ $title }”?
 calendar-ask-hello = Hej { $name },
+calendar-ask-hello-unnamed = Hej,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Jag har en krock { $day } kl. { $time }.
 calendar-ask-offer = Kan vi flytta vårt möte till { $day } kl. { $time }?

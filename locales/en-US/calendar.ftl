@@ -63,6 +63,7 @@ calendar-connect-detail = Connect the calendars you already have. Nimbra talks t
 calendar-connect-service = Connect { $service }
 calendar-connecting = Finish signing in to { $service } in your browser.
 calendar-connect-failed = Signing in to { $service } did not work. Try again.
+calendar-connect-unticked = { $service } did not give access to your calendar. Try again, and tick every box on its page.
 calendar-connect-sample = This is the sample calendar. Open Nimbra with your own mail to connect yours.
 calendar-cancel = Cancel
 calendar-try-again = Try again
@@ -428,6 +429,8 @@ calendar-yes-and-move-other = Yes, and move the other
 calendar-say-yes-and-move = Say yes and move { $title }
 calendar-say-yes-and-ask = Say yes and ask to move { $title }
 calendar-suggest-another-time = Ask { $name } for another time
+# In its place, for a meeting that a shared calendar organises and nobody answers for.
+calendar-nobody-to-ask = “{ $name }” is a calendar, not a person: there is nobody to ask for another time.
 calendar-ask-title = Ask { $name } to move { $title }
 calendar-move-title = Move { $title }
 calendar-next-free-times = Your next free times, all calendars checked
@@ -492,6 +495,8 @@ calendar-not-all-read = Not all your calendars could be read for that day.
 # The email itself, signed with the user's name.
 calendar-ask-subject = Could we move { $title }?
 calendar-ask-hello = Hi { $name },
+# The same, to someone whose name is not known.
+calendar-ask-hello-unnamed = Hi,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = I have a conflict on { $day } at { $time }.
 calendar-ask-offer = Can we move our meeting to { $day } at { $time }?

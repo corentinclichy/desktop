@@ -63,6 +63,7 @@ calendar-connect-detail = Csatlakoztassa a meglévő naptárait. A Nimbra közve
 calendar-connect-service = { $service } csatlakoztatása
 calendar-connecting = Fejezze be a { $service }-bejelentkezést a böngészőben.
 calendar-connect-failed = A { $service }-bejelentkezés nem sikerült. Próbálja újra.
+calendar-connect-unticked = A { $service } nem adott hozzáférést a naptárához. Próbálja újra, és jelöljön be minden négyzetet az oldalán.
 calendar-connect-sample = Ez a mintanaptár. A sajátja csatlakoztatásához nyissa meg a Nimbrát a saját leveleivel.
 calendar-cancel = Mégsem
 calendar-try-again = Újra
@@ -438,6 +439,7 @@ calendar-yes-and-move-other = Igen, és a másik áthelyezése
 calendar-say-yes-and-move = Igen, és { $title } áthelyezése
 calendar-say-yes-and-ask = Igen, és { $title } áthelyezésének kérése
 calendar-suggest-another-time = Másik időpont kérése: { $name }
+calendar-nobody-to-ask = „{ $name }” egy naptár, nem személy: nincs kitől másik időpontot kérni.
 calendar-ask-title = Áthelyezés kérése: { $title } ({ $name })
 calendar-move-title = { $title } áthelyezése
 calendar-next-free-times = A következő szabad időpontjai, az összes naptára alapján
@@ -502,6 +504,7 @@ calendar-not-all-read = Erre a napra nem sikerült az összes naptárát beolvas
 # The email itself, signed with the user's name.
 calendar-ask-subject = { $title }: áthelyezhetnénk?
 calendar-ask-hello = Kedves { $name }!
+calendar-ask-hello-unnamed = Jó napot!
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Ütközik valamivel az időpontunk ({ $day }, { $time }).
 calendar-ask-offer = Áttehetjük a megbeszélésünket egy másik időpontra ({ $day }, { $time })?

@@ -19,6 +19,8 @@ pub struct MiniMonth {
     pub month: NaiveDate,
     /// The days marked: the ones the page shows, or the one picked.
     pub picked: (NaiveDate, NaiveDate),
+    /// The first day that can be picked; any without.
+    pub from: Option<NaiveDate>,
     pub on_day: OnDay,
     pub on_month: OnMonth,
 }
@@ -55,6 +57,7 @@ impl Nimbra {
             id,
             month,
             picked,
+            from,
             on_day,
             on_month,
         } = month;
@@ -139,6 +142,7 @@ impl Nimbra {
                         let is_today = day == today;
                         let is_picked = picked.0 == picked.1 && day == picked.0;
                         let out = first_of_month(day) != month;
+                        let is_early = from.is_some_and(|from| day < from);
                         div().relative().flex().flex_1().justify_center().child(
                             div()
                                 .id((id, 10 + row * 7 + i))
@@ -149,9 +153,9 @@ impl Nimbra {
                                 .justify_center()
                                 .size(dp(24.))
                                 .rounded_full()
-                                .cursor_pointer()
                                 .own_press()
                                 .text_size(dp(12.))
+                                .debug_selector(move || format!("{id} {day}"))
                                 .map(|d| match (is_today, is_picked) {
                                     (true, _) => d
                                         .bg(grid::accent())
@@ -163,12 +167,18 @@ impl Nimbra {
                                         .font_weight(FontWeight::SEMIBOLD),
                                     _ => d
                                         .text_color(if out { t.text3 } else { t.text })
-                                        .hover(move |s| s.bg(hover)),
+                                        .when(!is_early, |d| d.hover(move |s| s.bg(hover))),
                                 })
                                 .child(day.day().to_string())
+                                .map(|d| match is_early {
+                                    true => d.aria_disabled(true).opacity(0.4),
+                                    false => d.cursor_pointer(),
+                                })
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     cx.stop_propagation();
-                                    on_day(this, day, cx)
+                                    if !is_early {
+                                        on_day(this, day, cx)
+                                    }
                                 })),
                         )
                     }))
@@ -197,6 +207,7 @@ impl Nimbra {
                 .side_month
                 .unwrap_or_else(|| first_of_month(self.calendar.day)),
             picked,
+            from: None,
             on_day: Rc::new(|this, day, cx| {
                 this.calendar.turn_page(cx);
                 this.calendar.page_hours.show_from_morning();

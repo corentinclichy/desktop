@@ -53,6 +53,8 @@ fn tops(heads: &[bool]) -> Vec<f32> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Choosing {
     Day,
+    /// Of an event of whole days.
+    LastDay,
     Start,
     End,
     Calendar,
@@ -213,6 +215,11 @@ impl Form {
     pub fn put_off(&mut self, minutes: i64) {
         self.start += chrono::Duration::minutes(minutes);
         self.end += chrono::Duration::minutes(minutes);
+    }
+
+    /// Makes the sample's event of that many whole days (`screens`).
+    pub fn last_for(&mut self, days: i64) {
+        (self.all_day, self.days) = (true, days);
     }
 
     #[cfg(test)]
@@ -382,7 +389,7 @@ impl Form {
         let text = |field: &Entity<TextInput>| field.read(cx).text().trim().to_string();
         let (start, end) = if self.all_day {
             let first = self.start.date_naive();
-            (When::Day(first), When::Day(days_away(first, self.days)))
+            (When::Day(first), When::Day(days_away(self.last_day(), 1)))
         } else {
             (When::At(self.start.to_utc()), When::At(self.end.to_utc()))
         };
@@ -457,6 +464,17 @@ impl Form {
             let days = (last - self.start.date_naive()).num_days() + 1;
             self.days = self.days.max(days);
         }
+    }
+
+    /// The last of its whole days: the first one, when it has only one.
+    fn last_day(&self) -> NaiveDate {
+        days_away(self.start.date_naive(), self.days - 1)
+    }
+
+    /// Makes `day` the last of its whole days, or the first one: it never ends before.
+    fn end_on(&mut self, day: NaiveDate) {
+        let days = (day - self.start.date_naive()).num_days() + 1;
+        self.days = days.max(1);
     }
 
     /// Puts it on another day, at the same hours. What it repeats on follows.
@@ -1339,7 +1357,7 @@ impl Nimbra {
         }
         form.choosing = Some(what);
         form.at = match what {
-            Choosing::Day => 0,
+            Choosing::Day | Choosing::LastDay | Choosing::Until => 0,
             Choosing::Start => {
                 use chrono::Timelike as _;
                 ((form.start.hour() * 60 + form.start.minute()) / 15) as usize
@@ -1357,7 +1375,6 @@ impl Nimbra {
                 let mut endings = Ending::ALL.iter();
                 endings.position(|e| *e == form.repeat.ending).unwrap_or(0)
             }
-            Choosing::Until => 0,
             Choosing::Color => colors::choice_of(form.color),
             Choosing::Reminder => {
                 let now = form.reminder();
@@ -1367,6 +1384,7 @@ impl Nimbra {
         };
         form.month = layout::first_of_month(match what {
             Choosing::Until => form.repeat.until,
+            Choosing::LastDay => form.last_day(),
             _ => form.start.date_naive(),
         });
         let mut above = (form.at as f32 - 2.).max(0.) * ROW;
@@ -1382,7 +1400,9 @@ impl Nimbra {
     /// The rows of the open list.
     fn choices(&self, form: &Form) -> Vec<(SharedString, Option<String>)> {
         match form.choosing {
-            None | Some(Choosing::Day | Choosing::Until | Choosing::Color) => Vec::new(),
+            None | Some(Choosing::Day | Choosing::LastDay | Choosing::Until | Choosing::Color) => {
+                Vec::new()
+            }
             Some(Choosing::Start) => quarters()
                 .map(|minute| {
                     let at = minute_of(form.start.date_naive(), minute);
@@ -1471,7 +1491,7 @@ impl Nimbra {
                     .set(form.all_day, rows.get(at).copied().flatten());
             }
             Some(Choosing::Color) => form.color = colors::choice(at),
-            Some(Choosing::Day | Choosing::Until) | None => {}
+            Some(Choosing::Day | Choosing::LastDay | Choosing::Until) | None => {}
         }
         self.follow_form(cx);
     }
@@ -1503,8 +1523,8 @@ impl Nimbra {
         let Some(form) = &self.calendar.form else {
             return false;
         };
-        if form.choosing == Some(Choosing::Until) {
-            return self.step_until(by as i64 * 7, cx);
+        if matches!(form.choosing, Some(Choosing::LastDay | Choosing::Until)) {
+            return self.step_day(by as i64 * 7, cx);
         }
         if form.choosing == Some(Choosing::Color) {
             return self.step_form_color(0, by, cx);
@@ -1540,15 +1560,25 @@ impl Nimbra {
         true
     }
 
-    /// The arrows on the days of the last one an event repeats on. Whether they were open.
-    pub(super) fn step_until(&mut self, by: i64, cx: &mut Context<Self>) -> bool {
-        let form = self.calendar.form.as_mut();
-        let Some(form) = form.filter(|form| form.choosing == Some(Choosing::Until)) else {
+    /// The arrows on the days its last one is chosen from, or the last one it repeats on.
+    /// Whether they were open.
+    pub(super) fn step_day(&mut self, by: i64, cx: &mut Context<Self>) -> bool {
+        let Some(form) = &mut self.calendar.form else {
             return false;
         };
-        form.repeat.until = days_away(form.repeat.until, by);
-        form.put_on_first();
-        form.month = layout::first_of_month(form.repeat.until);
+        let day = match form.choosing {
+            Some(Choosing::LastDay) => {
+                form.end_on(days_away(form.last_day(), by));
+                form.last_day()
+            }
+            Some(Choosing::Until) => {
+                form.repeat.until = days_away(form.repeat.until, by);
+                form.put_on_first();
+                form.repeat.until
+            }
+            _ => return false,
+        };
+        form.month = layout::first_of_month(day);
         cx.notify();
         true
     }
@@ -1825,7 +1855,7 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &DateBefore, window, cx| {
-                if !this.step_until(-1, cx)
+                if !this.step_day(-1, cx)
                     && !this.step_form_color(-1, 0, cx)
                     && !this.step_date(-1, window, cx)
                 {
@@ -1833,7 +1863,7 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &DateAfter, window, cx| {
-                if !this.step_until(1, cx)
+                if !this.step_day(1, cx)
                     && !this.step_form_color(1, 0, cx)
                     && !this.step_date(1, window, cx)
                 {
@@ -1849,6 +1879,7 @@ impl Nimbra {
             .child(
                 div()
                     .id("calendar-form-fields")
+                    .debug_selector(|| "calendar-form-fields".into())
                     .min_h(dp(0.))
                     .when(in_pane, |d| d.flex_1())
                     .overflow_y_scroll()
@@ -1928,31 +1959,37 @@ impl Nimbra {
     }
 
     fn time_fields(&self, t: &Theme, form: &Form, cx: &mut Context<Self>) -> Div {
-        let day = when::day(form.start.date_naive(), when::WEEKDAY_DAY);
+        let day = |day: NaiveDate| when::day(day, when::WEEKDAY_DAY);
         let time = |at: DateTime<Local>| when::local(at, when::TIME);
-        let whole = form.all_day;
-        div()
+        let first = day(form.start.date_naive()).into();
+        let first = self.chooser(t, form, Choosing::Day, first, cx);
+        // The dash goes with what it is before, should there be no room for one line.
+        let until = |to| {
+            div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap(dp(4.))
+                .child(div().text_color(t.text3).child("–"))
+                .child(to)
+        };
+        let row = div()
             .flex()
             .flex_1()
             .flex_wrap()
             .items_center()
             .gap(dp(4.))
-            .child(self.chooser(t, form, Choosing::Day, day.into(), cx))
-            .when(!whole, |d| {
-                let start = self.chooser(t, form, Choosing::Start, time(form.start).into(), cx);
-                let end = self.chooser(t, form, Choosing::End, time(form.end).into(), cx);
-                d.child(
-                    div()
-                        .flex()
-                        .flex_none()
-                        .items_center()
-                        .gap(dp(4.))
-                        .child(start)
-                        .child(div().text_color(t.text3).child("–"))
-                        .child(end),
-                )
-            })
-            .child(self.day_switches(t, form, cx))
+            .child(first);
+        let row = if form.all_day {
+            let last = day(form.last_day()).into();
+            row.child(until(self.chooser(t, form, Choosing::LastDay, last, cx)))
+        } else {
+            let start = self.chooser(t, form, Choosing::Start, time(form.start).into(), cx);
+            let end = self.chooser(t, form, Choosing::End, time(form.end).into(), cx);
+            let hours = div().flex().flex_none().items_center().gap(dp(4.));
+            row.child(hours.child(start).child(until(end)))
+        };
+        row.child(self.day_switches(t, form, cx))
     }
 
     /// Under its time: whether it is of whole days, and leaves the user available, which its
@@ -2108,9 +2145,9 @@ impl Nimbra {
     ) -> Stateful<Div> {
         let open = form.choosing == Some(what);
         let name = match what {
-            Choosing::Day => t!("calendar-day"),
-            Choosing::Start => t!("calendar-start"),
-            Choosing::End => t!("calendar-end"),
+            Choosing::Day if !form.all_day => t!("calendar-day"),
+            Choosing::Day | Choosing::Start => t!("calendar-start"),
+            Choosing::LastDay | Choosing::End => t!("calendar-end"),
             Choosing::Calendar => t!("calendar-calendar"),
             Choosing::Repeat => t!("calendar-repeat"),
             Choosing::Reminder => t!("calendar-reminder"),
@@ -2267,7 +2304,7 @@ impl Nimbra {
     ) -> AnyElement {
         let hover = t.hover;
         let width = match what {
-            Choosing::Day | Choosing::Until => 232.,
+            Choosing::Day | Choosing::LastDay | Choosing::Until => 232.,
             Choosing::Start => 104.,
             Choosing::End => 176.,
             Choosing::Reminder => 232.,
@@ -2277,16 +2314,23 @@ impl Nimbra {
             Choosing::Calendar => 300.,
             Choosing::Color => 278.,
         };
-        let is_until = what == Choosing::Until;
-        let content = if what == Choosing::Day || is_until {
+        let day = match what {
+            Choosing::Day => Some(form.start.date_naive()),
+            Choosing::LastDay => Some(form.last_day()),
+            Choosing::Until => Some(form.repeat.until),
+            _ => None,
+        };
+        let content = if let Some(picked) = day {
             let on_day: side::OnDay = Rc::new(move |this, day, cx| {
                 if let Some(form) = &mut this.calendar.form {
                     form.choosing = None;
-                    if is_until {
-                        form.repeat.until = day;
-                        form.put_on_first();
-                    } else {
-                        form.move_to(day);
+                    match what {
+                        Choosing::LastDay => form.end_on(day),
+                        Choosing::Until => {
+                            form.repeat.until = day;
+                            form.put_on_first();
+                        }
+                        _ => form.move_to(day),
                     }
                 }
                 this.follow_form(cx);
@@ -2300,11 +2344,8 @@ impl Nimbra {
             let month = side::MiniMonth {
                 id: "form-month",
                 month: form.month,
-                picked: if is_until {
-                    (form.repeat.until, form.repeat.until)
-                } else {
-                    (form.start.date_naive(), form.start.date_naive())
-                },
+                picked: (picked, picked),
+                from: (what == Choosing::LastDay).then(|| form.start.date_naive()),
                 on_day,
                 on_month,
             };
@@ -2604,7 +2645,8 @@ fn is_automatic(address: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::super::tests::on_the_calendar;
+    use super::super::elsewhere::tests::edit;
+    use super::super::tests::{Cx, on_the_calendar};
     use super::*;
 
     #[test]
@@ -2642,6 +2684,183 @@ mod tests {
             form.toggle_all_day();
             assert_eq!(form.draft(cx).end, days.end);
         });
+    }
+
+    /// A form with whole days on, and what is chosen in it: its first and last days as written.
+    fn written(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> (NaiveDate, NaiveDate, i64) {
+        nimbra.read_with(cx, |n, cx| {
+            let form = n.calendar.form.as_ref().expect("the form");
+            let draft = form.draft(cx);
+            let (When::Day(first), When::Day(after)) = (draft.start, draft.end) else {
+                panic!("hours")
+            };
+            (first, form.last_day(), (after - first).num_days())
+        })
+    }
+
+    fn press(cx: &mut Cx, selector: &'static str) {
+        let there = cx.debug_bounds(selector).expect(selector).center();
+        cx.simulate_click(there, gpui::Modifiers::default());
+        cx.run_until_parked();
+    }
+
+    fn whole_days(app: &mut gpui::TestAppContext) -> (Entity<Nimbra>, &mut Cx) {
+        let (_one, nimbra, cx) = on_the_calendar(app);
+        cx.simulate_keystrokes("b");
+        cx.run_until_parked();
+        nimbra.update(cx, |n, cx| {
+            let form = n.calendar.form.as_mut().unwrap();
+            form.move_to(day(2026, 12, 22));
+            form.toggle_all_day();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        (nimbra, cx)
+    }
+
+    fn day(year: i32, month: u32, day: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(year, month, day).unwrap()
+    }
+
+    #[test]
+    fn the_last_of_its_whole_days_is_chosen_in_the_same_month() {
+        let mut app = gpui::TestAppContext::single();
+        let (nimbra, cx) = whole_days(&mut app);
+        let (first, last) = (day(2026, 12, 22), day(2026, 12, 23));
+        assert_eq!(written(&nimbra, cx), (first, first, 1), "one day at first");
+        press(cx, "calendar-chooser-LastDay");
+        press(cx, "form-month 2026-12-23");
+        assert_eq!(written(&nimbra, cx), (first, last, 2), "exactly two days");
+
+        // The days before the first are there, and do nothing.
+        press(cx, "calendar-chooser-LastDay");
+        press(cx, "form-month 2026-12-21");
+        assert_eq!(written(&nimbra, cx), (first, last, 2));
+        nimbra.read_with(cx, |n, _| {
+            let form = n.calendar.form.as_ref().unwrap();
+            assert_eq!(form.choosing, Some(Choosing::LastDay), "still to choose");
+        });
+        press(cx, "form-month 2026-12-22");
+        assert_eq!(written(&nimbra, cx), (first, first, 1), "one day again");
+    }
+
+    #[test]
+    fn both_days_are_whole_in_the_form_of_the_day_panel() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        nimbra.update(cx, |n, cx| {
+            n.close_calendar(cx);
+            n.toggle_day_panel(cx);
+            n.new_event(cx);
+            let form = n.calendar.form.as_mut().unwrap();
+            assert_eq!(form.place, Where::Panel);
+            form.last_for(3);
+        });
+        cx.run_until_parked();
+        let form = cx.debug_bounds("calendar-form-fields").unwrap();
+        for which in ["calendar-chooser-Day", "calendar-chooser-LastDay"] {
+            let chooser = cx.debug_bounds(which).unwrap();
+            assert!(chooser.right() <= form.right(), "{which}");
+        }
+    }
+
+    #[test]
+    fn another_first_day_keeps_how_many_there_are() {
+        let mut app = gpui::TestAppContext::single();
+        let (nimbra, cx) = whole_days(&mut app);
+        let form = |n: &mut Nimbra| n.calendar.form.as_mut().unwrap().end_on(day(2026, 12, 24));
+        nimbra.update(cx, |n, _| form(n));
+        press(cx, "calendar-chooser-Day");
+        press(cx, "form-month 2026-12-30");
+        let moved = (day(2026, 12, 30), day(2027, 1, 1), 3);
+        assert_eq!(written(&nimbra, cx), moved);
+    }
+
+    #[test]
+    fn the_arrows_choose_the_last_day_which_is_never_before_the_first() {
+        let mut app = gpui::TestAppContext::single();
+        let (nimbra, cx) = whole_days(&mut app);
+        let first = day(2026, 12, 22);
+        // Tab goes from the first day to the last.
+        cx.update(|window, cx| {
+            let form = nimbra.read(cx).calendar.form.as_ref().unwrap();
+            let first = form.chooser_focus(Choosing::Day).clone();
+            window.focus(&first, cx);
+        });
+        cx.run_until_parked();
+        cx.simulate_keystrokes("tab");
+        cx.run_until_parked();
+        cx.update(|window, cx| {
+            let form = nimbra.read(cx).calendar.form.as_ref().unwrap();
+            assert!(form.chooser_focus(Choosing::LastDay).is_focused(window));
+        });
+        nimbra.update(cx, |n, cx| n.choose(Choosing::LastDay, cx));
+        cx.run_until_parked();
+        cx.simulate_keystrokes("down right");
+        assert_eq!(written(&nimbra, cx), (first, day(2026, 12, 30), 9));
+        cx.simulate_keystrokes("down");
+        nimbra.read_with(cx, |n, _| {
+            let month = n.calendar.form.as_ref().unwrap().month;
+            assert_eq!(month, day(2027, 1, 1), "the month follows");
+        });
+        cx.simulate_keystrokes("up up up left");
+        assert_eq!(written(&nimbra, cx), (first, first, 1));
+        cx.simulate_keystrokes("right enter");
+        cx.run_until_parked();
+        assert_eq!(written(&nimbra, cx), (first, day(2026, 12, 23), 2));
+        nimbra.read_with(cx, |n, _| {
+            assert_eq!(n.calendar.form.as_ref().unwrap().choosing, None);
+        });
+    }
+
+    #[test]
+    fn its_days_do_not_change_its_hours_nor_move_the_form() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        cx.simulate_keystrokes("b");
+        cx.run_until_parked();
+        let form = |n: &mut Nimbra, cx: &mut Context<Nimbra>, with: fn(&mut Form)| {
+            with(n.calendar.form.as_mut().unwrap());
+            cx.notify();
+        };
+        let hours = nimbra.read_with(cx, |n, _| n.calendar.form.as_ref().unwrap().times());
+        nimbra.update(cx, |n, cx| form(n, cx, Form::toggle_all_day));
+        cx.run_until_parked();
+        let before = cx.debug_bounds("calendar-chooser-Day").unwrap();
+        let switch = cx.debug_bounds("calendar-chooser-Reminder").unwrap();
+        nimbra.update(cx, |n, cx| {
+            form(n, cx, |form| form.end_on(days_away(form.last_day(), 40)));
+        });
+        cx.run_until_parked();
+        assert_eq!(cx.debug_bounds("calendar-chooser-Day").unwrap(), before);
+        let below = cx.debug_bounds("calendar-chooser-Reminder").unwrap();
+        assert_eq!(below, switch, "as high with many days as with one");
+        nimbra.update(cx, |n, cx| form(n, cx, Form::toggle_all_day));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("calendar-chooser-LastDay").is_none());
+        let form = nimbra.read_with(cx, |n, _| n.calendar.form.as_ref().unwrap().times());
+        assert_eq!(form, hours);
+    }
+
+    #[test]
+    fn an_event_of_whole_days_opens_with_its_last_and_is_saved_with_another() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        let freeze = |n: &Nimbra| {
+            let mut events = n.calendar.book.events.iter();
+            events.find(|event| event.title == "Code freeze").cloned()
+        };
+        let event = nimbra.read_with(cx, |n, _| freeze(n)).expect("the event");
+        edit(&nimbra, cx, (&event.account, &event.calendar, &event.id));
+        let first = day(2026, 12, 21);
+        assert_eq!(written(&nimbra, cx), (first, day(2026, 12, 23), 3));
+        press(cx, "calendar-chooser-LastDay");
+        press(cx, "form-month 2026-12-24");
+        nimbra.update(cx, |n, cx| n.save_form(cx));
+        cx.run_until_parked();
+        let saved = nimbra.read_with(cx, |n, _| freeze(n)).expect("the event");
+        assert_eq!(saved.start, When::Day(first));
+        assert_eq!(saved.end, When::Day(day(2026, 12, 25)), "the day after");
     }
 
     #[test]

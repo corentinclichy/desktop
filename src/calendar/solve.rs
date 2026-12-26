@@ -277,16 +277,21 @@ fn taken(book: &Book, keep: Option<(&Event, Gets)>) -> Vec<Event> {
 
 /// Someone's first name, or the start of their address.
 pub fn first_name(guest: &Guest) -> String {
+    known_name(guest).unwrap_or_else(|| {
+        let start = guest.email.split('@').next();
+        start.unwrap_or_default().to_string()
+    })
+}
+
+/// Someone's first name, or a calendar's whole one. `None` when only an address is known.
+fn known_name(guest: &Guest) -> Option<String> {
     let name = guest.name.trim();
     if name.is_empty() || name.contains('@') {
-        guest
-            .email
-            .split('@')
-            .next()
-            .unwrap_or_default()
-            .to_string()
+        None
+    } else if guest.is_calendar() {
+        Some(name.to_string())
     } else {
-        name.split_whitespace().next().unwrap_or(name).to_string()
+        name.split_whitespace().next().map(String::from)
     }
 }
 
@@ -300,12 +305,12 @@ pub fn told_by_moving<'a>(events: impl IntoIterator<Item = Option<&'a Event>>) -
 }
 
 /// Everyone who hears of a change to `event`: its guests when it is the user's, and
-/// otherwise the person who organizes it.
+/// otherwise the person to ask about it.
 pub fn who_is_told(event: &Event) -> Vec<&Guest> {
     if event.mine {
         event.guests.iter().collect()
     } else {
-        event.organizer.iter().collect()
+        event.to_ask().into_iter().collect()
     }
 }
 
@@ -388,13 +393,16 @@ impl Said<'_> {
         let to = if self.tells {
             who_is_told(self.event)
         } else {
-            self.event.organizer.iter().collect()
+            self.event.to_ask().into_iter().collect()
         };
-        let names: Vec<String> = to.into_iter().map(first_name).collect();
-        // A longer line of names is no greeting.
-        let hello = (1..=3)
-            .contains(&names.len())
-            .then(|| t!("calendar-ask-hello", name = names.join(", ")).to_string());
+        // A longer line of names is no greeting, nor is the start of an address a name.
+        let hello = (1..=3).contains(&to.len()).then(|| {
+            let names: Option<Vec<String>> = to.into_iter().map(known_name).collect();
+            match names {
+                Some(names) => t!("calendar-ask-hello", name = names.join(", ")).to_string(),
+                None => t!("calendar-ask-hello-unnamed").to_string(),
+            }
+        });
         let why = (self.conflict && !self.tells).then(|| {
             let at = self.event.start.moment();
             let day = day_said(at.date_naive(), self.now);
@@ -423,9 +431,13 @@ impl Said<'_> {
         let to = if self.tells {
             who_is_told(self.event)
         } else {
-            self.event.organizer.iter().collect()
+            self.event.to_ask().into_iter().collect()
         };
-        let names: Vec<String> = to.into_iter().map(first_name).collect();
+        let names: Option<Vec<String>> = to.into_iter().map(known_name).collect();
+        let names = names.map_or_else(
+            || "name not known, so greet them without one".into(),
+            |names| names.join(", "),
+        );
         let at = |at: DateTime<Local>| {
             let day = day_said(at.date_naive(), self.now);
             format!("{day}, {}", when::local(at, when::TIME))
@@ -443,7 +455,7 @@ impl Said<'_> {
             "not said, so say nothing about why".into()
         };
         [
-            format!("To: {}", names.join(", ")),
+            format!("To: {names}"),
             format!("Our meeting is: {}", at(was)),
             format!("New time: {new}"),
             format!("Why: {why}"),
@@ -590,6 +602,42 @@ mod tests {
         solving.writing(&key).by_help = true;
         solving.say_new_time(said(at(15)), said(at(16)));
         assert_eq!(solving.written(&key).unwrap().words, None);
+    }
+
+    #[test]
+    fn someone_known_by_their_address_alone_is_greeted_without_a_name() {
+        let greeted = |people: &[(&str, &str)]| {
+            let guest = |(name, email): &(&str, &str)| Guest {
+                name: name.to_string(),
+                email: email.to_string(),
+                ..Guest::default()
+            };
+            let mut event = event(("work", "team"), "Pricing", at(24, 14, 0), at(24, 15, 0));
+            event.guests = people.iter().map(guest).collect();
+            let said = Said {
+                event: &event,
+                to: (at(24, 16, 0), at(24, 17, 0)),
+                conflict: false,
+                tells: true,
+                now: at(22, 10, 0),
+            };
+            let words = said.words("Mira");
+            (words.lines().next().unwrap().to_string(), said.facts())
+        };
+        for unnamed in ["", "ana.dupont@example.com"] {
+            let (hello, facts) = greeted(&[(unnamed, "ana.dupont@example.com")]);
+            assert_eq!(hello, "Hi,");
+            assert!(!facts.contains("ana.dupont"), "{facts}");
+        }
+        let (jonah, zoe) = (("Jonah Reed", "jonah@example.com"), ("", "zoe@example.com"));
+        assert_eq!(greeted(&[jonah]).0, "Hi Jonah,");
+        assert_eq!(greeted(&[jonah, zoe]).0, "Hi,");
+        // Elsewhere in the app, the start of the address still says who it is.
+        let zoe = Guest {
+            email: "zoe@example.com".into(),
+            ..Guest::default()
+        };
+        assert_eq!(first_name(&zoe), "zoe");
     }
 
     #[test]

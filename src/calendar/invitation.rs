@@ -2,11 +2,12 @@
 //! way out of a clash, without leaving the message. What it says of the time is the
 //! calendar's copy, which has every later change.
 
-use nimbra_core::calendar::{Answer, Times, When, last_day};
+use nimbra_core::calendar::{Account, Answer, Times, When, kept::Month, last_day};
 
 use super::card::said_times;
 use super::grid::Where;
 use super::solve::Shown;
+use super::sync::Look;
 use super::*;
 use crate::invite;
 
@@ -61,6 +62,57 @@ impl Nimbra {
         let is_alone = copies.all(|other| other.account == event.account);
         let times = times_of(invitation, event).filter(|_| is_alone)?;
         Some((event, times))
+    }
+
+    /// What is to be read for an invitation of the open email that may have come after the
+    /// calendars of the address it was sent to were read.
+    fn looks_for(&self, invitation: &invite::Event) -> Vec<Look> {
+        let Some(open) = self.open_mail().filter(|_| !self.is_demo()) else {
+            return Vec::new();
+        };
+        let today = self.calendar.today();
+        let day = invitation.start.date();
+        let is_over = day < today && invitation.occurrence != invite::Occurrence::Every;
+        let is_far = (day - today).num_days().abs() > sync::FAR;
+        if invitation.cancelled || invitation.uid.is_empty() || is_over || is_far {
+            return Vec::new();
+        }
+        let found = self.invitations_in(&open);
+        let Some((_, file)) = found.into_iter().find(|(event, _)| *event == invitation) else {
+            return Vec::new();
+        };
+        let headers = std::iter::once(&open.header).chain(open.earlier.iter().map(|e| &e.header));
+        let mut headers = headers.filter(|header| header.attachments.contains(file));
+        let came = headers.next().and_then(|header| {
+            let came = DateTime::from_timestamp_millis(header.date_ms)?;
+            Some(came.to_utc())
+        });
+        let Some(came) = came else {
+            return Vec::new();
+        };
+        let sent_to = self.own_addresses(self.account_of(&open));
+        let is_sent_to = |account: &&Account| {
+            let mut addresses = sent_to.iter();
+            addresses.any(|to| account.email.eq_ignore_ascii_case(to))
+        };
+        let accounts = self.calendar.prefs.accounts.iter().filter(is_sent_to);
+        let looks = accounts.map(|account| Look {
+            account: account.id.clone(),
+            message: file.message_id.clone(),
+            month: Month::of(day),
+        });
+        looks
+            .filter(|look| self.calendar.sync.is_behind(look, came))
+            .collect()
+    }
+
+    /// An invitation that is not on the calendar it was sent to, and may only not be known to
+    /// be: that calendar is being read for it.
+    pub(in crate::app) fn is_invitation_awaited(&self, invitation: &invite::Event) -> bool {
+        let looks = self.looks_for(invitation);
+        let copies = self.calendar_copies_of(invitation);
+        let mut looks = looks.iter();
+        looks.any(|look| !copies.iter().any(|copy| copy.account == look.account))
     }
 
     /// Whether the calendar has this invitation already: there is nothing to add.
@@ -146,7 +198,15 @@ impl Nimbra {
     }
 
     /// The months of the open email's invitations are read once they are looked at.
-    fn read_calendars_for_mail(&self, cx: &mut Context<Self>) {
+    fn read_calendars_for_mail(&self, invitation: &invite::Event, cx: &mut Context<Self>) {
+        let mut looks = self.looks_for(invitation);
+        looks.retain(|look| !self.calendar.sync.is_reading(&look.account));
+        if !looks.is_empty() {
+            let this = cx.entity();
+            cx.defer(move |cx| {
+                this.update(cx, |this, cx| this.look_for_invitations(looks, cx));
+            });
+        }
         if self.is_calendar_unread() {
             let this = cx.entity();
             cx.defer(move |cx| this.update(cx, |this, cx| this.read_calendars(cx)));
@@ -164,9 +224,12 @@ impl Nimbra {
         if !self.calendar.is_connected() || invitation.cancelled {
             return None;
         }
-        self.read_calendars_for_mail(cx);
+        self.read_calendars_for_mail(invitation, cx);
         let rows = || div().flex().flex_col().gap(dp(10.)).pt(dp(4.));
         let Some((event, times)) = self.invited_event(invitation) else {
+            if self.is_invitation_awaited(invitation) {
+                return Some(rows().child(loading(t)));
+            }
             if let Some(copy) = self.calendar_copies_of(invitation).first() {
                 let there = self.not_answered_here(t, invitation, copy, cx)?;
                 return Some(rows().child(there));
@@ -215,7 +278,8 @@ impl Nimbra {
                 .children(
                     self.way_out(t, event, times, cx)
                         .map(|button| div().flex().child(button)),
-                ),
+                )
+                .children(self.no_way_out(t, event)),
         )
     }
 
@@ -356,6 +420,25 @@ impl Nimbra {
     }
 }
 
+/// In place of what the calendar says of an invitation, while it is read for it.
+fn loading(t: &Theme) -> Stateful<Div> {
+    let words = t!("calendar-loading");
+    let turn = std::time::Duration::from_millis(900);
+    div()
+        .id("invitation-loading")
+        .debug_selector(|| "invitation-loading".into())
+        .role(gpui::Role::Status)
+        .aria_label(words.clone())
+        .flex()
+        .items_center()
+        .gap(dp(6.))
+        .child(crate::ui::spinning(
+            icon("loader-circle", 12., t.text3),
+            turn,
+        ))
+        .child(meta(words, t.text2))
+}
+
 /// Which times of a meeting an invitation is to: the one it names, or all of one that repeats.
 /// `None` when it does not say.
 fn times_of(invitation: &invite::Event, event: &Event) -> Option<Times> {
@@ -412,6 +495,7 @@ fn as_event(invitation: &invite::Event) -> Option<Event> {
         join: None,
         page: None,
         organizer: None,
+        made_by: None,
         guests: Vec::new(),
         mine: false,
         can_change: false,

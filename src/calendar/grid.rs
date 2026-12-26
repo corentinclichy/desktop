@@ -150,7 +150,7 @@ enum Held {
     /// An event moved by whole days, at the hours it has: held on this day, from these times.
     Days(EventKey, NaiveDate, Stretch),
     /// One that stays where it is, which is said once it is pulled.
-    Fixed,
+    Fixed(SharedString),
 }
 
 /// Which part of an event is pressed.
@@ -229,14 +229,14 @@ impl Drag {
 
     pub fn event(&self) -> Option<&EventKey> {
         match &self.kind {
-            Held::Free(..) | Held::Fixed => None,
+            Held::Free(..) | Held::Fixed(_) => None,
             Held::Event(key, ..) | Held::End(key, _) | Held::Days(key, ..) => Some(key),
         }
     }
 
     pub fn event_mut(&mut self) -> Option<&mut EventKey> {
         match &mut self.kind {
-            Held::Free(..) | Held::Fixed => None,
+            Held::Free(..) | Held::Fixed(_) => None,
             Held::Event(key, ..) | Held::End(key, _) | Held::Days(key, ..) => Some(key),
         }
     }
@@ -277,7 +277,7 @@ impl Drag {
                 let by = (day - *from).num_days();
                 (self.start, self.end) = (days_later(*start, by), days_later(*end, by));
             }
-            Held::Fixed => {}
+            Held::Fixed(_) => {}
         }
     }
 }
@@ -1612,7 +1612,8 @@ impl Nimbra {
         }
         // A meeting someone else organizes is put elsewhere to ask them for it.
         let kind = if !moving && !self.is_editable(event) && !self.can_move(event) {
-            Held::Fixed
+            let why = self.nobody_to_ask(event);
+            Held::Fixed(why.unwrap_or_else(|| t!("calendar-change-refused")))
         } else if by_days {
             let Some(day) = self.day_under(place, at) else {
                 return;
@@ -1667,8 +1668,8 @@ impl Nimbra {
         let far = from_screen(gone.x.abs()).max(from_screen(gone.y.abs()));
         if !drag.moved && far >= DRAG_FROM {
             drag.moved = true;
-            if matches!(drag.kind, Held::Fixed) {
-                self.notice = Some(t!("calendar-change-refused"));
+            if let Held::Fixed(why) = &drag.kind {
+                self.notice = Some(why.clone());
                 cx.notify();
             }
             // Its card was about where it was.

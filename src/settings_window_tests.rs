@@ -3174,6 +3174,33 @@ fn the_notifications_before_meetings_are_turned_off_from_settings() {
 }
 
 #[test]
+fn why_a_calendar_did_not_connect_wraps_beside_its_button_in_every_language() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx, settings) = calendar_page(&mut app);
+    let mut scx = VisualTestContext::from_window(settings.into(), &cx.cx);
+    for width in [900., 480.] {
+        scx.simulate_resize(gpui::size(crate::ui::to_screen(width), gpui::px(2400.)));
+        for language in crate::i18n::Language::ALL {
+            for key in ["calendar-connect-unticked", "calendar-connect-sample"] {
+                let words = crate::i18n::lookup_in(language, key).expect(key);
+                nimbra.update(&mut scx, |n, cx| {
+                    n.say_not_connected(nimbra_core::calendar::Service::Google, words);
+                    cx.notify();
+                });
+                settle(&mut scx, 2);
+                let said = scx.debug_bounds("calendar-google-detail").unwrap();
+                let button = scx.debug_bounds("calendar-google-button").unwrap();
+                let next = scx.debug_bounds("calendar-microsoft").unwrap();
+                let place = format!("{language:?} {key} at {width}");
+                assert!(!said.intersects(&button), "{place}: over the button");
+                assert!(said.right() <= crate::ui::to_screen(width), "{place}");
+                assert!(said.bottom() < next.top(), "{place}: the row grows");
+            }
+        }
+    }
+}
+
+#[test]
 fn the_sample_connects_no_calendar_and_says_so() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx, settings) = calendar_page(&mut app);

@@ -63,6 +63,7 @@ calendar-connect-detail = Lidhni kalendarët që keni tashmë. Nimbra komunikon 
 calendar-connect-service = Lidh { $service }
 calendar-connecting = Përfundoni hyrjen me { $service } në shfletues.
 calendar-connect-failed = Hyrja me { $service } nuk pati sukses. Provoni përsëri.
+calendar-connect-unticked = { $service } nuk dha qasje në kalendarin tuaj. Provoni përsëri dhe shënoni të gjitha kutitë në faqen e tij.
 calendar-connect-sample = Ky është kalendari shembull. Hapeni Nimbra-n me postën tuaj për të lidhur kalendarin tuaj.
 calendar-cancel = Anulo
 calendar-try-again = Provo përsëri
@@ -410,6 +411,7 @@ calendar-yes-and-move-other = Po, dhe zhvendos tjetrin
 calendar-say-yes-and-move = Prano dhe zhvendos “{ $title }”
 calendar-say-yes-and-ask = Prano dhe kërko zhvendosjen e “{ $title }”
 calendar-suggest-another-time = Kërko një orar tjetër nga { $name }
+calendar-nobody-to-ask = “{ $name }” është kalendar, jo person: nuk ka kujt t’i kërkohet një orar tjetër.
 calendar-ask-title = Kërko nga { $name } të zhvendosë “{ $title }”
 calendar-move-title = Zhvendos “{ $title }”
 calendar-next-free-times = Oraret tuaja të ardhshme të lira, sipas të gjithë kalendarëve
@@ -474,6 +476,7 @@ calendar-not-all-read = Disa nga kalendarët tuaj nuk u lexuan dot për atë dit
 # The email itself, signed with the user's name.
 calendar-ask-subject = A mund ta zhvendosim “{ $title }”?
 calendar-ask-hello = Përshëndetje { $name },
+calendar-ask-hello-unnamed = Përshëndetje,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Kam një përplasje në atë orë ({ $day }, { $time }).
 calendar-ask-offer = A mund ta zhvendosim takimin tonë në një orar tjetër ({ $day }, { $time })?

@@ -29,7 +29,7 @@ const IN_HAND: Duration = Duration::from_secs(1);
 const BEHIND: Duration = Duration::from_secs(15 * 60);
 /// How far from today the calendar is read for an invitation in an email, in days: its date
 /// is whatever its sender wrote.
-const FAR: i64 = 2 * 366;
+pub(super) const FAR: i64 = 2 * 366;
 /// And for how many of them: a file can have events all over the years.
 const MOST_DAYS: usize = 8;
 
@@ -84,15 +84,17 @@ impl std::error::Error for NoClient {}
 
 #[derive(Default)]
 pub struct Sync {
-    providers: HashMap<String, Arc<dyn Provider>>,
+    pub(super) providers: HashMap<String, Arc<dyn Provider>>,
     store: Option<Arc<Store>>,
     /// When each account's months were last asked for.
-    read_at: HashMap<(String, Month), Instant>,
+    pub(super) read_at: HashMap<(String, Month), Instant>,
     /// The months that could not be read of all their calendars, the last time.
     missed: HashSet<(String, Month)>,
     /// Accounts being read now, and the months to read of them after.
     reading: HashMap<String, Coming>,
     again: HashMap<String, BTreeSet<Month>>,
+    /// The accounts read once more for an invitation that came since, and whether that is over.
+    pub(super) looked: HashMap<Look, bool>,
     pub trouble: HashMap<String, Trouble>,
     /// How many changes each account's provider was told: what was asked for before the last
     /// one may not have it.
@@ -116,6 +118,14 @@ pub struct Sync {
     reminded_saved: Option<Instant>,
     /// A meeting's notification that was answered before its calendar was read.
     note_answered: Option<(Instant, String, MeetingAction)>,
+}
+
+/// What an account is read for once more: the month of an invitation, for the email it is in.
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub struct Look {
+    pub account: String,
+    pub message: String,
+    pub month: Month,
 }
 
 /// What is on its way of an account.
@@ -163,6 +173,19 @@ impl Sync {
             false => most,
         };
         self.read_at.get(&of).is_none_or(|at| at.elapsed() >= most)
+    }
+
+    /// What is known here may be from before an email that came at `came`: its account is to
+    /// be read for it, or is being.
+    pub fn is_behind(&self, look: &Look, came: DateTime<Utc>) -> bool {
+        if let Some(is_over) = self.looked.get(look) {
+            return !is_over;
+        }
+        let read = self.read_at.get(&(look.account.clone(), look.month));
+        read.is_none_or(|read| {
+            let ago = chrono::Duration::from_std(read.elapsed()).unwrap_or_default();
+            Utc::now() - ago < came + ON_ITS_WAY
+        })
     }
 
     #[cfg(test)]
@@ -221,6 +244,10 @@ const REMINDED_SAVED: Duration = Duration::from_secs(5 * 60);
 const NOTE_WAIT: Duration = Duration::from_secs(120);
 /// How long quitting still waits for the calendar once the mail has gone.
 const LAST_WORDS: Duration = Duration::from_secs(5);
+
+/// How long an email can take to come: its date is when it was sent, and the calendar has the
+/// invitation once it is there.
+const ON_ITS_WAY: chrono::Duration = chrono::Duration::minutes(10);
 
 /// The serials of the calendar's Undo pills, clear of the composers' and the assistants'.
 const SERIALS: u64 = 1 << 49;
@@ -366,7 +393,28 @@ impl Nimbra {
         self.read_calendars(cx);
     }
 
-    fn read_calendar_account(
+    /// Reads what an invitation that just came is to be found in, once for each email. An
+    /// account being read is asked after: it may have been before the email came.
+    pub(super) fn look_for_invitations(&mut self, looks: Vec<Look>, cx: &mut Context<Self>) {
+        for look in looks {
+            let sync = &mut self.calendar.sync;
+            let account = self.calendar.prefs.accounts.iter();
+            let Some(account) = account.clone().find(|known| known.id == look.account) else {
+                continue;
+            };
+            if sync.is_reading(&look.account)
+                || sync.outbox.is_telling(&look.account)
+                || sync.looked.contains_key(&look)
+            {
+                continue;
+            }
+            let (account, month) = (account.clone(), look.month);
+            sync.looked.insert(look, false);
+            self.read_calendar_account(account, [month].into(), cx);
+        }
+    }
+
+    pub(super) fn read_calendar_account(
         &mut self,
         account: Account,
         mut months: BTreeSet<Month>,
@@ -581,6 +629,12 @@ impl Nimbra {
         }
         // Asked for before its provider was told of a change: it would come back undone.
         let outdated = sync.told_to(id) != told || sync.outbox.is_telling(id);
+        // What came is not taken then: it is asked for again.
+        sync.looked
+            .retain(|look, is_over| look.account != *id || *is_over || !outdated);
+        for (look, is_over) in &mut sync.looked {
+            *is_over |= look.account == *id;
+        }
         let failed = match read {
             Ok((agenda, failed)) => {
                 if !outdated {
@@ -690,6 +744,8 @@ impl Nimbra {
         {
             calendar.card = None;
         }
+        self.open_card_shown();
+        let calendar = &mut self.calendar;
         if calendar
             .solving
             .as_ref()
@@ -789,7 +845,7 @@ impl Nimbra {
     }
 
     /// The card of a meeting on the calendar's page, on every Space at once if need be.
-    fn show_meeting(&mut self, event: &Event, cx: &mut Context<Self>) {
+    pub(super) fn show_meeting(&mut self, event: &Event, cx: &mut Context<Self>) {
         // A message being written is left alone, as by a mail's notification.
         if self.compose.is_some() {
             return;
@@ -803,7 +859,29 @@ impl Nimbra {
         let (start, end) = (event.start.moment(), event.end.moment());
         self.show_day(start.date_naive(), cx);
         self.calendar.card = Some(EventKey::of(event));
+        self.open_card_shown();
         self.reveal_on_page(start, end);
+    }
+
+    /// The open card is of the copy that shows: what is done on it is done to that one.
+    fn open_card_shown(&mut self) {
+        let Some(key) = &self.calendar.card else {
+            return;
+        };
+        let shown = self.in_calendar_view(|book, view| {
+            let shown = book.shown_copy(view, book.find(key)?)?;
+            (!key.is(shown)).then(|| shown.clone())
+        });
+        let Some(shown) = shown else {
+            return;
+        };
+        // Opened from the search, Escape still goes back there.
+        if let Some(visit) = &mut self.calendar.visit
+            && key.is(&visit.event)
+        {
+            visit.event = shown.clone();
+        }
+        self.calendar.card = Some(EventKey::of(&shown));
     }
 
     /// Settings › Calendar: a notification before each meeting.
@@ -2395,6 +2473,36 @@ mod tests {
             });
             cx.run_until_parked();
         }
+    }
+
+    #[test]
+    fn beside_the_mail_the_sign_of_loading_is_in_the_margin_of_the_day() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        cx.simulate_resize(gpui::size(px(1480.), px(882.)));
+        nimbra.update(cx, |n, cx| {
+            n.calendar.solving = None;
+            n.close_calendar(cx);
+            n.open_day_panel(cx);
+        });
+        wait(cx, Duration::from_secs(1));
+        let title = |cx: &mut Cx| cx.debug_bounds("day-panel-title").expect("the day");
+        assert!(cx.debug_bounds("calendar-loading").is_none());
+        let before = title(cx);
+        // As if nothing was read yet.
+        nimbra.update(cx, |n, cx| {
+            n.calendar.sync.read_at.clear();
+            n.calendar.agendas.clear();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let sign = cx.debug_bounds("calendar-loading").expect("the sign");
+        assert_eq!(title(cx), before);
+        assert!(sign.right() <= before.left(), "{sign:?} {before:?}");
+        // The bar is all the panel's width: the sign is not over the email.
+        let left = before.left() - px(18.);
+        assert!(sign.left() >= left, "{sign:?} {before:?}");
     }
 
     #[test]

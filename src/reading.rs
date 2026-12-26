@@ -6082,7 +6082,7 @@ impl Nimbra {
             )
         });
         let calendar_rows = self.invitation_rows(t, of_file, cx);
-        let addable = !self.has_invitation(of_file);
+        let addable = !self.has_invitation(of_file) && !self.is_invitation_awaited(of_file);
         let to_add = self
             .adds_to_calendar()
             .then(|| (vec![of_file.clone()], m.clone()));

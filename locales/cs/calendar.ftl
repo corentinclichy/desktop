@@ -67,6 +67,7 @@ calendar-connect-detail = Připoj kalendáře, které už máš. Nimbra s nimi k
 calendar-connect-service = Připojit { $service }
 calendar-connecting = Dokonči přihlášení přes { $service } v prohlížeči.
 calendar-connect-failed = Přihlášení přes { $service } se nepodařilo. Zkus to znovu.
+calendar-connect-unticked = { $service } nedal přístup ke kalendáři. Zkus to znovu a na jeho stránce zaškrtni všechna políčka.
 calendar-connect-sample = Tohle je ukázkový kalendář. Otevři Nimbru s vlastní poštou a připoj si ten svůj.
 calendar-cancel = Zrušit
 calendar-try-again = Zkusit znovu
@@ -474,6 +475,7 @@ calendar-yes-and-move-other = Ano, a přesunout tu druhou
 calendar-say-yes-and-move = Přijmout a přesunout „{ $title }“
 calendar-say-yes-and-ask = Přijmout a požádat o přesun „{ $title }“
 calendar-suggest-another-time = Navrhnout jiný čas ({ $name })
+calendar-nobody-to-ask = „{ $name }“ je kalendář, ne osoba: není koho požádat o jiný čas.
 calendar-ask-title = Požádat o přesun „{ $title }“ ({ $name })
 calendar-move-title = Přesunout „{ $title }“
 calendar-next-free-times = Nejbližší volné termíny podle všech tvých kalendářů
@@ -540,6 +542,7 @@ calendar-not-all-read = Pro tento den se nepodařilo načíst všechny tvé kale
 # The email itself, signed with the user's name.
 calendar-ask-subject = Můžeme přesunout „{ $title }“?
 calendar-ask-hello = Ahoj { $name },
+calendar-ask-hello-unnamed = Dobrý den,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = koliduje mi to s něčím jiným ({ $day }, { $time }).
 calendar-ask-offer = Nepřesuneme naši schůzku na jiný termín ({ $day }, { $time })?

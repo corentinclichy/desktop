@@ -70,8 +70,9 @@ fn with_logo(t: &Theme, service: Service, words: impl IntoElement) -> AnyElement
         .flex()
         .items_center()
         .gap(dp(10.))
-        .child(logo(t, service))
-        .child(words)
+        .child(div().flex_none().child(logo(t, service)))
+        // Long words wrap beside the control, not under it.
+        .child(div().flex_1().min_w(dp(0.)).child(words))
         .into_any_element()
 }
 
@@ -403,6 +404,7 @@ impl SettingsWindow {
         };
         let control = button(t, ButtonKind::Secondary, &label, None)
             .id(setting.id)
+            .debug_selector(move || format!("{}-button", setting.id))
             .a11y_button(label)
             .in_row(&setting.label(), &detail)
             .stop(self.stops.get(setting.id, cx), t)
@@ -438,6 +440,7 @@ impl SettingsWindow {
                     if failed.is_some() { t.error } else { t.text3 },
                 )
                 .id(("calendar-service-detail", service as usize))
+                .debug_selector(move || format!("{}-detail", setting.id))
                 // What came of the sign-in, said as it changes.
                 .role(Role::Status)
                 .aria_live(gpui::Live::Polite)

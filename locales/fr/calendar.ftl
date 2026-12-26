@@ -63,6 +63,7 @@ calendar-connect-detail = Connectez les calendriers que vous avez déjà. Nimbra
 calendar-connect-service = Connecter { $service }
 calendar-connecting = Terminez la connexion à { $service } dans votre navigateur.
 calendar-connect-failed = La connexion à { $service } n’a pas fonctionné. Réessayez.
+calendar-connect-unticked = { $service } n’a pas donné accès à votre calendrier. Réessayez en cochant toutes les cases sur sa page.
 calendar-connect-sample = Ceci est le calendrier d’exemple. Ouvrez Nimbra avec vos propres e-mails pour connecter le vôtre.
 calendar-cancel = Annuler
 calendar-try-again = Réessayer
@@ -412,6 +413,7 @@ calendar-yes-and-move-other = Oui, et déplacer l’autre
 calendar-say-yes-and-move = Accepter et déplacer { $title }
 calendar-say-yes-and-ask = Accepter et demander à déplacer { $title }
 calendar-suggest-another-time = Proposer un autre horaire à { $name }
+calendar-nobody-to-ask = « { $name } » est un calendrier, pas une personne : il n’y a personne à qui demander un autre horaire.
 calendar-ask-title = Demander à { $name } de déplacer { $title }
 calendar-move-title = Déplacer { $title }
 calendar-next-free-times = Vos prochains moments libres, tous calendriers confondus
@@ -476,6 +478,7 @@ calendar-not-all-read = Vos calendriers n’ont pas tous pu être lus pour ce jo
 # The email itself, signed with the user's name.
 calendar-ask-subject = Déplacer { $title } ?
 calendar-ask-hello = Bonjour { $name },
+calendar-ask-hello-unnamed = Bonjour,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = J’ai un conflit { $day } à { $time }.
 calendar-ask-offer = Est-ce qu’on peut décaler notre rendez-vous à { $day }, { $time } ?

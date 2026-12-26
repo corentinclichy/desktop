@@ -641,6 +641,19 @@ impl Nimbra {
         }
     }
 
+    /// In place of the way out of an invitation that meets something else: nobody can be
+    /// asked for another time.
+    pub(super) fn no_way_out(&self, t: &Theme, event: &Event) -> Option<Div> {
+        let waits = event.answer == Some(Answer::Waiting) && self.is_invitation(event);
+        let is_stuck = waits
+            && self.clash_with(event).is_some()
+            && self
+                .way_out_of(event, self.times_to_answer(event))
+                .is_none();
+        let why = self.nobody_to_ask(event).filter(|_| is_stuck)?;
+        Some(meta(why, t.text2).debug_selector(|| "calendar-nobody-to-ask".into()))
+    }
+
     /// What `way_out` does: the invitation kept (if it is) with the times of it that get a
     /// yes, the meeting to move, and the words of the button.
     fn way_out_of(
@@ -669,7 +682,7 @@ impl Nimbra {
         if !self.can_move(event) {
             return None;
         }
-        let name = event.organizer.as_ref().map(solve::first_name)?;
+        let name = event.to_ask().map(solve::first_name)?;
         let label = t!("calendar-suggest-another-time", name = name);
         Some((None, EventKey::of(event), label))
     }
@@ -874,7 +887,8 @@ impl Nimbra {
             .children(
                 self.way_out(t, event, self.times_to_answer(event), cx)
                     .map(|button| div().flex().pl(dp(22.)).child(button)),
-            );
+            )
+            .children(self.no_way_out(t, event).map(|why| why.pl(dp(22.))));
         div()
             .id("calendar-card")
             .role(gpui::Role::Dialog)
@@ -956,19 +970,22 @@ impl Nimbra {
             )
     }
 
-    /// Who comes, with what each said.
+    /// Who comes, with what each said. Of an invitation to the user alone, whose it is.
     fn people_of(&self, t: &Theme, event: &Event) -> Option<AnyElement> {
-        if event.guests.is_empty() {
+        let organizer = event.organizer.as_ref();
+        let is_alone = event.guests.is_empty();
+        if is_alone && (organizer.is_none() || event.answer.is_none()) {
             return None;
         }
-        let organizer = event.organizer.as_ref();
+        // A calendar can be the organizer, and is nobody who comes.
+        let host = organizer.filter(|who| !who.is_calendar());
         let is_organizer =
             |guest: &Guest| organizer.is_some_and(|o| o.email.eq_ignore_ascii_case(&guest.email));
         let mut guests: Vec<&Guest> = event.guests.iter().filter(|g| !is_organizer(g)).collect();
         guests.sort_by_key(|guest| guest.optional);
-        let others = guests.len() + usize::from(organizer.is_some());
-        let yes = guests.iter().filter(|g| g.answer == Answer::Yes).count()
-            + usize::from(organizer.is_some());
+        let others = guests.len() + usize::from(host.is_some());
+        let yes =
+            guests.iter().filter(|g| g.answer == Answer::Yes).count() + usize::from(host.is_some());
         let waiting = guests
             .iter()
             .filter(|g| g.answer == Answer::Waiting)
@@ -1004,8 +1021,16 @@ impl Nimbra {
             div()
                 .flex()
                 .flex_col()
-                .child(div().mb(dp(4.)).child(count))
-                .children(organizer.map(|who| row(who, t!("calendar-organizer"), t.text2)))
+                .children((!is_alone).then(|| {
+                    div()
+                        .debug_selector(|| "calendar-people".into())
+                        .mb(dp(4.))
+                        .child(count)
+                }))
+                .children(organizer.map(|who| {
+                    row(who, t!("calendar-organizer"), t.text2)
+                        .debug_selector(|| "calendar-organizer".into())
+                }))
                 .children(guests.iter().take(NAMED).enumerate().map(|(i, guest)| {
                     let (said, ink) = answered(guest);
                     let is_first = guest.optional && (i == 0 || !guests[i - 1].optional);

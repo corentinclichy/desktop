@@ -37,7 +37,11 @@ impl Nimbra {
         hint: Option<String>,
         cx: &mut Context<Self>,
     ) {
-        self.calendar.connect_failed = None;
+        // What the last one said is over.
+        let said = self.calendar.connect_failed.take().map(|(_, words)| words);
+        if said.is_some() && self.notice == said {
+            self.notice = None;
+        }
         cx.notify();
         if service == Service::CalDav {
             self.open_calendar_password(None, cx);
@@ -96,22 +100,37 @@ impl Nimbra {
                         this.calendar_connected(account, provider, cx);
                         cx.activate(true);
                     }
-                    Err(error) => {
-                        let words = match Trouble::of(&error) {
-                            Trouble::Other => {
-                                eprintln!("nimbra: calendar sign-in: {error:#}");
-                                t!("calendar-connect-failed", service = service.name())
-                            }
-                            trouble => trouble.words(),
-                        };
-                        this.calendar.connect_failed = Some((service, words));
-                    }
+                    Err(error) => this.calendar_not_connected(service, &error),
                 }
                 cx.notify();
             })
             .ok();
         })
         .detach();
+    }
+
+    /// Says why a sign-in did not work, where it was begun: in the settings, on the page that
+    /// offers to connect a first one, and over the main window when it has neither.
+    pub(super) fn calendar_not_connected(&mut self, service: Service, error: &anyhow::Error) {
+        let words = match Trouble::of(error) {
+            _ if error.is::<core::Unticked>() => {
+                t!("calendar-connect-unticked", service = service.name())
+            }
+            Trouble::Other => {
+                eprintln!("nimbra: calendar sign-in: {error:#}");
+                t!("calendar-connect-failed", service = service.name())
+            }
+            trouble => trouble.words(),
+        };
+        self.say_not_connected(service, words.clone());
+        if !self.calendar.open || self.calendar.is_connected() {
+            self.tell_failure(words);
+        }
+    }
+
+    /// What Settings › Calendar says under `service`.
+    pub(in crate::app) fn say_not_connected(&mut self, service: Service, words: SharedString) {
+        self.calendar.connect_failed = Some((service, words));
     }
 
     /// Signs in to an account that is connected already.
@@ -223,5 +242,44 @@ impl Nimbra {
                     .text_color(t.error)
                     .child(words)
             }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::on_the_calendar;
+    use super::*;
+
+    #[test]
+    fn a_box_left_unticked_is_said_in_the_main_window_until_the_next_try() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        nimbra.update(cx, |n, _| {
+            n.calendar_not_connected(Service::Google, &core::Unticked.into())
+        });
+        cx.run_until_parked();
+        let words = t!("calendar-connect-unticked", service = "Google");
+        assert!(words.contains("tick every box"), "{words}");
+        nimbra.update(cx, |n, cx| {
+            assert_eq!(n.notice.as_ref(), Some(&words));
+            assert!(n.is_failure(&words), "kept until it is put away");
+            let said = n.calendar_connect_failed();
+            assert_eq!(said, Some((Service::Google, words.clone())));
+            n.connect_calendar(Service::Google, None, cx);
+            assert_ne!(n.notice.as_ref(), Some(&words));
+        });
+    }
+
+    #[test]
+    fn the_page_that_connects_a_first_calendar_says_it_alone() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = on_the_calendar(&mut app);
+        nimbra.update(cx, |n, _| {
+            n.calendar.prefs.accounts.clear();
+            n.calendar_not_connected(Service::Zoho, &anyhow::anyhow!("no"));
+            let words = t!("calendar-connect-failed", service = "Zoho");
+            assert_eq!(n.notice, None);
+            assert_eq!(n.calendar_connect_failed(), Some((Service::Zoho, words)));
+        });
     }
 }

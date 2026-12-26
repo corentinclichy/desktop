@@ -67,6 +67,7 @@ calendar-connect-detail = Підключіть календарі, які у в�
 calendar-connect-service = Підключити { $service }
 calendar-connecting = Завершіть вхід у { $service } у браузері.
 calendar-connect-failed = Не вдалося увійти в { $service }. Спробуйте ще раз.
+calendar-connect-unticked = { $service } не надав доступу до календаря. Спробуйте ще раз і позначте всі прапорці на сторінці.
 calendar-connect-sample = Це приклад календаря. Відкрийте Nimbra зі своєю поштою, щоб підключити власний.
 calendar-cancel = Скасувати
 calendar-try-again = Спробувати ще раз
@@ -473,6 +474,7 @@ calendar-yes-and-move-other = Так, і перенести іншу
 calendar-say-yes-and-move = Прийняти й перенести «{ $title }»
 calendar-say-yes-and-ask = Прийняти й попросити перенести «{ $title }»
 calendar-suggest-another-time = Запропонувати інший час ({ $name })
+calendar-nobody-to-ask = Організатор «{ $name }» є календарем, а не людиною: нікого попросити про інший час.
 calendar-ask-title = Попросити перенести «{ $title }» ({ $name })
 calendar-move-title = Перенести «{ $title }»
 calendar-next-free-times = Найближчий вільний час з урахуванням усіх календарів
@@ -539,6 +541,7 @@ calendar-not-all-read = Не вдалося прочитати всі ваші �
 # The email itself, signed with the user's name.
 calendar-ask-subject = Чи можна перенести «{ $title }»?
 calendar-ask-hello = Вітаю, { $name }!
+calendar-ask-hello-unnamed = Вітаю!
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = У мене накладка в цей час ({ $day }, { $time }).
 calendar-ask-offer = Чи можемо перенести нашу зустріч на інший час ({ $day }, { $time })?

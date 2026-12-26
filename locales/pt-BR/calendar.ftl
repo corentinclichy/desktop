@@ -63,6 +63,7 @@ calendar-connect-detail = Conecte os calendários que você já tem. O Nimbra fa
 calendar-connect-service = Conectar { $service }
 calendar-connecting = Termine de entrar na sua conta { $service } no navegador.
 calendar-connect-failed = Não foi possível entrar na sua conta { $service }. Tente de novo.
+calendar-connect-unticked = { $service } não deu acesso ao seu calendário. Tente de novo e marque todas as caixas na página.
 calendar-connect-sample = Este é o calendário de amostra. Abra o Nimbra com seus próprios e-mails para conectar o seu.
 calendar-cancel = Cancelar
 calendar-try-again = Tentar de novo
@@ -433,6 +434,7 @@ calendar-yes-and-move-other = Sim, e remarcar a outra
 calendar-say-yes-and-move = Aceitar e remarcar { $title }
 calendar-say-yes-and-ask = Aceitar e pedir para remarcar { $title }
 calendar-suggest-another-time = Pedir outro horário a { $name }
+calendar-nobody-to-ask = “{ $name }” é um calendário, não uma pessoa: não há a quem pedir outro horário.
 calendar-ask-title = Pedir a { $name } para remarcar { $title }
 calendar-move-title = Remarcar { $title }
 calendar-next-free-times = Seus próximos horários livres em todos os calendários
@@ -497,6 +499,7 @@ calendar-not-all-read = Não foi possível ler todos os seus calendários para e
 # The email itself, signed with the user's name.
 calendar-ask-subject = Podemos remarcar { $title }?
 calendar-ask-hello = Olá, { $name },
+calendar-ask-hello-unnamed = Olá,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Tenho um conflito: { $day }, às { $time }.
 calendar-ask-offer = Podemos passar nossa reunião para { $day }, às { $time }?

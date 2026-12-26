@@ -112,9 +112,12 @@ impl Nimbra {
                 let typed = std::env::var("NIMBRA_SEARCH").unwrap_or_else(|_| "ana".into());
                 self.type_in_calendar_search(&typed, cx);
             }
-            "calendar-form" => {
+            "calendar-form" | "calendar-form-days" => {
                 self.new_event(cx);
                 self.fill_sample_form(cx);
+                if screen == "calendar-form-days" {
+                    self.write_sample_days(cx);
+                }
             }
             // Its description, of several lines.
             "calendar-description" => {
@@ -207,10 +210,19 @@ impl Nimbra {
         .detach();
     }
 
+    /// Three whole days, and the last one being chosen.
+    fn write_sample_days(&mut self, cx: &mut Context<Self>) {
+        if let Some(form) = &mut self.calendar.form {
+            form.last_for(3);
+        }
+        self.choose(form::Choosing::LastDay, cx);
+    }
+
     fn show_beside_mail(&mut self, screen: &str, cx: &mut Context<Self>) {
         match screen {
             "calendar-panel"
             | "calendar-panel-form"
+            | "calendar-panel-days"
             | "calendar-panel-description"
             | "calendar-panel-guests"
             | "calendar-panel-links" => {
@@ -225,6 +237,10 @@ impl Nimbra {
                 if ["calendar-panel-form", "calendar-panel-description"].contains(&screen) {
                     self.new_event(cx);
                     self.fill_sample_form(cx);
+                }
+                if screen == "calendar-panel-days" {
+                    self.new_event(cx);
+                    self.write_sample_days(cx);
                 }
                 if screen == "calendar-panel-description" {
                     self.write_sample_description(cx);

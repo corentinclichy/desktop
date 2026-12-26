@@ -67,6 +67,7 @@ calendar-connect-detail = Collega i calendari che hai già. Nimbra comunica dire
 calendar-connect-service = Collega { $service }
 calendar-connecting = Completa l’accesso a { $service } nel browser.
 calendar-connect-failed = L’accesso a { $service } non è riuscito. Riprova.
+calendar-connect-unticked = { $service } non ha dato accesso al tuo calendario. Riprova e seleziona tutte le caselle nella sua pagina.
 calendar-connect-sample = Questo è il calendario di esempio. Apri Nimbra con la tua posta per collegare il tuo.
 calendar-cancel = Annulla
 calendar-try-again = Riprova
@@ -432,6 +433,7 @@ calendar-yes-and-move-other = Sì, e sposta l’altro
 calendar-say-yes-and-move = Accetta e sposta { $title }
 calendar-say-yes-and-ask = Accetta e chiedi di spostare { $title }
 calendar-suggest-another-time = Chiedi un altro orario a { $name }
+calendar-nobody-to-ask = “{ $name }” è un calendario, non una persona: non c’è nessuno a cui chiedere un altro orario.
 calendar-ask-title = Chiedi a { $name } di spostare { $title }
 calendar-move-title = Sposta { $title }
 calendar-next-free-times = I tuoi prossimi momenti liberi, in tutti i calendari
@@ -496,6 +498,7 @@ calendar-not-all-read = Non è stato possibile leggere tutti i tuoi calendari pe
 # The email itself, signed with the user's name.
 calendar-ask-subject = Possiamo spostare { $title }?
 calendar-ask-hello = Ciao { $name },
+calendar-ask-hello-unnamed = Buongiorno,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = Ho un impegno in conflitto { $day } alle { $time }.
 calendar-ask-offer = Possiamo spostare il nostro incontro a { $day } alle { $time }?

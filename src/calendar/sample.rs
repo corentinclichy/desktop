@@ -92,6 +92,12 @@ impl Sample {
         }
     }
 
+    /// Has this event too, as if it had been made there.
+    #[cfg(test)]
+    pub fn hold(&self, event: Event) {
+        self.events.lock().unwrap().push(event);
+    }
+
     fn rules(&self) -> MutexGuard<'_, BTreeMap<String, (Repeat, When)>> {
         self.rules.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -549,6 +555,7 @@ fn blank(account: &str, calendar: &str, id: &str) -> Event {
         join: None,
         page: None,
         organizer: None,
+        made_by: None,
         guests: Vec::new(),
         mine: true,
         can_change: true,

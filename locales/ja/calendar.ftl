@@ -61,6 +61,7 @@ calendar-connect-detail = すでにお使いのカレンダーを接続できま
 calendar-connect-service = { $service }を接続
 calendar-connecting = ブラウザで{ $service }へのサインインを完了してください。
 calendar-connect-failed = { $service }にサインインできませんでした。もう一度お試しください。
+calendar-connect-unticked = { $service }でカレンダーへのアクセスが許可されませんでした。もう一度試し、{ $service }のページですべてのチェックボックスをオンにしてください。
 calendar-connect-sample = これはサンプルのカレンダーです。ご自分のカレンダーを接続するには、ご自分のメールでNimbraを開いてください。
 calendar-cancel = キャンセル
 calendar-try-again = もう一度試す
@@ -398,6 +399,7 @@ calendar-yes-and-move-other = 出席し、もう一方を変更
 calendar-say-yes-and-move = 出席と回答して「{ $title }」の時間を変更
 calendar-say-yes-and-ask = 出席と回答して「{ $title }」の時間変更を依頼
 calendar-suggest-another-time = { $name }さんに別の時間を依頼
+calendar-nobody-to-ask = 「{ $name }」は人ではなくカレンダーです。別の時間を依頼できる相手がいません。
 calendar-ask-title = { $name }さんに「{ $title }」の時間変更を依頼
 calendar-move-title = 「{ $title }」の時間を変更
 calendar-next-free-times = 次に空いている時間（すべてのカレンダーを確認済み）
@@ -461,6 +463,7 @@ calendar-not-all-read = その日の予定を読み込めなかったカレン�
 # The email itself, signed with the user's name.
 calendar-ask-subject = 「{ $title }」の日程変更のお願い
 calendar-ask-hello = { $name }さん、お疲れさまです。
+calendar-ask-hello-unnamed = お疲れさまです。
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = { $day } { $time }は別の予定と重なっています。
 calendar-ask-offer = 打ち合わせを{ $day } { $time }に変更できますか？

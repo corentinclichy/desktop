@@ -552,6 +552,7 @@ impl Nimbra {
             .child(
                 div()
                     .id("day-panel-title")
+                    .debug_selector(|| "day-panel-title".into())
                     .role(gpui::Role::Heading)
                     .aria_label(title.clone())
                     .flex_1()

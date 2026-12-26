@@ -67,6 +67,7 @@ calendar-connect-detail = Połącz kalendarze, które już masz. Nimbra komuniku
 calendar-connect-service = Połącz { $service }
 calendar-connecting = Dokończ logowanie przez { $service } w przeglądarce.
 calendar-connect-failed = Logowanie przez { $service } nie powiodło się. Spróbuj ponownie.
+calendar-connect-unticked = { $service } nie dał dostępu do kalendarza. Spróbuj ponownie i zaznacz wszystkie pola na jego stronie.
 calendar-connect-sample = To jest przykładowy kalendarz. Otwórz Nimbrę z własną pocztą, aby połączyć swój.
 calendar-cancel = Anuluj
 calendar-try-again = Spróbuj ponownie
@@ -470,6 +471,7 @@ calendar-yes-and-move-other = Tak, i przełóż drugie
 calendar-say-yes-and-move = Zaakceptuj i przełóż „{ $title }”
 calendar-say-yes-and-ask = Zaakceptuj i poproś o przełożenie „{ $title }”
 calendar-suggest-another-time = Zaproponuj inny termin ({ $name })
+calendar-nobody-to-ask = „{ $name }” to kalendarz, a nie osoba: nie ma kogo poprosić o inny termin.
 calendar-ask-title = Poproś o przełożenie „{ $title }” ({ $name })
 calendar-move-title = Przełóż „{ $title }”
 calendar-next-free-times = Najbliższe wolne terminy we wszystkich kalendarzach
@@ -536,6 +538,7 @@ calendar-not-all-read = Na ten dzień nie udało się odczytać wszystkich twoic
 # The email itself, signed with the user's name.
 calendar-ask-subject = Czy możemy przełożyć „{ $title }”?
 calendar-ask-hello = Cześć { $name },
+calendar-ask-hello-unnamed = Dzień dobry,
 # { $day } is a weekday when it is near, "Monday, December 28" when it is not.
 calendar-ask-conflict = mam wtedy konflikt terminów ({ $day }, { $time }).
 calendar-ask-offer = Czy możemy przełożyć nasze spotkanie na inny termin ({ $day }, { $time })?

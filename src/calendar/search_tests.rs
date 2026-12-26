@@ -298,3 +298,17 @@ fn a_meeting_in_two_calendars_is_one_result() {
     let found = upcoming_of(vec![team, own], at(22, 9, 0));
     assert_eq!(found, [("own".to_string(), true)]);
 }
+
+#[test]
+fn a_meeting_the_user_organises_is_found_as_the_copy_to_change() {
+    let mut asked = event(("home", "own"), "asked", at(23, 9, 0), at(23, 10, 0));
+    (asked.mine, asked.can_change) = (false, false);
+    asked.answer = Some(Answer::Yes);
+    let mut own = event(("work", "team"), "own", at(23, 9, 0), at(23, 10, 0));
+    own.uid = asked.uid.clone();
+    own.guests = vec![Default::default()];
+    for events in [vec![asked.clone(), own.clone()], vec![own, asked]] {
+        let found = upcoming_of(events, at(22, 9, 0));
+        assert_eq!(found, [("own".to_string(), true)]);
+    }
+}
