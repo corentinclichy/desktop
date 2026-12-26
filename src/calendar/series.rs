@@ -247,6 +247,7 @@ impl Nimbra {
         let (which, event) = self.asked_in_form(cx)?;
         let told = match which.draft.guests.as_slice() {
             [] => None,
+            _ if !self.calendar.book.tells_guests(event) => None,
             [one] => Some(t!(
                 "calendar-guest-gets-change",
                 name = solve::first_name(one)
@@ -309,12 +310,17 @@ impl Nimbra {
         event: &Event,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let told = (!event.guests.is_empty()).then(|| t!("calendar-all-get-cancellation"));
+        let are_told = self.calendar.book.tells_guests(event);
+        let told = (!event.guests.is_empty()).then(|| match are_told {
+            true => t!("calendar-all-get-cancellation"),
+            false => t!("calendar-guests-not-told"),
+        });
         let choices = self.offered_to_delete().iter().map(|&times| Choice {
             times,
             details: Vec::new(),
             // The other times can have more guests than this one.
             told: match (times, event.guests.as_slice()) {
+                _ if !are_told => told.clone(),
                 (Times::This, [one]) => {
                     let name = solve::first_name(one);
                     Some(t!("calendar-gets-cancellation", name = name))

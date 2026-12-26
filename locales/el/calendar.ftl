@@ -407,6 +407,8 @@ calendar-hours-minutes = { $hours } ώ. { $minutes } λ.
 calendar-guests-get-email = Οι προσκεκλημένοι λαμβάνουν ένα email στο οποίο μπορούν να απαντήσουν.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Δεν μπορείτε να προσκαλέσετε από αυτό το ημερολόγιο: ο διακομιστής του δεν γράφει στους καλεσμένους.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Οι καλεσμένοι δεν ενημερώνονται: ο διακομιστής αυτού του ημερολογίου δεν τους γράφει.
 calendar-gets-cancellation = { $name } θα ενημερωθεί για την ακύρωση.
 calendar-get-cancellations = { $n } προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
 calendar-all-get-cancellation = Οι προσκεκλημένοι θα ενημερωθούν για την ακύρωση.
@@ -548,6 +550,8 @@ calendar-change-busy = Το ημερολόγιο δεν δέχεται άλλε�
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = Το { $service } δεν προσκάλεσε: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = Το { $service } δεν μπόρεσε να γράψει σε: { $who }.
 calendar-disconnect-failed = Ο λογαριασμός αφαιρέθηκε από το Nimbra, αλλά δεν ήταν δυνατό να διαγραφούν όλα όσα φυλάσσονταν από αυτόν.
 
 ## Settings › Calendar

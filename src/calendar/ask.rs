@@ -1061,10 +1061,11 @@ impl Nimbra {
         let yes =
             kept.filter(|kept| solving.kept_at().is_none() && kept.answer == Some(Answer::Waiting));
         let request = self.request_of(solving);
-        let told = solve::told_by_moving([
+        let moves = [
             self.is_editable(moving).then_some(moving),
             kept.filter(|kept| solving.kept_at().is_some() && self.is_editable(kept)),
-        ]);
+        ];
+        let told = solve::told_by_moving(moves.map(|e| e.filter(|e| book.tells_guests(e))));
         let promise = if stuck {
             t!("calendar-pick-room-for-both").to_string()
         } else {
@@ -1509,7 +1510,10 @@ impl Nimbra {
         let told = solve::who_is_told(event);
         let (first, others) = told.split_first()?;
         let others = (!others.is_empty()).then_some(others.len());
-        let line = self.person(t, first, others, t!("calendar-gets-new-time"));
+        let line = match self.calendar.book.tells_guests(event) {
+            true => self.person(t, first, others, t!("calendar-gets-new-time")),
+            false => meta(t!("calendar-guests-not-told"), t.text2),
+        };
         let write = letter.map(|letter| {
             let about = letter.about();
             let button = self.quiet_button(
@@ -1561,6 +1565,16 @@ impl Nimbra {
             )
     }
 
+    /// A meeting of the user's that moves has guests its server does not write to.
+    fn has_untold_guests(&self, solving: &Solving, moving: &Event) -> bool {
+        let book = &self.calendar.book;
+        let kept = solving.kept(book).filter(|_| solving.kept_at().is_some());
+        let mut moves = [Some(moving), kept].into_iter().flatten();
+        moves.any(|event| {
+            self.is_editable(event) && !event.guests.is_empty() && !book.tells_guests(event)
+        })
+    }
+
     /// What sending does, in words: who is asked or told of what, and who gets a `yes`.
     fn promised(
         &self,
@@ -1592,6 +1606,9 @@ impl Nimbra {
             }
         }
         match told {
+            [] if self.has_untold_guests(solving, moving) => {
+                said.push(t!("calendar-guests-not-told"));
+            }
             [] if request.is_none() => said.push(t!("calendar-nobody-told")),
             [] => {}
             [name] => said.push(t!("calendar-gets-update", name = name.as_str())),

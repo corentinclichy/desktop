@@ -447,6 +447,8 @@ calendar-hours-minutes = { $hours } h { $minutes } min
 calendar-guests-get-email = Účastníci dostanou e-mail, na který mohou odpovědět.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Z tohoto kalendáře nelze zvát hosty: jeho server jim nepíše.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Hosté se nic nedozvědí: server tohoto kalendáře jim nepíše.
 calendar-gets-cancellation = { $name } dostane zprávu o zrušení.
 calendar-get-cancellations =
     { $n ->
@@ -602,6 +604,8 @@ calendar-change-busy = Kalendář teď další změny nepřijímá. Zkus to znov
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } neodeslal pozvánku: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } nedoručil zprávu: { $who }.
 calendar-disconnect-failed = Účet už v Nimbře není, ale nepodařilo se smazat vše, co z něj bylo uložené.
 
 ## Settings › Calendar

@@ -15,6 +15,11 @@ pub struct PasswordSheet {
     user: Entity<TextInput>,
     password: Entity<TextInput>,
     server: Entity<TextInput>,
+    /// The server written there by Nimbra, for the address it was found for: the user agrees
+    /// to it by connecting again, for that address and no other.
+    suggested: Option<String>,
+    /// What is said is that the calendars are there, and it stays until they agreed to it.
+    asks_to_agree: bool,
     cancel: gpui::FocusHandle,
     connect: gpui::FocusHandle,
     /// The server is being asked.
@@ -104,12 +109,7 @@ impl Nimbra {
                     InputEvent::Enter => this.sign_in_with_password(cx),
                     InputEvent::Tab => this.step_calendar_password(&focus, 1, cx),
                     InputEvent::BackTab => this.step_calendar_password(&focus, -1, cx),
-                    InputEvent::Changed => {
-                        if let Some(sheet) = &mut this.calendar.password {
-                            sheet.error = None;
-                        }
-                        cx.notify()
-                    }
+                    InputEvent::Changed => this.calendar_password_typed(&input, cx),
                     _ => {}
                 }
             })
@@ -120,6 +120,8 @@ impl Nimbra {
             user,
             password,
             server,
+            suggested: None,
+            asks_to_agree: false,
             cancel: cx.focus_handle(),
             connect: cx.focus_handle(),
             busy: false,
@@ -128,6 +130,33 @@ impl Nimbra {
         });
         self.mail_views.hide();
         cx.notify();
+    }
+
+    fn calendar_password_typed(&mut self, input: &Entity<TextInput>, cx: &mut Context<Self>) {
+        let Some(sheet) = &mut self.calendar.password else {
+            return;
+        };
+        cx.notify();
+        let written = sheet.server.read(cx).text().to_string();
+        if sheet
+            .suggested
+            .as_ref()
+            .is_some_and(|suggested| *suggested == written)
+        {
+            if *input == sheet.user {
+                // Found for another address: the new one's password has no place there.
+                sheet
+                    .server
+                    .update(cx, |input, cx| input.set(String::new(), 0, cx));
+            } else if sheet.asks_to_agree {
+                return;
+            }
+        }
+        if *input != sheet.password {
+            sheet.suggested = None;
+            sheet.asks_to_agree = false;
+        }
+        sheet.error = None;
     }
 
     fn step_calendar_password(
@@ -163,6 +192,7 @@ impl Nimbra {
         let asked = sheet.asked(cx);
         sheet.busy = true;
         sheet.error = None;
+        sheet.asks_to_agree = false;
         // Closed, or opened again, nothing is kept of this sign-in.
         let sheet = sheet.user.entity_id();
         let is_wanted = move |this: &Self| {
@@ -181,20 +211,25 @@ impl Nimbra {
                 let Ok(Some(known)) = known else {
                     return;
                 };
-                let saved = cx.background_spawn(async move {
-                    let account = connected.save(&known)?;
-                    let provider: Arc<dyn Provider> = caldav::open(&account)?.into();
-                    anyhow::Ok((account, provider))
-                });
+                let saved = cx.background_spawn(async move { connected.save(&known) });
                 match saved.await {
-                    Ok((account, provider)) => {
-                        this.update(cx, |this, cx| {
-                            if is_wanted(this) {
+                    Ok(saved) => {
+                        let is_taken = this.update(cx, |this, cx| {
+                            let is_wanted = is_wanted(this);
+                            if is_wanted {
                                 this.close_calendar_sheet(cx);
+                                let provider: Arc<dyn Provider> = saved.open().into();
+                                this.calendar_connected(saved.account.clone(), provider, cx);
                             }
-                            this.calendar_connected(account, provider, cx);
-                        })
-                        .ok();
+                            is_wanted
+                        });
+                        // Closed while it was saved: the keychain is as it was before.
+                        if !is_taken.unwrap_or(false) {
+                            let undone = cx.background_spawn(async move { saved.undo() });
+                            if let Err(error) = undone.await {
+                                eprintln!("nimbra: calendar sign-in: {error:#}");
+                            }
+                        }
                         return;
                     }
                     Err(error) => signed_in = Err(error),
@@ -223,10 +258,16 @@ impl Nimbra {
             return;
         };
         sheet.busy = false;
+        // Said of an address that is not there anymore, it would be taken for the new one's.
+        if sheet.asked(cx).user != user {
+            return cx.notify();
+        }
         let why = error.downcast_ref::<SignInRefused>();
         // Written for them, to be read and agreed to: nothing was sent there.
         if let Some(SignInRefused::Elsewhere(server)) = why {
             let server = server.clone();
+            sheet.suggested = Some(server.clone());
+            sheet.asks_to_agree = true;
             sheet
                 .server
                 .update(cx, |input, cx| input.set(server, usize::MAX, cx));

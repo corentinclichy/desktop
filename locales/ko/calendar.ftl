@@ -380,6 +380,8 @@ calendar-hours-minutes = { $hours }시간 { $minutes }분
 calendar-guests-get-email = 참석자는 바로 응답할 수 있는 이메일을 받습니다.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = 이 캘린더에서는 참석자를 초대할 수 없습니다. 서버가 참석자에게 메일을 보내지 않습니다.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = 참석자에게 알리지 않습니다. 이 캘린더의 서버는 참석자에게 메일을 보내지 않습니다.
 calendar-gets-cancellation = { $name }님에게 일정 취소를 알립니다.
 calendar-get-cancellations = 참석자 { $n }명에게 일정 취소를 알립니다.
 calendar-all-get-cancellation = 모든 참석자에게 일정 취소를 알립니다.
@@ -517,6 +519,8 @@ calendar-change-busy = 지금은 캘린더에서 더 이상 변경을 받지 않
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service }에서 { $who }을(를) 초대하지 않았습니다.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service }에서 { $who }에게 메일을 보내지 못했습니다.
 calendar-disconnect-failed = 계정은 Nimbra에서 제거되었지만, 보관된 데이터 일부를 삭제하지 못했습니다.
 
 ## Settings › Calendar

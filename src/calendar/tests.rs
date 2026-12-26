@@ -1579,6 +1579,95 @@ fn a_button_that_tells_people_says_so_to_a_screen_reader() {
 }
 
 #[test]
+fn nobody_is_said_to_hear_of_what_their_server_does_not_write_to_them() {
+    use crate::app::a11y_tests::{A11yTree, screen_reader_on};
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    screen_reader_on(cx);
+    let label = |id: &str, cx: &mut Cx| {
+        let node = A11yTree::of(cx).by_element_id(id);
+        let label = node.and_then(|node| node.label().map(str::to_string));
+        label.unwrap_or_else(|| panic!("no {id} with a name"))
+    };
+    nimbra.update(cx, |n, _| {
+        n.with_sample_events(|event| event.can_change |= event.series.is_some());
+        for agenda in n.calendar.agendas.values_mut() {
+            for calendar in &mut agenda.calendars {
+                calendar.invites = false;
+            }
+        }
+        n.rebuild_calendar_book();
+    });
+    let nobody = t!("calendar-guests-not-told");
+    open_card(&nimbra, cx, ("team", "standup-1"));
+    cx.simulate_keystrokes("backspace");
+    cx.run_until_parked();
+    for id in ["times-this", "times-all"] {
+        let said = label(id, cx);
+        assert!(
+            !said.contains(t!("calendar-all-get-cancellation").as_ref()),
+            "{said}"
+        );
+        assert!(said.contains(nobody.as_ref()), "{said}");
+    }
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    // In the form, it is saved and not sent.
+    nimbra.update(cx, |n, cx| {
+        n.calendar.close_over();
+        cx.notify();
+    });
+    super::elsewhere::tests::edit(&nimbra, cx, (sample::WORK, PRICING.0, PRICING.1));
+    cx.simulate_input(", again");
+    cx.run_until_parked();
+    let said = label("calendar-form-save", cx);
+    assert!(said.contains(t!("calendar-save").as_ref()), "{said}");
+    assert!(
+        !said.contains(t!("calendar-guests-get-email").as_ref()),
+        "{said}"
+    );
+}
+
+#[test]
+fn guests_who_could_not_be_written_to_are_named() {
+    use super::changes::Change;
+    let guest = |email: &str, unreached| nimbra_core::calendar::Guest {
+        email: email.into(),
+        unreached,
+        ..Default::default()
+    };
+    let one = super::book::tests::event(
+        ("work", "team"),
+        "one",
+        super::book::tests::at(22, 9, 0),
+        super::book::tests::at(22, 10, 0),
+    );
+    let made = Event {
+        guests: vec![
+            guest("leo@example.org", true),
+            guest("mia@example.org", false),
+        ],
+        ..one
+    };
+    let update = |draft: Draft| Change::Update {
+        event: Box::new(made.clone()),
+        draft,
+        times: Times::This,
+    };
+    let later = update(Draft {
+        title: "Other".into(),
+        ..Draft::of(&made)
+    });
+    assert_eq!(later.not_reached(&made), ["leo@example.org"]);
+    // A reminder is told to nobody.
+    let remind = update(Draft {
+        reminder: Some(5),
+        ..Draft::of(&made)
+    });
+    assert!(remind.not_reached(&made).is_empty());
+}
+
+#[test]
 fn an_invitation_its_provider_only_answers_on_its_page_is_not_answered_here() {
     const FAMILY: (&str, &str) = ("personal", "family");
     let mut app = gpui::TestAppContext::single();
@@ -1668,6 +1757,82 @@ fn an_invitation_in_two_calendars_is_answered_in_the_one_it_was_sent_to() {
         cx.simulate_keystrokes("z");
         cx.run_until_parked();
     }
+}
+
+#[test]
+fn an_invitation_sent_to_an_alias_is_answered_in_its_calendar() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_invitation(&mut app);
+    // The account's own address and its alias each have a calendar, and both have the meeting.
+    let (own, alias) = ("mira@example.com", "mira@studio.example");
+    nimbra.update(cx, |n, _| {
+        let crit = event(n, CRIT).unwrap();
+        n.with_sample_events(|event| {
+            if (event.calendar.as_str(), event.id.as_str()) == PRICING {
+                *event = Event {
+                    account: event.account.clone(),
+                    calendar: event.calendar.clone(),
+                    id: event.id.clone(),
+                    ..crit.clone()
+                };
+            }
+        });
+        let id = n.account_of(&n.open_mail().unwrap()).to_string();
+        let mut account = crate::app::app_tests::account(&id, own, None);
+        account.aliases.push(crate::settings::Alias {
+            address: alias.into(),
+            ..Default::default()
+        });
+        n.settings.accounts = vec![account];
+        for account in &mut n.calendar.prefs.accounts {
+            account.email = match account.id.as_str() {
+                sample::HELLO => own.into(),
+                sample::WORK => alias.into(),
+                other => format!("{other}@example.com"),
+            };
+        }
+    });
+    let sent_to = |people: &[&str], cx: &mut Cx| {
+        nimbra.update(cx, |n, cx| {
+            let mail = &mut n.mails[n.selected];
+            mail.header.to = people
+                .iter()
+                .map(|address| crate::mail::Person {
+                    name: String::new(),
+                    address: address.to_string(),
+                })
+                .collect();
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    let answers = |cx: &mut Cx| [CRIT, PRICING].map(|copy| answer_to(&nimbra, cx, copy).unwrap());
+    for (people, expected) in [
+        (&[alias][..], [Answer::Waiting, Answer::Maybe]),
+        (&[own], [Answer::Maybe, Answer::Waiting]),
+        // To both, whose answer it is is not known.
+        (&[own, alias], [Answer::Waiting, Answer::Waiting]),
+        // To a list: the account's own calendar, as before.
+        (&["team@example.org"], [Answer::Maybe, Answer::Waiting]),
+    ] {
+        sent_to(people, cx);
+        cx.simulate_keystrokes("m");
+        cx.run_until_parked();
+        assert_eq!(answers(cx), expected, "{people:?}");
+        if expected.contains(&Answer::Maybe) {
+            cx.simulate_keystrokes("z");
+            cx.run_until_parked();
+        }
+    }
+    // An alias without a calendar of its own: the account's has the meeting.
+    nimbra.update(cx, |n, _| {
+        let mut accounts = n.calendar.prefs.accounts.iter_mut();
+        accounts.find(|a| a.id == sample::WORK).unwrap().email = "other@example.com".into();
+    });
+    sent_to(&[alias], cx);
+    cx.simulate_keystrokes("m");
+    cx.run_until_parked();
+    assert_eq!(answers(cx), [Answer::Maybe, Answer::Waiting]);
 }
 
 #[test]

@@ -933,6 +933,7 @@ impl Nimbra {
         }
         let guests = match event.guests.as_slice() {
             [] => None,
+            _ if !self.calendar.book.tells_guests(event) => Some(t!("calendar-guests-not-told")),
             [one] => Some(t!(
                 "calendar-gets-cancellation",
                 name = solve::first_name(one)

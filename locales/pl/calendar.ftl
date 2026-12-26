@@ -443,6 +443,8 @@ calendar-hours-minutes = { $hours } h { $minutes } min
 calendar-guests-get-email = Uczestnicy dostaną e-mail, na który mogą odpowiedzieć.
 # Where the guests would be: inviting is not offered there.
 calendar-no-guests = Z tego kalendarza nie można zapraszać gości: jego serwer do nich nie pisze.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Goście nie dostaną wiadomości: serwer tego kalendarza do nich nie pisze.
 calendar-gets-cancellation = { $name } dostanie wiadomość o odwołaniu.
 calendar-get-cancellations =
     { $n ->
@@ -598,6 +600,8 @@ calendar-change-busy = Kalendarz na razie nie przyjmuje więcej zmian. Spróbuj 
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } nie wysłał zaproszenia: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } nie dostarczył wiadomości: { $who }.
 calendar-disconnect-failed = Konta nie ma już w Nimbrze, ale nie udało się usunąć wszystkich jego zapisanych danych.
 
 ## Settings › Calendar

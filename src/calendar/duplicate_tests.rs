@@ -120,6 +120,7 @@ fn a_calendar_is_never_put_back_as_a_guest() {
         email: email.into(),
         answer: Answer::Yes,
         optional: false,
+        unreached: false,
     };
     let team = person("Team", "775869d869f9@group.calendar.google.com");
     let leo = person("Leo", "leo@example.com");

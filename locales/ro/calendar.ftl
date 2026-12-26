@@ -416,6 +416,8 @@ calendar-hours-minutes = { $hours } h { $minutes }
 calendar-guests-get-email = Invitații primesc un e-mail la care pot răspunde.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Nu se pot invita persoane din acest calendar: serverul lui nu le scrie.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Invitații nu sunt anunțați: serverul acestui calendar nu le scrie.
 calendar-gets-cancellation = { $name } va primi anunțul de anulare.
 calendar-get-cancellations =
     { $n ->
@@ -566,6 +568,8 @@ calendar-change-busy = Deocamdată calendarul nu mai acceptă modificări. Înce
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } nu a invitat { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } nu a putut scrie către { $who }.
 calendar-disconnect-failed = Contul nu mai este în Nimbra, dar nu s-a putut șterge tot ce era păstrat din el.
 
 ## Settings › Calendar

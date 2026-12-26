@@ -380,6 +380,8 @@ calendar-hours-minutes = { $hours }時間{ $minutes }分
 calendar-guests-get-email = ゲストには、回答できるメールが届きます。
 # Where the guests would be: inviting is not offered there.
 calendar-no-guests = このカレンダーからはゲストを招待できません。サーバーがゲストにメールを送らないためです。
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = ゲストには連絡されません。このカレンダーのサーバーはゲストにメールを送りません。
 calendar-gets-cancellation = { $name }さんにキャンセルの連絡が届きます。
 calendar-get-cancellations = ゲスト{ $n }人にキャンセルの連絡が届きます。
 calendar-all-get-cancellation = ゲスト全員にキャンセルの連絡が届きます。
@@ -517,6 +519,8 @@ calendar-change-busy = カレンダーは今、これ以上の変更を受け付
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service }は { $who } を招待しませんでした。
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service }は { $who } にメールを送れませんでした。
 calendar-disconnect-failed = アカウントはNimbraから削除されましたが、保存されていたデータの一部を削除できませんでした。
 
 ## Settings › Calendar

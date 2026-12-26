@@ -503,6 +503,38 @@ fn every_time_of_a_repeating_event_moves_and_one_is_changed() {
 }
 
 #[test]
+fn the_times_of_a_series_named_by_its_place_have_their_new_names_there() {
+    let (mut agendas, mut events) = standups();
+    for (event, month) in events.iter_mut().zip(["22", "23"]) {
+        event.series = Some("/work/a.ics".into());
+        event.id = format!("/work/a.ics#{month}");
+    }
+    let odd = Event {
+        id: "odd".into(),
+        ..events[1].clone()
+    };
+    let month = agendas.get_mut("work").unwrap().months.values_mut();
+    for kept in month {
+        *kept = events.iter().chain([&odd]).cloned().collect();
+    }
+    let made = Event {
+        id: "/launches/a.ics#22".into(),
+        series: Some("/launches/a.ics".into()),
+        calendar: "launches".into(),
+        ..events[0].clone()
+    };
+    moved(&events[0], "Later").settle(Some(made), &mut agendas);
+    let mut there = Book::of(agendas.values()).events;
+    there.sort_by_key(|event| event.id.clone());
+    let ids: Vec<&str> = there.iter().map(|event| event.id.as_str()).collect();
+    assert_eq!(ids[..2], ["/launches/a.ics#22", "/launches/a.ics#23"]);
+    let series = Some("/launches/a.ics".to_string());
+    assert!(there.iter().all(|event| event.series == series));
+    // One whose new name is not known waits to be read again.
+    assert!(changes::is_not_made_yet(&there[2]));
+}
+
+#[test]
 fn several_changes_to_an_event_that_moves_are_one() {
     let (_, events) = standups();
     let mut event = events[0].clone();

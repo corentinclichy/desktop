@@ -154,7 +154,16 @@ fn results(book: &Book, view: &View, events: Vec<Event>, now: DateTime<Local>) -
         .filter(|event| !event.private && event.answer != Some(Answer::No))
         .filter(|event| book.calendar_of(event).is_some_and(|c| view.shows(c)))
         .collect();
-    // Of a meeting in two calendars, the copy the page shows (`Book::shown`).
+    // Of a meeting in two calendars, the copy the page shows (`Book::shown`): one moved since
+    // is not at its old time in what an invited account has of it.
+    let organized = book.organized(|calendar| view.shows(calendar));
+    let found = book.organized_among(&events, view);
+    let is_sent: Vec<bool> = events
+        .iter()
+        .map(|event| organized.sent(event) || found.sent(event))
+        .collect();
+    let mut is_sent = is_sent.into_iter();
+    events.retain(|_| !is_sent.next().unwrap_or_default());
     events.sort_by_key(|event| book.rank(event));
     let is_upcoming = |event: &Event| event.end.moment() > now;
     let mut order = Vec::new();

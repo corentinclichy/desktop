@@ -393,6 +393,8 @@ calendar-hours-minutes = { $hours } h { $minutes }
 calendar-guests-get-email = Les invités reçoivent un e-mail auquel répondre.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Impossible d’inviter depuis ce calendrier : son serveur n’écrit pas aux invités.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Ses invités ne sont pas prévenus : le serveur de ce calendrier ne leur écrit pas.
 calendar-gets-cancellation = { $name } recevra l’annulation.
 calendar-get-cancellations = { $n } invités recevront l’annulation.
 calendar-all-get-cancellation = Ses invités recevront l’annulation.
@@ -532,6 +534,8 @@ calendar-change-busy = Le calendrier ne prend plus de modification pour l’inst
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } n’a pas invité { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } n’a pas pu écrire à { $who }.
 calendar-disconnect-failed = Le compte a disparu de Nimbra, mais tout ce qui en était gardé n’a pas pu être supprimé.
 
 ## Settings › Calendar

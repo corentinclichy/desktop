@@ -377,6 +377,8 @@ calendar-hours-minutes = { $hours } 小時 { $minutes } 分鐘
 calendar-guests-get-email = 受邀者會收到可以直接回覆的郵件。
 # Where the guests would be: inviting is not offered there.
 calendar-no-guests = 無法從此行事曆邀請他人：它的伺服器不會寫信給他們。
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = 不會通知來賓：此行事曆的伺服器不會寫信給他們。
 calendar-gets-cancellation = { $name } 會收到取消通知。
 calendar-get-cancellations = { $n } 位受邀者會收到取消通知。
 calendar-all-get-cancellation = 所有受邀者都會收到取消通知。
@@ -514,6 +516,8 @@ calendar-change-busy = 行事曆暫時不再接受更改。請幾分鐘後再試
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } 沒有邀請 { $who }。
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } 無法寫信給 { $who }。
 calendar-disconnect-failed = 帳號已從 Nimbra 移除，但為它保存的部分資料無法刪除。
 
 ## Settings › Calendar

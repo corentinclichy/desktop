@@ -3,6 +3,7 @@
 use super::super::book::tests::{at, calendar, event};
 use super::super::tests::{Cx, on_the_calendar};
 use super::*;
+use nimbra_core::calendar::Guest;
 
 /// `/`, then `typed`, and every answer.
 fn look_for(cx: &mut Cx, typed: &str) {
@@ -311,4 +312,37 @@ fn a_meeting_the_user_organises_is_found_as_the_copy_to_change() {
         let found = upcoming_of(events, at(22, 9, 0));
         assert_eq!(found, [("own".to_string(), true)]);
     }
+}
+
+#[test]
+fn a_meeting_moved_since_is_found_as_the_page_shows_it() {
+    let now = at(22, 9, 0);
+    let guest = Guest {
+        email: "home@example.com".into(),
+        ..Guest::default()
+    };
+    let of = |place, id: &str, hour, series: bool| Event {
+        uid: "review".into(),
+        guests: vec![guest.clone()],
+        series: series.then(|| place_of(place)),
+        original: series.then(|| When::At(at(23, 11, 0).to_utc())),
+        ..event(place, id, at(23, hour, 0), at(23, hour + 1, 0))
+    };
+    for series in [false, true] {
+        // The invited account still has it earlier.
+        let own = of(("work", "team"), "own", 15, series);
+        let asked = Event {
+            mine: false,
+            can_change: false,
+            answer: Some(Answer::Yes),
+            ..of(("home", "own"), "asked", 11, series)
+        };
+        for events in [vec![own.clone(), asked.clone()], vec![asked, own]] {
+            assert_eq!(upcoming_of(events, now), [("own".into(), true)]);
+        }
+    }
+}
+
+fn place_of((account, calendar): (&str, &str)) -> String {
+    format!("{account}/{calendar}")
 }

@@ -64,10 +64,38 @@ fn a_server_elsewhere_is_written_for_the_user_to_agree_to() {
     nimbra.update(cx, |n, cx| n.connect_calendar(Service::CalDav, None, cx));
     cx.run_until_parked();
     let elsewhere = SignInRefused::Elsewhere("dav.hosting.net".into());
+    cx.simulate_input("ana@example.com");
+    // Found for an address that was changed meanwhile, it is not written for the new one.
+    fails(&nimbra, cx, "leo@example.org", elsewhere.clone());
+    assert_eq!(said(&nimbra, cx).1, "");
     fails(&nimbra, cx, "ana@example.com", elsewhere);
     let (_, server, error) = said(&nimbra, cx);
     assert_eq!(server, "dav.hosting.net");
     assert!(error.unwrap().contains("dav.hosting.net"));
+    // Another password changes nothing to what is asked: it would go there.
+    cx.simulate_keystrokes("shift-tab");
+    cx.run_until_parked();
+    cx.simulate_input("other");
+    let (_, server, error) = said(&nimbra, cx);
+    assert!(server == "dav.hosting.net" && error.is_some());
+    // Another address does: that server was not found for it.
+    cx.simulate_keystrokes("shift-tab");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("cmd-a");
+    cx.simulate_input("leo@example.org");
+    let (user, server, error) = said(&nimbra, cx);
+    assert_eq!((user.as_str(), server.as_str()), ("leo@example.org", ""));
+    assert_eq!(error, None);
+    // One the user typed is theirs, and stays.
+    cx.simulate_keystrokes("shift-tab shift-tab shift-tab");
+    cx.run_until_parked();
+    cx.simulate_input("dav.example.org");
+    cx.simulate_keystrokes("shift-tab shift-tab");
+    cx.run_until_parked();
+    cx.simulate_input("x");
+    assert_eq!(said(&nimbra, cx).1, "dav.example.org");
+    cx.simulate_keystrokes("cmd-a");
+    cx.simulate_input("ana@me.com");
     fails(&nimbra, cx, "ana@me.com", SignInRefused::Password);
     let apple = t!("accounts-use-app-password-apple");
     assert_eq!(said(&nimbra, cx).2, Some(apple));

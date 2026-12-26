@@ -630,6 +630,7 @@ fn guest((name, email): (&str, &str), answer: Answer) -> Guest {
         name: name.into(),
         answer,
         optional: false,
+        unreached: false,
     }
 }
 

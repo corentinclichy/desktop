@@ -1672,6 +1672,8 @@ impl Nimbra {
             };
             !self.is_heard(event, &draft)
         });
+        // Nor does a server that does not write to them tell them: the form says so.
+        let is_own = is_own || !form.invites;
         let action = match (&form.event, guests.as_slice()) {
             (Some(_), _) if is_own => t!("calendar-save"),
             (Some(_), []) if gone.is_empty() => t!("calendar-save"),
@@ -1681,13 +1683,18 @@ impl Nimbra {
             (None, many) => t!("calendar-invite-many", n = many.len()),
         };
         let said = match gone.as_slice() {
+            _ if !form.invites => SharedString::default(),
             [] if guests.is_empty() || is_own => SharedString::default(),
             [] => t!("calendar-guests-get-email"),
             [one] => t!("calendar-gets-cancellation", name = solve::first_name(one)),
             many => t!("calendar-get-cancellations", n = many.len()),
         };
         let is_new = form.event.is_none();
-        let which = self.times_to_save(t, (!gone.is_empty()).then(|| said.clone()), cx);
+        let which = self.times_to_save(
+            t,
+            (!said.is_empty() && !gone.is_empty()).then(|| said.clone()),
+            cx,
+        );
         let buttons = div()
             .flex()
             .items_center()
@@ -2625,6 +2632,7 @@ fn invited(email: &str, name: &str) -> Guest {
         name: name.trim().to_string(),
         answer: Answer::Waiting,
         optional: false,
+        unreached: false,
     }
 }
 

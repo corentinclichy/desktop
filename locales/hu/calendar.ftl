@@ -419,6 +419,8 @@ calendar-hours-minutes = { $hours } óra { $minutes } perc
 calendar-guests-get-email = A meghívottak e-mailt kapnak, amelyre válaszolhatnak.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Ebből a naptárból nem hívhatók meg vendégek: a kiszolgálója nem ír nekik.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = A vendégek nem kapnak értesítést: a naptár kiszolgálója nem ír nekik.
 calendar-gets-cancellation = { $name } értesítést kap a lemondásról.
 calendar-get-cancellations = { $n } meghívott értesítést kap a lemondásról.
 calendar-all-get-cancellation = A meghívottak értesítést kapnak a lemondásról.
@@ -560,6 +562,8 @@ calendar-change-busy = A naptár most nem fogad több módosítást. Próbálja 
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = A { $service } nem hívta meg: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = A { $service } nem tudott írni nekik: { $who }.
 calendar-disconnect-failed = A fiók kikerült a Nimbrából, de nem sikerült minden tárolt adatát törölni.
 
 ## Settings › Calendar

@@ -227,6 +227,22 @@ impl Change {
             .collect()
     }
 
+    /// The addresses its provider could not write to about it, in the event as it `made` it.
+    pub fn not_reached(&self, made: &Event) -> Vec<String> {
+        let is_heard = match self {
+            Change::Create { .. } | Change::Move { .. } => true,
+            Change::Update { event, draft, .. } => {
+                !nimbra_core::calendar::series::is_own(event, draft)
+            }
+            _ => false,
+        };
+        let guests = made
+            .guests
+            .iter()
+            .filter(|guest| guest.unreached && is_heard);
+        guests.map(|guest| guest.email.clone()).collect()
+    }
+
     /// Nobody but the user hears of it, and it makes a new event: it can go at once, as
     /// deleting that event undoes it.
     pub fn is_new_and_unheard(&self) -> bool {
@@ -420,13 +436,29 @@ impl Change {
         };
         gone.retain(|other| other.id != event.id);
         let is_until_made = is_not_made_yet(&one);
-        let others = gone.into_iter().map(|other| Event {
-            // Its provider has not moved it: nothing can be done to it there.
-            id: match is_until_made {
-                true => format!("{NOT_YET}{}", other.id),
-                false => other.id.clone(),
-            },
-            ..other
+        // Some providers call a series by where it is: its times have another name there.
+        let series = event.series.as_ref().zip(one.series.clone());
+        let series = series.filter(|(old, new)| *old != new);
+        let others = gone.into_iter().map(|other| {
+            let named_anew = series.as_ref().map(|(old, new)| {
+                let rest = other.id.strip_prefix(old.as_str());
+                rest.map(|rest| format!("{new}{rest}"))
+            });
+            Event {
+                // Its provider has not moved it, or its name there is not known: nothing can
+                // be done to it until it is read.
+                id: match named_anew {
+                    _ if is_until_made => format!("{NOT_YET}{}", other.id),
+                    Some(None) => format!("{NOT_YET}{}", other.id),
+                    Some(Some(id)) => id,
+                    None => other.id.clone(),
+                },
+                series: match &series {
+                    Some((_, new)) => Some(new.clone()),
+                    None => other.series.clone(),
+                },
+                ..other
+            }
         });
         for event in others.chain([one]) {
             let start = event.start.moment().to_utc().date_naive();

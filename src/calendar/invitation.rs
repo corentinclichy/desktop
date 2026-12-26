@@ -44,6 +44,12 @@ impl Nimbra {
     fn invited_event(&self, invitation: &invite::Event) -> Option<(&Event, Times)> {
         let open = self.open_mail()?;
         let sent_to = self.own_addresses(self.account_of(&open));
+        // The ones it names go before the others, the account's own included. With several,
+        // whose answer it would be is not known, unless one calendar alone has it.
+        let is_named = |own: &String| {
+            let mut people = open.header.to.iter().chain(&open.header.cc);
+            people.any(|person| person.address.trim().eq_ignore_ascii_case(own))
+        };
         // The sample's mailbox has no address: its invitation is to whoever has it.
         let is_to_anyone = self.is_demo() && !sent_to.iter().any(|to| mail::is_address(to));
         let accounts = &self.calendar.prefs.accounts;
@@ -53,7 +59,8 @@ impl Nimbra {
             }
             let account = accounts.iter().find(|account| account.id == copy.account)?;
             let mut addresses = sent_to.iter();
-            addresses.position(|to| account.email.eq_ignore_ascii_case(to))
+            let at = addresses.position(|to| account.email.eq_ignore_ascii_case(to))?;
+            Some(if is_named(&sent_to[at]) { 0 } else { at + 1 })
         };
         let copies = self.calendar_copies_of(invitation);
         let first = copies.iter().filter_map(place).min()?;

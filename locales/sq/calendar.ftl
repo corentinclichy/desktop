@@ -391,6 +391,8 @@ calendar-hours-minutes = { $hours } orë { $minutes } min
 calendar-guests-get-email = Të ftuarit marrin një email të cilit mund t’i përgjigjen.
 # Where the guests would be: inviting is not offered there.
 calendar-no-guests = Nga ky kalendar nuk mund të ftohen të tjerë: serveri i tij nuk u shkruan.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Të ftuarit nuk njoftohen: serveri i këtij kalendari nuk u shkruan.
 calendar-gets-cancellation = { $name } njoftohet për anulimin.
 calendar-get-cancellations = { $n } të ftuar njoftohen për anulimin.
 calendar-all-get-cancellation = Të ftuarit njoftohen për anulimin.
@@ -532,6 +534,8 @@ calendar-change-busy = Kalendari nuk pranon më ndryshime për momentin. Provoni
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } nuk ftoi { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } nuk mundi t’i shkruante { $who }.
 calendar-disconnect-failed = Llogaria u hoq nga Nimbra, por nuk u fshi dot gjithçka që ruhej prej saj.
 
 ## Settings › Calendar

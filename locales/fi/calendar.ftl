@@ -398,6 +398,8 @@ calendar-hours-minutes = { $hours } t { $minutes } min
 calendar-guests-get-email = Kutsutut saavat sähköpostin, johon he voivat vastata.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Tästä kalenterista ei voi kutsua vieraita: sen palvelin ei kirjoita heille.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Vieraat eivät saa tietoa: tämän kalenterin palvelin ei kirjoita heille.
 calendar-gets-cancellation = { $name } saa tiedon perumisesta.
 calendar-get-cancellations = { $n } kutsuttua saa tiedon perumisesta.
 calendar-all-get-cancellation = Kutsutut saavat tiedon perumisesta.
@@ -539,6 +541,8 @@ calendar-change-busy = Kalenteri ei ota juuri nyt vastaan enempää muutoksia. Y
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } ei kutsunut: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } ei tavoittanut: { $who }.
 calendar-disconnect-failed = Tili poistettiin Nimbrasta, mutta kaikkia siitä säilytettyjä tietoja ei voitu poistaa.
 
 ## Settings › Calendar

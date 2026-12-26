@@ -154,6 +154,20 @@ impl Book {
         Organized(own.map(one_time).collect())
     }
 
+    /// Whether the guests of `event`, one of the user's own, hear of what is done to it: some
+    /// servers do not write to them.
+    pub fn tells_guests(&self, event: &Event) -> bool {
+        self.calendar_of(event)
+            .is_none_or(|calendar| calendar.invites)
+    }
+
+    /// The meetings among `events` that the user organises, in the calendars a view shows.
+    pub fn organized_among<'a>(&self, events: &'a [Event], view: &View) -> Organized<'a> {
+        let own = events.iter().filter(|event| self.is_organizers(event));
+        let own = own.filter(|event| self.calendar_of(event).is_some_and(|c| view.shows(c)));
+        Organized(own.map(one_time).collect())
+    }
+
     /// Of the copies of a meeting, the lowest is the one that stands for it: the organizer's,
     /// then one that can be answered, then the one in the account's own calendar.
     pub fn rank(&self, event: &Event) -> (bool, bool, bool) {

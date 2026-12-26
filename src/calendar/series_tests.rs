@@ -317,6 +317,7 @@ fn someone_elses_meeting_is_answered_not_changed_as_a_series() {
         name: "Ana".into(),
         answer: Answer::Waiting,
         optional: false,
+        unreached: false,
     }];
     let draft = Draft {
         guests: guests.clone(),

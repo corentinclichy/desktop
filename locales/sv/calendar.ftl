@@ -401,6 +401,8 @@ calendar-hours-minutes = { $hours } tim { $minutes } min
 calendar-guests-get-email = Gästerna får ett mejl som de kan svara på.
 # Where the guests would be: inviting is not offered there.
 calendar-no-guests = Det går inte att bjuda in gäster från den här kalendern: dess server skriver inte till dem.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Gästerna får inget besked: kalenderns server skriver inte till dem.
 calendar-gets-cancellation = { $name } får veta att det är inställt.
 calendar-get-cancellations = { $n } gäster får veta att det är inställt.
 calendar-all-get-cancellation = Gästerna får veta att det är inställt.
@@ -542,6 +544,8 @@ calendar-change-busy = Kalendern tar inte emot fler ändringar just nu. Försök
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } bjöd inte in { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } kunde inte skriva till { $who }.
 calendar-disconnect-failed = Kontot är borta från Nimbra, men en del av det som sparats från det kunde inte raderas.
 
 ## Settings › Calendar

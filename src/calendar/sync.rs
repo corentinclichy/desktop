@@ -99,6 +99,9 @@ pub struct Sync {
     /// How many changes each account's provider was told: what was asked for before the last
     /// one may not have it.
     told: HashMap<String, u64>,
+    /// How many times each account was signed in to since launch: what was asked for before
+    /// the last one is of another sign-in.
+    signed_in: HashMap<String, u64>,
     /// Things done here since launch.
     done: u64,
     pub outbox: Outbox,
@@ -159,6 +162,10 @@ impl Sync {
 
     fn told_to(&self, account: &str) -> u64 {
         self.told.get(account).copied().unwrap_or(0)
+    }
+
+    fn sign_in_of(&self, account: &str) -> u64 {
+        self.signed_in.get(account).copied().unwrap_or(0)
     }
 
     fn is_older(&self, account: &str, month: Month, most: Duration) -> bool {
@@ -471,6 +478,7 @@ impl Nimbra {
             account: account.clone(),
             months: months.clone(),
             told,
+            sign_in: sync.sign_in_of(&account.id),
         };
         cx.spawn(async move |this, cx| {
             let for_store = account.clone();
@@ -608,12 +616,17 @@ impl Nimbra {
             account,
             months,
             told,
+            sign_in,
         }: Reading,
         provider: Option<Arc<dyn Provider>>,
         read: anyhow::Result<(Agenda, Option<anyhow::Error>)>,
         cx: &mut Context<Self>,
     ) {
         let id = &account.id;
+        // Signed in to again meanwhile, it is being read by the new sign-in.
+        if self.calendar.sync.sign_in_of(id) != sign_in {
+            return;
+        }
         let wanted = self.months_wanted();
         self.calendar.sync.reading.remove(id);
         // Not what was only flown over meanwhile: it is read if the user comes back to it.
@@ -1443,8 +1456,8 @@ impl Nimbra {
         cx.notify();
     }
 
-    /// Who was invited in what is `done`, and left out by the provider without a word: the
-    /// user would take them for invited.
+    /// Who was invited in what is `done`, and left out by the provider without a word, or
+    /// could not be written to: the user would take them for invited.
     fn not_invited(&self, done: &[(Change, Option<Event>)]) -> Option<SharedString> {
         let reach = self.calendar_reach();
         let said = done.iter().filter_map(|(change, made)| {
@@ -1452,9 +1465,14 @@ impl Nimbra {
             let left_out = change.left_out(made);
             let service = names::kept_at(&reach.0.get(&made.account)?.account);
             let who = left_out.join(", ");
-            (!who.is_empty()).then(|| t!("calendar-not-invited", service = service, who = who))
+            let not =
+                (!who.is_empty()).then(|| t!("calendar-not-invited", service = service, who = who));
+            let who = change.not_reached(made).join(", ");
+            let lost =
+                (!who.is_empty()).then(|| t!("calendar-not-reached", service = service, who = who));
+            Some(not.into_iter().chain(lost))
         });
-        let said: Vec<SharedString> = said.collect();
+        let said: Vec<SharedString> = said.flatten().collect();
         (!said.is_empty()).then(|| said.join(" ").into())
     }
 
@@ -1636,6 +1654,8 @@ impl Nimbra {
         self.save_calendar_prefs();
         let sync = &mut self.calendar.sync;
         sync.providers.insert(account.id.clone(), provider);
+        *sync.signed_in.entry(account.id.clone()).or_default() += 1;
+        sync.reading.remove(&account.id);
         sync.trouble.remove(&account.id);
         sync.read_at.retain(|(id, _), _| *id != account.id);
         sync.missed.retain(|(id, _)| *id != account.id);
@@ -1684,6 +1704,8 @@ struct Reading {
     months: BTreeSet<Month>,
     /// How many changes its provider had been told by then.
     told: u64,
+    /// Which sign-in reads it.
+    sign_in: u64,
 }
 
 /// More than its times changed: it was written, not dragged.
@@ -2166,6 +2188,50 @@ mod tests {
         let last = n.calendar.sync.outbox.last_held().expect("a change held");
         let serial = last.serial;
         n.calendar_change_due(serial, cx);
+    }
+
+    #[test]
+    fn what_the_last_sign_in_asked_for_does_not_take_the_place_of_the_new_one() {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        asking(&nimbra, cx, "me@example.com");
+        nimbra.update(cx, |n, cx| {
+            let sync = &n.calendar.sync;
+            let (id, old) = (sample::HELLO, sync.provider(sample::HELLO).unwrap().clone());
+            let new = sync.provider(sample::WORK).unwrap().clone();
+            let accounts = n.calendar.prefs.accounts.iter();
+            let account = accounts.clone().find(|one| one.id == id).unwrap().clone();
+            let reading = |n: &Nimbra| Reading {
+                account: account.clone(),
+                months: n.months_wanted(),
+                told: n.calendar.sync.told_to(id),
+                sign_in: n.calendar.sync.sign_in_of(id),
+            };
+            let before = reading(n);
+            n.calendar_connected(account.clone(), new.clone(), cx);
+            let is_new = |n: &Nimbra| Arc::ptr_eq(n.calendar.sync.provider(id).unwrap(), &new);
+            let shown = n
+                .calendar
+                .agendas
+                .get(id)
+                .map(|agenda| agenda.events().len());
+            n.calendar_read(before, Some(old), Ok((Agenda::default(), None)), cx);
+            assert!(is_new(n));
+            let now = n
+                .calendar
+                .agendas
+                .get(id)
+                .map(|agenda| agenda.events().len());
+            assert_eq!(now, shown);
+            // Nor does it say that the new one is signed out.
+            let late = Reading {
+                sign_in: 0,
+                ..reading(n)
+            };
+            let error = nimbra_core::mail::SignedOut { account: id.into() };
+            n.calendar_read(late, None, Err(error.into()), cx);
+            assert!(is_new(n) && !n.calendar.sync.trouble.contains_key(id));
+        });
     }
 
     #[test]

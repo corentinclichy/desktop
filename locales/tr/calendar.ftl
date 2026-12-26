@@ -385,6 +385,8 @@ calendar-hours-minutes = { $hours } sa { $minutes } dk
 calendar-guests-get-email = Davetliler, yanıtlayabilecekleri bir e-posta alır.
 # In place of the guests, for a calendar whose server does not write to them.
 calendar-no-guests = Bu takvimden konuk davet edilemez: sunucusu onlara yazmıyor.
+# The same, for a meeting that has some: it is changed, moved or deleted.
+calendar-guests-not-told = Konuklara haber verilmez: bu takvimin sunucusu onlara yazmıyor.
 calendar-gets-cancellation = { $name } iptal bildirimi alır.
 calendar-get-cancellations = { $n } davetli iptal bildirimi alır.
 calendar-all-get-cancellation = Tüm davetliler iptal bildirimi alır.
@@ -526,6 +528,8 @@ calendar-change-busy = Takvim şimdilik başka değişiklik almıyor. Birkaç da
 # The event is saved, but its provider left out some of the people just invited, and sent them
 # nothing. { $service } is Google, Microsoft or Zoho, { $who } one address or several: "a, b".
 calendar-not-invited = { $service } davet göndermedi: { $who }.
+# The same, when it tried: an address that does not exist, a server that refused.
+calendar-not-reached = { $service } şu kişilere yazamadı: { $who }.
 calendar-disconnect-failed = Hesap Nimbra’dan kaldırıldı, ancak ondan saklananların tümü silinemedi.
 
 ## Settings › Calendar
