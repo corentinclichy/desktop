@@ -66,6 +66,8 @@ pub enum Choosing {
     Until,
 }
 
+const CHOOSERS: usize = Choosing::Until as usize + 1;
+
 pub struct Form {
     /// The event being changed; a new one without.
     event: Option<Event>,
@@ -111,7 +113,8 @@ pub struct Form {
     reminds: Reminds,
     /// Someone else's meeting: the user's own reminder is all there is to change.
     only_reminder: bool,
-    reminder_focus: gpui::FocusHandle,
+    /// The keys' place on each of its choosers, by `Choosing`.
+    choosers: [gpui::FocusHandle; CHOOSERS],
     video: bool,
     /// Its own, or its calendar's without.
     pub color: Option<u32>,
@@ -311,6 +314,10 @@ impl Form {
         if self.start.date_naive() == start.date_naive() {
             (self.start, self.end) = (start, end);
         }
+    }
+
+    pub(super) fn chooser_focus(&self, what: Choosing) -> &gpui::FocusHandle {
+        &self.choosers[what as usize]
     }
 
     /// Its calendar lets the user choose whether it leaves them available.
@@ -777,7 +784,7 @@ impl Nimbra {
             reminder: Default::default(),
             reminds: Reminds::Unsaid,
             only_reminder: false,
-            reminder_focus: cx.focus_handle(),
+            choosers: std::array::from_fn(|_| cx.focus_handle().tab_stop(true)),
             video: false,
             color: None,
             free: false,
@@ -803,7 +810,7 @@ impl Nimbra {
         use gpui::Focusable as _;
         if let Some(form) = &self.calendar.form {
             self.pending_focus = Some(match form.only_reminder {
-                true => form.reminder_focus.clone(),
+                true => form.chooser_focus(Choosing::Reminder).clone(),
                 false => form.title.read(cx).focus_handle(cx),
             });
         }
@@ -1289,11 +1296,14 @@ impl Nimbra {
         self.choose(Choosing::Calendar, cx);
     }
 
+    /// Opens a list, or closes it. The keys go to its chooser: a click leaves them in the field
+    /// being typed in, which has its own use for the arrows and Return.
     pub(super) fn choose(&mut self, what: Choosing, cx: &mut Context<Self>) {
         let calendars = self.form_calendars();
         let Some(form) = &mut self.calendar.form else {
             return;
         };
+        self.pending_focus = Some(form.chooser_focus(what).clone());
         if form.choosing == Some(what) {
             form.choosing = None;
             cx.notify();
@@ -1339,13 +1349,6 @@ impl Nimbra {
         form.scroll
             .set_offset(gpui::point(px(0.), -crate::ui::to_screen(above)));
         cx.notify();
-    }
-
-    /// Opens the list of reminders, with the keys on it.
-    pub(super) fn choose_reminder(&mut self, cx: &mut Context<Self>) {
-        self.choose(Choosing::Reminder, cx);
-        let form = self.calendar.form.as_ref();
-        self.pending_focus = form.map(|form| form.reminder_focus.clone());
     }
 
     /// The rows of the open list.
@@ -2087,9 +2090,8 @@ impl Nimbra {
                 d.aria_description(format!("{name}, {}", self.account_said(account)))
             })
             .aria_expanded(open)
-            .when(what == Choosing::Reminder, |d| {
-                d.track_focus(&form.reminder_focus)
-            })
+            .debug_selector(move || format!("calendar-chooser-{what:?}"))
+            .track_focus(form.chooser_focus(what))
             .tab_index(0)
             .relative()
             .flex()

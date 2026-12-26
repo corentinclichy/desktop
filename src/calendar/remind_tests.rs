@@ -35,7 +35,7 @@ fn choose(nimbra: &Entity<Nimbra>, cx: &mut Cx, all_day: bool, reminder: Option<
     let from = rows.iter().position(|row| *row == chosen(nimbra, cx));
     let to = rows.iter().position(|row| *row == reminder);
     let (from, to) = (from.unwrap(), to.unwrap());
-    nimbra.update(cx, |n, cx| n.choose_reminder(cx));
+    nimbra.update(cx, |n, cx| n.choose(form::Choosing::Reminder, cx));
     cx.run_until_parked();
     let key = if to > from { "down" } else { "up" };
     for _ in 0..to.abs_diff(from) {
@@ -63,6 +63,70 @@ fn the_list_has_what_the_event_has_in_its_place() {
     let other = choices(false, Some(45));
     assert_eq!(other[5..8], [Some(30), Some(45), Some(60)]);
     assert_eq!(choices(true, None), [None, Some(360), Some(DAY_BEFORE)]);
+}
+
+#[test]
+fn a_list_opened_with_a_click_has_the_keys() {
+    use form::Choosing::{self, Calendar, Color, End, Reminder, Repeat, Start};
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_keystrokes("b");
+    cx.run_until_parked();
+    cx.simulate_input("Swim");
+    let click = |cx: &mut Cx, what: Choosing| {
+        let selector: &'static str = match what {
+            Color => "calendar-form-color",
+            Reminder => "calendar-chooser-Reminder",
+            Repeat => "calendar-chooser-Repeat",
+            Calendar => "calendar-chooser-Calendar",
+            Start => "calendar-chooser-Start",
+            _ => "calendar-chooser-End",
+        };
+        let chooser = cx.debug_bounds(selector).expect(selector);
+        cx.simulate_click(chooser.center(), gpui::Modifiers::default());
+        cx.run_until_parked();
+    };
+    let list = |cx: &mut Cx| {
+        nimbra.read_with(cx, |n, _| {
+            let form = n.calendar.form.as_ref().expect("the form stays");
+            (form.choosing, form.at)
+        })
+    };
+    let has_keys = |cx: &mut Cx, what: Choosing| {
+        cx.update(|window, cx| {
+            let form = nimbra.read(cx).calendar.form.as_ref().unwrap();
+            form.chooser_focus(what).is_focused(window)
+        })
+    };
+    for what in [Reminder, Start, End, Calendar, Color, Repeat] {
+        click(cx, what);
+        let (open, from) = list(cx);
+        assert_eq!(open, Some(what));
+        cx.simulate_keystrokes("down");
+        assert_ne!(list(cx), (Some(what), from), "{what:?}");
+        cx.simulate_keystrokes("up down enter");
+        cx.run_until_parked();
+        assert_eq!(list(cx).0, None, "{what:?}");
+        assert!(has_keys(cx, what), "{what:?}");
+    }
+    // The row after "10 minutes before" was taken.
+    assert_eq!(chosen(&nimbra, cx), Some(15));
+    click(cx, Reminder);
+    cx.simulate_keystrokes("down escape");
+    cx.run_until_parked();
+    assert_eq!(list(cx).0, None);
+    assert!(has_keys(cx, Reminder));
+    assert_eq!(chosen(&nimbra, cx), Some(15));
+    cx.simulate_keystrokes("tab");
+    cx.run_until_parked();
+    assert!(!has_keys(cx, Reminder));
+    cx.simulate_keystrokes("shift-tab");
+    cx.run_until_parked();
+    assert!(has_keys(cx, Reminder));
+    nimbra.read_with(cx, |n, cx| {
+        let draft = n.calendar.form.as_ref().unwrap().draft(cx);
+        assert_eq!(draft.title, "Swim");
+    });
 }
 
 #[test]
