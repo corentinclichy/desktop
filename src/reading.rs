@@ -2329,7 +2329,11 @@ impl Nimbra {
     /// unread conversation instead, and with none open yet, the one lit for it
     /// (`space_start`).
     pub(super) fn page_message(&mut self, down: bool, cx: &mut Context<Self>) {
-        if self.palette || self.pane == Pane::Sidebar || self.visible().is_empty() {
+        if self.palette
+            || self.pane == Pane::Sidebar
+            || self.visible().is_empty()
+            || self.today.covers()
+        {
             return;
         }
         // Files, its list in view: Space looks at the file the keys are on.
@@ -3491,6 +3495,7 @@ impl Nimbra {
                                 )
                         })
                     })
+                    .children(self.today_close_button(t, cx))
                     // The conversation's actions, for a screen reader.
                     .id("reader-toolbar")
                     .role(gpui::Role::Toolbar)

@@ -1,0 +1,314 @@
+use super::super::app_tests::{inbox, signed_in};
+use super::*;
+use nimbra_core::testing::Fake;
+
+fn at(day: u32, hour: u32) -> chrono::NaiveDateTime {
+    NaiveDate::from_ymd_opt(2026, 12, day)
+        .and_then(|d| d.and_hms_opt(hour, 0, 0))
+        .expect("a time")
+}
+
+#[test]
+fn the_day_is_prepared_once_after_five() {
+    let never = (None, 0, None);
+    let (yesterday, today) = (at(27, 0).date(), at(28, 0).date());
+    assert!(!is_due(at(28, 4), yesterday, never));
+    assert!(is_due(at(28, 5), yesterday, never));
+    assert!(
+        is_due(at(28, 16), NaiveDate::default(), never),
+        "the computer woke late"
+    );
+    assert!(!is_due(at(28, 9), today, never));
+}
+
+#[test]
+fn a_failure_is_tried_once_more_after_a_while() {
+    let (yesterday, today) = (at(27, 0).date(), at(28, 0).date());
+    let failed =
+        |times: u8, minutes: u64| (Some(today), times, Some(Duration::from_secs(minutes * 60)));
+    assert!(!is_due(at(28, 9), yesterday, failed(1, 1)));
+    assert!(is_due(at(28, 9), yesterday, failed(1, 5)));
+    assert!(!is_due(at(28, 9), yesterday, failed(2, 60)));
+    assert!(is_due(at(29, 9), yesterday, failed(2, 60)), "a new day");
+}
+
+#[test]
+fn another_provider_is_asked_about_again() {
+    let mut settings = ai_settings::Settings::default();
+    let plan = Plan {
+        mode: Some(Mode::EveryMorning),
+        whom: whom(&settings),
+        day: NaiveDate::default(),
+    };
+    assert_eq!(plan.agreed(&settings), Some(Mode::EveryMorning));
+    settings.provider = ai_settings::Provider::OpenAi;
+    assert_eq!(plan.agreed(&settings), None);
+    settings.provider = ai_settings::Provider::Custom;
+    settings.custom_base = "https://a.example.com".into();
+    let custom = whom(&settings);
+    settings.custom_base = "https://b.example.com".into();
+    assert_ne!(custom, whom(&settings));
+}
+
+#[test]
+fn newsletters_stay_out_and_notifications_do_not() {
+    let labels = |l: &[&str]| l.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+    assert!(is_newsletter(
+        &labels(&["INBOX", "CATEGORY_PROMOTIONS"]),
+        false
+    ));
+    assert!(is_newsletter(&labels(&["INBOX"]), true));
+    assert!(!is_newsletter(
+        &labels(&["INBOX", "CATEGORY_UPDATES"]),
+        true
+    ));
+    assert!(!is_newsletter(&labels(&["INBOX"]), false));
+}
+
+fn received(who: &str) -> Found {
+    Found {
+        account: "a".into(),
+        thread: who.into(),
+        address: format!("{who}@example.com"),
+        at_ms: 1,
+        candidate: Candidate {
+            kind: Kind::Received,
+            who: who.into(),
+            subject: "Hello".into(),
+            text: String::new(),
+        },
+    }
+}
+
+#[test]
+fn what_the_model_leaves_out_is_counted() {
+    let gathered = Gathered {
+        found: vec![received("mira"), received("bo"), received("li")],
+        newsletters: 4,
+        others: 2,
+        missing: Vec::new(),
+    };
+    let sorted = brief::Sorted {
+        needs: vec![brief::Line {
+            at: 1,
+            text: "bo asks.".into(),
+        }],
+        ..Default::default()
+    };
+    let brief = brief_of(gathered, sorted, Local::now());
+    assert_eq!(brief.items.len(), 1);
+    assert_eq!(brief.items[0].thread, "bo");
+    assert_eq!((brief.newsletters, brief.others), (4, 4));
+}
+
+#[test]
+fn the_page_counts_people_not_emails() {
+    let mut brief = sample();
+    assert_eq!(brief.people(), 4);
+    brief.items[1].address = brief.items[0].address.to_uppercase();
+    assert_eq!(brief.people(), 3);
+    brief.items[2].gone = Some(Gone::Said);
+    assert_eq!((brief.people(), brief.dealt_with()), (2, 1));
+    assert!(!brief.order().contains(&2));
+}
+
+#[test]
+fn what_is_kept_reads_back() {
+    let brief = sample();
+    let kept = serde_json::to_string(&brief).expect("written");
+    assert!(kept.contains("\"2025-11-20\""));
+    assert_eq!(serde_json::from_str::<Brief>(&kept).expect("read"), brief);
+    assert_eq!(
+        serde_json::from_str::<Plan>("{}").expect("read"),
+        Plan::default()
+    );
+}
+
+#[test]
+fn a_brief_asked_for_at_night_is_the_day_before() {
+    let night = day_of(at(28, 1));
+    assert_eq!(night, at(27, 0).date());
+    assert!(is_due(at(28, 7), night, (None, 0, None)));
+}
+
+fn source(fake: &Arc<Fake>) -> Source {
+    Source {
+        account: "a".into(),
+        email: "me@example.com".into(),
+        client: Some(fake.clone()),
+        own: vec!["me@example.com".into()],
+    }
+}
+
+#[test]
+fn only_recent_mail_from_people_is_read() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("mira", &["INBOX"], now - HOUR));
+    fake.add(Fake::thread("old", &["INBOX"], now - 20 * DAY));
+    fake.add(Fake::thread(
+        "news",
+        &["INBOX", "CATEGORY_PROMOTIONS"],
+        now - HOUR,
+    ));
+    fake.add(Fake::thread(
+        "list",
+        &["INBOX", "CATEGORY_FORUMS"],
+        now - HOUR,
+    ));
+    let mut answered = Fake::thread("answered", &["INBOX", "SENT"], now - HOUR);
+    answered.sender_address = "me@example.com".into();
+    fake.add(answered);
+    let mut read = Vec::new();
+    let all = gather(&[source(&fake)], now, 24, &Cancel::new(), |subject| {
+        read.push(subject.to_string())
+    })
+    .expect("read");
+    let found: Vec<&str> = all.found.iter().map(|f| f.thread.as_str()).collect();
+    assert_eq!(found, ["mira"]);
+    assert_eq!(read, ["Subject mira"]);
+    assert_eq!((all.newsletters, all.others), (1, 1));
+    assert!(all.missing.is_empty());
+}
+
+#[test]
+fn an_account_that_is_away_is_named_and_none_at_all_fails() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let away = || Source {
+        client: None,
+        email: "away@example.com".into(),
+        ..source(&inbox())
+    };
+    let all = gather(&[source(&inbox()), away()], now, 24, &Cancel::new(), |_| {}).expect("read");
+    assert_eq!(all.missing, ["away@example.com"]);
+    let none = gather(&[away()], now, 24, &Cancel::new(), |_| {});
+    assert_eq!(none.err(), Some(AiError::Unreachable));
+    let stopped = Cancel::new();
+    stopped.cancel();
+    let none = gather(&[source(&inbox())], now, 24, &stopped, |_| {});
+    assert_eq!(none.err(), Some(AiError::Cancelled));
+}
+
+/// A brief of the test inbox's three conversations, prepared by itself.
+fn prepared(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) {
+    nimbra.update(cx, |n, cx| {
+        let item = |thread: &str, part| Item {
+            section: part,
+            account: n.account_id.clone(),
+            thread: thread.into(),
+            who: thread.into(),
+            address: format!("{thread}@example.com"),
+            line: format!("{thread} asks."),
+            subject: String::new(),
+            at_ms: 4_000,
+            gone: None,
+        };
+        n.today.brief = Some(Brief {
+            day: n.today_date(),
+            items: vec![
+                item("t1", Part::Needs),
+                item("t2", Part::Needs),
+                item("t3", Part::Know),
+            ],
+            ..Default::default()
+        });
+        n.today.to_show = true;
+        n.watch_today(cx);
+    });
+    cx.run_until_parked();
+}
+
+fn left(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) -> Vec<usize> {
+    nimbra.read_with(cx, |n, _| n.todays_brief().expect("a brief").order())
+}
+
+#[test]
+fn the_page_opens_by_itself_once() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    assert!(nimbra.read_with(cx, |n, _| n.today.covers()));
+    // Left for the inbox, it does not come back.
+    nimbra.update(cx, |n, cx| {
+        n.select_mailbox(View::Inbox, cx);
+        n.watch_today(cx);
+    });
+    cx.run_until_parked();
+    assert!(!nimbra.read_with(cx, |n, _| n.today.is_open()));
+}
+
+#[test]
+fn the_page_waits_for_the_message_being_written() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    nimbra.update(cx, |n, cx| n.open_compose(ComposeKind::New, cx));
+    cx.run_until_parked();
+    prepared(&nimbra, cx);
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.today.is_open() && n.today.to_show && n.compose.is_some());
+    });
+}
+
+#[test]
+fn done_archives_the_email_and_undo_brings_both_back() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    let inbox = |fake: &Fake| fake.labels_of("t1").iter().any(|l| l == "INBOX");
+    nimbra.update(cx, |n, cx| n.put_away_todays(0, true, cx));
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [1, 2]);
+    assert!(!inbox(&fake));
+    nimbra.update(cx, |n, cx| assert!(n.undo_today(cx)));
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+    assert!(inbox(&fake));
+    // Not important: the line alone.
+    nimbra.update(cx, |n, cx| n.put_away_todays(0, false, cx));
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [1, 2]);
+    assert!(inbox(&fake));
+}
+
+#[test]
+fn an_email_opens_beside_the_page_and_done_there_takes_its_line() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.open_todays(1, Then::Read, cx));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.today.is_open() && n.today.beside());
+        assert_eq!(n.mails[n.selected].id.as_deref(), Some("t2"));
+    });
+    nimbra.update(cx, |n, cx| n.mark_done(cx));
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [0, 2]);
+    assert!(nimbra.read_with(cx, |n, _| n.today.covers()));
+    nimbra.update(cx, |n, cx| n.undo(cx));
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+}
+
+#[test]
+fn keys_on_the_page_never_reach_the_list_under_it() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    for keys in ["e", "#", "s", "space"] {
+        cx.simulate_keystrokes(keys);
+    }
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+    for thread in ["t1", "t2", "t3"] {
+        let labels = fake.labels_of(thread);
+        assert!(labels.iter().any(|l| l == "INBOX"), "{thread}: {labels:?}");
+        assert!(!labels.iter().any(|l| l == "STARRED"), "{thread}");
+    }
+    // The second line, done.
+    cx.simulate_keystrokes("j j e");
+    cx.run_until_parked();
+    assert_eq!(left(&nimbra, cx), [0, 2]);
+}

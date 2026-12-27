@@ -2739,6 +2739,7 @@ impl Nimbra {
             self.clear_search(cx);
             return;
         }
+        self.leave_today();
         // Dates read in the language shown, the words as every account reads them.
         let query = read_query(&typed).map_or(typed, |q| q.to_string());
         if matches!(self.status, Status::SignedOut | Status::SigningIn) || self.in_empty_space() {
