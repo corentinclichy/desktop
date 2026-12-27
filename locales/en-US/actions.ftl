@@ -122,6 +122,7 @@ actions-menu-avatar-color = Avatar color
 actions-menu-always-show-in = Always show in…
 # The first of those choices: the category their mail says, as Nimbra sorts it.
 actions-menu-category-automatic = Automatic
+actions-menu-filter-like-this = Filter messages like this
 actions-menu-block-name = Block { $name }
 actions-menu-unblock-name = Unblock { $name }
 actions-menu-delete-message = Delete this message

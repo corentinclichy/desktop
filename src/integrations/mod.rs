@@ -419,6 +419,7 @@ pub enum Fault {
     /// The token pasted is not one the app takes.
     BadToken,
     /// This Mac does not let Nimbra into Reminders.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     NotAllowed,
     /// The server has none of the tools the file names.
     NoTool,

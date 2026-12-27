@@ -111,6 +111,7 @@ actions-menu-print = Tulosta
 actions-menu-avatar-color = Avatarin väri
 actions-menu-always-show-in = Näytä aina kohteessa…
 actions-menu-category-automatic = Automaattinen
+actions-menu-filter-like-this = Suodata tällaiset viestit
 actions-menu-block-name = Estä { $name }
 actions-menu-unblock-name = Poista esto: { $name }
 actions-menu-delete-message = Poista tämä viesti

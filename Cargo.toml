@@ -14,7 +14,7 @@ license = "GPL-3.0-or-later"
 # The mail engine, shared with the iOS app (github.com/nimbra-mail/core), pinned to a
 # release tag. To build against a local checkout in ../core instead, run
 # `scripts/local-core.sh on` (a gitignored Cargo patch; see docs/development.md).
-nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v0.1.130" }
+nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v0.1.132" }
 anyhow = "1.0.105"
 base64 = "0.23"
 # With month and day names in each language Nimbra speaks, for dates off macOS (`when.rs`).
@@ -73,7 +73,7 @@ rmcp = { version = "~3.15", default-features = false, features = ["client", "ser
 # Reads the translations' syntax, to check every language's messages against English's.
 fluent-syntax = "0.12"
 # The same engine with its test helpers (temporary stores), for the app's own tests.
-nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v0.1.130", features = ["test-support"] }
+nimbra-core = { git = "https://github.com/nimbra-mail/core", tag = "v0.1.132", features = ["test-support"] }
 # GPUI's test app and windows (`TestAppContext`), to drive the app's views in tests.
 gpui = { version = "0.3.0", default-features = false, features = ["test-support"] }
 
@@ -171,6 +171,11 @@ glib = "0.22"
 # (`src/webview/wpe/gpu.rs`).
 gpui_platform_linux = "0.3.0"
 libc = "0.2"
+# Copying from a notification while another app has the keyboard, on Wayland
+# (`src/background_copy/linux.rs`), at the versions GPUI uses.
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 x11rb = "0.13"
 zbus = "6"
 
@@ -219,4 +224,4 @@ cosmic-text = { path = "third_party/gpui/cosmic-text" }
 # than 32 levels deep refused, from nimbra-core (its vendor/imap-proto/NIMBRA.md). Keep its
 # rev on nimbra-core's tag's commit. Drop it once the imap crate uses an imap-proto that
 # does all four.
-imap-proto = { git = "https://github.com/nimbra-mail/core", rev = "7625450c85aae3da59b8073707610da6b8242277" }
+imap-proto = { git = "https://github.com/nimbra-mail/core", rev = "2ce345d3e1ee867be9f683c13f6e660e06b9f70b" }

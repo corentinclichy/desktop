@@ -111,6 +111,7 @@ actions-menu-print = Udskriv
 actions-menu-avatar-color = Avatarfarve
 actions-menu-always-show-in = Vis altid i…
 actions-menu-category-automatic = Automatisk
+actions-menu-filter-like-this = Filtrer beskeder som denne
 actions-menu-block-name = Bloker { $name }
 actions-menu-unblock-name = Fjern blokering af { $name }
 actions-menu-delete-message = Slet denne besked

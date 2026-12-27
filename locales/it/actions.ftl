@@ -111,6 +111,7 @@ actions-menu-print = Stampa
 actions-menu-avatar-color = Colore avatar
 actions-menu-always-show-in = Mostra sempre in…
 actions-menu-category-automatic = Automatico
+actions-menu-filter-like-this = Filtra messaggi simili
 actions-menu-block-name = Blocca { $name }
 actions-menu-unblock-name = Sblocca { $name }
 actions-menu-delete-message = Elimina questo messaggio

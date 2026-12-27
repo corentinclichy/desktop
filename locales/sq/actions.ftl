@@ -111,6 +111,7 @@ actions-menu-print = Printo
 actions-menu-avatar-color = Ngjyra e avatarit
 actions-menu-always-show-in = Shfaq gjithmonë te…
 actions-menu-category-automatic = Automatike
+actions-menu-filter-like-this = Filtro mesazhe si ky
 actions-menu-block-name = Blloko { $name }
 actions-menu-unblock-name = Zhblloko { $name }
 actions-menu-delete-message = Fshi këtë mesazh

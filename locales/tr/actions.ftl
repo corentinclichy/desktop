@@ -111,6 +111,7 @@ actions-menu-print = Yazdır
 actions-menu-avatar-color = Avatar rengi
 actions-menu-always-show-in = Her zaman şurada göster…
 actions-menu-category-automatic = Otomatik
+actions-menu-filter-like-this = Bunun gibi iletileri filtrele
 actions-menu-block-name = Engelle: { $name }
 actions-menu-unblock-name = Engeli kaldır: { $name }
 actions-menu-delete-message = Bu iletiyi sil

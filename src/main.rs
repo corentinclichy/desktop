@@ -15,6 +15,7 @@ mod app_icon;
 mod appkit;
 mod arrival;
 mod autohide;
+mod background_copy;
 mod blur;
 mod checking;
 mod codes;
@@ -61,6 +62,8 @@ mod network_windows;
 mod news;
 mod notes;
 mod notify;
+#[cfg(target_os = "linux")]
+mod omarchy;
 mod one_instance;
 mod paste_media;
 mod pending;
@@ -72,6 +75,7 @@ mod print;
 mod print_linux;
 #[cfg(not(target_os = "macos"))]
 mod program;
+mod quick_actions;
 mod quitting;
 mod quoted;
 mod saving;
@@ -273,8 +277,11 @@ static ICONS: &[(&str, &[u8])] = icons![
     "folder",
     "folder-input",
     "ban",
+    "thumbs-up",
+    "thumbs-down",
     "alert",
     "archive",
+    "funnel",
     "cloud-off",
     "pulse",
     "eye",
@@ -284,6 +291,7 @@ static ICONS: &[(&str, &[u8])] = icons![
     "printer",
     "download",
     "file-text",
+    "file-plus",
     "sheet",
     "presentation",
     "music",
@@ -490,6 +498,18 @@ pub fn fixed_keys() -> Vec<(String, SharedString)> {
             (key, fixed_name(binding.action().name()))
         })
         .collect()
+}
+
+/// `fixed_keys`, and the Spaces' while there are any, for a quick action's key: one does not
+/// take the place of a Space's (`spaces::space_key_label`).
+pub fn fixed_in_mail() -> Vec<(String, SharedString)> {
+    let mut keys = fixed_keys();
+    if app::spaces::space_keys_on() {
+        let spaces = app::spaces::space_keys();
+        let own = spaces.iter().filter(|key| !shortcuts::in_table(key));
+        keys.extend(own.map(|key| (key.to_string(), t!("shortcuts-fixed-go-space"))));
+    }
+    keys
 }
 
 /// What a fixed key does, as the conflict prompt says it.
@@ -748,6 +768,8 @@ pub fn apply_shortcuts(cx: &mut App) {
     if app::spaces::space_keys_on() {
         cx.bind_keys(app::spaces::space_bindings());
     }
+    // Only those no shortcut has now (`quick_actions::key_of`).
+    cx.bind_keys(quick_actions::bindings());
     cx.bind_keys(shortcuts::bindings(&shortcuts::current()));
     cx.bind_keys(fixed_bindings());
     cx.set_menus(app_menus());
@@ -929,6 +951,7 @@ fn main() {
         crate::notify::set_actions(&settings.notification_actions);
         // The keys and the menu bar, with the shortcuts changed on this Mac.
         shortcuts::set_current(shortcuts::load());
+        quick_actions::set_current(quick_actions::load());
         apply_shortcuts(cx);
 
         // The interface zoom and colours, before anything is sized or drawn: the size
