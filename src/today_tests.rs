@@ -446,3 +446,19 @@ fn today_and_subscriptions_leave_each_other() {
         assert!(n.today.is_open() && !n.subscriptions.is_open());
     });
 }
+
+/// The conversation under the page isn't what a question is about, and an email the panel
+/// opens takes the page's place.
+#[test]
+fn the_page_gives_way_to_what_the_ask_panel_shows() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    let mail = nimbra.read_with(cx, |n, _| n.mails[0].clone());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        n.reader_idle = false;
+        assert!(n.today.covers() && n.ask_open().is_none());
+        n.ask_show(&mail, None, cx);
+        assert!(!n.today.is_open());
+    });
+}
