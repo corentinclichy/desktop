@@ -799,6 +799,7 @@ impl Nimbra {
             return;
         }
         self.leave_sidebar(cx);
+        self.leave_subscriptions();
         self.today.open = true;
         self.today.mail = None;
         self.today.more = false;

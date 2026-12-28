@@ -430,3 +430,19 @@ fn keys_on_the_page_never_reach_the_list_under_it() {
     cx.run_until_parked();
     assert_eq!(left(&nimbra, cx), [0, 2]);
 }
+
+#[test]
+fn today_and_subscriptions_leave_each_other() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        assert!(n.today.is_open());
+        n.show_subscriptions(cx);
+        assert!(n.subscriptions.is_open() && !n.today.is_open());
+        // Prepared again by itself, the day takes the page's place.
+        n.today.to_show = true;
+        n.watch_today(cx);
+        assert!(n.today.is_open() && !n.subscriptions.is_open());
+    });
+}
