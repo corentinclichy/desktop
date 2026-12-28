@@ -303,6 +303,8 @@ struct Source {
     account: String,
     email: String,
     client: Option<Arc<mail::Client>>,
+    /// Who the account blocks, and whose mail waits in Gatekeeper: neither is read.
+    store: Option<Arc<Store>>,
     own: Vec<String>,
 }
 
@@ -379,7 +381,8 @@ fn gather(
     let monday = Local::now().format("%u").to_string() == "1";
     let since = now - if monday { 3 * DAY } else { 2 * DAY };
     for source in sources {
-        let Some(client) = &source.client else {
+        // Without its store nobody could say whom it blocks.
+        let (Some(client), Some(store)) = (&source.client, &source.store) else {
             all.missing.push(source.email.clone());
             continue;
         };
@@ -391,13 +394,18 @@ fn gather(
             if cancel.is_cancelled() {
                 return Err(AiError::Cancelled);
             }
-            let Ok((threads, _)) = client.threads_page(view, None, count, None) else {
+            let Ok((mut threads, _)) = client.threads_page(view, None, count, None) else {
                 if !all.missing.contains(&source.email) {
                     all.missing.push(source.email.clone());
                 }
                 continue;
             };
             answered = true;
+            // As the inbox itself shows it (`mailbox::screened_new`).
+            if kind == Kind::Received {
+                nimbra_core::screener::judge(client.as_ref(), store, &threads);
+                crate::blocking::Screen::load(store).drop_threads(view, &mut threads);
+            }
             let mut to_read = Vec::new();
             for thread in threads {
                 let at = thread.shown_ms(view);
@@ -808,6 +816,11 @@ impl Nimbra {
             return cx.notify();
         }
         let settings = ai_settings::load();
+        // Again and Try again too: to a provider the user has not agreed to, nothing goes.
+        if self.today.plan.agreed(&settings).is_none() {
+            self.today.state = State::Asking;
+            return cx.notify();
+        }
         let sources: Vec<Source> = self
             .settings
             .on_accounts()
@@ -815,6 +828,7 @@ impl Nimbra {
                 account: account.id.clone(),
                 email: account.email.clone(),
                 client: self.client_for(Some(&account.id)),
+                store: self.store_of(&account.id),
                 own: self.own_addresses(&account.id),
             })
             .collect();

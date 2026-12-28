@@ -136,6 +136,7 @@ fn source(fake: &Arc<Fake>) -> Source {
         account: "a".into(),
         email: "me@example.com".into(),
         client: Some(fake.clone()),
+        store: Some(Arc::new(Store::temp())),
         own: vec!["me@example.com".into()],
     }
 }
@@ -169,6 +170,56 @@ fn only_recent_mail_from_people_is_read() {
     assert_eq!(read, ["Subject mira"]);
     assert_eq!((all.newsletters, all.others), (1, 1));
     assert!(all.missing.is_empty());
+}
+
+#[test]
+fn mail_blocked_or_waiting_in_gatekeeper_is_never_read() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("mira", &["INBOX"], now - HOUR));
+    let mut ad = Fake::thread("ad", &["INBOX"], now - HOUR);
+    ad.sender_address = "ads@spam.example".into();
+    ad.senders = vec![ad.sender_address.clone()];
+    fake.add(ad);
+    let source = source(&fake);
+    let found = |source: &Source| {
+        let mut read = Vec::new();
+        gather(
+            std::slice::from_ref(source),
+            now,
+            24,
+            &Cancel::new(),
+            |subject| read.push(subject.to_string()),
+        )
+        .expect("read");
+        read.sort();
+        read
+    };
+    assert_eq!(found(&source), ["Subject ad", "Subject mira"]);
+    let store = source.store.as_ref().expect("a store");
+    assert!(crate::blocking::set(store, "ads@spam.example", true).unwrap());
+    assert_eq!(found(&source), ["Subject mira"]);
+    // Gatekeeper on since before it came: nobody has decided about its sender yet.
+    nimbra_core::screener::set_on(store, true, now - 2 * HOUR).unwrap();
+    assert!(found(&source).is_empty());
+}
+
+/// Again, Try again: whichever way it is asked for, another provider is asked about first.
+#[test]
+fn nothing_is_prepared_with_a_provider_not_agreed_to() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    let asks = |cx: &mut gpui::VisualTestContext, whom: String| {
+        nimbra.update(cx, |n, cx| {
+            n.today.plan.mode = Some(Mode::EveryMorning);
+            n.today.plan.whom = whom;
+            n.today.state = State::Rest;
+            n.prepare_today(false, cx);
+            matches!(n.today.state, State::Asking)
+        })
+    };
+    assert!(asks(cx, "someone-else ".into()));
+    assert!(!asks(cx, whom(&ai_settings::load())));
 }
 
 #[test]
