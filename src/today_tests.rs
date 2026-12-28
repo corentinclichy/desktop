@@ -343,6 +343,19 @@ fn an_email_opens_beside_the_page_and_done_there_takes_its_line() {
 }
 
 #[test]
+fn preparing_again_closes_the_email_beside_the_page() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.open_todays(1, Then::Read, cx));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.today.beside() && !n.reader_idle));
+    nimbra.update(cx, |n, cx| n.prepare_today(false, cx));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.today.covers() && n.reader_idle));
+}
+
+#[test]
 fn keys_on_the_page_never_reach_the_list_under_it() {
     let fake = inbox();
     let mut app = gpui::TestAppContext::single();

@@ -515,6 +515,23 @@ fn read_one(source: &Source, kind: Kind, row: &Row) -> Read {
     }))
 }
 
+/// One request to the model, its answer read. Blocking.
+fn ask(
+    settings: &ai_settings::Settings,
+    request: &crate::ai::model::Request,
+    candidates: &[Candidate],
+    cancel: &Cancel,
+) -> Result<brief::Sorted, AiError> {
+    let mut answer = String::new();
+    let ending = settings
+        .model()?
+        .run(request, cancel, &mut |text| answer.push_str(text))?;
+    brief::read(&answer, candidates).ok_or(match ending {
+        Ending::Whole => AiError::BadAnswer,
+        Ending::Cut => AiError::TooLong,
+    })
+}
+
 /// Reads the mail, asks the model and puts its answer in order. Blocking.
 fn prepare(
     sources: &[Source],
@@ -529,23 +546,21 @@ fn prepare(
     let sorted = if candidates.is_empty() {
         brief::Sorted::default()
     } else {
-        let request = brief::request(
+        let mut request = brief::request(
             &candidates,
-            &now.format("%A %-d %B %Y, %H:%M").to_string(),
+            // To the hour: asked again soon, it is the same question.
+            &now.format("%A %-d %B %Y, around %H:00").to_string(),
             crate::i18n::language().english(),
             settings.answer_limit(),
         );
         let started = Instant::now();
-        let mut answer = String::new();
-        let ended = settings
-            .model()
-            .and_then(|model| model.run(&request, cancel, &mut |text| answer.push_str(text)));
-        let sorted = ended.and_then(|ending| {
-            brief::read(&answer, &candidates).ok_or(match ending {
-                Ending::Whole => AiError::BadAnswer,
-                Ending::Cut => AiError::TooLong,
-            })
-        });
+        let mut sorted = ask(settings, &request, &candidates, cancel);
+        if sorted == Err(AiError::BadAnswer) {
+            // Small models miss the form now and then: once more, free to answer differently.
+            log::info!("ai: today: the answer couldn't be read, asking once more");
+            request.steady = false;
+            sorted = ask(settings, &request, &candidates, cancel);
+        }
         log::info!(
             "ai: today with {} in {} ms: {}",
             settings.provider.id(),
@@ -810,6 +825,16 @@ impl Nimbra {
     }
 
     fn prepare_today(&mut self, by_itself: bool, cx: &mut Context<Self>) {
+        if self.today.mail.is_some() {
+            if self.compose.is_some() && self.compose_docked() {
+                // The reply being written is beside the conversation it answers.
+                return;
+            }
+            // The page takes the window again: the email beside it, or on its way, closes.
+            self.today.mail = None;
+            self.open_when_listed = None;
+            self.close_todays(cx);
+        }
         if self.is_demo() {
             self.today.brief = Some(sample());
             self.today.state = State::Rest;
