@@ -136,6 +136,8 @@ Only what the action needs, and only when you ask for it:
   Monday) and 12 you sent two days to two weeks ago, from each account that is on (10 and 5
   for a model on this computer). Newsletters, and mail
   Gmail files under Promotions, Social or Forums, are only counted.
+  Mail from senders you blocked, or waiting in Gatekeeper, is left out. When a model on this
+  computer gives an answer that can't be read, it is asked once more.
 - To make a signature: what you ask, the asks before it for that signature (while
   Settings is open), the signature you have, and your account's name.
 
