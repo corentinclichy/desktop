@@ -223,6 +223,43 @@ fn nothing_is_prepared_with_a_provider_not_agreed_to() {
 }
 
 #[test]
+fn agreeing_to_another_provider_prepares_the_page_again() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    let prepares = |cx: &mut gpui::VisualTestContext, whom: String| {
+        nimbra.update(cx, |n, cx| {
+            n.today.plan.mode = Some(Mode::EveryMorning);
+            n.today.plan.whom = whom;
+            n.today.state = State::Asking;
+            assert!(n.todays_brief().is_some());
+            n.agree_today(Some(Mode::EveryMorning), cx);
+            matches!(n.today.state, State::Preparing { .. })
+        })
+    };
+    assert!(prepares(cx, "someone-else ".into()));
+    // Only how often was changed: the page is there already.
+    assert!(!prepares(cx, whom(&ai_settings::load())));
+}
+
+#[test]
+fn only_a_local_model_is_asked_again_when_its_answer_is_unreadable() {
+    let asked = |local: bool, error: AiError| {
+        let mut steady = Vec::new();
+        let request = brief::request(&[], "Thursday", "English", 100);
+        let answer = ask_again(request, local, |request| {
+            steady.push(request.steady);
+            Err(error)
+        });
+        assert_eq!(answer, Err(error));
+        steady
+    };
+    assert_eq!(asked(true, AiError::BadAnswer), [true, false]);
+    assert_eq!(asked(false, AiError::BadAnswer), [true]);
+    assert_eq!(asked(true, AiError::TooLong), [true]);
+}
+
+#[test]
 fn an_account_that_is_away_is_named_and_none_at_all_fails() {
     let now = chrono::Utc::now().timestamp_millis();
     let away = || Source {

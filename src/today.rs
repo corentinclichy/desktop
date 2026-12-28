@@ -532,6 +532,24 @@ fn ask(
     })
 }
 
+/// What `ask` answers to `request`. A model on this computer (`local`) that misses the form is
+/// asked once more: small ones do now and then. An online one is not: it would get the mail,
+/// and charge for it, twice.
+fn ask_again(
+    mut request: crate::ai::model::Request,
+    local: bool,
+    mut ask: impl FnMut(&crate::ai::model::Request) -> Result<brief::Sorted, AiError>,
+) -> Result<brief::Sorted, AiError> {
+    let sorted = ask(&request);
+    if !local || sorted != Err(AiError::BadAnswer) {
+        return sorted;
+    }
+    log::info!("ai: today: the answer couldn't be read, asking once more");
+    // Free to answer differently this time.
+    request.steady = false;
+    ask(&request)
+}
+
 /// Reads the mail, asks the model and puts its answer in order. Blocking.
 fn prepare(
     sources: &[Source],
@@ -546,7 +564,7 @@ fn prepare(
     let sorted = if candidates.is_empty() {
         brief::Sorted::default()
     } else {
-        let mut request = brief::request(
+        let request = brief::request(
             &candidates,
             // To the hour: asked again soon, it is the same question.
             &now.format("%A %-d %B %Y, around %H:00").to_string(),
@@ -554,13 +572,9 @@ fn prepare(
             settings.answer_limit(),
         );
         let started = Instant::now();
-        let mut sorted = ask(settings, &request, &candidates, cancel);
-        if sorted == Err(AiError::BadAnswer) {
-            // Small models miss the form now and then: once more, free to answer differently.
-            log::info!("ai: today: the answer couldn't be read, asking once more");
-            request.steady = false;
-            sorted = ask(settings, &request, &candidates, cancel);
-        }
+        let sorted = ask_again(request, settings.stays_local(), |request| {
+            ask(settings, request, &candidates, cancel)
+        });
         log::info!(
             "ai: today with {} in {} ms: {}",
             settings.provider.id(),
@@ -814,11 +828,14 @@ impl Nimbra {
     }
 
     fn agree_today(&mut self, mode: Option<Mode>, cx: &mut Context<Self>) {
+        let settings = ai_settings::load();
+        // Asked by Again or Try again, before a new provider: the page is still to prepare.
+        let new = self.today.plan.agreed(&settings).is_none();
         self.today.plan.mode = mode;
-        self.today.plan.whom = whom(&ai_settings::load());
+        self.today.plan.whom = whom(&settings);
         self.keep_today_plan(cx);
         self.today.state = State::Rest;
-        if mode.is_some() && self.todays_brief().is_none() {
+        if mode.is_some() && (new || self.todays_brief().is_none()) {
             self.prepare_today(false, cx);
         }
         cx.notify();
