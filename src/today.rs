@@ -28,6 +28,7 @@ use crate::ai::{
 };
 use crate::store::Store;
 use nimbra_core::listing::{Earlier, Row};
+use nimbra_core::mailstore::MailStore;
 use settings_window::settings_ai;
 
 const FILE: &str = "today.json";
@@ -49,6 +50,8 @@ const DAY: i64 = 24 * HOUR;
 /// How much of a conversation the model reads, in characters.
 const EXCERPT: usize = 1_500;
 const READ_AT_ONCE: usize = 6;
+/// After so many requests in a row that read nothing, an account's other mail is only counted.
+const GIVE_UP: usize = 3;
 
 /// A day in a file, as "2026-12-28".
 mod day {
@@ -190,6 +193,8 @@ enum State {
     Asking,
     Preparing {
         read: Vec<SharedString>,
+        /// The mail is read: the model has it now.
+        thinking: bool,
         started: Instant,
         /// By the morning's watch: the page opens once it is ready.
         by_itself: bool,
@@ -310,6 +315,11 @@ struct Source {
     client: Option<Arc<mail::Client>>,
     /// Who the account blocks, and whose mail waits in Gatekeeper: neither is read.
     store: Option<Arc<Store>>,
+    /// The mail kept on this computer: what is there and still current isn't downloaded.
+    db: Option<Arc<MailStore>>,
+    /// Over IMAP, only the background reads several conversations in a few requests, and
+    /// leaves their large files on the server (`Provider::threads`).
+    imap: bool,
     own: Vec<String>,
 }
 
@@ -323,6 +333,8 @@ impl Source {
 
 enum Heard {
     Read(String),
+    /// All the mail is read, and the model is asked.
+    Thinking,
     Over(Result<Brief, AiError>),
 }
 
@@ -338,6 +350,8 @@ struct Found {
 #[derive(Default)]
 struct Gathered {
     found: Vec<Found>,
+    /// How many conversations were read from the mail kept on this computer.
+    kept: usize,
     newsletters: usize,
     others: usize,
     missing: Vec<String>,
@@ -372,7 +386,8 @@ fn name_of(person: &mail::Person) -> String {
     .to_string()
 }
 
-/// Reads the accounts' recent mail. Blocking (network). Fails when none could be read.
+/// Reads the accounts' recent mail, all of them at once. Blocking (network). Fails when none
+/// could be read.
 fn gather(
     sources: &[Source],
     now: i64,
@@ -380,85 +395,46 @@ fn gather(
     cancel: &Cancel,
     mut on_read: impl FnMut(&str),
 ) -> Result<Gathered, AiError> {
+    let (said, heard) = std::sync::mpsc::channel::<String>();
+    let each: Vec<Option<Gathered>> = std::thread::scope(|scope| {
+        let reading: Vec<_> = sources
+            .iter()
+            .map(|source| {
+                let said = said.clone();
+                scope.spawn(move || {
+                    gather_one(source, now, room, cancel, |subject| {
+                        let _ = said.send(subject.to_string());
+                    })
+                })
+            })
+            .collect();
+        // Over once every account has let go of its end.
+        drop(said);
+        for subject in heard {
+            on_read(&subject);
+        }
+        reading
+            .into_iter()
+            .map(|one| one.join().unwrap_or_default())
+            .collect()
+    });
+    if cancel.is_cancelled() {
+        return Err(AiError::Cancelled);
+    }
+    if each.iter().all(Option::is_none) {
+        return Err(AiError::Unreachable);
+    }
     let mut all = Gathered::default();
-    let mut answered = false;
-    // After a weekend, from Friday.
-    let monday = Local::now().format("%u").to_string() == "1";
-    let since = now - if monday { 3 * DAY } else { 2 * DAY };
-    for source in sources {
-        // Without its store nobody could say whom it blocks.
-        let (Some(client), Some(store)) = (&source.client, &source.store) else {
+    for (source, one) in sources.iter().zip(each) {
+        let Some(one) = one else {
             all.missing.push(source.email.clone());
             continue;
         };
-        for kind in [Kind::Received, Kind::Sent] {
-            let (view, count) = match kind {
-                Kind::Received => (mail::View::Inbox, 60),
-                Kind::Sent => (mail::View::Sent, 40),
-            };
-            if cancel.is_cancelled() {
-                return Err(AiError::Cancelled);
-            }
-            let Ok((mut threads, _)) = client.threads_page(view, None, count, None) else {
-                if !all.missing.contains(&source.email) {
-                    all.missing.push(source.email.clone());
-                }
-                continue;
-            };
-            answered = true;
-            // As the inbox itself shows it (`mailbox::screened_new`).
-            if kind == Kind::Received {
-                nimbra_core::screener::judge(client.as_ref(), store, &threads);
-                crate::blocking::Screen::load(store).drop_threads(view, &mut threads);
-            }
-            let mut to_read = Vec::new();
-            for thread in threads {
-                let at = thread.shown_ms(view);
-                match kind {
-                    Kind::Received if at < since => {}
-                    Kind::Received if is_newsletter(&thread.labels, false) => all.newsletters += 1,
-                    Kind::Received if is_chatter(&thread.labels) => all.others += 1,
-                    Kind::Sent if !(now - 14 * DAY..now - 2 * DAY).contains(&at) => {}
-                    _ => to_read.push(thread),
-                }
-            }
-            // The newest, as many as the model has room for; the rest are counted.
-            let most = match kind {
-                Kind::Received => room,
-                Kind::Sent => room / 2,
-            };
-            if kind == Kind::Received {
-                all.others += to_read.len().saturating_sub(most);
-            }
-            to_read.truncate(most);
-            for some in to_read.chunks(READ_AT_ONCE) {
-                if cancel.is_cancelled() {
-                    return Err(AiError::Cancelled);
-                }
-                let ids: Vec<String> = some.iter().map(|t| t.id.clone()).collect();
-                let mut read = client.threads(&ids).into_iter();
-                for summary in some {
-                    // A provider stops at the first it cannot read.
-                    let Some(Ok(messages)) = read.next() else {
-                        all.others += usize::from(kind == Kind::Received);
-                        continue;
-                    };
-                    let mut row = Row::listed(summary.clone(), view);
-                    row.fill(messages);
-                    match read_one(source, kind, &row) {
-                        Read::Asked(found) => {
-                            on_read(&found.candidate.subject);
-                            all.found.push(*found);
-                        }
-                        Read::Newsletter => all.newsletters += 1,
-                        Read::Nothing => {}
-                    }
-                }
-            }
-        }
-    }
-    if !answered {
-        return Err(AiError::Unreachable);
+        all.found.extend(one.found);
+        all.kept += one.kept;
+        all.newsletters += one.newsletters;
+        all.others += one.others;
+        all.missing.extend(one.missing);
     }
     // Several accounts share the room there is, newest first.
     all.found
@@ -478,6 +454,126 @@ fn gather(
     });
     all.others += left_out;
     Ok(all)
+}
+
+/// One account's recent mail, `None` when nothing of it could be read. Blocking (network).
+fn gather_one(
+    source: &Source,
+    now: i64,
+    room: usize,
+    cancel: &Cancel,
+    mut on_read: impl FnMut(&str),
+) -> Option<Gathered> {
+    // Without its store nobody could say whom it blocks.
+    let (client, store) = (source.client.as_ref()?, source.store.as_ref()?);
+    let mut all = Gathered::default();
+    let mut answered = false;
+    // After a weekend, from Friday.
+    let monday = Local::now().format("%u").to_string() == "1";
+    let since = now - if monday { 3 * DAY } else { 2 * DAY };
+    for kind in [Kind::Received, Kind::Sent] {
+        let (view, count) = match kind {
+            Kind::Received => (mail::View::Inbox, 60),
+            Kind::Sent => (mail::View::Sent, 40),
+        };
+        if cancel.is_cancelled() {
+            return None;
+        }
+        let Ok((mut threads, _)) = client.threads_page(view, None, count, None) else {
+            if all.missing.is_empty() {
+                all.missing.push(source.email.clone());
+            }
+            continue;
+        };
+        answered = true;
+        // As the inbox itself shows it (`mailbox::screened_new`).
+        if kind == Kind::Received {
+            nimbra_core::screener::judge(client.as_ref(), store, &threads);
+            crate::blocking::Screen::load(store).drop_threads(view, &mut threads);
+        }
+        let mut to_read = Vec::new();
+        for thread in threads {
+            let at = thread.shown_ms(view);
+            match kind {
+                Kind::Received if at < since => {}
+                Kind::Received if is_newsletter(&thread.labels, false) => all.newsletters += 1,
+                Kind::Received if is_chatter(&thread.labels) => all.others += 1,
+                Kind::Sent if !(now - 14 * DAY..now - 2 * DAY).contains(&at) => {}
+                _ => to_read.push(thread),
+            }
+        }
+        // The newest, as many as the model has room for; the rest are counted.
+        let most = match kind {
+            Kind::Received => room,
+            Kind::Sent => room / 2,
+        };
+        if kind == Kind::Received {
+            all.others += to_read.len().saturating_sub(most);
+        }
+        to_read.truncate(most);
+        let mut take = |all: &mut Gathered, row: &Row| match read_one(source, kind, row) {
+            Read::Asked(found) => {
+                on_read(&found.candidate.subject);
+                all.found.push(*found);
+            }
+            Read::Newsletter => all.newsletters += 1,
+            Read::Nothing => {}
+        };
+        let mut to_fetch = Vec::new();
+        for thread in to_read {
+            let row = Row::listed(thread, view);
+            match mailbox::read_kept(source.db.as_deref(), &row) {
+                Some(kept) => {
+                    all.kept += 1;
+                    take(&mut all, &kept);
+                }
+                None => to_fetch.push(row),
+            }
+        }
+        let mut failed = 0;
+        while !to_fetch.is_empty() {
+            if cancel.is_cancelled() {
+                return None;
+            }
+            let ids: Vec<String> = to_fetch
+                .iter()
+                .take(READ_AT_ONCE)
+                .filter_map(|row| row.id.clone())
+                .collect();
+            let fetched = if source.imap {
+                nimbra_core::quota::background(|| client.threads(&ids))
+            } else {
+                client.threads(&ids)
+            };
+            // It may answer for the first few only: the others are asked for again, unless
+            // none can be read any more, the server being away.
+            if fetched.iter().any(Result::is_ok) {
+                failed = 0;
+            } else {
+                failed += 1;
+            }
+            let answers = fetched.len().min(to_fetch.len());
+            for (mut row, messages) in to_fetch.drain(..answers).zip(fetched) {
+                let Ok(messages) = messages else {
+                    all.others += usize::from(kind == Kind::Received);
+                    continue;
+                };
+                row.fill(messages);
+                take(&mut all, &row);
+                // Tried again, it is there.
+                if let Some(db) = &source.db {
+                    db.keep_content_soon(row);
+                }
+            }
+            if failed == GIVE_UP {
+                if kind == Kind::Received {
+                    all.others += to_fetch.len();
+                }
+                break;
+            }
+        }
+    }
+    answered.then_some(all)
 }
 
 enum Read {
@@ -560,11 +656,22 @@ fn prepare(
     sources: &[Source],
     settings: &ai_settings::Settings,
     cancel: &Cancel,
-    on_read: impl FnMut(&str),
+    mut say: impl FnMut(Heard),
 ) -> Result<Brief, AiError> {
     let now = Local::now();
     let room = if settings.stays_local() { 10 } else { 24 };
-    let gathered = gather(sources, now.timestamp_millis(), room, cancel, on_read)?;
+    let started = Instant::now();
+    let gathered = gather(sources, now.timestamp_millis(), room, cancel, |subject| {
+        say(Heard::Read(subject.to_string()));
+    })?;
+    // Counts only; never log subjects or addresses.
+    eprintln!(
+        "nimbra: today: mail read in {} ms ({} conversations to sort, {} were already here)",
+        started.elapsed().as_millis(),
+        gathered.found.len(),
+        gathered.kept
+    );
+    say(Heard::Thinking);
     let candidates: Vec<Candidate> = gathered.found.iter().map(|f| f.candidate.clone()).collect();
     let sorted = if candidates.is_empty() {
         brief::Sorted::default()
@@ -580,8 +687,8 @@ fn prepare(
         let sorted = ask_again(request, settings.stays_local(), |request| {
             ask(settings, request, &candidates, cancel)
         });
-        log::info!(
-            "ai: today with {} in {} ms: {}",
+        eprintln!(
+            "nimbra: today: sorted with {} in {} ms: {}",
             settings.provider.id(),
             started.elapsed().as_millis(),
             sorted.as_ref().err().map_or("done", |e| e.message_key())
@@ -877,6 +984,8 @@ impl Nimbra {
                 email: account.email.clone(),
                 client: self.client_for(Some(&account.id)),
                 store: self.store_of(&account.id),
+                db: self.db_of(&account.id),
+                imap: self.kind_of(&account.id) == Some(AccountKind::Imap),
                 own: self.own_addresses(&account.id),
             })
             .collect();
@@ -886,8 +995,8 @@ impl Nimbra {
         let spawned = std::thread::Builder::new()
             .name("nimbra-today".into())
             .spawn(move || {
-                let brief = prepare(&sources, &settings, &stop, |subject| {
-                    let _ = said.unbounded_send(Heard::Read(subject.to_string()));
+                let brief = prepare(&sources, &settings, &stop, |heard| {
+                    let _ = said.unbounded_send(heard);
                 });
                 let _ = said.unbounded_send(Heard::Over(brief));
             });
@@ -909,6 +1018,7 @@ impl Nimbra {
         self.today.undo = None;
         self.today.state = State::Preparing {
             read: Vec::new(),
+            thinking: false,
             started: Instant::now(),
             by_itself,
             _stop: StopOnDrop(cancel),
@@ -919,7 +1029,10 @@ impl Nimbra {
 
     fn hear_today(&mut self, heard: Heard, cx: &mut Context<Self>) {
         let State::Preparing {
-            read, by_itself, ..
+            read,
+            thinking,
+            by_itself,
+            ..
         } = &mut self.today.state
         else {
             return;
@@ -927,6 +1040,7 @@ impl Nimbra {
         let by_itself = *by_itself;
         match heard {
             Heard::Read(subject) => read.push(subject.into()),
+            Heard::Thinking => *thinking = true,
             Heard::Over(Ok(brief)) => {
                 self.today.plan.day = brief.day;
                 self.today.brief = Some(brief);
@@ -2053,11 +2167,11 @@ impl Nimbra {
                 )
                 .into_any_element()
             }
-            State::Preparing { read, .. } => {
-                let now = if read.is_empty() {
-                    t!("today-starting")
-                } else {
+            State::Preparing { read, thinking, .. } => {
+                let now = if *thinking {
                     t!("today-thinking")
+                } else {
+                    t!("today-starting")
                 };
                 let from = read.len().saturating_sub(5);
                 div()
@@ -2225,6 +2339,7 @@ impl Nimbra {
                     ]
                     .map(SharedString::from)
                     .into(),
+                    thinking: true,
                     started: Instant::now(),
                     by_itself: false,
                     _stop: StopOnDrop(Cancel::new()),

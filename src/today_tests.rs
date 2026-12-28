@@ -86,7 +86,7 @@ fn what_the_model_leaves_out_is_counted() {
         found: vec![received("mira"), received("bo"), received("li")],
         newsletters: 4,
         others: 2,
-        missing: Vec::new(),
+        ..Default::default()
     };
     let sorted = brief::Sorted {
         needs: vec![brief::Line {
@@ -154,6 +154,8 @@ fn source(fake: &Arc<Fake>) -> Source {
         email: "me@example.com".into(),
         client: Some(fake.clone()),
         store: Some(Arc::new(Store::temp())),
+        db: None,
+        imap: false,
         own: vec!["me@example.com".into()],
     }
 }
@@ -187,6 +189,59 @@ fn only_recent_mail_from_people_is_read() {
     assert_eq!(read, ["Subject mira"]);
     assert_eq!((all.newsletters, all.others), (1, 1));
     assert!(all.missing.is_empty());
+}
+
+/// What is on this computer and still current isn't downloaded again; what changed is.
+#[test]
+fn mail_kept_on_this_computer_is_not_downloaded() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("mira", &["INBOX"], now - 2 * HOUR));
+    let db = MailStore::temp();
+    let list = || nimbra_core::mailstore::page(&*fake, &db, mail::View::Inbox, None, None, 10);
+    list().expect("listed");
+    let source = Source {
+        db: Some(db.clone()),
+        ..source(&fake)
+    };
+    let read = || {
+        let before = fake.downloaded.load(std::sync::atomic::Ordering::SeqCst);
+        let all = gather(
+            std::slice::from_ref(&source),
+            now,
+            24,
+            &Cancel::new(),
+            |_| {},
+        )
+        .expect("read");
+        assert!(db.flush(Instant::now() + Duration::from_secs(5)));
+        (
+            all.found.len(),
+            all.kept,
+            fake.downloaded.load(std::sync::atomic::Ordering::SeqCst) > before,
+        )
+    };
+    assert_eq!(read(), (1, 0, true));
+    assert_eq!(read(), (1, 1, false), "kept by the first");
+    let mut newer = Fake::thread("mira", &["INBOX"], now - HOUR);
+    newer.message_count = 2;
+    newer.snippet = "Another one".into();
+    fake.add(newer);
+    assert_eq!(read(), (1, 0, true), "a message came since");
+}
+
+/// One conversation that can't be read doesn't leave out those after it.
+#[test]
+fn a_conversation_that_fails_is_passed_over() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let fake = Fake::new("me@example.com");
+    for (at, id) in ["a", "b", "c"].into_iter().enumerate() {
+        fake.add(Fake::thread(id, &["INBOX"], now - (at as i64 + 1) * HOUR));
+    }
+    fake.fail_thread("a", nimbra_core::testing::Failure::Gone, 1);
+    let all = gather(&[source(&fake)], now, 24, &Cancel::new(), |_| {}).expect("read");
+    let found: Vec<&str> = all.found.iter().map(|f| f.thread.as_str()).collect();
+    assert_eq!((found, all.others), (vec!["b", "c"], 1));
 }
 
 #[test]
