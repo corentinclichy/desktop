@@ -213,7 +213,6 @@ today-days = { $count ->
    *[other] { $count } days
 }
 # Under "That's everything for today": opens the rest of the page.
-today-more = See what you’re waiting for and what’s good to know
 today-action-done = Done
 today-action-snooze = Snooze
 today-action-reply = Reply

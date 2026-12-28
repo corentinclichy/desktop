@@ -171,6 +171,11 @@ impl Brief {
             .count()
     }
 
+    /// Whether no line is left, of any kind: only then the sky has the whole page.
+    fn is_through(&self) -> bool {
+        self.items.iter().all(|item| item.gone.is_some())
+    }
+
     /// The lines in the order the page has them.
     fn order(&self) -> Vec<usize> {
         [Part::Needs, Part::Waiting, Part::Know]
@@ -1351,7 +1356,7 @@ impl Nimbra {
             .todays_brief()
             .filter(|_| matches!(self.today.state, State::Rest));
         let over = brief.is_some_and(|b| b.left(Part::Needs).next().is_none());
-        let full = over && !half && !self.today.more;
+        let full = brief.is_some_and(Brief::is_through) && !half && !self.today.more;
         div()
             .id("today")
             .role(Role::Main)
@@ -1361,7 +1366,7 @@ impl Nimbra {
             .flex_col()
             .size_full()
             .bg(t.surface)
-            .child(self.today_sky(t, brief, full, half, one, width, height, cx))
+            .child(self.today_sky(t, brief, over, full, half, one, width, height, cx))
             .when(!full, |d| {
                 d.child(
                     div()
@@ -1382,6 +1387,7 @@ impl Nimbra {
         &self,
         t: &Theme,
         brief: Option<&Brief>,
+        over: bool,
         full: bool,
         half: bool,
         one: bool,
@@ -1390,14 +1396,15 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let people = brief.map_or(0, Brief::people);
-        // It opens a little with each email dealt with.
+        // It opens a little with each email dealt with, and with none left makes room for the
+        // rest: the lines are what the page is for.
         let dealt = brief.map_or(0, Brief::dealt_with).min(3) as f32;
         let tall = if full {
             height
-        } else if half {
-            (height * (0.27 + 0.03 * dealt)).round()
+        } else if over {
+            (height * 0.15).clamp(112., 140.).round()
         } else {
-            (height * (0.34 + 0.075 * dealt)).round()
+            ((height * 0.2).clamp(150., 190.) + 8. * dealt).round()
         };
         // Grows from the height it had, but at once when the window or the panes change.
         let (from, to, moves) = self.today.sky.get();
@@ -1482,6 +1489,7 @@ impl Nimbra {
             (_, Some(_)) if people > 0 => t!("today-headline", count = people),
             (_, Some(_)) if full && nothing => t!("today-nothing"),
             (_, Some(_)) if full => t!("today-all-done"),
+            (_, Some(_)) if nothing => t!("today-nothing"),
             (_, Some(_)) => t!("today-headline-over"),
             _ => t!("today-headline-home"),
         };
@@ -1497,7 +1505,6 @@ impl Nimbra {
                 .text_color(c(0xffffff, 1.))
                 .child(words)
         };
-        let left = |b: &Brief| b.items.iter().any(|item| item.gone.is_none());
         let sky = div()
             .relative()
             .flex_none()
@@ -1542,25 +1549,23 @@ impl Nimbra {
                             .items_center()
                             .gap(dp(8.))
                             .child(headline(words, 20., 26.))
-                            .when(brief.is_some_and(left), |d| {
-                                d.child(
-                                    div()
-                                        .id("today-more")
-                                        .a11y_button(t!("today-more"))
-                                        .cursor_pointer()
-                                        .press_soft()
-                                        .text_size(dp(13.))
-                                        .line_height(dp(20.))
-                                        .border_b_1()
-                                        .border_color(c(0xffffff, 0.4))
-                                        .text_color(c(0xffffff, 1.))
-                                        .child(t!("today-more"))
-                                        .on_click(cx.listener(|this, _, _, cx| {
-                                            this.today.more = true;
-                                            cx.notify();
-                                        })),
-                                )
-                            }),
+                            .child(
+                                div()
+                                    .id("today-more")
+                                    .a11y_button(t!("today-rest"))
+                                    .cursor_pointer()
+                                    .press_soft()
+                                    .text_size(dp(13.))
+                                    .line_height(dp(20.))
+                                    .border_b_1()
+                                    .border_color(c(0xffffff, 0.4))
+                                    .text_color(c(0xffffff, 1.))
+                                    .child(t!("today-rest"))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.today.more = true;
+                                        cx.notify();
+                                    })),
+                            ),
                     )
                 } else {
                     let (side, foot, size, line) = if one {

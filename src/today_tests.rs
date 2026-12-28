@@ -112,6 +112,23 @@ fn the_page_counts_people_not_emails() {
     assert!(!brief.order().contains(&2));
 }
 
+/// With nothing to do, what is waited for and good to know shows without another click.
+#[test]
+fn the_sky_has_the_whole_page_only_with_no_line_left() {
+    let mut brief = sample();
+    for item in &mut brief.items {
+        if item.section == Part::Needs {
+            item.gone = Some(Gone::Said);
+        }
+    }
+    assert!(brief.left(Part::Needs).next().is_none() && !brief.is_through());
+    for item in &mut brief.items {
+        item.gone = Some(Gone::Said);
+    }
+    assert!(brief.is_through());
+    assert!(Brief::default().is_through());
+}
+
 #[test]
 fn what_is_kept_reads_back() {
     let brief = sample();
