@@ -98,7 +98,10 @@ impl Nimbra {
         }
         cx.spawn(async move |this, cx| {
             for _ in 0..LOOKS {
-                if !this.read_with(cx, |this, _| this.accounts_opening())? {
+                let opening = |this: &Self, _: &App| {
+                    this.accounts_opening() || (kind == Kind::Today && !this.today_is_read())
+                };
+                if !this.read_with(cx, opening)? {
                     break;
                 }
                 cx.background_executor().timer(accounts::OPENING_LOOK).await;
@@ -272,6 +275,7 @@ impl Nimbra {
                         .collect();
                 }
             }
+            Kind::Today => content = self.today_widget(),
         }
         Draft {
             begun,

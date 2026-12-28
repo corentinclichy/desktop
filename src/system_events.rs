@@ -571,9 +571,12 @@ impl Nimbra {
                     }
                     return;
                 }
-                // A desktop widget's, to an inbox (`widget_content`).
+                // A desktop widget's, to an inbox (`widget_content`) or the day (`today_widget`).
                 #[cfg(target_os = "macos")]
-                if urls.iter().any(|url| self.open_inbox_link(url, cx)) {
+                if urls
+                    .iter()
+                    .any(|url| self.open_inbox_link(url, cx) || self.open_today_link(url, cx))
+                {
                     return;
                 }
                 // A link to an email opens it in a window of its own (`message_links`).

@@ -92,12 +92,14 @@ fn what_the_model_leaves_out_is_counted() {
         needs: vec![brief::Line {
             at: 1,
             text: "bo asks.".into(),
+            short: "Contract to sign".into(),
         }],
         ..Default::default()
     };
     let brief = brief_of(gathered, sorted, Local::now());
     assert_eq!(brief.items.len(), 1);
     assert_eq!(brief.items[0].thread, "bo");
+    assert_eq!(brief.items[0].short, "Contract to sign");
     assert_eq!((brief.newsletters, brief.others), (4, 4));
 }
 
@@ -304,6 +306,7 @@ fn prepared(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) {
             who: thread.into(),
             address: format!("{thread}@example.com"),
             line: format!("{thread} asks."),
+            short: format!("{thread} in short"),
             subject: String::new(),
             at_ms: 4_000,
             gone: None,
@@ -444,5 +447,128 @@ fn today_and_subscriptions_leave_each_other() {
         n.today.to_show = true;
         n.watch_today(cx);
         assert!(n.today.is_open() && !n.subscriptions.is_open());
+    });
+}
+
+/// What the desktop widget has, by section: its title, its count, and who is in it.
+#[cfg(target_os = "macos")]
+fn on_the_desktop(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut gpui::VisualTestContext,
+) -> Vec<(String, String, Vec<String>)> {
+    let content = nimbra.read_with(cx, |n, _| n.today_widget());
+    let sections = content.sections.into_iter();
+    sections
+        .map(|s| {
+            let who = s.lines.into_iter().map(|line| line.who).collect();
+            (s.title, s.count, who)
+        })
+        .collect()
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn the_widget_has_the_lines_left_on_the_page_and_no_other() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    let content = nimbra.read_with(cx, |n, _| n.today_widget());
+    assert!(content.sections.is_empty() && !content.empty.is_empty());
+    prepared(&nimbra, cx);
+    let row = |title: &str, count: &str, who: &[&str]| {
+        let who = who.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+        (title.to_string(), count.to_string(), who)
+    };
+    assert_eq!(
+        on_the_desktop(&nimbra, cx),
+        [
+            row("Needs you", "2", &["t1", "t2"]),
+            row("Good to know", "1", &["t3"])
+        ]
+    );
+    nimbra.update(cx, |n, cx| {
+        n.put_away_todays(0, false, cx);
+        n.put_away_todays(1, false, cx);
+    });
+    assert_eq!(
+        on_the_desktop(&nimbra, cx),
+        [row("Good to know", "1", &["t3"])]
+    );
+    let note = |cx: &mut gpui::VisualTestContext| {
+        nimbra.read_with(cx, |n, _| (n.today_widget().note, n.today_widget().empty))
+    };
+    assert_eq!(note(cx).0, "Nobody is waiting on you.");
+    nimbra.update(cx, |n, cx| n.put_away_todays(2, false, cx));
+    assert!(on_the_desktop(&nimbra, cx).is_empty());
+    assert_eq!(note(cx).1, "Nobody is waiting on you.");
+    // The day before's is not shown as today's.
+    nimbra.update(cx, |n, _| {
+        let brief = n.today.brief.as_mut().expect("a brief");
+        brief.items[0].gone = None;
+        brief.day = brief.day.pred_opt().expect("a day before");
+    });
+    assert!(on_the_desktop(&nimbra, cx).is_empty());
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn a_widgets_line_says_it_in_short_or_by_its_subject() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, _| {
+        let item = &mut n.today.brief.as_mut().expect("a brief").items[1];
+        item.short.clear();
+        item.subject = "Contract v3".into();
+    });
+    let content = nimbra.read_with(cx, |n, _| n.today_widget());
+    let about: Vec<_> = content.sections[0].lines.iter().map(|l| &l.about).collect();
+    assert_eq!(about, ["t1 in short", "Contract v3"]);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn a_widgets_line_opens_its_email_beside_the_page() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    let links: Vec<String> = nimbra.read_with(cx, |n, _| {
+        let needs = n.today_widget().sections.remove(0);
+        needs.lines.into_iter().map(|line| line.link).collect()
+    });
+    nimbra.update(cx, |n, cx| {
+        for other in ["nimbra://inbox", "nimbra://todays", "https://today.example"] {
+            assert!(!n.open_today_link(other, cx), "{other}");
+        }
+        n.leave_today();
+        assert!(n.open_today_link("nimbra://today", cx));
+    });
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.today.covers() && n.today.mail.is_none()));
+    nimbra.update(cx, |n, cx| assert!(n.open_today_link(&links[1], cx)));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(n.today.mail.as_ref().map(|mail| mail.item), Some(1));
+    });
+}
+
+/// Nimbra opened by the click: the kept brief comes first, or the day would be prepared anew.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_widgets_link_waits_for_the_kept_day() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    nimbra.update(cx, |n, cx| {
+        n.leave_today();
+        n.today.read = false;
+        assert!(n.open_today_link("nimbra://today", cx));
+    });
+    cx.run_until_parked();
+    assert!(!nimbra.read_with(cx, |n, _| n.today.is_open()));
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, _| n.today.read = true);
+    cx.executor().advance_clock(Duration::from_secs(1));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.today.is_open() && matches!(n.today.state, State::Rest));
     });
 }

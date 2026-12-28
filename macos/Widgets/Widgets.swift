@@ -1,4 +1,4 @@
-// Nimbra's desktop widgets: Unread, Accounts and Inbox.
+// Nimbra's desktop widgets: Unread, Accounts, Inbox and Today.
 //
 // macOS starts this program when a widget has to be drawn, and ends it after. It opens none
 // of Nimbra's files: it asks the running app what to show (`Nimbra.ask`, answered by
@@ -13,6 +13,7 @@ struct NimbraWidgets: WidgetBundle {
         UnreadWidget()
         AccountsWidget()
         InboxWidget()
+        TodayWidget()
     }
 }
 
@@ -49,6 +50,17 @@ struct InboxWidget: Widget {
     }
 }
 
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "today", provider: Provider(kind: "today")) { entry in
+            Frame(entry: entry, link: "nimbra://today") { TodayView(content: $0) }
+        }
+        .configurationDisplayName("widgets-gallery-today")
+        .description("widgets-gallery-today-about")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
 // MARK: What they show
 
 /// What the app answers (`Content` in `src/widgets.rs`), in its own language.
@@ -70,11 +82,27 @@ struct Content: Decodable {
         var link: String
     }
 
+    struct Section: Decodable {
+        var title: String
+        var brief: String
+        var count: String
+        var lines: [Line]
+    }
+
+    struct Line: Decodable {
+        var who: String
+        var about: String
+        var link: String
+    }
+
     var title: String
     var count: String
     var caption: String
     var accounts: [Account]
     var conversations: [Conversation]
+    var sections: [Section] = []
+    var more = ""
+    var note = ""
     var empty: String
     var unread: String
 
@@ -111,6 +139,15 @@ struct Content: Decodable {
         case "inbox":
             content.title = String(localized: "widgets-gallery-inbox")
             content.caption = ""
+        case "today":
+            let needs = String(localized: "widgets-gallery-today-needs")
+            content.sections = [
+                Section(
+                    title: needs, brief: needs, count: "3",
+                    lines: content.conversations.map {
+                        Line(who: $0.sender, about: $0.subject, link: "")
+                    })
+            ]
         default: content.accounts.removeAll { !$0.unread }
         }
         return content
@@ -140,13 +177,13 @@ struct Provider: TimelineProvider {
     }
 
     /// Drawn again when the app asks (`Reload.swift`), and past midnight, when "9:41" becomes
-    /// "Yesterday". With Nimbra closed it is asked again now and then: opening it has them
+    /// "Yesterday" (5 in the morning for Today, which has a new day then). With Nimbra closed it is asked again now and then: opening it has them
     /// drawn at once.
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let content = Nimbra.ask(kind)
             let midnight = Calendar.current.nextDate(
-                after: .now, matching: DateComponents(hour: 0, minute: 1),
+                after: .now, matching: DateComponents(hour: kind == "today" ? 5 : 0, minute: 1),
                 matchingPolicy: .nextTime)
             let next = content == nil ? nil : midnight
             completion(
@@ -213,6 +250,7 @@ enum Nimbra {
 /// What every widget has: its background, and what it says while Nimbra is closed.
 struct Frame<Inside: View>: View {
     let entry: Entry
+    var link = "nimbra://inbox"
     @ViewBuilder let inside: (Content) -> Inside
 
     var body: some View {
@@ -230,7 +268,7 @@ struct Frame<Inside: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
-        .widgetURL(URL(string: "nimbra://inbox"))
+        .widgetURL(URL(string: link))
         .containerBackground(Ink.surface, for: .widget)
     }
 }
@@ -406,6 +444,123 @@ struct InboxView: View {
     }
 }
 
+struct TodayView: View {
+    let content: Content
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let first = content.sections.first {
+                heading(family == .systemSmall ? first.brief : first.title, first.count)
+                rows(first.lines.prefix(family == .systemLarge ? 4 : 2))
+                if family == .systemLarge {
+                    // Whole lines while there is room for them, else one line each.
+                    let whole = first.lines.count <= 2
+                    ForEach(
+                        Array(content.sections.dropFirst().prefix(whole ? 2 : 1).enumerated()),
+                        id: \.offset
+                    ) { place, section in
+                        HStack(alignment: .firstTextBaseline) {
+                            Heading(section.title, size: 12)
+                            Spacer()
+                            number(section.count)
+                        }
+                        .padding(.top, 14)
+                        .padding(.bottom, 6)
+                        if whole && place == 0 {
+                            rows(section.lines.prefix(2))
+                        } else {
+                            short(section.lines.prefix(2))
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                let foot = content.note.isEmpty ? content.more : content.note
+                if family == .systemMedium || (family == .systemLarge && !content.note.isEmpty),
+                    !foot.isEmpty
+                {
+                    Text(foot)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Ink.second)
+                }
+            } else {
+                heading(content.title, "")
+                Spacer(minLength: 0)
+                Text(content.empty)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Ink.second)
+                    .lineLimit(4)
+            }
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func heading(_ title: String, _ count: String) -> some View {
+        HStack(spacing: 7) {
+            Mark(height: 14)
+            Heading(title)
+            Spacer(minLength: 4)
+            number(count)
+        }
+        .padding(.bottom, family == .systemSmall ? 6 : 9)
+    }
+
+    private func number(_ count: String) -> some View {
+        Text(count)
+            .font(.system(size: 12))
+            .monospacedDigit()
+            .foregroundStyle(Ink.second)
+            .contentTransition(.numericText())
+    }
+
+    private func rows(_ lines: ArraySlice<Content.Line>) -> some View {
+        ForEach(Array(lines.enumerated()), id: \.offset) { place, line in
+            if place > 0 {
+                Rectangle()
+                    .fill(Ink.second)
+                    .opacity(0.2)
+                    .frame(height: 1)
+                    .padding(.vertical, family == .systemSmall ? 4 : 6)
+            }
+            Opens(line.link) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(line.who)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Ink.first)
+                    Text(line.about)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Ink.second)
+                        .lineLimit(family == .systemSmall ? 2 : 1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .privacySensitive()
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func short(_ lines: ArraySlice<Content.Line>) -> some View {
+        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+            Opens(line.link) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(line.who)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Ink.first)
+                        .layoutPriority(1)
+                    Text(line.about)
+                        .foregroundStyle(Ink.second)
+                    Spacer(minLength: 0)
+                }
+                .font(.system(size: 13))
+                .padding(.bottom, 4)
+                .privacySensitive()
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
 /// Opens a link in Nimbra where macOS lets part of a widget be clicked: a small one is
 /// clicked whole (`widgetURL`).
 struct Opens<Label: View>: View {
@@ -429,14 +584,16 @@ struct Opens<Label: View>: View {
 
 struct Heading: View {
     let title: String
+    let size: CGFloat
 
-    init(_ title: String) {
+    init(_ title: String, size: CGFloat = 14) {
         self.title = title
+        self.size = size
     }
 
     var body: some View {
         Text(title)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: size, weight: .semibold))
             .foregroundStyle(Ink.accent)
             .widgetAccentable()
             .lineLimit(1)
@@ -457,6 +614,8 @@ struct Dot: View {
 
 /// Nimbra's mark, as in the menu bar.
 struct Mark: View {
+    var height: CGFloat = 18
+
     var body: some View {
         if let path = Bundle.main.url(forResource: "mark", withExtension: "png"),
             let image = NSImage(contentsOf: path)
@@ -467,7 +626,7 @@ struct Mark: View {
                 .scaledToFit()
                 .foregroundStyle(Ink.accent)
                 .widgetAccentable()
-                .frame(height: 18)
+                .frame(height: height)
                 .accessibilityHidden(true)
         }
     }

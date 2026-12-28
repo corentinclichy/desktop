@@ -87,7 +87,7 @@ modules, brought in by name in `src/main.rs`. Changes to how mail is fetched, ke
 - `src/color_rules.rs`, `src/color_rules_kept.rs`, `src/row_tints.rs`: the color rules and what they match, the saved copy every window reads, and the tint each row of the list has by them
 - `src/color_rule_sheet.rs`, `src/color_rule_form.rs`, `src/settings_color_rules.rs`: the sheet behind Color mail like this…, its full form, and the rules in Settings › Appearance
 - `src/integration.rs`, `src/system_events.rs`, `src/notify.rs`, `src/system.rs`: what macOS tells the app (links, notification answers, wake, network, appearance, display options) and what the app does with it; notifications, the Dock badge and opening at login
-- `src/widgets.rs`, `src/widget_content.rs`, `macos/Widgets/`: the Mac's desktop widgets (see [Desktop widgets](#desktop-widgets))
+- `src/widgets.rs`, `src/widget_content.rs`, `src/today_widget.rs`, `macos/Widgets/`: the Mac's desktop widgets (see [Desktop widgets](#desktop-widgets))
 - `src/settings_window.rs`, `src/message_window.rs`, `src/add_account.rs`: the Settings window, a conversation in a window of its own, and the sheet that adds an IMAP account
 - `src/window_frame.rs`, `src/place.rs`: the main window's frame, and the account and mailbox it shows, across launches
 - `src/wallpaper.rs`, `src/wallpaper_windows.rs`, `src/blur.rs`: the sidebar's glass (see [Sidebar glass](#sidebar-glass))

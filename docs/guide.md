@@ -53,15 +53,16 @@ Each account's mail is kept on this Mac in an encrypted database: every thread l
 
 ## Desktop widgets
 
-On macOS 14 or later, Nimbra has three widgets for the desktop and Notification Center. Right-click the desktop, choose **Edit Widgets** and look for Nimbra:
+On macOS 14 or later, Nimbra has four widgets for the desktop and Notification Center. Right-click the desktop, choose **Edit Widgets** and look for Nimbra:
 
 - **Unread** (small): how much unread mail you have, and in which accounts.
 - **Accounts** (small, medium): each account's unread mail, beside its color.
 - **Inbox** (medium, large): the newest conversations of every inbox.
+- **Today** (small, medium, large): the lines of your [Today](ai.md) page that are left. Click one to open its email beside the page.
 
-They count what the Dock badge counts, so a muted account, or a Space kept off the badge, is left out; they keep counting with the badge turned off. Click a conversation to open it, or an account to go to its inbox; a small widget opens Nimbra.
+The first three count what the Dock badge counts, so a muted account, or a Space kept off the badge, is left out; they keep counting with the badge turned off. Click a conversation to open it, or an account to go to its inbox; a small widget opens Nimbra.
 
-They follow Nimbra while it is open: a change shows within moments, though macOS limits how often a widget is drawn again and may hold one back on a busy day. While Nimbra is closed they keep what they last showed, then ask you to open it. macOS keeps a copy of what each widget shows, so the Inbox widget's senders and subjects are kept outside Nimbra's encrypted store: see [Privacy](privacy.md#your-mail-and-your-mac).
+They follow Nimbra while it is open: a change shows within moments, though macOS limits how often a widget is drawn again and may hold one back on a busy day. While Nimbra is closed they keep what they last showed, then ask you to open it. macOS keeps a copy of what each widget shows, so the Inbox widget's senders and subjects, and the Today widget's names and few words, are kept outside Nimbra's encrypted store: see [Privacy](privacy.md#your-mail-and-your-mac).
 
 ## Reading
 

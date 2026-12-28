@@ -129,6 +129,9 @@ struct Item {
     who: String,
     address: String,
     line: String,
+    /// The line in a few words, for the desktop widget. Empty when the model gave none.
+    #[serde(default)]
+    short: String,
     subject: String,
     at_ms: i64,
     gone: Option<Gone>,
@@ -284,6 +287,10 @@ impl Today {
         self.open && !self.beside()
     }
 }
+
+#[cfg(target_os = "macos")]
+#[path = "today_widget.rs"]
+mod today_widget;
 
 /// The day it is for the page: until the morning, still the one before.
 fn day_of(now: chrono::NaiveDateTime) -> NaiveDate {
@@ -608,6 +615,7 @@ fn brief_of(gathered: Gathered, sorted: brief::Sorted, now: chrono::DateTime<Loc
             who: found.candidate.who.clone(),
             address: found.address.clone(),
             line: line.text,
+            short: line.short,
             subject: found.candidate.subject.clone(),
             at_ms: found.at_ms,
             gone: None,
@@ -2270,6 +2278,7 @@ fn sample() -> Brief {
         who: who.into(),
         address: format!("{}@example.com", who.to_lowercase().replace(' ', ".")),
         line: format!("{who} {line}"),
+        short: String::new(),
         subject: subject.into(),
         at_ms: sample_now() - days * DAY,
         gone: None,

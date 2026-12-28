@@ -36,16 +36,18 @@ pub enum Kind {
     Unread,
     Accounts,
     Inbox,
+    Today,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 3] = [Kind::Unread, Kind::Accounts, Kind::Inbox];
+    pub const ALL: [Kind; 4] = [Kind::Unread, Kind::Accounts, Kind::Inbox, Kind::Today];
 
     pub fn name(self) -> &'static str {
         match self {
             Kind::Unread => "unread",
             Kind::Accounts => "accounts",
             Kind::Inbox => "inbox",
+            Kind::Today => "today",
         }
     }
 
@@ -64,7 +66,13 @@ pub struct Content {
     pub caption: String,
     pub accounts: Vec<Account>,
     pub conversations: Vec<Conversation>,
-    /// What is said in place of no conversations.
+    /// The day's lines (`today`), by what they ask of the user. None that has no line.
+    pub sections: Vec<Section>,
+    /// How many of the first ones a medium widget has no room for ("and 2 more").
+    pub more: String,
+    /// What is said under them once nobody needs the user.
+    pub note: String,
+    /// What is said in place of no conversations, or no lines.
     pub empty: String,
     /// What a screen reader says of an unread one.
     pub unread: String,
@@ -77,6 +85,22 @@ pub struct Account {
     pub unread: bool,
     /// `#rrggbb`.
     pub color: Option<String>,
+    pub link: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Section {
+    pub title: String,
+    /// The title where a small widget has little room for one.
+    pub brief: String,
+    pub count: String,
+    pub lines: Vec<Line>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Line {
+    pub who: String,
+    pub about: String,
     pub link: String,
 }
 

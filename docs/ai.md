@@ -96,7 +96,9 @@ Shortcuts**.
 **Starting the day.** **Today**, at the top of the sidebar, sorts recent mail in three: what
 needs you, who hasn't answered you, and what is good to know. Each line opens its email
 beside the page, where you can reply, snooze or mark it done as usual. Prepared every
-morning, it opens by itself once, when it is ready; never over a message you are writing.
+morning, it opens by itself once, when it is ready; never over a message you are writing. On a
+Mac, the Today widget has the same lines on the desktop, in a few words, and asks the model
+nothing more.
 
 **Making a signature** (Settings › Composing). The sparkles in the signature's toolbar
 (beside Text, HTML and Preview when there's no toolbar) turn the signature's box into a
@@ -152,7 +154,7 @@ computer is awake and online after 5 AM, without a click. That choice can be cha
 turned off at the bottom of the page.
 
 Apart from the day's brief, which **Today** keeps encrypted on this computer until the next
-one, nothing is kept: Nimbra doesn't save your requests or the answers, and asks the CLIs not to
+one (macOS keeps a copy of what a Today widget shows, not encrypted), nothing is kept: Nimbra doesn't save your requests or the answers, and asks the CLIs not to
 keep a session either. The log records which provider and action ran, how long it took and
 whether it worked, never the text.
 
