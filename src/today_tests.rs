@@ -629,3 +629,109 @@ fn the_page_gives_way_to_what_the_ask_panel_shows() {
         assert!(!n.today.is_open());
     });
 }
+
+/// One message of a conversation, as its row tells of it.
+fn met(from: &str, at: i64) -> mail::Met {
+    mail::Met {
+        from: mail::Person {
+            address: from.into(),
+            ..Default::default()
+        },
+        timestamp_ms: at,
+        ..Default::default()
+    }
+}
+
+/// What the account says of a line of `section` written at 1000, its conversation being `row`.
+fn became(section: Part, row: Option<mail::Summary>, inbox: Option<mail::Summary>) -> Option<Gone> {
+    let fake = Fake::new("me@example.com");
+    for row in row.into_iter().chain(inbox) {
+        fake.add(row);
+    }
+    let look = Look {
+        client: fake,
+        own: vec!["me@example.com".into()],
+        items: vec![Item {
+            section,
+            account: "a".into(),
+            thread: "t".into(),
+            who: String::new(),
+            address: "leslie@example.com".into(),
+            line: String::new(),
+            subject: String::new(),
+            at_ms: 1_000,
+            gone: None,
+        }],
+    };
+    look.look().expect("an answer")[0]
+}
+
+#[test]
+fn a_line_goes_once_answered_or_out_of_the_inbox() {
+    let row = |id: &str, labels: &[&str], people: Vec<mail::Met>| {
+        let mut row = Fake::thread(id, labels, 1_000);
+        row.message_labels = vec![row.labels.clone(); people.len()];
+        row.people = people;
+        row
+    };
+    let theirs = || met("leslie@example.com", 1_000);
+    let mine = || met("Me@example.com", 2_000);
+    // Only read: it stays.
+    let read = row("t", &["INBOX"], vec![theirs()]);
+    assert_eq!(became(Part::Needs, Some(read), None), None);
+    let answered = row("t", &["INBOX"], vec![theirs(), mine()]);
+    assert_eq!(
+        became(Part::Needs, Some(answered.clone()), None),
+        Some(Gone::Said)
+    );
+    // An answer begun is not one.
+    let mut draft = answered.clone();
+    draft.message_labels[1] = vec!["DRAFT".into()];
+    assert_eq!(became(Part::Needs, Some(draft), None), None);
+    let archived = row("t", &[], vec![theirs()]);
+    assert_eq!(became(Part::Needs, Some(archived), None), Some(Gone::Left));
+    assert_eq!(became(Part::Needs, None, None), Some(Gone::Left));
+    // Under another id now, but still in the inbox.
+    let renamed = row("other", &["INBOX"], vec![theirs()]);
+    assert_eq!(became(Part::Needs, None, Some(renamed)), None);
+
+    // Waited on: never in the inbox, over once they answer, not when the user writes again.
+    let sent = row("t", &["SENT"], vec![met("me@example.com", 1_000), mine()]);
+    assert_eq!(became(Part::Waiting, Some(sent), None), None);
+    let reply = met("leslie@example.com", 3_000);
+    let heard = row("t", &["INBOX", "SENT"], vec![mine(), reply]);
+    assert_eq!(became(Part::Waiting, Some(heard), None), Some(Gone::Said));
+}
+
+#[test]
+fn an_email_archived_elsewhere_takes_its_line_and_brings_it_back() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    let account = nimbra.read_with(cx, |n, _| n.account_id.clone());
+    // The feed read up to `at`, then the watch's next look.
+    let look = |at: &str, cx: &mut gpui::VisualTestContext| {
+        nimbra.update(cx, |n, cx| {
+            n.notify_feeds.insert(account.clone(), at.into());
+            n.watch_today(cx);
+        });
+        cx.run_until_parked();
+    };
+    let label = |labels: &[&str]| {
+        let mut threads = fake.threads.lock().unwrap();
+        let row = threads.iter_mut().find(|t| t.id == "t2").expect("t2");
+        row.labels = labels.iter().map(|l| l.to_string()).collect();
+    };
+    look("10", cx);
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+    label(&[]);
+    // Nothing is asked until the feed says something changed.
+    look("10", cx);
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+    look("11", cx);
+    assert_eq!(left(&nimbra, cx), [0, 2]);
+    label(&["INBOX"]);
+    look("12", cx);
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+}

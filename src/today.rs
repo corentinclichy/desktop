@@ -123,7 +123,9 @@ enum Part {
 enum Gone {
     /// Its row left the list (done, snoozed, moved); back if that is undone.
     Listed,
-    /// Said on the page: done where no list has it, answered, or not important.
+    /// Its account says it left the inbox, wherever that was done; back if it comes back.
+    Left,
+    /// Said on the page: done where no list has it, or not important. Or answered.
     Said,
 }
 
@@ -176,7 +178,7 @@ impl Brief {
             .filter(|item| match item.gone {
                 Some(Gone::Said) => true,
                 Some(Gone::Listed) => item.section == Part::Waiting,
-                None => false,
+                Some(Gone::Left) | None => false,
             })
             .map(|item| PutAway {
                 account: item.account.clone(),
@@ -294,7 +296,14 @@ pub(super) struct Today {
     sky: std::cell::Cell<(f32, f32, usize)>,
     /// Changing mailbox for an email of the page: not a reason to leave it.
     going: bool,
+    /// Where each account was when its lines were last looked at (`follow_today`).
+    followed: HashMap<String, Place>,
+    /// The accounts being looked at.
+    following: HashSet<String>,
 }
+
+/// How far an account's change feed was read, and the changes made to it here.
+type Place = (String, u64);
 
 impl Today {
     pub(super) fn new() -> Self {
@@ -315,6 +324,8 @@ impl Today {
             scroll: ScrollHandle::new(),
             sky: Default::default(),
             going: false,
+            followed: HashMap::new(),
+            following: HashSet::new(),
         }
     }
 
@@ -385,6 +396,84 @@ impl Source {
         self.put_away.iter().any(|away| {
             mail::thread_of_row(&away.thread) == mail::thread_of_row(thread) && at_ms <= away.at_ms
         })
+    }
+}
+
+/// The lines of one account to look at again, and whose mail is the user's own there.
+struct Look {
+    client: Arc<mail::Client>,
+    own: Vec<String>,
+    items: Vec<Item>,
+}
+
+impl Look {
+    fn owns(&self, address: &str) -> bool {
+        self.own
+            .iter()
+            .any(|own| own.trim().eq_ignore_ascii_case(address.trim()))
+    }
+
+    /// What became of each line, in their order. Blocking (network).
+    fn look(&self) -> anyhow::Result<Vec<Option<Gone>>> {
+        let ids: Vec<String> = self
+            .items
+            .iter()
+            .map(|item| mail::thread_of_row(&item.thread).to_string())
+            .collect();
+        let rows = self.client.summaries(&ids, false)?;
+        let mut inbox = None;
+        self.items
+            .iter()
+            .zip(rows)
+            .map(|(item, row)| {
+                if row.as_ref().is_some_and(|row| self.is_over(item, row)) {
+                    return Ok(Some(Gone::Said));
+                }
+                if item.section == Part::Waiting
+                    || row.is_some_and(|row| row.labels.iter().any(|l| l == "INBOX"))
+                {
+                    return Ok(None);
+                }
+                // Over IMAP a conversation may have another id now, or its folder be read
+                // anew: only an email the inbox itself does not list has left it.
+                if inbox.is_none() {
+                    let (rows, _) = self
+                        .client
+                        .threads_page(mail::View::Inbox, None, 60, None)?;
+                    inbox = Some(rows);
+                }
+                let listed = inbox.iter().flatten().any(|row| {
+                    row.people.iter().any(|met| {
+                        met.timestamp_ms == item.at_ms
+                            && met
+                                .from
+                                .address
+                                .trim()
+                                .eq_ignore_ascii_case(item.address.trim())
+                    })
+                });
+                Ok((!listed).then_some(Gone::Left))
+            })
+            .collect()
+    }
+
+    /// Whether the user answered since the line was written, or got the answer they waited on.
+    fn is_over(&self, item: &Item, row: &mail::Summary) -> bool {
+        row.people
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| {
+                // A draft is no message.
+                !row.message_labels
+                    .get(*i)
+                    .is_some_and(|labels| labels.iter().any(|l| l == "DRAFT"))
+            })
+            .map(|(_, met)| met)
+            .max_by_key(|met| met.timestamp_ms)
+            .is_some_and(|last| {
+                let mine = last.sent || self.owns(&last.from.address);
+                last.timestamp_ms > item.at_ms && mine != (item.section == Part::Waiting)
+            })
     }
 }
 
@@ -912,6 +1001,7 @@ impl Nimbra {
     /// computer is awake and online in the morning, and shows it once it is ready.
     pub(super) fn watch_today(&mut self, cx: &mut Context<Self>) {
         self.show_prepared(cx);
+        self.follow_today(cx);
         if self.is_demo()
             || !self.today.read
             || !matches!(self.today.state, State::Rest | State::Failed(_))
@@ -939,6 +1029,87 @@ impl Nimbra {
         }
         if some && (all || self.today.began.elapsed() >= CONNECTING) {
             self.prepare_today(true, cx);
+        }
+    }
+
+    /// Takes off the page what was dealt with elsewhere: answered or out of the inbox, from
+    /// the lists here, another app or a phone. An account is only asked once something
+    /// changed in it. An email that was just read stays: that is not dealing with it.
+    fn follow_today(&mut self, cx: &mut Context<Self>) {
+        if self.is_demo() || self.offline || self.no_network {
+            return;
+        }
+        let Some(brief) = self.todays_brief() else {
+            return;
+        };
+        let mut looks: HashMap<String, Vec<Item>> = HashMap::new();
+        for item in &brief.items {
+            if matches!(item.gone, None | Some(Gone::Left)) {
+                looks
+                    .entry(item.account.clone())
+                    .or_default()
+                    .push(item.clone());
+            }
+        }
+        for (account, items) in looks {
+            if self.today.following.contains(&account) || self.cooling_left(&account).is_some() {
+                continue;
+            }
+            let (Some(client), Some(place)) =
+                (self.client_for(Some(&account)), self.place_of(&account))
+            else {
+                continue;
+            };
+            if self.today.followed.get(&account) == Some(&place) {
+                continue;
+            }
+            self.today.following.insert(account.clone());
+            let look = Look {
+                client,
+                own: self.own_addresses(&account),
+                items: items.clone(),
+            };
+            cx.spawn(async move |this, cx| {
+                let found = within(cx.background_executor(), move || look.look()).await;
+                this.update(cx, |this, cx| {
+                    this.today.following.remove(&account);
+                    // Changed meanwhile, or not answered: looked at again next time.
+                    if let Ok(found) = found
+                        && this.place_of(&account).as_ref() == Some(&place)
+                    {
+                        this.today.followed.insert(account, place);
+                        this.take_followed(&items, &found, cx);
+                    }
+                })
+                .ok();
+            })
+            .detach();
+        }
+    }
+
+    /// `None` until the account's change feed was read once.
+    fn place_of(&self, account: &str) -> Option<Place> {
+        let feed = self.notify_feeds.get(account)?.clone();
+        Some((feed, self.client_for(Some(account))?.writes()))
+    }
+
+    fn take_followed(&mut self, asked: &[Item], found: &[Option<Gone>], cx: &mut Context<Self>) {
+        let Some(brief) = &mut self.today.brief else {
+            return;
+        };
+        let mut changed = false;
+        for (asked, gone) in asked.iter().zip(found) {
+            // One the user did something to on the page meanwhile is as they left it.
+            if asked.gone != *gone
+                && let Some(item) = brief.items.iter_mut().find(|item| *item == asked)
+            {
+                item.gone = *gone;
+                changed = true;
+            }
+        }
+        if changed {
+            self.keep_today(cx);
+            cx.notify();
         }
     }
 
@@ -1120,6 +1291,7 @@ impl Nimbra {
                 brief.put_away = self.today.put_away();
                 self.today.plan.day = brief.day;
                 self.today.brief = Some(brief);
+                self.today.followed.clear();
                 self.today.more = false;
                 self.today.cursor = None;
                 self.today.state = State::Rest;

@@ -123,6 +123,8 @@ Shortcuts**.
 needs you, who hasn't answered you, and what is good to know. Each line opens its email
 beside the page, where you can reply, snooze or mark it done as usual. Prepared every
 morning, it opens by itself once, when it is ready; never over a message you are writing.
+A line goes once you answer its email or take it out of the inbox, here, in another app or on
+your phone, or once the person you were waiting on answers. Reading an email leaves its line.
 
 **Making a signature** (Settings › Composing). The sparkles in the signature's toolbar
 (beside Text, HTML and Preview when there's no toolbar) turn the signature's box into a
