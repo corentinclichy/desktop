@@ -1746,26 +1746,23 @@ impl Nimbra {
         if beside && self.no_split() {
             return whole.child(reader);
         }
-        let page = self.today_page(t, beside, cx);
+        if !beside {
+            let page = self.today_page(t, false, cx);
+            return whole.child(div().h_full().flex_1().min_w(dp(0.)).child(page));
+        }
+        // In the list's place, so its button and keys hide and show the page as they do it.
+        let page = self.beside_slot(|| {
+            div()
+                .size_full()
+                .debug_selector(|| "today-beside".into())
+                .border_r_1()
+                .border_color(t.border)
+                .child(self.today_page(t, true, cx))
+                .into_any_element()
+        });
         whole
-            .child(
-                div()
-                    .h_full()
-                    .map(|d| {
-                        if beside {
-                            d.flex_none()
-                                .w(dp(self.list_shown()))
-                                .border_r_1()
-                                .border_color(t.border)
-                        } else {
-                            d.flex_1().min_w(dp(0.))
-                        }
-                    })
-                    .child(page),
-            )
-            .when(beside, |d| {
-                d.child(div().flex_1().min_w(dp(0.)).h_full().child(reader))
-            })
+            .children(page)
+            .child(div().flex_1().min_w(dp(0.)).h_full().child(reader))
     }
 
     fn today_page(&self, t: &Theme, half: bool, cx: &mut Context<Self>) -> AnyElement {

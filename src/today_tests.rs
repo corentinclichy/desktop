@@ -604,6 +604,30 @@ fn done_on_an_email_waited_on_takes_its_line() {
 }
 
 #[test]
+fn the_lists_button_hides_the_page_beside_an_email() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.open_todays(1, Then::Read, cx));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.today.beside() && !n.no_split()));
+    for shown in [true, false, true] {
+        assert_eq!(cx.debug_bounds("today-beside").is_some(), shown);
+        nimbra.update(cx, |n, cx| {
+            n.toggle_list(cx);
+            // The slide, over.
+            n.list_toggled = None;
+            assert!(n.today.beside());
+        });
+        cx.run_until_parked();
+    }
+    // Closed while the page is hidden: the page has the window again.
+    nimbra.update(cx, |n, cx| n.close_todays(cx));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.today.covers()));
+}
+
+#[test]
 fn preparing_again_closes_the_email_beside_the_page() {
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = signed_in(&mut app, inbox());

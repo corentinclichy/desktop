@@ -739,22 +739,27 @@ impl Nimbra {
     /// The message list in a wrapper whose width slides open or shut after a toggle, the
     /// same way the sidebar does. Once it has finished closing it is not drawn at all.
     pub(super) fn list_slot(&self, pane: &Entity<super::panes::PaneView>) -> Option<AnyElement> {
-        const SLIDE: Duration = Duration::from_millis((PANEL_SLIDE_SECONDS * 1000.) as u64);
-        let moving = self.list_toggled.is_some_and(|at| at.elapsed() < SLIDE);
-        if !self.list_open && !moving {
-            return None;
-        }
-        let list = super::panes::embed(pane);
         if self.list_fills() {
             return Some(
                 div()
                     .flex_none()
                     .w(dp(self.list_w()))
                     .h_full()
-                    .child(list)
+                    .child(super::panes::embed(pane))
                     .into_any_element(),
             );
         }
+        self.beside_slot(|| super::panes::embed(pane).into_any_element())
+    }
+
+    /// What is beside the reading pane, the list or the Today page, in that wrapper.
+    pub(super) fn beside_slot(&self, list: impl FnOnce() -> AnyElement) -> Option<AnyElement> {
+        const SLIDE: Duration = Duration::from_millis((PANEL_SLIDE_SECONDS * 1000.) as u64);
+        let moving = self.list_toggled.is_some_and(|at| at.elapsed() < SLIDE);
+        if !self.list_open && !moving {
+            return None;
+        }
+        let list = list();
         let width = self.list_shown();
         // The list keeps its width while the slot around it grows or shrinks, so its rows
         // slide instead of re-wrapping on every frame.
