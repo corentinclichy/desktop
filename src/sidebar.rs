@@ -768,6 +768,7 @@ impl Nimbra {
                 self.toggle_calendar_shown(&account, &id, cx)
             }
             SidebarRow::CalendarAccount(id) => self.fold_calendar_account(&id, None, cx),
+            SidebarRow::ConnectCalendar => self.open_calendar_connect(cx),
             SidebarRow::AllInboxes => self.select_mailbox(View::ALL_INBOXES, cx),
             SidebarRow::Mailbox(view) => self.select_mailbox(view, cx),
             SidebarRow::Account(id) if id == self.account_id => {

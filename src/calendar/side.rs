@@ -223,6 +223,9 @@ impl Nimbra {
             .flex_col()
             .flex_none()
             .child(self.mini_month(t, month, cx).mt(dp(10.)))
+            .when(self.calendar.is_connected(), |d| {
+                d.child(self.calendar_accounts_title(t, cursor, cx))
+            })
             .children(self.calendar_groups(t, cursor, cx))
             .when(
                 self.calendar.is_connected() && self.hides_a_calendar(),
@@ -273,7 +276,7 @@ impl Nimbra {
         if !self.on_calendar() || !self.calendar.is_connected() {
             return Vec::new();
         }
-        let mut rows = Vec::new();
+        let mut rows = vec![SidebarRow::ConnectCalendar];
         for (account, listed) in self.listed_calendars() {
             rows.push(SidebarRow::CalendarAccount(account.id.clone()));
             if !self.calendar.prefs.folded.contains(&account.id) {
@@ -364,6 +367,45 @@ impl Nimbra {
         }
     }
 
+    /// The title over the accounts, as over the mail's, and its + to connect one more.
+    fn calendar_accounts_title(
+        &self,
+        t: &Theme,
+        cursor: &Option<SidebarRow>,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let hover = t.hover;
+        let place = SidebarRow::ConnectCalendar;
+        let face = crate::ui::small_target_face(22.)
+            .rounded(dp(6.))
+            .group_hover(crate::ui::TARGET_GROUP, move |s| s.bg(hover))
+            .child(icon("plus", 14., t.text2));
+        let plus = crate::ui::small_target(22.)
+            .id("calendar-connect-account")
+            .debug_selector(|| "calendar-connect-account".into())
+            .role(gpui::Role::Button)
+            .labelled_tip(t.dark, t!("calendar-connect-another"), "")
+            .cursor_pointer()
+            .own_press()
+            .press(t)
+            .child(self.cursor_on(face, t, cursor, place.clone(), false, 6.))
+            .on_click(cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.open_calendar_connect(cx)
+            }));
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .pt(dp(12.))
+            .pl(dp(10.))
+            // Its middle over the accounts' arrows.
+            .pr(dp(1.))
+            .child(overline(t!("sidebar-section-accounts"), t.text3))
+            .child(self.keyed_row(plus, cursor, &place))
+    }
+
     /// The calendars of the view, under the account they are in.
     fn calendar_groups(
         &self,
@@ -377,7 +419,15 @@ impl Nimbra {
             let folded = self.calendar.prefs.folded.contains(&account.id);
             let moving = self.fold_number(&fold_key(&account.id));
             let title = self.calendar_account_row(t, account, &listed, (i, moving), cursor, cx);
-            rows.push(div().flex_none().pt(dp(8.)).child(title).into_any_element());
+            // The first is right under the title.
+            let above = if i == 0 { 2. } else { 8. };
+            rows.push(
+                div()
+                    .flex_none()
+                    .pt(dp(above))
+                    .child(title)
+                    .into_any_element(),
+            );
             for calendar in listed {
                 n += 1;
                 if folded && moving.is_none() {

@@ -171,7 +171,7 @@ On the calendar, besides `B` (new event), `/` (search), `Z` (undo), `C` (new mes
 | `E` / `⌫` | Edit / delete the open event |
 | `⇧D` | Duplicate the open event: its form opens filled in |
 | `⇧C` | The color of the open event: the arrows go through them, `↵` picks one |
-| `Tab` | Move the keys to the sidebar and back; `↵` there shows or hides a calendar, and folds an account's calendars or unfolds them |
+| `Tab` | Move the keys to the sidebar and back; `↵` there shows or hides a calendar, and folds an account's calendars or unfolds them; on the `+` over them, it connects another account |
 | `←` / `→` | In the sidebar: fold / unfold an account's calendars |
 | `E` or `F2` | In the sidebar: rename the account or calendar; `Tab` goes from a calendar's name to its colors |
 | `⌃0` | Every Space's calendars at once (`Alt+0` on Windows and Linux) |

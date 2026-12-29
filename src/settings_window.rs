@@ -1073,6 +1073,12 @@ impl SettingsWindow {
         window
     }
 
+    /// The section it is on.
+    #[cfg(test)]
+    pub(super) fn tab(&self) -> Tab {
+        self.tab
+    }
+
     /// Moves to a section; for Composing, to `account`'s addresses and signatures when one
     /// is given.
     pub(super) fn show(&mut self, tab: Tab, account: Option<String>, cx: &mut Context<Self>) {

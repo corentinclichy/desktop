@@ -423,3 +423,57 @@ fn a_change_still_held_in_it_goes_before_the_calendar_does() {
     });
     assert_eq!(kept(&nimbra, cx, LAUNCHES.0).len(), 2);
 }
+
+/// Whether Settings is open on the calendar's page.
+fn settings_on_calendar(nimbra: &Entity<Nimbra>, cx: &mut Cx) -> bool {
+    cx.run_until_parked();
+    let handle = nimbra.read_with(cx, |n, _| n.settings_window);
+    handle.is_some_and(|handle| {
+        handle
+            .read_with(cx, |settings, _| {
+                settings.tab() == settings_window::Tab::Calendar
+            })
+            .unwrap()
+    })
+}
+
+#[test]
+fn the_plus_over_the_accounts_connects_another() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    // Always there, wherever the pointer is.
+    let plus = cx.debug_bounds("calendar-connect-account").unwrap();
+    assert!(plus.size.width > gpui::px(0.));
+    cx.simulate_click(plus.center(), gpui::Modifiers::none());
+    assert!(settings_on_calendar(&nimbra, cx));
+    // Down at the services, which are under the calendars.
+    let handle = nimbra.read_with(cx, |n, _| n.settings_window.unwrap());
+    let mut settings = gpui::VisualTestContext::from_window(handle.into(), cx);
+    settings.run_until_parked();
+    // The page scrolls there in the frame after the one that finds the place.
+    handle
+        .update(&mut settings, |_, _, cx| cx.notify())
+        .unwrap();
+    settings.run_until_parked();
+    let google = settings.debug_bounds("calendar-google-button").unwrap();
+    let height = settings.update(|window, _| window.viewport_size().height);
+    assert!(google.top() > gpui::px(0.) && google.bottom() <= height);
+}
+
+#[test]
+fn the_keys_reach_the_plus_over_the_accounts() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = on_the_calendar(&mut app);
+    cx.simulate_keystrokes("tab");
+    for _ in 0..20 {
+        if nimbra.read_with(cx, |n, _| {
+            n.sidebar_now().rows()[n.sidebar_cursor] == SidebarRow::ConnectCalendar
+        }) {
+            cx.simulate_keystrokes("enter");
+            assert!(settings_on_calendar(&nimbra, cx));
+            return;
+        }
+        cx.simulate_keystrokes("down");
+    }
+    panic!("the keys never reached it");
+}

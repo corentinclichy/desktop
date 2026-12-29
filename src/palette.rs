@@ -554,6 +554,7 @@ impl Nimbra {
                 | SidebarRow::Calendar
                 | SidebarRow::OneCalendar { .. }
                 | SidebarRow::CalendarAccount(_)
+                | SidebarRow::ConnectCalendar
                 | SidebarRow::Spaces
                 | SidebarRow::Settings
                 | SidebarRow::Section(_) => continue,

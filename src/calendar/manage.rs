@@ -546,6 +546,17 @@ impl Nimbra {
             .on_action(cx.listener(|this, _: &SheetOn, _, cx| this.step_calendar_account(1, cx)))
     }
 
+    /// Settings › Calendar, down at the services an account can be connected from.
+    pub(in crate::app) fn open_calendar_connect(&mut self, cx: &mut Context<Self>) {
+        self.open_settings_with(
+            Some(settings_window::Tab::Calendar),
+            None,
+            false,
+            Some("calendar-google"),
+            cx,
+        );
+    }
+
     pub(in crate::app) fn calendar_sheet_view(
         &self,
         t: &Theme,
@@ -563,7 +574,7 @@ impl Nimbra {
                 .press_soft()
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.close_calendar_sheet(cx);
-                    this.open_settings_on(Some(settings_window::Tab::Calendar), None, cx);
+                    this.open_calendar_connect(cx);
                 }));
             self.at_calendar_stop(el, Stop::Connect, t, cx)
                 .into_any_element()
