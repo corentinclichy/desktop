@@ -1,4 +1,4 @@
-use super::super::app_tests::{inbox, signed_in};
+use super::super::app_tests::{inbox, signed_in, wait};
 use super::*;
 use nimbra_core::testing::Fake;
 
@@ -734,4 +734,68 @@ fn an_email_archived_elsewhere_takes_its_line_and_brings_it_back() {
     label(&["INBOX"]);
     look("12", cx);
     assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+}
+
+/// Answered from the inbox, not from the page, and before the account lists the answer.
+#[test]
+fn an_answer_sent_from_a_list_takes_its_line_at_once() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    let answer = |kind: ComposeKind, thread: &str, cx: &mut gpui::VisualTestContext| {
+        nimbra.update(cx, |n, cx| {
+            n.select_mailbox(View::Inbox, cx);
+            let account = n.account_id.clone();
+            assert!(n.open_listed(&account, thread, cx));
+        });
+        cx.run_until_parked();
+        nimbra.update(cx, |n, cx| n.open_compose(kind, cx));
+        cx.run_until_parked();
+        nimbra.update(cx, |n, _| {
+            let composer = n.compose.as_mut().expect("being written");
+            assert_eq!(composer.reply.is_some(), kind == ComposeKind::Reply);
+        });
+        if kind == ComposeKind::Forward {
+            cx.simulate_input("someone@example.com");
+            cx.simulate_keystrokes("tab");
+        } else {
+            cx.simulate_input("Well received.");
+        }
+        cx.simulate_keystrokes("secondary-enter");
+        wait(cx, Duration::from_secs(40));
+    };
+    answer(ComposeKind::Forward, "t2", cx);
+    assert_eq!(fake.sent.lock().unwrap().len(), 1);
+    assert_eq!(left(&nimbra, cx), [0, 1, 2], "a forward answers nobody");
+    answer(ComposeKind::Reply, "t1", cx);
+    assert_eq!(fake.sent.lock().unwrap().len(), 2);
+    assert_eq!(left(&nimbra, cx), [1, 2]);
+}
+
+/// Answered beside the page: the answer shows in the conversation while it can still be taken
+/// back, but the line only goes once it went.
+#[test]
+fn an_answer_taken_back_keeps_its_line() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.open_todays(0, Then::Reply, cx));
+    cx.run_until_parked();
+    cx.simulate_input("Well received.");
+    cx.simulate_keystrokes("secondary-enter");
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.compose.is_none()), "sending");
+    assert_eq!(left(&nimbra, cx), [0, 1, 2], "it can still be taken back");
+    cx.simulate_keystrokes("secondary-z");
+    wait(cx, Duration::from_secs(40));
+    assert!(nimbra.read_with(cx, |n, _| n.compose.is_some()), "back");
+    assert!(fake.sent.lock().unwrap().is_empty());
+    assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+    // Sent for good this time.
+    cx.simulate_keystrokes("secondary-enter");
+    wait(cx, Duration::from_secs(40));
+    assert_eq!(fake.sent.lock().unwrap().len(), 1);
+    assert_eq!(left(&nimbra, cx), [1, 2]);
 }

@@ -1074,6 +1074,13 @@ impl Nimbra {
                     answered = composer.answers.clone();
                     conversation = composer.draft_thread();
                     had_draft = composer.draft_id.is_some();
+                    // A forward answers nobody.
+                    if let Some(reply) = &composer.reply {
+                        let (account, thread) = answered
+                            .clone()
+                            .unwrap_or_else(|| (job.account.clone(), reply.thread_id.clone()));
+                        self.answered_today(&account, &thread, cx);
+                    }
                     // Its conversation's rows kept from before say Draft no more, for as
                     // long as one may still be shown before it is listed again.
                     if had_draft {

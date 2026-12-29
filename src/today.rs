@@ -1087,6 +1087,29 @@ impl Nimbra {
         }
     }
 
+    /// An answer went from here: its line goes at once. The account itself may only say so
+    /// minutes later, as over IMAP its Sent folder is not looked at with the inbox.
+    pub(super) fn answered_today(&mut self, account: &str, thread: &str, cx: &mut Context<Self>) {
+        let Some(brief) = &mut self.today.brief else {
+            return;
+        };
+        let mut changed = false;
+        for item in &mut brief.items {
+            if item.section != Part::Waiting
+                && matches!(item.gone, None | Some(Gone::Left))
+                && item.account == account
+                && mail::thread_of_row(&item.thread) == mail::thread_of_row(thread)
+            {
+                item.gone = Some(Gone::Said);
+                changed = true;
+            }
+        }
+        if changed {
+            self.keep_today(cx);
+            cx.notify();
+        }
+    }
+
     /// `None` until the account's change feed was read once.
     fn place_of(&self, account: &str) -> Option<Place> {
         let feed = self.notify_feeds.get(account)?.clone();
@@ -1386,6 +1409,8 @@ impl Nimbra {
                         m.loaded
                             && m.header.date_ms > item.at_ms
                             && !m.header.draft
+                            // Shown there while it can still be taken back.
+                            && !outgoing::on_its_way(&m.header)
                             && self
                                 .own_addresses(&item.account)
                                 .iter()
