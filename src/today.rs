@@ -1628,6 +1628,33 @@ impl Nimbra {
         .detach();
     }
 
+    /// Done on the email open beside the page, in a mailbox that also lists what is done:
+    /// one the user waits on opens in Sent, and is most often in no inbox. Its line goes,
+    /// and it is archived if it still is in one. Whether `rows` were that email.
+    pub(super) fn done_beside_today(&mut self, rows: &[usize], cx: &mut Context<Self>) -> bool {
+        if !self.today.beside() || rows != [self.selected] {
+            return false;
+        }
+        let (Some(opened), Some(brief)) = (&self.today.mail, &self.today.brief) else {
+            return false;
+        };
+        let index = opened.item;
+        let Some(mail) = self.mails.get(self.selected).filter(|mail| {
+            brief
+                .items
+                .get(index)
+                .is_some_and(|item| item.gone.is_none() && self.is_todays(mail, item))
+        }) else {
+            return false;
+        };
+        let archived = mail.labels.iter().any(|l| l == "INBOX") && self.done_in_place(rows, cx);
+        self.put_away_todays(index, false, cx);
+        if let Some(undo) = &mut self.today.undo {
+            undo.archived = archived;
+        }
+        true
+    }
+
     /// Puts back the line last taken off, and its email. Whether there was one.
     pub(super) fn undo_today(&mut self, cx: &mut Context<Self>) -> bool {
         if !self.today.open {

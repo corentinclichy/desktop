@@ -563,6 +563,46 @@ fn an_email_opens_beside_the_page_and_done_there_takes_its_line() {
     assert_eq!(left(&nimbra, cx), [0, 1, 2]);
 }
 
+/// It opens in Sent, where Done only archives, and it is in no inbox.
+#[test]
+fn done_on_an_email_waited_on_takes_its_line() {
+    for labels in [&["SENT"][..], &["SENT", "INBOX"]] {
+        let fake = inbox();
+        fake.add(Fake::thread("t4", labels, 1_000));
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        prepared(&nimbra, cx);
+        nimbra.update(cx, |n, cx| {
+            let brief = n.today.brief.as_mut().expect("a brief");
+            brief.items.push(Item {
+                section: Part::Waiting,
+                thread: "t4".into(),
+                ..brief.items[0].clone()
+            });
+            n.open_todays(3, Then::Read, cx);
+        });
+        cx.run_until_parked();
+        nimbra.update(cx, |n, cx| {
+            assert!(n.today.beside() && n.mailbox == View::Sent);
+            assert_eq!(n.mails[n.selected].id.as_deref(), Some("t4"));
+            n.notice = None;
+            n.press_done(cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(left(&nimbra, cx), [0, 1, 2]);
+        let listed = |fake: &Fake| fake.labels_of("t4").iter().any(|l| l == "INBOX");
+        assert!(!listed(&fake));
+        nimbra.read_with(cx, |n, _| {
+            assert!(n.today.covers());
+            assert_ne!(n.notice, Some(t!("actions-done-already", n = 1)));
+        });
+        nimbra.update(cx, |n, cx| assert!(n.undo_today(cx)));
+        cx.run_until_parked();
+        assert_eq!(left(&nimbra, cx), [0, 1, 3, 2]);
+        assert_eq!(listed(&fake), labels.contains(&"INBOX"));
+    }
+}
+
 #[test]
 fn preparing_again_closes_the_email_beside_the_page() {
     let mut app = gpui::TestAppContext::single();

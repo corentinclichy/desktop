@@ -1900,7 +1900,10 @@ impl Nimbra {
             return;
         }
         let Some(change) = self.done_change() else {
-            self.done_in_place(&self.targets(), cx);
+            let rows = self.targets();
+            if !self.done_beside_today(&rows, cx) {
+                self.done_in_place(&rows, cx);
+            }
             return;
         };
         if matches!(self.mailbox.base(), View::Snoozed | View::Reminders) {
@@ -1988,7 +1991,7 @@ impl Nimbra {
     /// results, every account's mailboxes): each of `rows` still in its inbox is archived in
     /// its own account and stays listed here. True when any was; otherwise a notice says
     /// they are done already.
-    fn done_in_place(&mut self, rows: &[usize], cx: &mut Context<Self>) -> bool {
+    pub(super) fn done_in_place(&mut self, rows: &[usize], cx: &mut Context<Self>) -> bool {
         let mut any = false;
         for &index in rows {
             let Some(mail) = self.mails.get(index) else {
