@@ -7,7 +7,8 @@
 //! notification's buttons, and can be undone.
 //!
 //! The choice of when, and the day last prepared, are in `today.json`. The brief itself
-//! names people and says what they want: it is kept in an encrypted store.
+//! names people and says what they want: it is kept in an encrypted store, with which
+//! conversations the user took off the page.
 
 use std::time::{Duration, Instant};
 
@@ -47,6 +48,8 @@ const SKY_MOVES: Duration = Duration::from_millis(900);
 
 const HOUR: i64 = 3_600_000;
 const DAY: i64 = 24 * HOUR;
+/// How long an email sent is waited on, and a line taken off the page stays off.
+const WAITED: i64 = 14 * DAY;
 /// How much of a conversation the model reads, in characters.
 const EXCERPT: usize = 1_500;
 const READ_AT_ONCE: usize = 6;
@@ -147,9 +150,48 @@ struct Brief {
     others: usize,
     /// The accounts that could not be read.
     missing: Vec<String>,
+    /// What was taken off the pages before this one.
+    #[serde(default)]
+    put_away: Vec<PutAway>,
+}
+
+/// A conversation the user took off the page: not asked about again until a message comes
+/// or goes in it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct PutAway {
+    account: String,
+    thread: String,
+    /// Its latest message then.
+    at_ms: i64,
 }
 
 impl Brief {
+    /// What the next page leaves out: what this one did, and the lines taken off it. An email
+    /// that left the inbox is not among them, as it may come back (snoozed, say); one the user
+    /// waits on was never there.
+    fn put_away(&self, now: i64) -> Vec<PutAway> {
+        let taken_off = self
+            .items
+            .iter()
+            .filter(|item| match item.gone {
+                Some(Gone::Said) => true,
+                Some(Gone::Listed) => item.section == Part::Waiting,
+                None => false,
+            })
+            .map(|item| PutAway {
+                account: item.account.clone(),
+                thread: item.thread.clone(),
+                at_ms: item.at_ms,
+            });
+        self.put_away
+            .iter()
+            .cloned()
+            .chain(taken_off)
+            // A day more than it could still be asked about.
+            .filter(|away| away.at_ms >= now - WAITED - DAY)
+            .collect()
+    }
+
     fn left(&self, section: Part) -> impl Iterator<Item = (usize, &Item)> {
         self.items
             .iter()
@@ -280,6 +322,13 @@ impl Today {
         self.open
     }
 
+    /// What the next page leaves out.
+    fn put_away(&self) -> Vec<PutAway> {
+        self.brief.as_ref().map_or_else(Vec::new, |brief| {
+            brief.put_away(chrono::Utc::now().timestamp_millis())
+        })
+    }
+
     fn beside(&self) -> bool {
         self.open && self.mail.as_ref().is_some_and(|mail| mail.shown)
     }
@@ -321,6 +370,8 @@ struct Source {
     /// leaves their large files on the server (`Provider::threads`).
     imap: bool,
     own: Vec<String>,
+    /// The account's conversations taken off the page.
+    put_away: Vec<PutAway>,
 }
 
 impl Source {
@@ -328,6 +379,12 @@ impl Source {
         self.own
             .iter()
             .any(|own| own.trim().eq_ignore_ascii_case(address.trim()))
+    }
+
+    fn is_put_away(&self, thread: &str, at_ms: i64) -> bool {
+        self.put_away.iter().any(|away| {
+            mail::thread_of_row(&away.thread) == mail::thread_of_row(thread) && at_ms <= away.at_ms
+        })
     }
 }
 
@@ -498,7 +555,7 @@ fn gather_one(
                 Kind::Received if at < since => {}
                 Kind::Received if is_newsletter(&thread.labels, false) => all.newsletters += 1,
                 Kind::Received if is_chatter(&thread.labels) => all.others += 1,
-                Kind::Sent if !(now - 14 * DAY..now - 2 * DAY).contains(&at) => {}
+                Kind::Sent if !(now - WAITED..now - 2 * DAY).contains(&at) => {}
                 _ => to_read.push(thread),
             }
         }
@@ -507,6 +564,8 @@ fn gather_one(
             Kind::Received => room,
             Kind::Sent => room / 2,
         };
+        // Those taken off the page don't use it up; `gather` keeps to it.
+        let most = most + source.put_away.len();
         if kind == Kind::Received {
             all.others += to_read.len().saturating_sub(most);
         }
@@ -517,6 +576,7 @@ fn gather_one(
                 all.found.push(*found);
             }
             Read::Newsletter => all.newsletters += 1,
+            Read::PutAway => all.others += usize::from(kind == Kind::Received),
             Read::Nothing => {}
         };
         let mut to_fetch = Vec::new();
@@ -579,6 +639,8 @@ fn gather_one(
 enum Read {
     Asked(Box<Found>),
     Newsletter,
+    /// The user took it off the page, and nothing happened in it since.
+    PutAway,
     /// Nothing to ask: the user answered it, or someone answered them.
     Nothing,
 }
@@ -600,6 +662,9 @@ fn read_one(source: &Source, kind: Kind, row: &Row) -> Read {
             None => return Read::Nothing,
         },
     };
+    if source.is_put_away(&thread, last.header.date_ms) {
+        return Read::PutAway;
+    }
     let words = Thread::from_row(row);
     let (text, _) = words.render(EXCERPT);
     Read::Asked(Box::new(Found {
@@ -737,6 +802,7 @@ fn brief_of(gathered: Gathered, sorted: brief::Sorted, now: chrono::DateTime<Loc
         newsletters: gathered.newsletters,
         others: gathered.others + received.saturating_sub(shown),
         missing: gathered.missing,
+        put_away: Vec::new(),
     }
 }
 
@@ -789,8 +855,11 @@ impl Nimbra {
                 this.today.read = true;
                 if let Some((store, brief)) = kept {
                     this.today.store = Some(store);
-                    if this.today.brief.is_none() {
-                        this.today.brief = brief;
+                    match (&mut this.today.brief, brief) {
+                        (Some(newer), Some(kept)) => newer
+                            .put_away
+                            .extend(kept.put_away(chrono::Utc::now().timestamp_millis())),
+                        (none, kept) => *none = none.take().or(kept),
                     }
                 }
                 cx.notify();
@@ -976,6 +1045,7 @@ impl Nimbra {
             self.today.state = State::Asking;
             return cx.notify();
         }
+        let put_away = self.today.put_away();
         let sources: Vec<Source> = self
             .settings
             .on_accounts()
@@ -987,6 +1057,11 @@ impl Nimbra {
                 db: self.db_of(&account.id),
                 imap: self.kind_of(&account.id) == Some(AccountKind::Imap),
                 own: self.own_addresses(&account.id),
+                put_away: put_away
+                    .iter()
+                    .filter(|away| away.account == account.id)
+                    .cloned()
+                    .collect(),
             })
             .collect();
         let cancel = Cancel::new();
@@ -1041,7 +1116,8 @@ impl Nimbra {
         match heard {
             Heard::Read(subject) => read.push(subject.into()),
             Heard::Thinking => *thinking = true,
-            Heard::Over(Ok(brief)) => {
+            Heard::Over(Ok(mut brief)) => {
+                brief.put_away = self.today.put_away();
                 self.today.plan.day = brief.day;
                 self.today.brief = Some(brief);
                 self.today.more = false;
@@ -2468,6 +2544,7 @@ fn sample() -> Brief {
         newsletters: 31,
         others: 23,
         missing: Vec::new(),
+        put_away: Vec::new(),
     }
 }
 

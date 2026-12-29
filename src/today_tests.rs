@@ -135,6 +135,10 @@ fn what_is_kept_reads_back() {
     let kept = serde_json::to_string(&brief).expect("written");
     assert!(kept.contains("\"2025-11-20\""));
     assert_eq!(serde_json::from_str::<Brief>(&kept).expect("read"), brief);
+    // One kept before what was taken off was.
+    let older = kept.replace(",\"put_away\":[]", "");
+    assert_ne!(older, kept);
+    assert_eq!(serde_json::from_str::<Brief>(&older).expect("read"), brief);
     assert_eq!(
         serde_json::from_str::<Plan>("{}").expect("read"),
         Plan::default()
@@ -157,7 +161,115 @@ fn source(fake: &Arc<Fake>) -> Source {
         db: None,
         imap: false,
         own: vec!["me@example.com".into()],
+        put_away: Vec::new(),
     }
+}
+
+/// Taken off the page, a conversation is not asked about again until something happens in it.
+#[test]
+fn what_was_taken_off_the_page_stays_off_until_a_new_message() {
+    let now = chrono::Utc::now().timestamp_millis();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("minor", &["INBOX"], now - 3 * HOUR));
+    fake.add(Fake::thread("mira", &["INBOX"], now - 4 * HOUR));
+    let sent = |at: i64| {
+        let mut sent = Fake::thread("quote", &["SENT"], at);
+        sent.sender_address = "work@example.com".into();
+        sent
+    };
+    fake.add(sent(now - 5 * DAY));
+    let page = |put_away: Vec<PutAway>, room: usize| {
+        let source = Source {
+            // The sample server writes every message to its own address: here, someone else's.
+            own: vec!["work@example.com".into()],
+            put_away,
+            ..source(&fake)
+        };
+        gather(&[source], now, room, &Cancel::new(), |_| {}).expect("read")
+    };
+    let names =
+        |all: &Gathered| -> Vec<String> { all.found.iter().map(|f| f.thread.clone()).collect() };
+    let first = page(Vec::new(), 24);
+    assert_eq!(names(&first), ["minor", "mira", "quote"]);
+
+    let mut brief = Brief {
+        items: first
+            .found
+            .iter()
+            .map(|found| Item {
+                section: match found.candidate.kind {
+                    Kind::Received => Part::Needs,
+                    Kind::Sent => Part::Waiting,
+                },
+                account: found.account.clone(),
+                thread: found.thread.clone(),
+                who: String::new(),
+                address: String::new(),
+                line: String::new(),
+                subject: String::new(),
+                at_ms: found.at_ms,
+                gone: (found.thread != "mira").then_some(Gone::Said),
+            })
+            .collect(),
+        ..Default::default()
+    };
+    let again = page(brief.put_away(now), 24);
+    assert_eq!((names(&again), again.others), (vec!["mira".into()], 1));
+    // With room for one, what was put away doesn't take it.
+    assert_eq!(names(&page(brief.put_away(now), 1)), ["mira"]);
+
+    fake.add(sent(now - 3 * DAY));
+    assert_eq!(names(&page(brief.put_away(now), 24)), ["mira", "quote"]);
+
+    // Undone: asked about again.
+    for item in &mut brief.items {
+        item.gone = None;
+    }
+    assert!(brief.put_away(now).is_empty());
+}
+
+#[test]
+fn what_left_the_inbox_may_come_back_and_nothing_is_kept_for_ever() {
+    let now = 100 * DAY;
+    let mut brief = sample();
+    for item in &mut brief.items {
+        item.at_ms = now - DAY;
+        item.gone = Some(Gone::Listed);
+    }
+    let waited = brief
+        .items
+        .iter()
+        .filter(|item| item.section == Part::Waiting)
+        .count();
+    assert!(waited > 0);
+    let kept = brief.put_away(now);
+    assert_eq!(kept.len(), waited, "a snoozed email comes back");
+    let next = Brief {
+        put_away: kept.clone(),
+        ..Default::default()
+    };
+    assert_eq!(next.put_away(now), kept, "on the pages after too");
+    assert!(next.put_away(now + 15 * DAY).is_empty());
+}
+
+#[test]
+fn a_new_page_remembers_what_was_taken_off_the_last() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        let brief = n.today.brief.as_mut().expect("a brief");
+        brief.items[0].at_ms = chrono::Utc::now().timestamp_millis();
+        brief.items[0].gone = Some(Gone::Said);
+        let thread = brief.items[0].thread.clone();
+        n.today.plan.whom = whom(&ai_settings::load());
+        n.today.plan.mode = Some(Mode::WhenOpened);
+        n.prepare_today(false, cx);
+        n.hear_today(Heard::Over(Ok(Brief::default())), cx);
+        let away = &n.today.brief.as_ref().expect("the new one").put_away;
+        assert_eq!(away.len(), 1);
+        assert_eq!(away[0].thread, thread);
+    });
 }
 
 #[test]
