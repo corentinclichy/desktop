@@ -94,16 +94,12 @@ impl Nimbra {
     }
 
     /// The name saved for `address` in Apple Contacts (while it is on), else the one learnt
-    /// from the mail of row `m`'s account (`contacts.rs`). Shown only, never sent. Memory
+    /// from the mail of `account` (`contacts.rs`). Shown only, never sent. Memory
     /// only.
-    fn known_name(&self, m: &Mail, address: &str) -> Option<String> {
+    pub(super) fn known_name(&self, account: Option<&str>, address: &str) -> Option<String> {
         crate::system_contacts::book()
             .and_then(|book| book.name_of(address))
-            .or_else(|| {
-                self.client_for(m.account.as_deref())?
-                    .contacts()?
-                    .name_of(address)
-            })
+            .or_else(|| self.client_for(account)?.contacts()?.name_of(address))
     }
 
     /// Who row `m` names, in order, and how many more there are: its senders, newest
@@ -131,7 +127,9 @@ impl Nimbra {
             .map(|(person, own)| Named {
                 // Recipients only: a sender shows as their own mail has them.
                 person: if recipients && !own {
-                    with_name(person, |address| self.known_name(m, address))
+                    with_name(person, |address| {
+                        self.known_name(m.account.as_deref(), address)
+                    })
                 } else {
                     person.clone()
                 },

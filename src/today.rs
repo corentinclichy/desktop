@@ -19,6 +19,8 @@ use gpui::{Role, ScrollHandle, StyledText, Task};
 use serde::{Deserialize, Serialize};
 
 use super::list::{AURORA, HORIZON, SKY, body_at_rest, horizon_line};
+use super::menus::{self, Menu};
+use super::person_card::ON_TODAY;
 use super::*;
 use crate::ai::{
     StopOnDrop,
@@ -563,6 +565,83 @@ fn name_of(person: &mail::Person) -> String {
     .to_string()
 }
 
+/// The name `address` has in the conversation, for someone written to by address alone: beside
+/// it in another message, or in what the user quoted ("Ana Silva <ana@example.com> wrote:").
+fn name_in(row: &Row, address: &str) -> Option<String> {
+    let messages = row.messages();
+    let met = messages.iter().find_map(|m| {
+        std::iter::once(&m.header.from)
+            .chain(&m.header.to)
+            .chain(&m.header.cc)
+            .find(|p| {
+                p.address.trim().eq_ignore_ascii_case(address.trim()) && !p.name.trim().is_empty()
+            })
+            .map(name_of)
+    });
+    met.or_else(|| {
+        messages
+            .iter()
+            .flat_map(|m| &m.blocks)
+            .find_map(|block| quoted_name(&block.text, address))
+    })
+}
+
+/// The name written before `<address>` in `text`, once the date before it is left out. None
+/// for words that do not read as a name.
+fn quoted_name(text: &str, address: &str) -> Option<String> {
+    let mark = format!("<{}>", address.trim().to_ascii_lowercase());
+    // ASCII only, so the places stay those of `text`.
+    let at = text.to_ascii_lowercase().find(&mark)?;
+    let before = text[..at].rsplit([',', ':', ';', '>', '\n']).next()?;
+    let words: Vec<&str> = before
+        .split_whitespace()
+        .map(|word| word.trim_matches(['"', '\'', '“', '”', '«', '»']))
+        .filter(|word| !word.is_empty())
+        .collect();
+    let dated = words
+        .iter()
+        .rposition(|word| word.chars().any(|c| c.is_ascii_digit()))
+        .map_or(0, |last| last + 1);
+    let mut words = &words[dated..];
+    if let [first, rest @ ..] = words
+        && matches!(*first, "AM" | "PM")
+    {
+        words = rest;
+    }
+    let reads = |word: &&str| {
+        let small = matches!(
+            *word,
+            "de" | "du" | "des" | "da" | "di" | "la" | "le" | "van" | "von" | "der" | "den"
+        );
+        small
+            || word
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_alphabetic() && !c.is_lowercase())
+    };
+    let named = (1..=5).contains(&words.len())
+        && words.iter().all(reads)
+        && !words.iter().any(|word| word.contains('@'));
+    named.then(|| words.join(" "))
+}
+
+/// What to call someone no name is known for: what is before the @, as a list row does, or
+/// the site for an address many share (contact@example.com). Never a made-up name.
+fn short_name(address: &str) -> String {
+    let address = address.trim();
+    match address.split_once('@') {
+        Some((before, site)) if !before.is_empty() && !site.is_empty() => {
+            let shared = [
+                "contact", "info", "hello", "bonjour", "support", "admin", "office", "sales",
+                "noreply", "no-reply",
+            ];
+            let shared = shared.iter().any(|name| before.eq_ignore_ascii_case(name));
+            if shared { site } else { before }.to_string()
+        }
+        _ => address.to_string(),
+    }
+}
+
 /// Reads the accounts' recent mail, all of them at once. Blocking (network). Fails when none
 /// could be read.
 fn gather(
@@ -780,6 +859,10 @@ fn read_one(source: &Source, kind: Kind, row: &Row) -> Read {
         Kind::Received => last.header.from.clone(),
         Kind::Sent if !mine => return Read::Nothing,
         Kind::Sent => match last.header.to.iter().find(|to| !source.owns(&to.address)) {
+            Some(to) if to.name.trim().is_empty() => mail::Person {
+                name: name_in(row, &to.address).unwrap_or_default(),
+                address: to.address.clone(),
+            },
             Some(to) => to.clone(),
             None => return Read::Nothing,
         },
@@ -1851,7 +1934,7 @@ impl Nimbra {
                         .min_h(dp(0.))
                         .overflow_y_scroll()
                         .track_scroll(&self.today.scroll)
-                        .child(self.today_body(t, brief, one, half, cx)),
+                        .child(self.today_body(t, brief, one, cx)),
                 )
             })
             .children(self.today_undo_pill(t, cx))
@@ -2124,7 +2207,6 @@ impl Nimbra {
         t: &Theme,
         brief: Option<&Brief>,
         one: bool,
-        half: bool,
         cx: &mut Context<Self>,
     ) -> Div {
         let frame = |d: Div| {
@@ -2148,9 +2230,9 @@ impl Nimbra {
                     .child(self.today_before(t, cx)),
             );
         };
-        let needs = self.today_section(t, brief, Part::Needs, !half, cx);
-        let waiting = self.today_section(t, brief, Part::Waiting, false, cx);
-        let know = self.today_section(t, brief, Part::Know, false, cx);
+        let needs = self.today_section(t, brief, Part::Needs, cx);
+        let waiting = self.today_section(t, brief, Part::Waiting, cx);
+        let know = self.today_section(t, brief, Part::Know, cx);
         let rest = self.today_rest(t, brief, cx);
         if one {
             return frame(div())
@@ -2160,8 +2242,8 @@ impl Nimbra {
                 .child(rest);
         }
         let column = || div().flex().flex_col().gap(dp(24.)).min_w(dp(0.));
-        // With nothing left to do, what is waited for takes the wide column.
-        let (wide, narrow) = if needs.is_some() {
+        // With nothing left to do, what is waited for takes the first column.
+        let (first, second) = if needs.is_some() {
             (needs, vec![waiting, know])
         } else {
             (waiting, vec![know])
@@ -2169,19 +2251,79 @@ impl Nimbra {
         frame(div())
             .child(
                 column()
-                    .flex_basis(relative(0.6))
+                    .flex_basis(relative(0.5))
                     .flex_grow(1.)
                     .flex_shrink(1.)
-                    .children(wide)
+                    .children(first)
                     .child(rest),
             )
             .child(
                 column()
-                    .flex_basis(relative(0.4))
+                    .flex_basis(relative(0.5))
                     .flex_grow(1.)
                     .flex_shrink(1.)
-                    .children(narrow.into_iter().flatten()),
+                    .children(second.into_iter().flatten()),
             )
+    }
+
+    /// Who a line is about and what it says, never by a bare address: by the name the user
+    /// knows them by where the mail gave none, for someone they wrote to (a sender shows as
+    /// their own mail has them), or in short.
+    fn todays_words(&self, item: &Item) -> (String, String) {
+        if !item.who.trim().eq_ignore_ascii_case(item.address.trim()) {
+            return (item.who.clone(), item.line.clone());
+        }
+        let name = (item.section == Part::Waiting)
+            .then(|| self.known_name(Some(&item.account), &item.address))
+            .flatten()
+            .unwrap_or_else(|| short_name(&item.address));
+        let line = match item.line.strip_prefix(&item.who) {
+            Some(rest) => format!("{name}{rest}"),
+            None => item.line.clone(),
+        };
+        (name, line)
+    }
+
+    /// The email of a line as the person's card needs it, and who the line is about. None for
+    /// someone with no card.
+    fn todays_person(&self, item: &Item, name: &str) -> Option<(Mail, mail::Person)> {
+        let sample = self
+            .is_demo()
+            .then(|| self.todays_row(item))
+            .flatten()
+            .map(|row| self.mails[row].sender_address.clone());
+        let person = mail::Person {
+            name: name.to_string(),
+            address: sample.unwrap_or_else(|| item.address.clone()),
+        };
+        let mut row = Row {
+            subject: item.subject.clone(),
+            ..Row::default()
+        };
+        if !self.is_demo() {
+            row.id = Some(item.thread.clone());
+            row.account = Some(item.account.clone());
+        }
+        row.header.from = person.clone();
+        let mail = Mail::from(row);
+        self.opens_person(&mail, &mail.header)
+            .then_some((mail, person))
+    }
+
+    /// The card of who line `index` is about, under their name.
+    pub(super) fn open_todays_person(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let found = self.todays_brief().and_then(|brief| {
+            let item = brief.items.get(index)?;
+            self.todays_person(item, &self.todays_words(item).0)
+        });
+        if let Some((mail, person)) = found {
+            self.open_person_card(mail, ON_TODAY + index, Some(person), window, cx);
+        }
     }
 
     fn today_heading(&self, t: &Theme, words: SharedString) -> Div {
@@ -2198,7 +2340,6 @@ impl Nimbra {
         t: &Theme,
         brief: &Brief,
         section: Part,
-        big: bool,
         cx: &mut Context<Self>,
     ) -> Option<Div> {
         let title = match section {
@@ -2208,7 +2349,7 @@ impl Nimbra {
         };
         let rows: Vec<AnyElement> = brief
             .left(section)
-            .map(|(index, item)| self.today_row(t, index, item, big, cx))
+            .map(|(index, item)| self.today_row(t, index, item, cx))
             .collect();
         (!rows.is_empty()).then(|| {
             div()
@@ -2224,16 +2365,16 @@ impl Nimbra {
         t: &Theme,
         index: usize,
         item: &Item,
-        big: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let open = self.today.mail.as_ref().is_some_and(|m| m.item == index);
         let lit = open || self.today.cursor == Some(index);
+        let (who, words) = self.todays_words(item);
         let face = Mail {
-            initials: crate::data::initials(&item.who).into(),
-            tone: crate::data::tone_of(&item.address, &item.who),
+            initials: crate::data::initials(&who).into(),
+            tone: crate::data::tone_of(&item.address, &who),
             row: Row {
-                sender: item.who.clone(),
+                sender: who.clone(),
                 sender_address: item.address.clone(),
                 ..Row::default()
             }
@@ -2241,17 +2382,60 @@ impl Nimbra {
             ..Mail::default()
         };
         // The person first, in bold, where the line starts with them.
-        let named = item.line.starts_with(&item.who);
+        let named = words.starts_with(&who);
         let bold = named.then(|| {
             (
-                0..item.who.len(),
+                0..who.len(),
                 HighlightStyle {
                     font_weight: Some(FontWeight::SEMIBOLD),
                     ..Default::default()
                 },
             )
         });
-        let line = StyledText::new(item.line.clone()).with_highlights(bold);
+        let line = StyledText::new(words.clone()).with_highlights(bold);
+        // Over the name, which is part of the sentence: a click there opens their card.
+        let name = (named && self.todays_person(item, &who).is_some()).then(|| {
+            let group: SharedString = format!("today-name-{index}").into();
+            div()
+                .id(("today-name", index))
+                .debug_selector(move || format!("today-name-{index}"))
+                .group(group.clone())
+                .role(Role::Button)
+                .aria_label(t!("reading-person-menu", name = who.as_str()))
+                .absolute()
+                .top_0()
+                .left_0()
+                .max_w_full()
+                .cursor_pointer()
+                // As wide as the name: its own words, unseen.
+                .child(
+                    div()
+                        .truncate()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(gpui::transparent_black())
+                        .child(who.clone()),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .bottom(dp(1.))
+                        .left_0()
+                        .right_0()
+                        .h(dp(1.))
+                        .bg(t.text2)
+                        .invisible()
+                        .group_hover(group, |s| s.visible()),
+                )
+                .child(menus::anchor_for(
+                    &self.menu_anchors,
+                    Menu::Person(ON_TODAY + index),
+                ))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    // Not a click on the line, which opens its email.
+                    cx.stop_propagation();
+                    this.open_todays_person(index, window, cx)
+                }))
+        });
         let time: SharedString = if item.section == Part::Waiting {
             let now = if self.is_demo() {
                 sample_now()
@@ -2319,7 +2503,7 @@ impl Nimbra {
             .id(("today-line", index))
             .group(group.clone())
             .role(Role::Button)
-            .aria_label(item.line.clone())
+            .aria_label(words)
             .flex()
             .gap(dp(14.))
             .px(dp(12.))
@@ -2343,10 +2527,12 @@ impl Nimbra {
                     .min_w(dp(0.))
                     .child(
                         div()
-                            .text_size(dp(if big { 16. } else { 14. }))
-                            .line_height(dp(if big { 24. } else { 21. }))
+                            .relative()
+                            .text_size(dp(14.))
+                            .line_height(dp(21.))
                             .text_color(t.text)
-                            .child(line),
+                            .child(line)
+                            .children(name),
                     )
                     .child(
                         div()
@@ -2381,7 +2567,8 @@ impl Nimbra {
                                     .items_center()
                                     .justify_end()
                                     .child(
-                                        mono(time, t.text3)
+                                        meta(time, t.text3)
+                                            .flex_none()
                                             .when(lit, |d| d.invisible())
                                             .group_hover(group.clone(), |s| s.invisible()),
                                     )
@@ -2657,7 +2844,8 @@ impl Nimbra {
     }
 
     /// Screenshots: `NIMBRA_SCREEN=today`, and `today-ask`, `today-wait`, `today-failed`,
-    /// `today-home`, `today-done` (one dealt with), `today-over` or `today-mail`.
+    /// `today-home`, `today-done` (one dealt with), `today-over`, `today-mail` or `today-person`
+    /// (the card of the first line's, opened by the first frame).
     pub(super) fn show_sample_today(&mut self, screen: &str, cx: &mut Context<Self>) {
         let Some(step) = screen.strip_prefix("today") else {
             return;

@@ -931,3 +931,60 @@ fn an_answer_taken_back_keeps_its_line() {
     assert_eq!(fake.sent.lock().unwrap().len(), 1);
     assert_eq!(left(&nimbra, cx), [1, 2]);
 }
+
+#[test]
+fn a_name_is_read_where_the_conversation_quotes_it() {
+    let name = |text: &str| quoted_name(text, "marie@example.com");
+    for text in [
+        "Le 27 oct. 2026 à 19:35 +0100, Marie Antoine <marie@example.com> a écrit :",
+        "On Tue, Oct 27, 2026 at 7:35 PM Marie Antoine <Marie@Example.com> wrote:",
+        "De : \"Marie Antoine\" <marie@example.com>",
+    ] {
+        assert_eq!(name(text).as_deref(), Some("Marie Antoine"), "{text}");
+    }
+    for text in [
+        "Le 27 oct. 2026 à 19:35, <marie@example.com> a écrit :",
+        "Le 27 oct. 2026, marie@example.com <marie@example.com> a écrit :",
+        "please write to <marie@example.com>",
+        "Marie Antoine <other@example.com>",
+    ] {
+        assert_eq!(name(text), None, "{text}");
+    }
+}
+
+#[test]
+fn an_address_with_no_name_is_said_in_short() {
+    assert_eq!(short_name("nana.prod@example.com"), "nana.prod");
+    assert_eq!(short_name("Contact@example.com"), "example.com");
+    assert_eq!(short_name("nobody"), "nobody");
+}
+
+/// A page prepared with an address alone says it in short, and a click on the name opens the
+/// person's card, not the email.
+#[test]
+fn a_click_on_the_name_opens_the_persons_card() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        let item = &mut n.today.brief.as_mut().expect("a brief").items[0];
+        item.section = Part::Waiting;
+        item.who = item.address.clone();
+        item.line = format!("{} asks.", item.address);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        let item = &n.today.brief.as_ref().expect("a brief").items[0];
+        assert_eq!(n.todays_words(item), ("t1".into(), "t1 asks.".into()));
+    });
+    let name = cx.debug_bounds("today-name-0").expect("the name");
+    cx.simulate_click(name.center(), gpui::Modifiers::default());
+    wait(cx, Duration::from_millis(300));
+    nimbra.read_with(cx, |n, cx| {
+        assert!(n.is_open(Menu::Person(ON_TODAY), cx), "their card");
+        let card = n.person_card.as_ref().expect("a card");
+        assert_eq!(card.person.address, "t1@example.com");
+        assert!(n.today.covers(), "the email stays closed");
+    });
+}

@@ -2114,7 +2114,8 @@ pub struct Nimbra {
     more_on_start: bool,
     /// NIMBRA_SCREEN=quick-actions or quick-actions-bulk: their menu, the same.
     quick_on_start: bool,
-    /// NIMBRA_SCREEN=person: the card of the open message's sender is open at launch.
+    /// NIMBRA_SCREEN=person or today-person: the card of the open message's sender, or of
+    /// Today's first line, is open at launch.
     person_on_start: bool,
     /// NIMBRA_SCREEN=queue or queue-offline: Actions opens once the window is up.
     queue_on_start: bool,
@@ -3049,7 +3050,7 @@ impl Nimbra {
             shortcuts_on_start: screen == "shortcuts",
             more_on_start: screen == "more",
             quick_on_start: screen.starts_with("quick-actions"),
-            person_on_start: screen == "person",
+            person_on_start: matches!(screen.as_str(), "person" | "today-person"),
             queue_on_start: screen.starts_with("queue") && screen != "queue-toast",
             queue_toast_on_start: screen == "queue-toast",
             send_later_on_start: match screen.as_str() {
@@ -6306,7 +6307,13 @@ impl Nimbra {
             });
         }
         if std::mem::take(&mut self.person_on_start) {
-            cx.defer_in(window, |this, window, cx| this.open_person(0, window, cx));
+            cx.defer_in(window, |this, window, cx| {
+                if this.today.is_open() {
+                    this.open_todays_person(0, window, cx)
+                } else {
+                    this.open_person(0, window, cx)
+                }
+            });
         }
         if std::mem::take(&mut self.queue_toast_on_start)
             && let Some(job) = self.jobs.first()

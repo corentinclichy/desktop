@@ -42,6 +42,9 @@ const TURN: Duration = Duration::from_millis(200);
 const COPIED: Duration = Duration::from_millis(1400);
 /// The row of inbox categories, under "Always show in".
 const SORTS_H: f32 = 34.;
+/// Where the places of Today's lines start (`today.rs`), past any message's: the email open
+/// beside the page has names of its own.
+pub(super) const ON_TODAY: usize = 1 << 20;
 /// The sides of its rows, and how far left of the name it opens: their words line up.
 pub(super) const SIDE: f32 = 12.;
 
@@ -593,7 +596,9 @@ impl Nimbra {
             self.menu_dismissed = None;
             return;
         }
-        let Some(header) = headers(&mail).nth(at).cloned() else {
+        let on_today = at >= ON_TODAY;
+        let message = if on_today { 0 } else { at };
+        let Some(header) = headers(&mail).nth(message).cloned() else {
             return;
         };
         let sender = person.is_none();
@@ -638,7 +643,11 @@ impl Nimbra {
             }
             None => (Vec::new(), None),
         };
-        let open = self.thread_key(&mail);
+        let mut open = self.thread_key(&mail);
+        if on_today {
+            // Not read there: listed with the others.
+            open.0.clear();
+        }
         let scope = self.person_scope(&mail);
         self.person_serial += 1;
         let serial = self.person_serial;
@@ -682,6 +691,7 @@ impl Nimbra {
                 let card = this.person_card.as_ref().filter(|c| c.serial == serial);
                 let still = card.is_some_and(|c| c.place == this.person_place())
                     && (own_window
+                        || on_today && this.today.is_open()
                         || !this.in_empty_space()
                             && this
                                 .open_mail()
@@ -940,6 +950,7 @@ impl Nimbra {
                         crate::show_main_window(cx);
                     }
                     if theirs {
+                        this.leave_today();
                         this.show_files_from(FileFrom::Address(address), name, scope, cx)
                     } else {
                         this.search_person(scope, &format!("{query} has:attachment"), None, cx)
@@ -1005,6 +1016,8 @@ impl Nimbra {
         open: Option<Mail>,
         cx: &mut Context<Self>,
     ) {
+        // Also where the results are already listed, under the page.
+        self.leave_today();
         if let Scope::Account(account) = &scope {
             self.show_space_of(account, cx);
         }
