@@ -124,7 +124,9 @@ needs you, who hasn't answered you, and what is good to know. Each line opens it
 beside the page, where you can reply, snooze or mark it done as usual. Prepared every
 morning, it opens by itself once, when it is ready; never over a message you are writing.
 A line goes once you answer its email or take it out of the inbox, here, in another app or on
-your phone, or once the person you were waiting on answers. Reading an email leaves its line.
+your phone, or once the person you were waiting on answers or you write to them again.
+Reading an email leaves its line. An email you sent is there after 3 days without an answer:
+**Settings › AI** has 1, 2, 3, 5 or 7, and when the page is prepared.
 
 **Making a signature** (Settings › Composing). The sparkles in the signature's toolbar
 (beside Text, HTML and Preview when there's no toolbar) turn the signature's box into a
@@ -161,7 +163,8 @@ Only what the action needs, and only when you ask for it:
 - To translate a message: that message's text.
 - To prepare **Today**: the sender or recipient's name, the subject and up to 1,500
   characters of each conversation, for up to 24 received in the last two days (three on a
-  Monday) and 12 you sent two days to two weeks ago, from each account that is on (10 and 5
+  Monday) and 12 you sent up to two weeks ago and as
+  many days back as you chose (3 unless you did), from each account that is on (10 and 5
   for a model on this computer). Newsletters, and mail
   Gmail files under Promotions, Social or Forums, are only counted.
   Mail from senders you blocked, or waiting in Gatekeeper, is left out. When a model on this
@@ -184,7 +187,7 @@ expand or ask with it. The panel asks once too, as it can read more than the ema
 **Today** asks separately, before the first day it prepares and again if you change
 provider: every morning, or only when you open it. Every morning means the first time your
 computer is awake and online after 5 AM, without a click. That choice can be changed or
-turned off at the bottom of the page.
+turned off in **Settings › AI**, where **Change** at the bottom of the page goes.
 
 Apart from the day's brief, which **Today** keeps encrypted on this computer until the next
 one, nothing is kept: Nimbra doesn't save your requests or the answers, and asks the CLIs not to

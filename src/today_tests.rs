@@ -39,6 +39,7 @@ fn another_provider_is_asked_about_again() {
         mode: Some(Mode::EveryMorning),
         whom: whom(&settings),
         day: NaiveDate::default(),
+        ..Default::default()
     };
     assert_eq!(plan.agreed(&settings), Some(Mode::EveryMorning));
     settings.provider = ai_settings::Provider::OpenAi;
@@ -161,8 +162,30 @@ fn source(fake: &Arc<Fake>) -> Source {
         db: None,
         imap: false,
         own: vec!["me@example.com".into()],
+        after: 2,
         put_away: Vec::new(),
     }
+}
+
+#[test]
+fn days_without_an_answer_are_counted_as_a_calendar_does() {
+    let when = |day, hour| {
+        let time = at(day, hour).and_local_timezone(Local);
+        time.single().expect("one such time")
+    };
+    let waited = |sent: (u32, u32), days| {
+        when(sent.0, sent.1).timestamp_millis() < waited_since(when(28, 8), days)
+    };
+    // Sent late yesterday: a day ago, this morning.
+    assert!(waited((27, 23), 1) && !waited((28, 1), 1));
+    assert!(!waited((27, 23), 2) && waited((26, 23), 2));
+    assert!(!waited((22, 0), 7) && waited((21, 23), 7));
+    let mut plan = Plan::default();
+    assert_eq!(plan.after(), 3);
+    plan.after = Some(1);
+    assert_eq!(plan.after(), 1);
+    plan.after = Some(0);
+    assert_eq!(plan.after(), 3, "not one that is offered");
 }
 
 /// Taken off the page, a conversation is not asked about again until something happens in it.
@@ -494,6 +517,28 @@ fn left(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) -> Vec<usize>
     nimbra.read_with(cx, |n, _| n.todays_brief().expect("a brief").order())
 }
 
+/// With nothing snoozed or scheduled, as soon as a server says something changed.
+#[test]
+fn a_check_for_mail_looks_at_the_page() {
+    use super::super::server_waits::tests::{SOON, arrives, launched};
+    // The account shown, then one that is not.
+    for at in [0, 1] {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, servers, _ids, nimbra, cx) = launched(&mut app, 2, &[at]);
+        prepared(&nimbra, cx);
+        nimbra.update(cx, |n, cx| {
+            assert!(n.snoozed.is_empty() && n.scheduled.is_empty());
+            n.select_mailbox(View::Inbox, cx);
+            n.today.to_show = true;
+        });
+        cx.run_until_parked();
+        assert!(!nimbra.read_with(cx, |n, _| n.today.is_open()));
+        arrives(&servers[at], "new");
+        wait(cx, SOON);
+        assert!(nimbra.read_with(cx, |n, _| n.today.is_open()), "{at}");
+    }
+}
+
 #[test]
 fn the_page_opens_by_itself_once() {
     let mut app = gpui::TestAppContext::single();
@@ -759,9 +804,11 @@ fn a_line_goes_once_answered_or_out_of_the_inbox() {
     let renamed = row("other", &["INBOX"], vec![theirs()]);
     assert_eq!(became(Part::Needs, None, Some(renamed)), None);
 
-    // Waited on: never in the inbox, over once they answer, not when the user writes again.
-    let sent = row("t", &["SENT"], vec![met("me@example.com", 1_000), mine()]);
+    // Waited on: never in the inbox, over once they answer or the user asks again.
+    let sent = row("t", &["SENT"], vec![met("me@example.com", 1_000)]);
     assert_eq!(became(Part::Waiting, Some(sent), None), None);
+    let asked = row("t", &["SENT"], vec![met("me@example.com", 1_000), mine()]);
+    assert_eq!(became(Part::Waiting, Some(asked), None), Some(Gone::Said));
     let reply = met("leslie@example.com", 3_000);
     let heard = row("t", &["INBOX", "SENT"], vec![mine(), reply]);
     assert_eq!(became(Part::Waiting, Some(heard), None), Some(Gone::Said));
@@ -835,6 +882,27 @@ fn an_answer_sent_from_a_list_takes_its_line_at_once() {
     answer(ComposeKind::Reply, "t1", cx);
     assert_eq!(fake.sent.lock().unwrap().len(), 2);
     assert_eq!(left(&nimbra, cx), [1, 2]);
+}
+
+/// Asked again, someone waited on: nothing more to do today. The next page may ask about it
+/// again, as its latest message is newer than what was taken off.
+#[test]
+fn asking_again_takes_the_line_waited_on() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    prepared(&nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        n.today.brief.as_mut().expect("a brief").items[0].section = Part::Waiting;
+        let account = n.account_id.clone();
+        n.answered_today(&account, "t1", cx);
+    });
+    assert_eq!(left(&nimbra, cx), [1, 2]);
+    nimbra.read_with(cx, |n, _| {
+        let away = n.today.brief.as_ref().expect("a brief").put_away(5_000);
+        assert_eq!(away.len(), 1);
+        assert_eq!(away[0].at_ms, 4_000);
+    });
 }
 
 /// Answered beside the page: the answer shows in the conversation while it can still be taken

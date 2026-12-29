@@ -217,7 +217,7 @@ impl Nimbra {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::super::app_tests::{OneApp, downloaded, launched_with, server_with, wait};
     use super::*;
     use nimbra_core::testing::Fake;
@@ -254,7 +254,7 @@ mod tests {
     }
 
     /// Accounts signed in and checked once: those at `able` can say when mail comes.
-    fn launched<'a>(
+    pub(in crate::app) fn launched<'a>(
         app: &'a mut gpui::TestAppContext,
         count: usize,
         able: &[usize],
@@ -280,7 +280,7 @@ mod tests {
     }
 
     /// A message comes in, and the server says so.
-    fn arrives(server: &Fake, thread: &str) {
+    pub(in crate::app) fn arrives(server: &Fake, thread: &str) {
         server.add(Fake::thread(thread, &["INBOX", "UNREAD"], 2000));
         let mut changes = server.changes.lock().unwrap();
         changes.latest = thread.into();
@@ -294,7 +294,7 @@ mod tests {
     }
 
     /// Far less than the time between two checks.
-    const SOON: Duration = Duration::from_millis(300);
+    pub(in crate::app) const SOON: Duration = Duration::from_millis(300);
 
     #[test]
     fn mail_for_an_account_not_shown_is_told_as_it_comes() {

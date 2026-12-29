@@ -14,6 +14,7 @@ use crate::ai::{
     settings::{self as ai_settings, Provider},
 };
 
+use super::super::today::{ASK_AFTER, Mode};
 use gpui::Role;
 
 /// A tiny text with mistakes, for Try it.
@@ -284,9 +285,93 @@ impl SettingsWindow {
             )],
         ));
 
+        if settings.ready() {
+            out.push(self.ai_today_group(t, &settings, cx));
+        }
         out.push(self.ai_try_group(t, cx));
         out.push(self.ai_facts(t));
         out
+    }
+
+    /// The Today page: when it is prepared, and when an email without an answer is on it.
+    /// Where the mail goes is said here too, as choosing when is agreeing to it.
+    fn ai_today_group(
+        &mut self,
+        t: &Theme,
+        settings: &ai_settings::Settings,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        const MODES: [Option<Mode>; 3] = [Some(Mode::EveryMorning), Some(Mode::WhenOpened), None];
+        let (mode, after) = self.owner.read(cx).today_choices();
+        let names = [
+            t!("today-every-morning"),
+            t!("today-when-opened"),
+            t!("settings-ai-today-off"),
+        ];
+        let options: Vec<&str> = names.iter().map(|n| n.as_ref()).collect();
+        let selected = MODES.iter().position(|m| *m == mode).unwrap_or(2);
+        let when = self.choice_list(t, "today-mode", &options, selected, cx, |this, i, cx| {
+            this.owner
+                .update(cx, |nimbra, cx| nimbra.choose_today(MODES[i], cx));
+            cx.notify();
+        });
+        let names = ASK_AFTER.map(|days| t!("today-days", count = i64::from(days)));
+        let options: Vec<&str> = names.iter().map(|n| n.as_ref()).collect();
+        let selected = ASK_AFTER.iter().position(|d| *d == after).unwrap_or(0);
+        let days = self.choice_list(t, "today-after", &options, selected, cx, |this, i, cx| {
+            this.owner
+                .update(cx, |nimbra, cx| nimbra.ask_after(ASK_AFTER[i], cx));
+            cx.notify();
+        });
+        let notice = if settings.stays_local() {
+            t!("today-notice-local")
+        } else {
+            t!("today-notice", provider = where_to(settings))
+        };
+        group(
+            t,
+            Some(&t!("today-title")),
+            vec![
+                row(
+                    t,
+                    &setting!(
+                        Ai,
+                        "today-mode",
+                        "settings-ai-today-mode",
+                        "settings-ai-today-mode-detail",
+                        keywords = ["today", "morning", "brief", "day"],
+                        target_id = |_| "ai-on".into()
+                    )
+                    .label(),
+                    &t!("settings-ai-today-mode-detail"),
+                    when,
+                ),
+                row(
+                    t,
+                    &setting!(
+                        Ai,
+                        "today-after",
+                        "settings-ai-today-after",
+                        "settings-ai-today-after-detail",
+                        keywords = ["today", "waiting", "reply", "follow up", "remind"],
+                        target_id = |_| "ai-on".into()
+                    )
+                    .label(),
+                    &t!("settings-ai-today-after-detail"),
+                    days,
+                ),
+                div()
+                    .px(dp(16.))
+                    .py(dp(12.))
+                    .child(
+                        meta(notice.clone(), t.text3)
+                            .id("ai-today-notice")
+                            .role(Role::Label)
+                            .aria_label(notice),
+                    )
+                    .into_any_element(),
+            ],
+        )
     }
 
     /// Fills the fields from the settings when the provider shown changes.
@@ -1337,6 +1422,37 @@ mod window_tests {
         in_settings(settings, cx, |settings, cx| settings.ai_forget_key(cx));
         assert_eq!(saved_key(), None);
         assert!(!ai_settings::load().keys.contains(&Provider::Custom));
+    }
+
+    #[test]
+    fn todays_change_opens_its_choices_and_they_are_kept() {
+        let list = r#"{"data":[{"id":"one"}]}"#;
+        let server = Loopback::start(move |_| Answer::Json(list.into()));
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, Fake::new("me@example.com"));
+        let _ai = CustomAi::on(&server);
+        ai_settings::change(|s| s.custom_model = "one".into());
+        assert!(ai_settings::load().ready());
+        nimbra.update(cx, |nimbra, cx| nimbra.open_today_settings(cx));
+        cx.run_until_parked();
+        let settings = nimbra
+            .read_with(cx, |nimbra, _| nimbra.settings_window)
+            .expect("the Settings window opens");
+        in_settings(settings, cx, |settings, _| {
+            assert!(settings.tab == Tab::Ai);
+        });
+        let choices = |cx: &mut VisualTestContext| nimbra.read_with(cx, |n, _| n.today_choices());
+        // Nothing agreed to: off.
+        assert_eq!(choices(cx), (None, 3));
+        nimbra.update(cx, |n, cx| n.ask_after(1, cx));
+        assert_eq!(choices(cx), (None, 1));
+        nimbra.update(cx, |n, cx| {
+            n.choose_today(Some(Mode::EveryMorning), cx);
+        });
+        assert_eq!(choices(cx), (Some(Mode::EveryMorning), 1));
+        nimbra.update(cx, |n, cx| n.choose_today(None, cx));
+        assert_eq!(choices(cx), (None, 1), "turned off, the days are kept");
+        cx.run_until_parked();
     }
 
     #[test]

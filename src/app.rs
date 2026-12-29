@@ -4740,6 +4740,18 @@ impl Nimbra {
         }
     }
 
+    /// Settings › AI, on the Today page's choices.
+    pub(super) fn open_today_settings(&mut self, cx: &mut Context<Self>) {
+        self.open_settings_with(
+            Some(settings_window::Tab::Ai),
+            None,
+            false,
+            // Its second choice: with it in view, so is the first, above.
+            Some("today-after"),
+            cx,
+        );
+    }
+
     /// Settings › Accounts, on `account`'s page.
     pub(super) fn open_account_page(&mut self, account: String, cx: &mut Context<Self>) {
         self.open_settings_with(

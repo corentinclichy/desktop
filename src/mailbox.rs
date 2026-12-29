@@ -2402,6 +2402,7 @@ impl Nimbra {
                         }
                         let store = this.store_of(&account);
                         this.notify_feeds.insert(account.clone(), at);
+                        this.watch_today(cx);
                         // Its own folders' unread, for a badge that counts them.
                         this.count_elsewhere(Some(&account), cx);
                         let changed = changes.as_ref().is_some_and(|c| !c.threads.is_empty());
@@ -2791,6 +2792,7 @@ impl Nimbra {
                         (None, Vec::new())
                     } else {
                         this.notify_feeds.insert(id.clone(), at);
+                        this.watch_today(cx);
                         (alerts, rows)
                     };
                     // Not over a change made here since it was asked.

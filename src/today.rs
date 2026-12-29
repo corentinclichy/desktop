@@ -50,6 +50,10 @@ const HOUR: i64 = 3_600_000;
 const DAY: i64 = 24 * HOUR;
 /// How long an email sent is waited on, and a line taken off the page stays off.
 const WAITED: i64 = 14 * DAY;
+/// After how many days without an answer an email sent is on the page: what Settings › AI
+/// offers, and what it is until chosen.
+pub(super) const ASK_AFTER: [u8; 5] = [1, 2, 3, 5, 7];
+const ASK_AFTER_UNCHOSEN: u8 = 3;
 /// How much of a conversation the model reads, in characters.
 const EXCERPT: usize = 1_500;
 const READ_AT_ONCE: usize = 6;
@@ -84,6 +88,8 @@ struct Plan {
     mode: Option<Mode>,
     /// Who the user agreed to send their mail to (`whom`): another one is asked about again.
     whom: String,
+    /// Of `ASK_AFTER`, once chosen.
+    after: Option<u8>,
     /// The last day prepared; the first of 1970 before any was.
     #[serde(with = "day")]
     day: NaiveDate,
@@ -99,6 +105,12 @@ impl Plan {
 
     fn agreed(&self, settings: &ai_settings::Settings) -> Option<Mode> {
         self.mode.filter(|_| self.whom == whom(settings))
+    }
+
+    fn after(&self) -> u8 {
+        self.after
+            .filter(|days| ASK_AFTER.contains(days))
+            .unwrap_or(ASK_AFTER_UNCHOSEN)
     }
 }
 
@@ -368,6 +380,13 @@ fn is_due(
             || (times < TRIES && failed.is_none_or(|since| since >= TRY_AGAIN)))
 }
 
+/// Before when an email was sent to have been waited on for `days`, counted as a calendar
+/// does: after 1 day, all of yesterday's, whatever the hour.
+fn waited_since(now: chrono::DateTime<Local>, days: u8) -> i64 {
+    let midnight = now.timestamp_millis() - i64::from(now.num_seconds_from_midnight()) * 1_000;
+    midnight - (i64::from(days) - 1) * DAY
+}
+
 /// An account to read, and the addresses that are the user's in it.
 struct Source {
     account: String,
@@ -381,6 +400,8 @@ struct Source {
     /// leaves their large files on the server (`Provider::threads`).
     imap: bool,
     own: Vec<String>,
+    /// After how many days without an answer an email sent is asked about.
+    after: u8,
     /// The account's conversations taken off the page.
     put_away: Vec<PutAway>,
 }
@@ -466,7 +487,8 @@ impl Look {
         Ok(found)
     }
 
-    /// Whether the user answered since the line was written, or got the answer they waited on.
+    /// Whether the user wrote since the line was written, or got the answer they waited on.
+    /// One they asked again is waited on anew: a later page has it if no answer comes.
     fn is_over(&self, item: &Item, row: &mail::Summary) -> bool {
         row.people
             .iter()
@@ -481,7 +503,7 @@ impl Look {
             .max_by_key(|met| met.timestamp_ms)
             .is_some_and(|last| {
                 let mine = last.sent || self.owns(&last.from.address);
-                last.timestamp_ms > item.at_ms && mine != (item.section == Part::Waiting)
+                last.timestamp_ms > item.at_ms && (mine || item.section == Part::Waiting)
             })
     }
 }
@@ -626,6 +648,8 @@ fn gather_one(
     // After a weekend, from Friday.
     let monday = Local::now().format("%u").to_string() == "1";
     let since = now - if monday { 3 * DAY } else { 2 * DAY };
+    let here = chrono::TimeZone::timestamp_millis_opt(&Local, now).single()?;
+    let waited = now - WAITED..waited_since(here, source.after);
     for kind in [Kind::Received, Kind::Sent] {
         let (view, count) = match kind {
             Kind::Received => (mail::View::Inbox, 60),
@@ -653,7 +677,7 @@ fn gather_one(
                 Kind::Received if at < since => {}
                 Kind::Received if is_newsletter(&thread.labels, false) => all.newsletters += 1,
                 Kind::Received if is_chatter(&thread.labels) => all.others += 1,
-                Kind::Sent if !(now - WAITED..now - 2 * DAY).contains(&at) => {}
+                Kind::Sent if !waited.contains(&at) => {}
                 _ => to_read.push(thread),
             }
         }
@@ -1006,8 +1030,9 @@ impl Nimbra {
         .detach();
     }
 
-    /// Looked at every 20 seconds (`watch_schedule`): prepares the day the first time the
-    /// computer is awake and online in the morning, and shows it once it is ready.
+    /// Each time an account's mail was checked, as its server says it changed or on the usual
+    /// schedule: prepares the day the first time the computer is awake and online in the
+    /// morning, and shows it once it is ready.
     pub(super) fn watch_today(&mut self, cx: &mut Context<Self>) {
         self.show_prepared(cx);
         self.follow_today(cx);
@@ -1099,16 +1124,16 @@ impl Nimbra {
         }
     }
 
-    /// An answer went from here: its line goes at once. The account itself may only say so
-    /// minutes later, as over IMAP its Sent folder is not looked at with the inbox.
+    /// An answer went from here, or one more message to someone waited on: its line goes at
+    /// once. The account itself may only say so minutes later, as over IMAP its Sent folder
+    /// is not looked at with the inbox.
     pub(super) fn answered_today(&mut self, account: &str, thread: &str, cx: &mut Context<Self>) {
         let Some(brief) = &mut self.today.brief else {
             return;
         };
         let mut changed = false;
         for item in &mut brief.items {
-            if item.section != Part::Waiting
-                && matches!(item.gone, None | Some(Gone::Left))
+            if matches!(item.gone, None | Some(Gone::Left))
                 && item.account == account
                 && mail::thread_of_row(&item.thread) == mail::thread_of_row(thread)
             {
@@ -1215,6 +1240,32 @@ impl Nimbra {
         self.today.going = stays;
     }
 
+    /// What Settings › AI shows of it: when it is prepared, if the user agreed to that for the
+    /// provider they use now, and after how many days without an answer an email is on it.
+    pub(super) fn today_choices(&self) -> (Option<Mode>, u8) {
+        let plan = &self.today.plan;
+        (plan.agreed(&ai_settings::load()), plan.after())
+    }
+
+    /// Chosen in Settings › AI, under the words that say where the mail goes.
+    pub(super) fn choose_today(&mut self, mode: Option<Mode>, cx: &mut Context<Self>) {
+        if mode.is_none() {
+            self.today.brief = None;
+            self.today.plan.day = NaiveDate::default();
+            if let Some(store) = self.today.store.clone() {
+                cx.background_spawn(async move { store.remove(RECORD) })
+                    .detach();
+            }
+        }
+        self.agree_today(mode, cx);
+    }
+
+    /// From the next page on.
+    pub(super) fn ask_after(&mut self, days: u8, cx: &mut Context<Self>) {
+        self.today.plan.after = Some(days);
+        self.keep_today_plan(cx);
+    }
+
     fn agree_today(&mut self, mode: Option<Mode>, cx: &mut Context<Self>) {
         let settings = ai_settings::load();
         // Asked by Again or Try again, before a new provider: the page is still to prepare.
@@ -1263,6 +1314,7 @@ impl Nimbra {
                 db: self.db_of(&account.id),
                 imap: self.kind_of(&account.id) == Some(AccountKind::Imap),
                 own: self.own_addresses(&account.id),
+                after: self.today.plan.after(),
                 put_away: put_away
                     .iter()
                     .filter(|away| away.account == account.id)
@@ -2398,10 +2450,7 @@ impl Nimbra {
                             .cursor_pointer()
                             .press_soft()
                             .text_color(t.violet)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.today.state = State::Asking;
-                                cx.notify();
-                            })),
+                            .on_click(cx.listener(|this, _, _, cx| this.open_today_settings(cx))),
                     )
             }))
     }
@@ -2418,7 +2467,6 @@ impl Nimbra {
         };
         match &self.today.state {
             State::Asking => {
-                let agreed = self.today.plan.agreed(&settings).is_some();
                 let what = if settings.stays_local() {
                     t!("today-notice-local")
                 } else {
@@ -2429,26 +2477,6 @@ impl Nimbra {
                         .id(id)
                         .a11y_button(label.clone())
                         .press_soft()
-                };
-                let off = if agreed {
-                    answer("today-off", ButtonKind::Ghost, t!("today-turn-off")).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.today.brief = None;
-                            this.today.plan.day = NaiveDate::default();
-                            if let Some(store) = this.today.store.clone() {
-                                cx.background_spawn(async move { store.remove(RECORD) })
-                                    .detach();
-                            }
-                            this.agree_today(None, cx)
-                        }),
-                    )
-                } else {
-                    answer("today-cancel", ButtonKind::Ghost, t!("today-cancel")).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.today.state = State::Rest;
-                            cx.notify();
-                        }),
-                    )
                 };
                 ai_ui::consent(
                     t,
@@ -2471,7 +2499,12 @@ impl Nimbra {
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.agree_today(Some(Mode::WhenOpened), cx)
                         })),
-                        off,
+                        answer("today-cancel", ButtonKind::Ghost, t!("today-cancel")).on_click(
+                            cx.listener(|this, _, _, cx| {
+                                this.today.state = State::Rest;
+                                cx.notify();
+                            }),
+                        ),
                     ],
                 )
                 .into_any_element()
