@@ -421,8 +421,10 @@ impl Look {
             .map(|item| mail::thread_of_row(&item.thread).to_string())
             .collect();
         let rows = self.client.summaries(&ids, false)?;
+        let unknown = rows.iter().filter(|row| row.is_none()).count();
         let mut inbox = None;
-        self.items
+        let found: Vec<Option<Gone>> = self
+            .items
             .iter()
             .zip(rows)
             .map(|(item, row)| {
@@ -454,7 +456,14 @@ impl Look {
                 });
                 Ok((!listed).then_some(Gone::Left))
             })
-            .collect()
+            .collect::<anyhow::Result<_>>()?;
+        // Counts only; never log subjects or addresses.
+        eprintln!(
+            "nimbra: today: {} lines looked at again ({unknown} not found by id): {} dealt with",
+            found.len(),
+            found.iter().flatten().count()
+        );
+        Ok(found)
     }
 
     /// Whether the user answered since the line was written, or got the answer they waited on.
@@ -1073,6 +1082,9 @@ impl Nimbra {
                 let found = within(cx.background_executor(), move || look.look()).await;
                 this.update(cx, |this, cx| {
                     this.today.following.remove(&account);
+                    if let Err(error) = &found {
+                        eprintln!("nimbra: today: lines could not be looked at again: {error:#}");
+                    }
                     // Changed meanwhile, or not answered: looked at again next time.
                     if let Ok(found) = found
                         && this.place_of(&account).as_ref() == Some(&place)
