@@ -79,6 +79,13 @@ reading-save-ask = 儲存…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = 已儲存至「{ $folder }」
 reading-save-to = 儲存至「{ $folder }」
+reading-save-all = 全部儲存
+reading-save-picked = 儲存 { $n } 個
+reading-files-dragged = { $n ->
+   *[other] { $n } 個檔案
+}
+reading-save-all-to = 全部儲存至「{ $folder }」
+reading-drag-not-ready = { $name } 仍在下載。請稍後再拖曳出來。
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = 檔案
 reading-attachments-need-account = 附件需要已連線的帳號。
@@ -86,6 +93,7 @@ reading-preview-failed = 無法預覽檔案：{ $error }
 reading-save-failed = 無法儲存附件：{ $error }
 reading-ask-save-failed = 無法詢問儲存位置：{ $error }
 reading-download-failed = 無法取得附件：{ $error }
+reading-image-failed = 無法取得圖片：{ $error }
 reading-open-not-what-it-says = 此附件的內容與其名稱不符，因此未開啟。
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = 找不到「{ $folder }」，因此已儲存至「下載項目」。
@@ -323,3 +331,19 @@ scam-link-title = 此連結會前往別處
 scam-link-detail = 文字顯示為 { $shown }，但連結打開的是 { $opens }。
 scam-link-stay = 不打開
 scam-link-open = 仍然打開
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = 與 { $name } 的往來記錄
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = 全部顯示
+reading-person-none = 沒有其他對話
+reading-person-about = 關於寄件人
+reading-person-count =
+    { $n ->
+       *[other] 另外 { $n } 個對話
+    }
+reading-person-count-over = 另外超過 { $n } 個對話
+reading-person-show-in = 一律顯示於
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }：{ $text }

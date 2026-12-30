@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Ser etter en ny versjon blant Nimbras utgivelser på GitHub med noen timers mellomrom, laster den ned i bakgrunnen og ber deg starte på nytt. Sjekken sender ikke noe annet enn forespørselen.
        *[linux] Ser etter en ny versjon på nimbra.me med noen timers mellomrom og tilbyr den. Systemet ditt installerer den fra Nimbras pakkekilde, og så starter du på nytt. Sjekken sender ikke noe annet enn forespørselen.
     }
+settings-auto-update-detail-github = Ser etter en ny versjon blant Nimbras utgivelser på GitHub med noen timers mellomrom, laster den ned i bakgrunnen og ber deg starte på nytt. Sjekken sender ikke noe annet enn forespørselen.
 settings-mail-app = Standard e-postprogram
 settings-mail-app-make-default = Gjør til standard
 settings-mail-app-windows = Åpner Innstillinger i Windows, der du velger Nimbra for e-post.
@@ -337,6 +338,8 @@ settings-newest-first = Nyeste melding først
 settings-newest-first-detail = Samtaler åpnes med den nyeste meldingen øverst.
 settings-conversations = Grupper meldinger i samtaler
 settings-conversations-detail = Svar står samlet på én rad. Slått av viser listen hver e-post for seg.
+settings-group-by-sender = Grupper e-post etter avsender
+settings-group-by-sender-detail = Samtaler med én person eller tjeneste deler én rad.
 settings-deduplicate-mail = Slå sammen duplikate e-poster
 settings-deduplicate-mail-detail = Når den samme e-posten kommer til flere av kontoene dine, vises den som én rad i Alle innbokser, og du varsles bare én gang. Det du gjør med den, gjelder for alle kopiene.
 settings-pictures = Profilbilder
@@ -608,6 +611,13 @@ settings-notify-about = Varsle om
 settings-notify-inbox = Innboks
 settings-notify-all-folders = Alle mapper
 settings-notify-all-folders-detail = Også dine egne mapper og etiketter. Aldri Søppelpost, Papirkurv eller Sendt.
+settings-notify-except = Unntatt
+settings-notify-except-detail = E-post i disse varsler deg aldri.
+settings-notify-except-detail-inbox = E-post i disse varsler deg aldri, heller ikke i innboksen.
+settings-notify-except-add = Legg til
+settings-notify-unmute = Slå på varsler for { $name }
+settings-notify-muted = Dempet
+settings-notify-except-idle = { $name } har bare betydning med Alle mapper: e-post som legges her, varsler uansett ikke.
 settings-sound = Spill av en lyd
 settings-sound-hear = Hør den
 settings-notification-pictures = Vis avsenderbilder

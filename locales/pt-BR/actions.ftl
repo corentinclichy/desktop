@@ -59,6 +59,9 @@ actions-menu-nowhere = Ainda não há para onde mover isto.
 actions-menu-copy = Copiar
 actions-menu-open-link = Abrir link
 actions-menu-copy-link = Copiar link
+actions-menu-save-image = Salvar imagem como…
+actions-menu-copy-image = Copiar imagem
+actions-menu-open-image = Abrir imagem
 actions-menu-copy-nimbra-link = Copiar link do Nimbra
 actions-link-copied = Link copiado
 actions-address-copied = Endereço copiado
@@ -79,6 +82,8 @@ actions-menu-delete-label = Excluir marcador…
 actions-menu-delete-tag = Excluir etiqueta…
 actions-menu-move-up = Mover para cima
 actions-menu-move-down = Mover para baixo
+actions-menu-mute-notifications = Silenciar notificações
+actions-menu-unmute-notifications = Reativar notificações
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Mostrar na barra lateral
@@ -91,6 +96,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Redefinir ordem das categorias da caixa de entrada
         [labels] Redefinir ordem dos marcadores
+        [folders] Redefinir ordem das pastas
        *[other] Redefinir ordem das caixas
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -106,9 +112,12 @@ actions-menu-original = Visualização original
 actions-menu-forward-attachment = Encaminhar como anexo
 actions-menu-print-conversation = Imprimir conversa
 actions-menu-print = Imprimir
+actions-menu-save-all-attachments = Salvar todos os anexos
 actions-menu-avatar-color = Cor do avatar
 actions-menu-always-show-in = Sempre mostrar em…
 actions-menu-category-automatic = Automático
+actions-menu-category-put = { $name } sempre aparecerá em { $category }
+actions-menu-category-put-automatic = { $name } voltou à classificação automática
 actions-menu-filter-like-this = Filtrar mensagens como esta
 actions-menu-block-name = Bloquear { $name }
 actions-menu-unblock-name = Desbloquear { $name }
@@ -241,6 +250,7 @@ actions-menu-conversation-a11y = Ações da conversa
 actions-menu-mailbox-a11y = Ações da caixa de correio
 actions-menu-account-a11y = Ações da conta
 actions-menu-label-a11y = Ações do marcador
+actions-menu-image-a11y = Ações da imagem
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Mês anterior
 actions-snooze-next-month-a11y = Próximo mês

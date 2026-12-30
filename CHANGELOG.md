@@ -4,13 +4,147 @@
 
 ### New
 
+- **Group mail by sender.** Turn it on in Settings › Appearance and the conversations with one person or service share one row, so a busy sender no longer fills your inbox. Open the row to see them all, with older ones loading as you scroll. Right-click it to mark the whole group as read, mark it done, move it or move it to Trash, with one Undo for all of it. It's off until you turn it on. Thanks, [dvasyliev](https://github.com/dvasyliev).
+- **Pick several attachments to drag or save together.** When a message has two or more, point at an attachment and tick the box its icon turns into, with `⇧`-click for every one up to it, or **Select all**. Drag one of them to take them all, or save just those with **Save 3**. `Esc` lets them go. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Go back and forward with your mouse's side buttons**, through the conversations you had open. With **No split**, back goes to the list and forward opens the conversation again. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Drag attachments out of Nimbra on Windows**, to the desktop or a folder in Explorer, to save them there, as on a Mac and on Linux with Wayland. In Files, those you picked go together. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Save attachments with a quick action.** **Save attachments to**, a new step in Settings › Shortcuts › Quick actions, saves a conversation's files to a folder on your computer or network before the action archives or moves it. If a file can't be saved, that conversation stays where it is and Nimbra names the file. Files already in the folder are never overwritten. Thanks, [kurrat](https://github.com/kurrat).
+- **Move or copy a conversation to another account.** **Move to** (`V`) now lists the folders of your other accounts in the same Space, and you can drag a conversation onto an account in the sidebar to pick one of its folders. Every message is put there first, with its date, star and read state, and only then does the original go to Trash. **Copy to** (`Tab` in Move to) leaves the original where it is. It works between accounts connected over IMAP, Microsoft's and Gmail's with an app password included. Thanks, [kurrat](https://github.com/kurrat).
+- **Choose a sender's category from the list.** Right-click a conversation and choose **Always show in** to send all of a sender's mail to People, Notifications or Newsletters, or back to Automatic, without opening it. A note says where their mail goes now, with Undo. It is in the toolbar's ⋯ menu too, for the open conversation, and in a message's. On Gmail, where the mail moves on the server too, there is no Undo. Thanks, [corentinclichy](https://github.com/corentinclichy).
+
+### Changed
+
+- **Unread stays open when nothing is unread.** Clearing your last unread email no longer jumps back to All, where the next key could act on an email you had already read. The list says nothing is unread, with nothing selected, and new mail shows there as it comes. You can pick Unread at any time. Thanks, [kzssc](https://github.com/kzssc) and [tomav](https://github.com/tomav), for the idea.
+- **Writing help changes your message in place.** Improve, Shorten, Expand, the tones and Translate now work as Fix grammar does: your headings, lists, bold, links and pictures stay, and each change is marked, to accept, reject or put back one by one. **Ask…** is now **Change…**, which can also work on the formatting, as in "make this a list" or "remove the logo". What you ask **Write** for goes straight into the message, to accept or reject. **Write…** shows while the message is empty, and **Change…** once you have started. Links are sent to your provider as only the site they go to, unless your text spells them out. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Nimbra's name has a new look.** Settings › About and the top of printed emails show the new logo, in plain bold capitals.
+
+### Fixed
+
+- **A deleted label no longer stops new mail.** If a label you had opened in Nimbra was deleted somewhere else, the account could stop checking for new mail when Nimbra had to list its mail again. It now leaves that label out and goes on.
+- **The label you chose for Archive is no longer listed under All inboxes.** Its mail is in Archive, as when one account is open. It still shows when it is also another account's own label. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Back and forward open only conversations you had open.** With nothing open, they could go to the row lit in the list and mark it as read. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Mail that just arrived moves when you change its sender's category.** For up to two minutes it stayed where it was, as if nothing had happened. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **On a Mac, buttons in the top bar no longer drag the window.** Pressing one and moving the mouse a little moved the whole window before the button clicked. The empty space beside them still moves it, and a double click there still zooms it. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Pasted text takes your theme's color.** Black, white or grey text copied from a web page, a document or an email kept that color: it barely showed on a dark theme, sometimes in a white box, and white text was sent white, unreadable on the reader's white page. It now has no color of its own, on screen or in the email you send. Real colors stay, as does text on a colored background. Thanks, [1RB](https://github.com/1RB), and [janvier-s](https://github.com/janvier-s) for the report.
+- **`⇧V` works in a conversation's own window.** It switches that window between the reader view and the original formatting, and leaves the main window as it is. A new window opens in the view you were reading in. Thanks, [LiukerSun](https://github.com/LiukerSun).
+- **Writing help reads the text you select line by line.** Paragraphs, headings and list items reached it run together. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Long color names stay inside their buttons** in Settings › Appearance › Colors, in Czech and other languages. A name that doesn't fit now ends in "…". Thanks, [jvaclavovic](https://github.com/jvaclavovic), for the report.
+- **On Windows, a formatted email scrolls together with its header.** The email ran ahead of the lines around it while you scrolled, long newsletters too. Thanks, [LiukerSun](https://github.com/LiukerSun).
+- **On Windows, drop files on the text of your message.** A file dragged from Explorer or the desktop onto the text showed a no-entry sign. A picture now goes in where you drop it, and any other file is attached. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **A password copied with a line break at its end no longer gets a space added when you paste it**, which could make the server refuse the sign-in. Thanks, [stickpro](https://github.com/stickpro).
+- **Writing help keeps a picture you put in first.** With only a picture in the message, Write and Reply took it out. The text now goes above it. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **The sidebar's section titles no longer flash as you scroll.** With nothing more to scroll, **Accounts**, **Mailbox** and **Labels** jumped to the top for a moment, over the search field and the first rows. Thanks, [janvier-s](https://github.com/janvier-s), for the report.
+- **Tables stay tables when you paste them** into a message, from a web page, an email or a spreadsheet. Their cells ran together in one line. The signature editor still takes in only the text. Thanks, [1RB](https://github.com/1RB), and [janvier-s](https://github.com/janvier-s) for the report.
+
+## [0.1.91] - 2026-12-30
+
+### New
+
+- **Subscriptions in the sidebar.** The page has its own row, above Files, so you can open it without inbox categories. Drag it where you want it, or right-click it to hide it. The button over Newsletters still goes there. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Put a copy in a folder with a quick action.** **Also copy to**, a new step in Settings › Shortcuts › Quick actions, files the conversation in a second folder (a second label on Gmail), whether the action leaves it where it is, archives it or moves it. Undo takes the copy away. Where a server keeps each email in one folder, as Zoho Mail and Proton Mail Bridge do, nothing is copied and Nimbra says why. Thanks, [kurrat](https://github.com/kurrat).
+- **Save, copy or open a picture in an email.** Right-click it for **Save image as…**, **Copy image** and **Open image**. It is saved and opened as it was sent, in its own size and format, and copied as a PNG, which every app can paste. In the reader view, `Tab` to the picture and `↵` opens the same menu.
+- **Right-click a text field** for Cut, Copy, Paste and Select all, anywhere in the app. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Put labels and folders back in order.** Right-click one in the sidebar and choose **Reset Labels order** or **Reset Folders order** to list them by name again. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Save all of a message's attachments at once.** **Save all** comes after them when there are two or more, and **Save all attachments** is in the message's ⋯ menu. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Drag an attachment onto a draft** to attach it, from a message or from Files. On a Mac and on Linux with Wayland, drag it out to a folder or the desktop to save it there. In Files, those you picked go together. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **More ways to search, on every account.** Group words with brackets, as in `subject:(invoice receipt)`, or find any of them with `{from:amy from:david}`. `list:`, `deliveredto:`, `larger:10M` and `smaller:500K` work outside Gmail too, and `+word` asks for that exact word. Filters take them all. Thanks, [kwinchester531](https://github.com/kwinchester531).
+
+### Changed
+
+- **Fix grammar corrects your message in place.** The text changes where it is, with your bold, italics and links kept, and each correction is marked. Click one to put your own word back, or accept or reject them all from the bar at the foot of the message. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **A clearer Subscriptions page.** The senders you never opened come first, then the others, and each part folds. The menu at the top right picks one mailbox or all of them, and from All inboxes each line says which mailbox it is for. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Reply with AI writes at once.** It no longer asks what to say first. What only you know, such as a date or a price, is left blank in square brackets for you to fill in, and under the reply are up to three suggestions taken from the email. **What should change?** rewrites it in your words. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **A label you choose for Archive on Gmail is no longer listed under Labels too.** Its mail is in Done. The label shows there while you have it open. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **With a label chosen for Archive on Gmail, Done lists only that label's mail**, not every archived conversation. Mail archived without the label is still in All Mail. Thanks, [kwinchester531](https://github.com/kwinchester531).
+
+### Fixed
+
+- **Copy code for sign-in codes with letters.** A code such as `4F7A92C1` now gets the **Verification code** card, and the **Copy code** button in its notification, as one of digits does. Thanks, [alexandrmartins](https://github.com/alexandrmartins), for the report.
+- **Scrolling in the composer stays there.** Over its attachments or its fields, the wheel also scrolled the list or the conversation behind it. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Subscriptions shows the account you are in**, not every account at once. Open it from All inboxes to see them all. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- Senders you unsubscribed from move to the bottom of Subscriptions when you open it again. What is left to finish by hand stays at the top. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Subscriptions works with a screen reader.** `J` and `K` say the sender they move to, and what is selected or finished is announced.
+- **Drafts is for drafts.** It no longer has All and Unread, nor Done, Snooze, Remind, Mark as unread and Report spam, which are for mail you receive. A draft's row offers to discard it, and Report spam there can no longer send a whole conversation to Spam. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Many accounts on a Mac keep working.** With about 30 accounts, Nimbra could go over macOS's limit on open files: some accounts could no longer be checked for new mail, and changes were not saved, until it was restarted.
+- **A screen reader calls the signature field "Signature"** in Settings › Composing. It said "Message". Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **One click opens an account.** After All inboxes, an account's row in the sidebar could bring All inboxes back, and had to be clicked again. It now opens the account's Inbox. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **"Release to refresh" no longer stays stuck** over the list when the end of the pull is not heard there. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Nimbra says why Gmail can't archive** while All Mail is hidden from IMAP and no label is chosen for Archive, and what to turn on in Gmail. Done looked like it worked, and the mail stayed in the inbox. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- On a Mac, a swipe on a conversation that the system interrupts puts it back in place, instead of marking it done or deleting it.
+- **Change a draft's From and it moves.** Its row leaves the Drafts it was in at once, instead of staying beside the new one. If the old draft could not be deleted, Nimbra says so. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Edit opens a draft while you write another message.** It did nothing. The message you were writing is saved to Drafts, and Undo brings it back. Thanks, [MDrueke](https://github.com/MDrueke).
+- A draft opened again takes the signature of the account you change From to. It could keep the old account's, taken for one you had edited. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Add a signature** under a message puts in the signature of the address it is from with one click. It opened a menu first; it still does when the account has several and no default. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- Deleting a draft from the list closes its composer, instead of leaving it open over the list. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **The words on red buttons are easy to read**, such as **Sign out**, **Delete** and **Replace** in Settings, in every theme. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Nimbra asks to send notifications on a Mac.** The question could be skipped as the app opened, which left out both notifications and the Dock's unread count. The count now also shows as soon as you allow it. Thanks, [LiukerSun](https://github.com/LiukerSun).
+- **A new label or folder goes in its place by name.** Once you had moved any of them, a new one was always listed last. Those you moved stay where you put them. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **"Sending…" no longer waits on a slow draft.** A message sent while its draft was being saved over an earlier one waited for that save, however long it took. On IMAP and Microsoft accounts it now goes after about three seconds. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- A draft's copy in Drafts shows the signature's picture as soon as you close it, instead of a broken image until it was read again. Thanks, [kua8](https://github.com/kua8).
+- **Screen readers read the questions in Settings as they open**, such as **Sign out** and **Delete signature**, with everything they say. The one before a backup is imported also fits a narrow window. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Your own replies stay in Sent on IMAP accounts.** Filing a conversation in a folder, giving it a label, or bringing it back to the inbox also moved or copied the replies you had sent in it. Thanks, [corentinclichy](https://github.com/corentinclichy) and [kurrat](https://github.com/kurrat).
+- **Fewer notices among the newsletters** on accounts other than Gmail. A transfer, an address to confirm, a sign-in link, a signed contract or new terms now goes to Notifications. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **"You don't usually get email from" shows less often** for senders you know, on servers that check a message's sender without writing down a DMARC result. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- A reply begun in Zoho Mail keeps its signature above the quoted message when you open its draft. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Pictures inside an email show when their sender labels them wrongly**, such as a biller's logo or a photo sent as `image/jpg`. Emails already on your computer with one missing are downloaded again once. Thanks, El_Duderito (Discord), for the report.
+- **Done works on Gmail when All Mail is hidden from IMAP**, for accounts added with an app password that have a label chosen for Archive. The mail stayed in the inbox. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Drafts save while an IMAP account is being checked**, instead of waiting for the check to end, which could take tens of seconds on a slow server. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Unread finds unread mail further down.** When the unread conversations in a mailbox were older than those loaded so far, clicking **Unread** went straight back to All. Nimbra now loads more until it finds them. Thanks, [rafaeliribarrem](https://github.com/rafaeliribarrem), for the report.
+
+## [0.1.90] - 2026-12-29
+
+### New
+
+- **Undo and redo in every text field.** ⌘Z (Ctrl+Z on Windows and Linux) takes back what you typed, deleted or pasted, a word at a time, and ⇧⌘Z (Ctrl+Shift+Z or Ctrl+Y) does it again. In a field you have not typed in, it still undoes the last thing you did to your mail. Password fields keep nothing to undo.
+- **Run a quick action from the right-click menu.** Right-click a conversation in the list and choose **Quick actions**. It runs on that conversation, or on all those you selected if it is one of them, and the one you have open stays open. Thanks, [kurrat](https://github.com/kurrat).
+- **Manage your subscriptions.** **Manage subscriptions**, over the Newsletters category, lists who sends you newsletters and offers, with how many of their emails you opened in Nimbra. Tick the ones you want to leave and Nimbra unsubscribes from them together, and can archive their conversations in your inbox. What a sender only takes on its website or by email waits under **To finish by hand**. It is also in the command palette, as **Show your subscriptions**. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Scam warnings before you accept a new sender.** The New senders lines over the inbox show the same warnings as an open email: a red shield and what is wrong when it is strong, a small amber shield when it is not. Point at the name for the reasons and the real address. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **A quick action's key works in a message's own window**, on that window's conversation. Thanks, [kurrat](https://github.com/kurrat).
+- **Copy, paste and cut with Ctrl+Insert, Shift+Insert and Shift+Delete** in text fields on Windows and Linux. Ctrl+Insert also copies text selected in an email. Thanks, [kurrat](https://github.com/kurrat).
+- **Do more from a person's card.** Copy their name or address, click their initials to pick the color behind them, and choose where their mail goes with **Always show in**, where your inbox is sorted into categories. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Ask about your mail.** Once writing help is set up, ⌥⌘J (Ctrl+Alt+J on Windows and Linux), or the sparkles over a conversation, opens a panel beside your mail. Describe an email and it finds it, or ask a question and it answers from your mail, with the emails each answer comes from a click away. It can also start a reply to someone. Nimbra asks before your mail goes to a company, and the panel never sends one your encrypted mail. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Mail and drafts in your assistant's conversation.** In assistants that show MCP Apps, the emails one finds show as a list you can read, archive, snooze and reply to, and a draft shows as a message you can edit right there. Nothing is sent until you say yes in Nimbra: on a Mac in a small window over the app you are in, on Windows and Linux in Nimbra itself. Thanks, [corentinclichy](https://github.com/corentinclichy).
+
+### Changed
+
+- **A calmer top for an open email.** A line under the sender's name says how many other conversations you have with them and opens their card, with Unsubscribe beside it. Summarize is a button beside Reply, labels sit by the subject, and only notices that warn have a color. The sender's address is in their card. It stays beside the name when you should check it: on mail with a warning, that failed its checks, in Spam or from someone new. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- In a message's ⋯ menu, the history with its sender is just above Block, and both have icons in the same style. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Edit a draft where you read it.** A draft in a conversation has **Edit** beside its Draft mark, and opens in its place there instead of in a window floating over it. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Softer Rosé Pine colors.** The set now has Rosé Pine's own backgrounds, with its soft rose as the accent, in place of plum and blush. Thanks, [MDrueke](https://github.com/MDrueke).
+
+### Fixed
+
+- **Long Gmail conversations open.** One with more than 10 MB of messages said "Gmail's answer did not arrive" each time, though the connection was fine. When a conversation can't be opened, Nimbra now says why in its place, instead of a notice over the whole mailbox at every check for new mail.
+- **Gmail with an app password groups conversations as Gmail does**, by Gmail's own conversation number. Mail Gmail keeps together was sometimes listed as separate conversations, and some it keeps apart as one. Mail already in Nimbra is grouped again once, at the next check, and your snoozes and private notes stay with their conversations. Thanks, [quer3q](https://github.com/quer3q).
+- **Mail that was already in your inbox is checked for scams in full.** Mail kept before scam warnings came was checked only in part. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Ctrl+Backspace deletes one word on Windows and Linux.** It emptied the field up to the cursor. Ctrl+Delete, Ctrl+← / Ctrl+→ and Ctrl+Shift+← / Ctrl+Shift+→ go by word too, in every text field.
+- **Home and End go to the ends of the line you are on** in fields of several lines, such as private notes, not of the whole text. Ctrl+Home and Ctrl+End (⌘↑ and ⌘↓ on a Mac) go to the ends of the text.
+- **Open menus and cards follow the theme.** Switch between light and dark with the shortcut while a sender's card, a menu or a notice is open, and it changes with the rest of the window.
+- **A message goes out even when the first save of its draft never answers.** It stayed on "Sending…" until that save ended, which could take a minute or more. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- A quick action that takes off the label you are looking at takes the conversation off the list at once, and Undo brings it back. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- A reply on its way shows the picture in your signature instead of an empty frame. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- On IMAP accounts, the preview of an email in the list no longer runs into the sender's signature. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Scam warnings show in the inbox before you open the email.** Mail already kept on your computer is checked in the background, so a suspicious one gets its shield in the list. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- In the AppImage and the tarball on Linux, **Settings › General › Update automatically** says how they update: Nimbra downloads the new version from its releases on GitHub itself. Thanks, [cvcvka5](https://github.com/cvcvka5).
+- **Short headings stay on one line** at display scales such as 1.2. "TODAY" in the message list could lose its last letter to a second line. Thanks, [MDrueke](https://github.com/MDrueke).
+- **An open email stays steady while the list or the sidebar slides.** Its text wrapped again at every step of the way, and on Linux the email moved sideways from its header.
+- **A Gmail account with a lot of changes catches up.** Opened after hours away, or while Gmail was limiting requests, it could time out at every check and start over each time, so new mail did not show and the download stayed at 99%. Each check now goes on where the last one stopped.
+
+## [0.1.89] - 2026-12-28
+
+### New
+
 - **Section titles stay in view in the sidebar.** One you scroll past waits at the top, one still to come at the bottom, and a click on it takes you to its section. Turn it off in Settings › Appearance › Sidebar. Thanks, [kurrat](https://github.com/kurrat).
 - **Warnings about scam and look-alike emails.** A red banner says why an email may not be from who it claims, with Move to spam and Trust this sender, and its sender shows as a shield. Weaker signs get a line under the subject. A link that shows one site and opens another asks you first, and a reply that would go to an address you've never written to says so. It is all worked out on your computer, and no warning doesn't mean an email is safe. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Color rules.** Give emails in the list a background color by sender, domain, subject, label, attachments, read or unread, or any search. Choose **Color mail like this…** in a conversation's right-click menu, or set them up in Settings › Appearance › Color rules, where their order decides which one wins. An email with a scam warning never gets a color. The rules stay on your computer, encrypted, and go in your backup. Thanks, [codefriar](https://github.com/codefriar).
+- **Mute one label or folder.** Right-click it in the sidebar and choose **Mute notifications**: its new mail stops notifying, and unread counts stay as they are. Settings › Notifications lists what is muted under Except. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **See your history with someone from their name.** Click a sender's name in a message for your last conversations and the files you've sent each other, with Show all for the rest. It's also in the command palette, as Show history with the sender. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - Empty mailboxes have a Compose button.
 
 ### Changed
 
-- **The first download of your mail is much faster on IMAP accounts.** Nimbra no longer pauses between batches, unless the server asks it to slow down.
+- **The first download of your mail is 12 to 19 times faster on IMAP accounts.** In our test, 20,000 emails in one account took 18 seconds instead of 5 and a half minutes, and 66,000 in 15 accounts took 28 seconds instead of more than 5 and a half minutes. How fast it is for you depends on your mail server and connection.
+- Downloading your mail uses less of the processor, and mailboxes and conversations load faster from your computer.
 - Loading more mail or sending a message in one account no longer holds up the download of older mail in the others.
 - Making your first Space with every account in it no longer adds an empty Personal beside it. Thanks, [corentinclichy](https://github.com/corentinclichy).
 - **AI summaries keep the details that matter.** They start with where things stand and what you need to do, by when, with names, amounts and dates kept, and warn you when an email looks like a scam. Points show as bullets and to-dos in bold, and the summary is in the language you use Nimbra in. Thanks, [kwinchester531](https://github.com/kwinchester531).
@@ -42,6 +176,8 @@
 - Actions waiting for a connection say they are waiting, and one you undid is no longer counted.
 - An address typed in To becomes a recipient when you click another field or open Cc and Bcc.
 - Your own replies show your initials, not the other person's.
+- Selecting text past the edge of a one-line field scrolls it, and a click near the edge shows more of the text there.
+- In the New Space sheet, the focus ring around an account has the same space on every side.
 - Words found by a search are easy to read in every theme.
 - Notices no longer cover the account form or the sync card, "Sent" is not said twice, and the count beside Drafts follows a draft you save.
 - Dates, buttons, labels and hints fit in small windows and longer languages, in the reader, the composer, Scheduled, search, Snooze and Settings.
@@ -51,6 +187,7 @@
 - Snooze and Send later understand times typed with a dot, such as 18.00, in Danish and Finnish.
 - Screen readers say the name of each switch when editing a filter.
 - **A signed email's details fit in their tooltip.** Pointing at the seal showed four lines on a background made for one, on Windows and the Mac. The verdict now comes first, then what it means and who signed it, and long tooltips wrap instead of being cut off. Thanks, [corentinclichy](https://github.com/corentinclichy).
+- **Emails no longer turn into a huge, blurry picture while you scroll on Windows.** It happened to an open email further down a long conversation, which was drawn from a tiny square until the scrolling stopped. Thanks, [kua8](https://github.com/kua8).
 
 ## [0.1.88] - 2026-12-27
 

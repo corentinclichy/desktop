@@ -77,7 +77,9 @@ fn replace_imap(
     if settings.muted_accounts.remove(old) {
         settings.muted_accounts.insert(id.to_owned());
     }
+    // Its folders have other ids now.
     settings.forget_label_colors(old);
+    settings.muted_labels.remove(old);
     settings.sidebar_order.remove(&format!("labels:{old}"));
     true
 }
@@ -408,6 +410,7 @@ impl Nimbra {
     fn ready_to_convert(&self, account: &str) -> Result<Arc<Store>, SharedString> {
         let current = self.account_id == account;
         if self.writes.any()
+            || !self.moving_across.is_empty()
             || self.steps.all().iter().any(|step| step.account == account)
             || self.composers().next().is_some()
             || self.parked.iter().any(|(_, composer)| {

@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Tarkistaa muutaman tunnin välein, onko Nimbran GitHub-julkaisuissa uusi versio, lataa sen taustalla ja pyytää sinua käynnistämään uudelleen. Tarkistus ei lähetä muuta kuin pyynnön.
        *[linux] Tarkistaa muutaman tunnin välein, onko nimbra.me-sivustolla uusi versio, ja tarjoaa sitä. Järjestelmäsi asentaa sen Nimbran pakettilähteestä, minkä jälkeen käynnistät uudelleen. Tarkistus ei lähetä muuta kuin pyynnön.
     }
+settings-auto-update-detail-github = Tarkistaa muutaman tunnin välein, onko Nimbran GitHub-julkaisuissa uusi versio, lataa sen taustalla ja pyytää sinua käynnistämään uudelleen. Tarkistus ei lähetä muuta kuin pyynnön.
 settings-mail-app = Oletussähköpostisovellus
 settings-mail-app-make-default = Aseta oletukseksi
 settings-mail-app-windows = Avaa Windowsin asetukset, joissa valitset Nimbran sähköpostille.
@@ -337,6 +338,8 @@ settings-newest-first = Uusin viesti ensin
 settings-newest-first-detail = Keskustelut avautuvat uusin viesti ylimpänä.
 settings-conversations = Ryhmittele viestit keskusteluiksi
 settings-conversations-detail = Vastaukset ovat yhdessä samalla rivillä. Pois päältä lista näyttää jokaisen viestin erikseen.
+settings-group-by-sender = Ryhmittele viestit lähettäjän mukaan
+settings-group-by-sender-detail = Yhden henkilön tai palvelun kanssa käydyt keskustelut ovat samalla rivillä.
 settings-deduplicate-mail = Yhdistä kaksoiskappaleet
 settings-deduplicate-mail-detail = Kun sama sähköposti saapuu usealle tilillesi, se näkyy Kaikissa saapuneissa yhtenä rivinä, ja saat siitä vain yhden ilmoituksen. Se, mitä teet sille, koskee kaikkia kopioita.
 settings-pictures = Profiilikuvat
@@ -608,6 +611,13 @@ settings-notify-about = Ilmoita
 settings-notify-inbox = Saapuneet
 settings-notify-all-folders = Kaikki kansiot
 settings-notify-all-folders-detail = Myös omat kansiosi ja tunnisteesi. Ei koskaan roskapostia, roskakoria tai lähetettyjä.
+settings-notify-except = Paitsi
+settings-notify-except-detail = Näissä oleva posti ei koskaan ilmoita sinulle.
+settings-notify-except-detail-inbox = Näissä oleva posti ei koskaan ilmoita sinulle, ei edes Saapuneissa.
+settings-notify-except-add = Lisää
+settings-notify-unmute = Poista mykistys: { $name }
+settings-notify-muted = Mykistetty
+settings-notify-except-idle = { $name } vaikuttaa vain, kun valittuna on Kaikki kansiot: tänne arkistoitu posti ei muutenkaan ilmoita.
 settings-sound = Toista ääni
 settings-sound-hear = Kuuntele
 settings-notification-pictures = Näytä lähettäjien kuvat

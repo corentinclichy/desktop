@@ -409,10 +409,18 @@ fn before(on: On, ids: &[String], servers: &[Arc<Fake>]) {
     let mut settings = crate::settings::load();
     if on == On::Kept {
         settings.keep_mail = nimbra_core::mailstore::Window::Everything;
-        // Two of its messages have a file, for Files.
+        // Mira wrote both of hers from one address, for her card.
+        for thread in servers[0].threads.lock().unwrap().iter_mut() {
+            if thread.id == "old" {
+                thread.sender_address = "lunch@example.com".into();
+                thread.senders = vec![thread.sender_address.clone()];
+            }
+        }
+        // Three of its messages have a file, for Files.
         for (id, name, mime) in [
             ("invoice", "Invoice 2024-031.pdf", "application/pdf"),
             ("trip", "The canal.jpg", "image/jpeg"),
+            ("old", "Map of the walk.pdf", "application/pdf"),
         ] {
             let file = mail::Attachment {
                 message_id: format!("{id}-1"),
@@ -795,6 +803,7 @@ const ONE_LANGUAGE: &[&str] = &[
     "files",
     "filter",
     "label_new",
+    "mute_label",
     "move_to",
     "note",
     "schedule_cancelled",
@@ -860,7 +869,6 @@ impl Words {
         use crate::i18n::said::{again, again_of};
         // Not the mailbox's name.
         let sent_pill = |said: &str| again_of(said, "actions-");
-        let dark = nimbra.dark;
         if nimbra.palette {
             nimbra.palette_language_changed(cx);
             nimbra.light_palette_row(self.palette_sel);
@@ -873,17 +881,8 @@ impl Words {
         }
         if let Some((menu, ..)) = &nimbra.menu_inline {
             menu.update(cx, |menu, cx| {
-                let (rows, was_dark) = menu.rows();
-                let (was, now) = (Theme::of(*was_dark), Theme::of(dark));
-                *was_dark = dark;
-                for ((_, words, tint), said) in rows.iter_mut().zip(&self.menu) {
+                for ((_, words, _), said) in menu.rows().iter_mut().zip(&self.menu) {
                     *words = again(said);
-                    for (from, to) in [(was.text2, now.text2), (was.text3, now.text3)] {
-                        if *tint == from {
-                            *tint = to;
-                            break;
-                        }
-                    }
                 }
                 cx.notify();
             });
@@ -918,7 +917,6 @@ impl Words {
             floating.update(cx, |notice, cx| {
                 notice.toast = toast;
                 notice.about = text.clone();
-                notice.dark = dark;
                 cx.notify();
             });
         }
@@ -937,7 +935,6 @@ impl Words {
             floating.update(cx, |pill, cx| {
                 pill.label = label;
                 pill.sent = sent;
-                pill.dark = dark;
                 cx.notify();
             });
         }
@@ -1232,6 +1229,28 @@ impl Flow {
         self.press_node(&node);
     }
 
+    /// Opens the right-click menu of `name`.
+    fn right_clicks(&mut self, role: &str, name: &str) {
+        let from = Instant::now();
+        let Some(node) = self
+            .tree()
+            .with_role(role)
+            .into_iter()
+            .find(|node| node.label().is_some_and(|label| label.contains(name)))
+        else {
+            self.fail(&format!("no {role} \"{name}\" to right-click"));
+        };
+        let [x0, y0, x1, y1] = node.bounds().expect("a node's bounds");
+        let scale = f64::from(self.cx.update(|window, _| window.scale_factor()));
+        let middle = |a: f64, b: f64| gpui::px(((a + b) / 2. / scale) as f32);
+        let at = gpui::point(middle(x0, x1), middle(y0, y1));
+        let (right, none) = (gpui::MouseButton::Right, gpui::Modifiers::none());
+        self.cx.simulate_mouse_down(at, right, none);
+        self.cx.simulate_mouse_up(at, right, none);
+        wait(&mut self.cx, Duration::from_secs(1));
+        self.step(format!("Right-click: {name}"), from);
+    }
+
     /// Picks `option` of the setting `name`: a row of buttons, or a list to open where its
     /// words have no room for one.
     fn chooses(&mut self, name: &str, option: &str) {
@@ -1443,6 +1462,47 @@ impl Flow {
         self.checked("The server lists its drafts".into(), from);
     }
 
+    /// Another app leaves a reply in the conversation `thread`, not sent.
+    fn reply_drafted(&mut self, thread: &str, text: &str) {
+        let from = Instant::now();
+        let server = &self.servers[0];
+        // Told apart once it has two: the one it had, then the draft.
+        let before = now().unwrap_or(TODAY) - 3_600_000;
+        server.add_message(thread, "m-first", &["INBOX"], before);
+        server.add_message(thread, "m-reply", &["DRAFT"], now().unwrap_or(TODAY));
+        let draft = mail::Outgoing {
+            to: "mira@example.com".into(),
+            subject: "Re: Lunch on Friday?".into(),
+            body: text.into(),
+            reply: Some(mail::ReplyTo {
+                thread_id: thread.into(),
+                message_id: "<lunch@example.com>".into(),
+                references: Vec::new(),
+            }),
+            ..Default::default()
+        };
+        server.drafts.lock().unwrap().insert("d1".into(), draft);
+        let mut threads = server.draft_threads.lock().unwrap();
+        threads.insert("d1".into(), thread.into());
+        drop(threads);
+        server.changes.lock().unwrap().threads.push(thread.into());
+        server.changed.store(true, SeqCst);
+        wait(&mut self.cx, Duration::from_secs(120));
+        self.step("A reply is left in Drafts".into(), from);
+    }
+
+    /// Settings › Appearance › Newest message first.
+    fn newest_first(&mut self, on: bool) {
+        let from = Instant::now();
+        self.nimbra
+            .update(&mut self.cx, |n, cx| {
+                n.settings.newest_first = on;
+                cx.notify();
+            })
+            .expect("the app");
+        self.checked(format!("Newest message first: {on}"), from);
+    }
+
     /// Drops files, each a name and a size, on the window's middle.
     fn drops(&mut self, files: &[(&str, u64)]) {
         let from = Instant::now();
@@ -1524,6 +1584,21 @@ impl Flow {
         });
         wait(&mut self.cx, Duration::from_secs(2));
         self.step("Gatekeeper is on".into(), from);
+    }
+
+    /// Its inbox is sorted into categories, as Settings does it.
+    fn sorted(&mut self) {
+        let from = Instant::now();
+        let nimbra = self.nimbra.upgrade().expect("the app");
+        app_tests::as_gmail_imap(&nimbra, &mut self.cx);
+        nimbra.update(&mut self.cx, |nimbra, cx| {
+            let id = nimbra.account_id.clone();
+            let style = nimbra_core::settings::CategoryStyle::Categories;
+            nimbra.settings.inbox_categories.insert(id, style);
+            cx.notify();
+        });
+        wait(&mut self.cx, Duration::from_secs(1));
+        self.step("The inbox has categories".into(), from);
     }
 
     /// Its server stops answering.
@@ -1792,6 +1867,7 @@ flows! {
     schedule_cancelled on [Imap];
     signed_back on [Imap];
     draft_resumed on [Imap, Gmail];
+    draft_in_place on [Imap, Gmail];
 
     new_mail on [Imap, Gmail];
     new_mail_writing on [Imap];
@@ -1803,11 +1879,14 @@ flows! {
     several on [Imap, Gmail, Offline];
     search_kept on [Kept];
     files_place on [Kept];
+    person on [Kept];
     account_first on [New];
     account_second on [Imap];
 
     gatekeeper on [Imap];
+    sender_category on [Imap];
     filter on [Imap];
+    mute_label on [Gmail];
     spaces on [Spaces];
     template on [Imap];
     message_out on [Imap];

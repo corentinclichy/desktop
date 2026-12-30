@@ -79,6 +79,14 @@ reading-save-ask = Ruaj…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = U ruajt te { $folder }
 reading-save-to = Ruaj te { $folder }
+reading-save-all = Ruaji të gjitha
+reading-save-picked = Ruaj { $n }
+reading-files-dragged = { $n ->
+    [one] 1 skedar
+   *[other] { $n } skedarë
+}
+reading-save-all-to = Ruaji të gjitha te { $folder }
+reading-drag-not-ready = { $name } po shkarkohet ende. Tërhiqeni sërish pas pak.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = SKEDAR
 reading-attachments-need-account = Bashkëngjitjet kërkojnë një llogari të lidhur.
@@ -86,6 +94,7 @@ reading-preview-failed = Skedari nuk u parapa dot: { $error }
 reading-save-failed = Bashkëngjitja nuk u ruajt dot: { $error }
 reading-ask-save-failed = Nuk u pyet dot ku të ruhet: { $error }
 reading-download-failed = Bashkëngjitja nuk u mor dot: { $error }
+reading-image-failed = Imazhi nuk u mor dot: { $error }
 reading-open-not-what-it-says = Kjo bashkëngjitje nuk është ajo që thotë emri i saj, ndaj nuk u hap.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } nuk ekziston, ndaj u ruajt te { $os ->
@@ -336,3 +345,20 @@ scam-link-title = Kjo lidhje çon diku tjetër
 scam-link-detail = Teksti thotë { $shown }, por lidhja hap { $opens }.
 scam-link-stay = Mos e hap
 scam-link-open = Hape gjithsesi
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historiku me { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Shfaqi të gjitha
+reading-person-none = Asnjë bisedë tjetër
+reading-person-about = Rreth dërguesit
+reading-person-count =
+    { $n ->
+        [one] { $n } bisedë tjetër
+       *[other] { $n } biseda të tjera
+    }
+reading-person-count-over = Më shumë se { $n } biseda të tjera
+reading-person-show-in = Shfaq gjithmonë te
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

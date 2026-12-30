@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Ελέγχει τις εκδόσεις του Nimbra στο GitHub για νέα έκδοση κάθε λίγες ώρες, τη λαμβάνει στο παρασκήνιο και σας ζητά επανεκκίνηση. Ο έλεγχος δεν στέλνει τίποτα πέρα από το αίτημα.
        *[linux] Ελέγχει το nimbra.me για νέα έκδοση κάθε λίγες ώρες και την προσφέρει. Το σύστημά σας την εγκαθιστά από την πηγή πακέτων του Nimbra και μετά κάνετε επανεκκίνηση. Ο έλεγχος δεν στέλνει τίποτα πέρα από το αίτημα.
     }
+settings-auto-update-detail-github = Ελέγχει τις εκδόσεις του Nimbra στο GitHub για νέα έκδοση κάθε λίγες ώρες, τη λαμβάνει στο παρασκήνιο και σας ζητά επανεκκίνηση. Ο έλεγχος δεν στέλνει τίποτα πέρα από το αίτημα.
 settings-mail-app = Προεπιλεγμένη εφαρμογή αλληλογραφίας
 settings-mail-app-make-default = Ορισμός ως προεπιλογής
 settings-mail-app-windows = Ανοίγει τις Ρυθμίσεις των Windows, όπου επιλέγετε το Nimbra για το email.
@@ -337,6 +338,8 @@ settings-newest-first = Πρώτα το νεότερο μήνυμα
 settings-newest-first-detail = Οι συζητήσεις ανοίγουν με το πιο πρόσφατο μήνυμα στην κορυφή.
 settings-conversations = Ομαδοποίηση μηνυμάτων σε συζητήσεις
 settings-conversations-detail = Οι απαντήσεις μένουν μαζί σε μία γραμμή. Όταν είναι ανενεργό, η λίστα δείχνει κάθε email χωριστά.
+settings-group-by-sender = Ομαδοποίηση email ανά αποστολέα
+settings-group-by-sender-detail = Οι συζητήσεις με ένα άτομο ή μια υπηρεσία μοιράζονται μία γραμμή.
 settings-deduplicate-mail = Συγχώνευση διπλότυπων email
 settings-deduplicate-mail-detail = Όταν το ίδιο email φτάνει σε πολλούς λογαριασμούς σας, στα «Όλα τα εισερχόμενα» εμφανίζεται ως μία γραμμή και ειδοποιείστε μόνο μία φορά. Ό,τι κάνετε σε αυτό ισχύει για κάθε αντίγραφο.
 settings-pictures = Εικόνες προφίλ
@@ -608,6 +611,13 @@ settings-notify-about = Γνωστοποίηση για
 settings-notify-inbox = Εισερχόμενα
 settings-notify-all-folders = Όλους τους φακέλους
 settings-notify-all-folders-detail = Και τους δικούς σας φακέλους και ετικέτες. Ποτέ τα Ανεπιθύμητα, τον Κάδο ή τα Απεσταλμένα.
+settings-notify-except = Εκτός από
+settings-notify-except-detail = Τα μηνύματα σε αυτά δεν σας ειδοποιούν ποτέ.
+settings-notify-except-detail-inbox = Τα μηνύματα σε αυτά δεν σας ειδοποιούν ποτέ, ούτε στα Εισερχόμενα.
+settings-notify-except-add = Προσθήκη
+settings-notify-unmute = Κατάργηση σίγασης για { $name }
+settings-notify-muted = Σε σίγαση
+settings-notify-except-idle = Το { $name } έχει σημασία μόνο με Όλους τους φακέλους: τα μηνύματα που μπαίνουν εδώ δεν ειδοποιούν έτσι κι αλλιώς.
 settings-sound = Αναπαραγωγή ήχου
 settings-sound-hear = Ακρόαση
 settings-notification-pictures = Εμφάνιση εικόνων αποστολέων

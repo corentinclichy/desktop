@@ -104,3 +104,23 @@ quick-sum-move = Μετακίνηση σε { $folder }
 quick-sheet-more = Περισσότερες: Ρυθμίσεις › Συντομεύσεις
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = Επεξεργασία γρήγορων ενεργειών…
+
+quick-step-copy = Αντιγραφή και σε
+quick-copy-detail = Ένα δεύτερο αντίγραφο, όπου κι αν πάει η ίδια η συνομιλία.
+quick-no-copy = Χωρίς αντίγραφο
+quick-sum-copy = Αντιγραφή σε { $folder }
+quick-one-folder = στο { $accounts } ένα email μπορεί να είναι μόνο σε έναν φάκελο, οπότε ένα αντίγραφο θα το μετακινούσε
+quick-step-save = Αποθήκευση συνημμένων σε
+quick-save-detail = Πριν από όλα· η αναίρεση αφήνει τα αρχεία εκεί.
+quick-save-off = Χωρίς αποθήκευση
+quick-save-gone = Δεν υπάρχει τώρα σε αυτόν τον υπολογιστή: { $folder }
+quick-sum-save = Αποθήκευση συνημμένων σε { $folder }
+quick-saving = { $name }: αποθήκευση συνημμένων…
+quick-saved = Αρχεία που αποθηκεύτηκαν σε { $folder }: { $n }. Η αναίρεση τα αφήνει εκεί.
+quick-saved-before = Τα συνημμένα είναι ήδη σε { $folder }.
+quick-no-files = Δεν υπάρχουν συνημμένα για αποθήκευση.
+quick-saved-only = Η λίστα άλλαξε στο μεταξύ, οπότε τα άλλα βήματα δεν έγιναν.
+quick-no-save-folder = ο φάκελος «{ $folder }» δεν είναι προσβάσιμος
+quick-not-saved = το «{ $file }» δεν αποθηκεύτηκε ({ $error })
+quick-not-read = τα συνημμένα δεν διαβάστηκαν ({ $error })
+quick-locked = κρυπτογραφημένο, δεν ανοίγει εδώ

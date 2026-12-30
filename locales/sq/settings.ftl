@@ -206,6 +206,7 @@ settings-auto-update-detail =
         [windows] Kontrollon botimet e Nimbra-s në GitHub për version të ri çdo disa orë, e shkarkon në sfond dhe ju kërkon ta rinisni. Kontrolli nuk dërgon asgjë përveç kërkesës.
        *[linux] Kontrollon nimbra.me për version të ri çdo disa orë dhe jua ofron. Sistemi juaj e instalon nga burimi i paketave të Nimbra-s, pastaj ju e rinisni. Kontrolli nuk dërgon asgjë përveç kërkesës.
     }
+settings-auto-update-detail-github = Kontrollon botimet e Nimbra-s në GitHub për version të ri çdo disa orë, e shkarkon në sfond dhe ju kërkon ta rinisni. Kontrolli nuk dërgon asgjë përveç kërkesës.
 settings-mail-app = Aplikacioni i parazgjedhur i postës
 settings-mail-app-make-default = Bëje të parazgjedhur
 settings-mail-app-windows = Hap Cilësimet e Windows, ku zgjidhni Nimbra-n për email.
@@ -340,6 +341,8 @@ settings-newest-first = Mesazhi më i ri i pari
 settings-newest-first-detail = Bisedat hapen me mesazhin më të fundit në krye.
 settings-conversations = Grupo mesazhet në biseda
 settings-conversations-detail = Përgjigjet qëndrojnë bashkë në një rresht. Kur është çaktivizuar, lista tregon çdo mesazh më vete.
+settings-group-by-sender = Grupo emailet sipas dërguesit
+settings-group-by-sender-detail = Bisedat me një person ose shërbim ndajnë një rresht.
 settings-deduplicate-mail = Bashko emailet e dyfishta
 settings-deduplicate-mail-detail = Kur i njëjti email arrin në disa nga llogaritë e tua, te Të gjitha kutitë hyrëse shfaqet si një rresht dhe njoftohesh vetëm një herë. Çfarë bën me të vlen për çdo kopje.
 settings-pictures = Fotot e profilit
@@ -611,6 +614,13 @@ settings-notify-about = Njofto për
 settings-notify-inbox = Kutia hyrëse
 settings-notify-all-folders = Të gjitha dosjet
 settings-notify-all-folders-detail = Edhe dosjet dhe etiketat tuaja. Asnjëherë Spam, Koshi ose Të dërguarat.
+settings-notify-except = Përveç
+settings-notify-except-detail = Posta në këto nuk ju njofton kurrë.
+settings-notify-except-detail-inbox = Posta në këto nuk ju njofton kurrë, as në Kutinë hyrëse.
+settings-notify-except-add = Shto
+settings-notify-unmute = Aktivizo njoftimet për { $name }
+settings-notify-muted = Pa njoftime
+settings-notify-except-idle = { $name } ka rëndësi vetëm me Të gjitha dosjet: posta e vendosur këtu nuk njofton gjithsesi.
 settings-sound = Luaj një tingull
 settings-sound-hear = Dëgjoje
 settings-notification-pictures = Shfaq fotot e dërguesve

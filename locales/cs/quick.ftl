@@ -108,3 +108,23 @@ quick-sum-move = Přesunout do { $folder }
 quick-sheet-more = Další v Nastavení › Zkratky
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = Upravit rychlé akce…
+
+quick-step-copy = Zkopírovat také do
+quick-copy-detail = Druhá kopie, ať už konverzace sama skončí kdekoli.
+quick-no-copy = Bez kopie
+quick-sum-copy = Zkopírovat do { $folder }
+quick-one-folder = na { $accounts } může být e-mail jen v jedné složce, takže by ho kopie přesunula
+quick-step-save = Uložit přílohy do
+quick-save-detail = Úplně nejdřív; Zpět tam soubory nechá.
+quick-save-off = Neukládat
+quick-save-gone = Na tomto počítači teď není: { $folder }
+quick-sum-save = Uložit přílohy do { $folder }
+quick-saving = { $name }: ukládání příloh…
+quick-saved = Soubory uložené do { $folder }: { $n }. Zpět je tam nechá.
+quick-saved-before = Přílohy už jsou v { $folder }.
+quick-no-files = Žádné přílohy k uložení.
+quick-saved-only = Seznam se mezitím změnil, takže ostatní kroky se neprovedly.
+quick-no-save-folder = složka „{ $folder }“ není dostupná
+quick-not-saved = soubor „{ $file }“ se nepodařilo uložit ({ $error })
+quick-not-read = přílohy se nepodařilo načíst ({ $error })
+quick-locked = zašifrováno a nelze zde otevřít

@@ -98,3 +98,23 @@ quick-sum-move = 移到{ $folder }
 quick-sheet-more = 更多內容請見設定 › 快速鍵
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = 編輯快速動作…
+
+quick-step-copy = 同時複製到
+quick-copy-detail = 無論對話本身移到哪裡，都另存一份副本。
+quick-no-copy = 不複製
+quick-sum-copy = 複製到 { $folder }
+quick-one-folder = 在 { $accounts } 中，一封郵件只能在一個檔案夾裡，複製會變成移動
+quick-step-save = 將附件儲存到
+quick-save-detail = 最先執行；還原後檔案仍會保留。
+quick-save-off = 不儲存
+quick-save-gone = 目前不在這部電腦上：{ $folder }
+quick-sum-save = 將附件儲存到 { $folder }
+quick-saving = { $name }：正在儲存附件…
+quick-saved = 已儲存到 { $folder } 的檔案：{ $n }。還原後仍會保留。
+quick-saved-before = 附件已在 { $folder } 中。
+quick-no-files = 沒有可儲存的附件。
+quick-saved-only = 列表在此期間已更改，因此未執行其他步驟。
+quick-no-save-folder = 無法取用檔案夾「{ $folder }」
+quick-not-saved = 無法儲存「{ $file }」（{ $error }）
+quick-not-read = 無法讀取附件（{ $error }）
+quick-locked = 已加密，無法在此開啟

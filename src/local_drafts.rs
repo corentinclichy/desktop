@@ -53,7 +53,9 @@ fn split_quote(text: &str) -> (String, Option<String>) {
 
 /// `outgoing` as the draft it would be read back as from its server.
 pub(super) fn as_draft(id: Option<String>, outgoing: &mail::Outgoing) -> mail::Draft {
-    let html_quotes = |html: &String| -> bool { crate::editor::draft_parts(html).is_some() };
+    // Written here, its quote is in a block of its own. `editor::draft_parts` also finds the
+    // quotes of other apps, by their look, and would take a line typed with ">" for one.
+    let html_quotes = |html: &String| nimbra_core::composing::own_html(html).is_some();
     // A formatted one says itself whether it quotes: a line typed with ">" is not a quote.
     let quotes = outgoing.html.as_ref().is_none_or(html_quotes);
     let (body, quoted) = if quotes {
@@ -404,9 +406,7 @@ impl Nimbra {
     /// Edit draft on a closed draft kept here: its composer, made from what is on disk as it
     /// would be from the server's copy.
     pub(super) fn open_local(&mut self, at: usize, in_window: bool, cx: &mut Context<Self>) {
-        if self.compose.is_some() {
-            return;
-        }
+        let shown = self.shown_draft();
         let (draft, asked) = self.take_local(at);
         let (draft_id, outgoing) = draft.job.mail();
         let account = draft.job.account.clone();
@@ -419,6 +419,9 @@ impl Nimbra {
                 self.requeue(&job);
             }
             return;
+        }
+        if !in_window {
+            self.dock_draft(&draft.row, &account, shown);
         }
         self.drop_on_its_way(draft.serial, cx);
         if let Some(replaced) = &mut self.replaced
@@ -539,7 +542,7 @@ impl Nimbra {
                 let (draft, _) = self.take_local(at);
                 self.pending.forget(View::Drafts, &job.account, &draft.row);
                 self.tally.touch(&job.account);
-                self.drafts_ready.clear();
+                self.drafts_saved_over();
                 self.draft_kept(draft.serial, Vec::new(), cx);
                 self.draft_resaved(&job.account, before.as_deref(), &now, cx);
                 self.drafts_changed(&job.account, cx);

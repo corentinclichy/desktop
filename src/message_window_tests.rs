@@ -39,6 +39,42 @@ fn is_open(window: WindowHandle<MessageWindow>, cx: &mut VisualTestContext) -> b
 }
 
 #[test]
+fn shift_v_toggles_only_the_message_window() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, _, nimbra, cx) = launched_with(&mut app, &[server_with("me@work.example", "w1")]);
+    open_the_top(cx);
+    nimbra.update(cx, |n, _| {
+        n.settings.original_view = true;
+        n.original = false;
+    });
+    let window = open_in_window(&nimbra, cx);
+    cx.cx
+        .update_window(window.into(), |_, window, _| window.activate_window())
+        .unwrap();
+    cx.run_until_parked();
+    // Check the shortcut before the next frame needs a native HTML view.
+    cx.cx
+        .update_window(window.into(), |_, window, cx| {
+            let host = window.root::<MessageWindow>().flatten().unwrap();
+            assert!(
+                !host.read(cx).original,
+                "the window inherits the reading pane's view"
+            );
+            nimbra.update(cx, |n, _| {
+                n.mails[0].row.html = Some("<p>Hello</p>".into());
+                n.mails[0].row.loaded = true;
+            });
+            let key = gpui::Keystroke::parse("shift-v").unwrap();
+            assert!(window.dispatch_keystroke(key, cx));
+            assert!(host.read(cx).original);
+            assert!(!nimbra.read(cx).original);
+            host.update(cx, |w, cx| w.toggle_original(cx));
+            assert!(!host.read(cx).original);
+        })
+        .unwrap();
+}
+
+#[test]
 fn o_opens_the_thread_in_a_window_and_again_brings_that_one_forward() {
     let mut app = gpui::TestAppContext::single();
     let (_one, _, nimbra, cx) = launched_with(&mut app, &[server_with("me@work.example", "w1")]);
@@ -373,6 +409,26 @@ fn a_message_from_a_file_outlives_the_account_shown_as_it_opened() {
     nimbra.update(cx, |n, cx| n.remove_account(ids[1].clone(), cx));
     cx.run_until_parked();
     assert_eq!(open(cx), [true, false, false]);
+}
+
+/// A file is in no account: opened again with another account shown, its window comes forward.
+#[test]
+fn a_file_opened_again_from_another_account_keeps_its_window() {
+    let mut app = gpui::TestAppContext::single();
+    let servers = [
+        server_with("me@work.example", "w1"),
+        server_with("me@home.example", "h1"),
+    ];
+    let (_one, ids, nimbra, cx) = launched_with(&mut app, &servers);
+    let key = crate::eml_files::key_for_path(std::path::Path::new("/tmp/Fattura.eml"));
+    for account in &ids {
+        nimbra.update(cx, |n, cx| n.switch_account(account.clone(), cx));
+        cx.run_until_parked();
+        let mail = crate::eml_files::mail_of(POSTACERT.as_bytes(), &key).expect("an email");
+        nimbra.update(cx, |n, cx| n.open_mail_window(mail, cx));
+        cx.run_until_parked();
+    }
+    assert_eq!(nimbra.read_with(cx, |n, _| n.message_windows.len()), 1);
 }
 
 /// The certified message inside an Italian PEC envelope (`postacert.eml`): a signed
@@ -721,4 +777,38 @@ fn a_quick_action_from_the_window_is_for_its_own_conversation() {
         assert!(!starred(id), "{id}");
     }
     set_current(Vec::new());
+}
+
+/// A quick action's key in the window, for its own conversation; not while a reply is
+/// written there, where the key is a letter.
+#[test]
+fn a_quick_actions_key_works_in_the_window_but_not_in_a_reply() {
+    use crate::quick_actions::{QuickAction, set_current};
+    let mut app = gpui::TestAppContext::single();
+    let work = server_with("me@work.example", "w1");
+    let now = chrono::Utc::now().timestamp_millis();
+    work.add(Fake::thread("p1", &["INBOX"], now - 60_000));
+    let (_one, _, nimbra, cx) = launched_with(&mut app, std::slice::from_ref(&work));
+    let window = open_in_window(&nimbra, cx);
+    let own = window.read_with(cx, |w, _| w.key().to_string()).unwrap();
+    let star = |on: bool| QuickAction {
+        id: "quick-1".into(),
+        name: "Star".into(),
+        key: Some("q g".into()),
+        star: Some(on),
+        ..Default::default()
+    };
+    let starred = |id: &str| work.labels_of(id).contains(&"STARRED".to_string());
+    set_current(vec![star(true)]);
+    cx.update(|_, cx| crate::apply_shortcuts(cx));
+    keys(window, cx, "q g");
+    assert!(starred(&own));
+    assert!(!starred(if own == "w1" { "p1" } else { "w1" }));
+    set_current(vec![star(false)]);
+    keys(window, cx, "r");
+    keys(window, cx, "q g");
+    assert!(nimbra.read_with(cx, |n, _| n.compose.is_some()));
+    assert!(starred(&own));
+    set_current(Vec::new());
+    cx.update(|_, cx| crate::apply_shortcuts(cx));
 }

@@ -191,6 +191,7 @@ settings-auto-update-detail =
         [windows] Birkaç saatte bir GitHub’daki Nimbra sürümlerinde yeni sürüm olup olmadığını denetler, arka planda indirir ve yeniden başlatmanızı ister. Denetim, istek dışında hiçbir şey göndermez.
        *[linux] Birkaç saatte bir nimbra.me’de yeni sürüm olup olmadığını denetler ve sunar. Sisteminiz onu Nimbra’nın paket kaynağından yükler, ardından siz yeniden başlatırsınız. Denetim, istek dışında hiçbir şey göndermez.
     }
+settings-auto-update-detail-github = Birkaç saatte bir GitHub’daki Nimbra sürümlerinde yeni sürüm olup olmadığını denetler, arka planda indirir ve yeniden başlatmanızı ister. Denetim, istek dışında hiçbir şey göndermez.
 settings-mail-app = Varsayılan posta uygulaması
 settings-mail-app-make-default = Varsayılan yap
 settings-mail-app-windows = Windows Ayarlar’ı açar; orada e-posta için Nimbra’yı seçin.
@@ -325,6 +326,8 @@ settings-newest-first = Önce en yeni ileti
 settings-newest-first-detail = Görüşmeler en son ileti en üstte olacak şekilde açılır.
 settings-conversations = İletileri görüşmeler halinde grupla
 settings-conversations-detail = Yanıtlar tek bir satırda bir arada durur. Kapalıyken liste her e-postayı ayrı gösterir.
+settings-group-by-sender = Postaları gönderene göre grupla
+settings-group-by-sender-detail = Tek bir kişi veya hizmetle yapılan görüşmeler tek satırda görünür.
 settings-deduplicate-mail = Yinelenen e-postaları birleştir
 settings-deduplicate-mail-detail = Aynı e-posta birden fazla hesabınıza geldiğinde Tüm gelen kutularında tek satır olarak gösterilir ve yalnızca bir kez bildirim alırsınız. Onunla yaptıklarınız tüm kopyalara uygulanır.
 settings-pictures = Profil Resimleri
@@ -596,6 +599,13 @@ settings-notify-about = Bildirilen klasörler
 settings-notify-inbox = Gelen Kutusu
 settings-notify-all-folders = Tüm klasörler
 settings-notify-all-folders-detail = Kendi klasörleriniz ve etiketleriniz de. Spam, Çöp Kutusu ve Gönderilenler asla.
+settings-notify-except = Hariç
+settings-notify-except-detail = Bunlardaki postalar size hiç bildirilmez.
+settings-notify-except-detail-inbox = Bunlardaki postalar Gelen Kutusu’nda olsa bile size hiç bildirilmez.
+settings-notify-except-add = Ekle
+settings-notify-unmute = { $name } bildirimlerinin sesini aç
+settings-notify-muted = Sessizde
+settings-notify-except-idle = { $name } yalnızca Tüm klasörler seçiliyken önemlidir: buraya taşınan postalar zaten bildirilmez.
 settings-sound = Ses çal
 settings-sound-hear = Dinle
 settings-notification-pictures = Gönderen resimlerini göster

@@ -61,6 +61,9 @@ actions-menu-nowhere = Поки немає куди це перемістити.
 actions-menu-copy = Копіювати
 actions-menu-open-link = Відкрити посилання
 actions-menu-copy-link = Копіювати посилання
+actions-menu-save-image = Зберегти зображення як…
+actions-menu-copy-image = Копіювати зображення
+actions-menu-open-image = Відкрити зображення
 actions-menu-copy-nimbra-link = Копіювати посилання Nimbra
 actions-link-copied = Посилання скопійовано
 actions-address-copied = Адресу скопійовано
@@ -81,6 +84,8 @@ actions-menu-delete-label = Видалити мітку…
 actions-menu-delete-tag = Видалити тег…
 actions-menu-move-up = Перемістити вгору
 actions-menu-move-down = Перемістити вниз
+actions-menu-mute-notifications = Вимкнути сповіщення
+actions-menu-unmute-notifications = Увімкнути сповіщення
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Показувати на бічній панелі
@@ -93,6 +98,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Скинути порядок категорій вхідних
         [labels] Скинути порядок міток
+        [folders] Скинути порядок тек
        *[other] Скинути порядок скриньок
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -108,9 +114,12 @@ actions-menu-original = Оригінальний вигляд
 actions-menu-forward-attachment = Переслати як вкладення
 actions-menu-print-conversation = Друкувати розмову
 actions-menu-print = Друкувати
+actions-menu-save-all-attachments = Зберегти всі вкладення
 actions-menu-avatar-color = Колір аватара
 actions-menu-always-show-in = Завжди показувати в…
 actions-menu-category-automatic = Автоматично
+actions-menu-category-put = { $name }: завжди показувати в «{ $category }»
+actions-menu-category-put-automatic = { $name }: знову сортується автоматично
 actions-menu-filter-like-this = Фільтрувати схожі листи
 actions-menu-block-name = Заблокувати { $name }
 actions-menu-unblock-name = Розблокувати { $name }
@@ -247,6 +256,7 @@ actions-menu-conversation-a11y = Дії з розмовою
 actions-menu-mailbox-a11y = Дії зі скринькою
 actions-menu-account-a11y = Дії з обліковим записом
 actions-menu-label-a11y = Дії з міткою
+actions-menu-image-a11y = Дії із зображенням
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Попередній місяць
 actions-snooze-next-month-a11y = Наступний місяць

@@ -61,6 +61,9 @@ actions-menu-nowhere = Zatím to není kam přesunout.
 actions-menu-copy = Kopírovat
 actions-menu-open-link = Otevřít odkaz
 actions-menu-copy-link = Kopírovat odkaz
+actions-menu-save-image = Uložit obrázek jako…
+actions-menu-copy-image = Kopírovat obrázek
+actions-menu-open-image = Otevřít obrázek
 actions-menu-copy-nimbra-link = Kopírovat odkaz Nimbra
 actions-link-copied = Odkaz zkopírován
 actions-address-copied = Adresa zkopírována
@@ -81,6 +84,8 @@ actions-menu-delete-label = Smazat štítek…
 actions-menu-delete-tag = Smazat značku…
 actions-menu-move-up = Posunout nahoru
 actions-menu-move-down = Posunout dolů
+actions-menu-mute-notifications = Ztlumit oznámení
+actions-menu-unmute-notifications = Zrušit ztlumení oznámení
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Zobrazit v postranním panelu
@@ -93,6 +98,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Obnovit pořadí kategorií doručené pošty
         [labels] Obnovit pořadí štítků
+        [folders] Obnovit pořadí složek
        *[other] Obnovit pořadí schránek
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -108,9 +114,12 @@ actions-menu-original = Původní zobrazení
 actions-menu-forward-attachment = Přeposlat jako přílohu
 actions-menu-print-conversation = Tisknout konverzaci
 actions-menu-print = Tisknout
+actions-menu-save-all-attachments = Uložit všechny přílohy
 actions-menu-avatar-color = Barva avataru
 actions-menu-always-show-in = Vždy zobrazit v…
 actions-menu-category-automatic = Automaticky
+actions-menu-category-put = { $name }: vždy zobrazit v { $category }
+actions-menu-category-put-automatic = { $name }: znovu řazeno automaticky
 actions-menu-filter-like-this = Filtrovat podobné zprávy
 actions-menu-block-name = Blokovat { $name }
 actions-menu-unblock-name = Odblokovat { $name }
@@ -249,6 +258,7 @@ actions-menu-conversation-a11y = Akce konverzace
 actions-menu-mailbox-a11y = Akce schránky
 actions-menu-account-a11y = Akce účtu
 actions-menu-label-a11y = Akce štítku
+actions-menu-image-a11y = Akce obrázku
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Předchozí měsíc
 actions-snooze-next-month-a11y = Další měsíc

@@ -104,3 +104,23 @@ quick-sum-move = Déplacer vers { $folder }
 quick-sheet-more = Plus dans Réglages › Raccourcis
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = Modifier les actions rapides…
+
+quick-step-copy = Copier aussi dans
+quick-copy-detail = Une seconde copie, où que la conversation aille elle-même.
+quick-no-copy = Aucune copie
+quick-sum-copy = Copier dans { $folder }
+quick-one-folder = sur { $accounts }, un e-mail ne peut être que dans un seul dossier, une copie le déplacerait
+quick-step-save = Enregistrer les pièces jointes dans
+quick-save-detail = En tout premier ; Annuler y laisse les fichiers.
+quick-save-off = Ne pas enregistrer
+quick-save-gone = Absent de cet ordinateur actuellement : { $folder }
+quick-sum-save = Enregistrer les pièces jointes dans { $folder }
+quick-saving = { $name } : enregistrement des pièces jointes…
+quick-saved = Fichiers enregistrés dans { $folder } : { $n }. Annuler les y laisse.
+quick-saved-before = Les pièces jointes sont déjà dans { $folder }.
+quick-no-files = Aucune pièce jointe à enregistrer.
+quick-saved-only = La liste a changé entre-temps, les autres étapes n’ont donc pas été faites.
+quick-no-save-folder = le dossier « { $folder } » est inaccessible
+quick-not-saved = « { $file } » n’a pas pu être enregistré ({ $error })
+quick-not-read = les pièces jointes n’ont pas pu être lues ({ $error })
+quick-locked = chiffré, impossible à ouvrir ici

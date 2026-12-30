@@ -79,6 +79,14 @@ reading-save-ask = Bewaar…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Bewaard in { $folder }
 reading-save-to = Bewaar in { $folder }
+reading-save-all = Alles bewaren
+reading-save-picked = { $n } bewaren
+reading-files-dragged = { $n ->
+    [one] 1 bestand
+   *[other] { $n } bestanden
+}
+reading-save-all-to = Alles bewaren in { $folder }
+reading-drag-not-ready = { $name } wordt nog gedownload. Sleep het zo meteen opnieuw.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = BESTAND
 reading-attachments-need-account = Bijlagen hebben een verbonden account nodig.
@@ -86,6 +94,7 @@ reading-preview-failed = Kan het bestand niet weergeven: { $error }
 reading-save-failed = Kan de bijlage niet bewaren: { $error }
 reading-ask-save-failed = Kan niet vragen waar het bewaard moet worden: { $error }
 reading-download-failed = Kan de bijlage niet ophalen: { $error }
+reading-image-failed = Kan de afbeelding niet ophalen: { $error }
 reading-open-not-what-it-says = Deze bijlage is niet wat de naam zegt, dus is ze niet geopend.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } bestaat niet, dus het is bewaard in Downloads.
@@ -333,3 +342,20 @@ scam-link-title = Deze link gaat ergens anders heen
 scam-link-detail = In de tekst staat { $shown }, maar de link opent { $opens }.
 scam-link-stay = Niet openen
 scam-link-open = Toch openen
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Geschiedenis met { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Alles tonen
+reading-person-none = Geen andere gesprekken
+reading-person-about = Over de afzender
+reading-person-count =
+    { $n ->
+        [one] { $n } ander gesprek
+       *[other] { $n } andere gesprekken
+    }
+reading-person-count-over = Meer dan { $n } andere gesprekken
+reading-person-show-in = Altijd tonen in
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

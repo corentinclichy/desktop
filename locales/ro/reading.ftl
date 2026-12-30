@@ -79,6 +79,15 @@ reading-save-ask = Salvează…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Salvat în { $folder }
 reading-save-to = Salvează în { $folder }
+reading-save-all = Salvează tot
+reading-save-picked = Salvează { $n }
+reading-files-dragged = { $n ->
+    [one] 1 fișier
+    [few] { $n } fișiere
+   *[other] { $n } de fișiere
+}
+reading-save-all-to = Salvează tot în { $folder }
+reading-drag-not-ready = { $name } încă se descarcă. Trage-l din nou peste câteva momente.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = FIȘIER
 reading-attachments-need-account = Atașamentele necesită un cont conectat.
@@ -86,6 +95,7 @@ reading-preview-failed = Fișierul nu a putut fi previzualizat: { $error }
 reading-save-failed = Atașamentul nu a putut fi salvat: { $error }
 reading-ask-save-failed = Nu s-a putut întreba unde se salvează: { $error }
 reading-download-failed = Atașamentul nu a putut fi obținut: { $error }
+reading-image-failed = Imaginea nu a putut fi obținută: { $error }
 reading-open-not-what-it-says = Acest atașament nu este ceea ce spune numele său, așa că nu a fost deschis.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } nu există, așa că s-a salvat în Descărcări.
@@ -343,3 +353,21 @@ scam-link-title = Acest link duce în altă parte
 scam-link-detail = Textul spune { $shown }, dar linkul deschide { $opens }.
 scam-link-stay = Nu deschide
 scam-link-open = Deschide oricum
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Istoric cu { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Afișează tot
+reading-person-none = Nicio altă conversație
+reading-person-about = Despre expeditor
+reading-person-count =
+    { $n ->
+        [one] { $n } altă conversație
+        [few] { $n } alte conversații
+       *[other] { $n } de alte conversații
+    }
+reading-person-count-over = Peste { $n } de alte conversații
+reading-person-show-in = Afișează mereu în
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

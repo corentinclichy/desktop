@@ -61,6 +61,9 @@ actions-menu-nowhere = Пока некуда переместить.
 actions-menu-copy = Скопировать
 actions-menu-open-link = Открыть ссылку
 actions-menu-copy-link = Скопировать ссылку
+actions-menu-save-image = Сохранить изображение как…
+actions-menu-copy-image = Скопировать изображение
+actions-menu-open-image = Открыть изображение
 actions-menu-copy-nimbra-link = Скопировать ссылку Nimbra
 actions-link-copied = Ссылка скопирована
 actions-address-copied = Адрес скопирован
@@ -81,6 +84,8 @@ actions-menu-delete-label = Удалить ярлык…
 actions-menu-delete-tag = Удалить тег…
 actions-menu-move-up = Переместить вверх
 actions-menu-move-down = Переместить вниз
+actions-menu-mute-notifications = Отключить уведомления
+actions-menu-unmute-notifications = Включить уведомления
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Показать в боковой панели
@@ -93,6 +98,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Сбросить порядок категорий входящих
         [labels] Сбросить порядок ярлыков
+        [folders] Сбросить порядок папок
        *[other] Сбросить порядок папок
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -108,9 +114,12 @@ actions-menu-original = Исходный вид
 actions-menu-forward-attachment = Переслать как вложение
 actions-menu-print-conversation = Напечатать цепочку
 actions-menu-print = Напечатать
+actions-menu-save-all-attachments = Сохранить все вложения
 actions-menu-avatar-color = Цвет аватара
 actions-menu-always-show-in = Всегда показывать в…
 actions-menu-category-automatic = Автоматически
+actions-menu-category-put = { $name }: всегда показывать в «{ $category }»
+actions-menu-category-put-automatic = { $name }: снова сортируется автоматически
 actions-menu-filter-like-this = Фильтровать похожие письма
 actions-menu-block-name = Заблокировать { $name }
 actions-menu-unblock-name = Разблокировать { $name }
@@ -247,6 +256,7 @@ actions-menu-conversation-a11y = Действия с цепочкой
 actions-menu-mailbox-a11y = Действия с папкой
 actions-menu-account-a11y = Действия с аккаунтом
 actions-menu-label-a11y = Действия с ярлыком
+actions-menu-image-a11y = Действия с изображением
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Предыдущий месяц
 actions-snooze-next-month-a11y = Следующий месяц

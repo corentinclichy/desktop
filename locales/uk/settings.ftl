@@ -219,6 +219,7 @@ settings-auto-update-detail =
         [windows] Кожні кілька годин перевіряє нову версію серед випусків Nimbra на GitHub, завантажує її у фоні й пропонує перезапустити. Перевірка не надсилає нічого, крім самого запиту.
        *[linux] Кожні кілька годин перевіряє нову версію на nimbra.me і пропонує її. Ваша система встановлює її з джерела пакетів Nimbra, після чого ви перезапускаєте. Перевірка не надсилає нічого, крім самого запиту.
     }
+settings-auto-update-detail-github = Кожні кілька годин перевіряє нову версію серед випусків Nimbra на GitHub, завантажує її у фоні й пропонує перезапустити. Перевірка не надсилає нічого, крім самого запиту.
 settings-mail-app = Поштова програма за замовчуванням
 settings-mail-app-make-default = Зробити основною
 settings-mail-app-windows = Відкриває «Настройки» Windows, де можна вибрати Nimbra для ел. пошти.
@@ -353,6 +354,8 @@ settings-newest-first = Спершу найновіший лист
 settings-newest-first-detail = Розмови відкриваються з останнім листом угорі.
 settings-conversations = Групувати листи в розмови
 settings-conversations-detail = Відповіді стоять разом в одному рядку. Якщо вимкнено, список показує кожен лист окремо.
+settings-group-by-sender = Групувати листи за відправником
+settings-group-by-sender-detail = Розмови з однією людиною чи сервісом стоять одним рядком.
 settings-deduplicate-mail = Об'єднувати дублікати листів
 settings-deduplicate-mail-detail = Коли той самий лист надходить на кілька ваших облікових записів, в «Усіх вхідних» він показаний одним рядком, а сповіщення надходить лише один раз. Дії з ним застосовуються до всіх копій.
 settings-pictures = Зображення профілів
@@ -638,6 +641,13 @@ settings-notify-about = Сповіщати про
 settings-notify-inbox = Вхідні
 settings-notify-all-folders = Усі папки
 settings-notify-all-folders-detail = Також ваші власні папки й мітки. Ніколи «Спам», «Кошик» чи «Надіслані».
+settings-notify-except = Крім
+settings-notify-except-detail = Листи в них ніколи не сповіщають.
+settings-notify-except-detail-inbox = Листи в них ніколи не сповіщають, навіть у «Вхідних».
+settings-notify-except-add = Додати
+settings-notify-unmute = Увімкнути сповіщення для { $name }
+settings-notify-muted = Без звуку
+settings-notify-except-idle = { $name } має значення лише з «Усі папки»: листи, розкладені сюди, і так не сповіщають.
 settings-sound = Відтворювати звук
 settings-sound-hear = Прослухати
 settings-notification-pictures = Показувати зображення відправників

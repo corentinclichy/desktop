@@ -156,6 +156,34 @@ pub(super) fn files_place(f: &mut Flow) {
     f.listed(LUNCH, true);
 }
 
+/// Opens the sender's card from their name, and an older conversation from it; from that
+/// one's, all of their files; and from the message one came in, puts it away.
+pub(super) fn person(f: &mut Flow) {
+    let (walk, map) = ("A walk by the canal", "Map of the walk.pdf");
+    let name = t!("reading-person-menu", name = "Mira Chen");
+    f.click("ListBoxOption", LUNCH);
+    f.click("Button", &name);
+    f.see(walk);
+    f.see(map);
+    // Show all, then the conversation.
+    f.keys("down down");
+    f.keys("enter");
+    f.see("Body of old");
+    f.click("Button", &name);
+    // The one it is opened from is left out: the other is there.
+    f.see(LUNCH);
+    f.click("Button", &t!("files-show-all"));
+    f.listed(map, true);
+    f.listed("Invoice 2024-031.pdf", false);
+    f.click("ListBoxOption", map);
+    f.see("Body of old");
+    f.click("Button", &name);
+    f.see(LUNCH);
+    f.keys("escape");
+    f.see_gone(LUNCH);
+    f.see("Body of old");
+}
+
 /// Signs in with a wrong password, then the right one.
 fn signs_in(f: &mut Flow, email: &str) {
     f.types(email);
@@ -209,6 +237,35 @@ pub(super) fn gatekeeper(f: &mut Flow) {
     f.listed("Only today", false);
 }
 
+/// Puts a sender in Notifications from their row's menu, takes it back, then does it from the
+/// toolbar's ⋯.
+pub(super) fn sender_category(f: &mut Flow) {
+    f.sorted();
+    f.right_clicks("ListBoxOption", "Studio Nord");
+    f.click("MenuItem", &t!("reading-person-show-in"));
+    f.click("MenuItem", &t!("app-view-updates"));
+    f.server("asked for Notifications", |server| {
+        server.chosen.lock().unwrap().len() == 1
+    });
+    f.keys("z");
+    f.server("asked for what it was", |server| {
+        server
+            .chosen
+            .lock()
+            .unwrap()
+            .last()
+            .is_some_and(|(_, to)| to.is_none())
+    });
+    // The same from the open conversation, in the toolbar's ⋯.
+    f.click("ListBoxOption", "Studio Nord");
+    f.click("Button", &t!("reading-more-actions"));
+    f.click("MenuItem", &t!("actions-menu-always-show-in"));
+    f.click("MenuItem", &t!("app-view-updates"));
+    f.server("asked for Notifications again", |server| {
+        server.chosen.lock().unwrap().len() == 3
+    });
+}
+
 /// Makes a filter, and finds it in the list. (What it then does to mail is the engine's own
 /// tests': it dates a filter by the real clock, not the flows'.)
 pub(super) fn filter(f: &mut Flow) {
@@ -223,6 +280,18 @@ pub(super) fn filter(f: &mut Flow) {
     f.click("Button", &t!("settings-filter-create"));
     f.see_drawn("from:invoice@example.com");
     f.see_drawn(&t!("settings-filter-star"));
+}
+
+/// Mutes a new label's notifications: it says so in the sidebar and under Notify about.
+pub(super) fn mute_label(f: &mut Flow) {
+    label_new(f);
+    f.right_clicks("TreeItem", "Bills");
+    f.click("MenuItem", &t!("actions-menu-mute-notifications"));
+    f.keys("secondary-,");
+    f.in_new_window();
+    f.click("Tab", &t!("settings-tab-notifications"));
+    f.see(&t!("settings-notify-unmute", name = "Bills"));
+    f.see_drawn(&t!("settings-notify-except-detail-inbox"));
 }
 
 /// Goes from a Space to the other and back: each has its own account's mail.

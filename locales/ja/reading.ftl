@@ -79,6 +79,13 @@ reading-save-ask = 保存…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = { $folder }に保存しました
 reading-save-to = { $folder }に保存
+reading-save-all = すべて保存
+reading-save-picked = { $n }個を保存
+reading-files-dragged = { $n ->
+   *[other] { $n }個のファイル
+}
+reading-save-all-to = すべてを「{ $folder }」に保存
+reading-drag-not-ready = { $name } はまだダウンロード中です。少ししてからもう一度ドラッグしてください。
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = ファイル
 reading-attachments-need-account = 添付ファイルを扱うには、接続済みのアカウントが必要です。
@@ -86,6 +93,7 @@ reading-preview-failed = ファイルをプレビューできませんでした�
 reading-save-failed = 添付ファイルを保存できませんでした：{ $error }
 reading-ask-save-failed = 保存先を確認できませんでした：{ $error }
 reading-download-failed = 添付ファイルを取得できませんでした：{ $error }
+reading-image-failed = 画像を取得できませんでした：{ $error }
 reading-open-not-what-it-says = この添付ファイルは名前と中身が一致しないため、開きませんでした。
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder }が見つからないため、ダウンロードに保存しました。
@@ -323,3 +331,19 @@ scam-link-title = このリンクは別の場所を開きます
 scam-link-detail = { $shown } と表示されていますが、リンクは { $opens } を開きます。
 scam-link-stay = 開かない
 scam-link-open = それでも開く
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = { $name } とのやり取り
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = すべて表示
+reading-person-none = ほかの会話はありません
+reading-person-about = 差出人について
+reading-person-count =
+    { $n ->
+       *[other] ほかの会話 { $n } 件
+    }
+reading-person-count-over = ほかの会話 { $n } 件以上
+reading-person-show-in = 常に表示する場所
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }：{ $text }

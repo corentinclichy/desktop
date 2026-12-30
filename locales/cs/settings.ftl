@@ -227,6 +227,7 @@ settings-auto-update-detail =
         [windows] Každých pár hodin hledá novou verzi ve vydáních Nimbry na GitHubu, stáhne ji na pozadí a požádá tě o restart. Kontrola neposílá nic kromě samotného dotazu.
        *[linux] Každých pár hodin hledá novou verzi na nimbra.me a nabídne ji. Tvůj systém ji nainstaluje ze zdroje balíčků Nimbry a pak restartuješ. Kontrola neposílá nic kromě samotného dotazu.
     }
+settings-auto-update-detail-github = Každých pár hodin hledá novou verzi ve vydáních Nimbry na GitHubu, stáhne ji na pozadí a požádá tě o restart. Kontrola neposílá nic kromě samotného dotazu.
 settings-mail-app = Výchozí poštovní aplikace
 settings-mail-app-make-default = Nastavit jako výchozí
 settings-mail-app-windows = Otevře Nastavení Windows, kde vybereš Nimbru pro e-mail.
@@ -361,6 +362,8 @@ settings-newest-first = Nejnovější zpráva nahoře
 settings-newest-first-detail = Konverzace se otevírají s nejnovější zprávou nahoře.
 settings-conversations = Seskupovat zprávy do konverzací
 settings-conversations-detail = Odpovědi jsou spolu v jednom řádku. Když je vypnuto, seznam ukazuje každý e-mail zvlášť.
+settings-group-by-sender = Seskupovat poštu podle odesílatele
+settings-group-by-sender-detail = Konverzace s jedním člověkem nebo službou sdílejí jeden řádek.
 settings-deduplicate-mail = Sloučit duplicitní e-maily
 settings-deduplicate-mail-detail = Když stejný e-mail dorazí na více tvých účtů, ve Všech doručených se zobrazí jako jeden řádek a upozornění přijde jen jednou. Co s ním uděláš, platí pro všechny kopie.
 settings-pictures = Profilové obrázky
@@ -651,6 +654,13 @@ settings-notify-about = Upozorňovat na
 settings-notify-inbox = Doručená pošta
 settings-notify-all-folders = Všechny složky
 settings-notify-all-folders-detail = I tvé vlastní složky a štítky. Nikdy spam, koš ani odeslané.
+settings-notify-except = Kromě
+settings-notify-except-detail = Pošta v nich tě nikdy neupozorní.
+settings-notify-except-detail-inbox = Pošta v nich tě nikdy neupozorní, ani v Doručené poště.
+settings-notify-except-add = Přidat
+settings-notify-unmute = Zrušit ztlumení { $name }
+settings-notify-muted = Ztlumeno
+settings-notify-except-idle = { $name } má vliv jen s volbou Všechny složky: pošta zařazená sem stejně neupozorňuje.
 settings-sound = Přehrát zvuk
 settings-sound-hear = Poslechnout
 settings-notification-pictures = Zobrazovat obrázky odesílatelů

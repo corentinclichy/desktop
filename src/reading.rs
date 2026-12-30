@@ -1,6 +1,8 @@
 //! The reading pane: a thread and its messages, their headers and attachments, the original
 //! HTML view beside the native one, printing and unsubscribing.
 
+use super::attachment_picks::MessageFiles;
+use super::mailbox::BodyFailure;
 use super::reader_keys::AsStop;
 use super::selection::BLOCK_IDS;
 use super::*;
@@ -42,16 +44,7 @@ pub(crate) fn save_new(
     bytes: &[u8],
 ) -> anyhow::Result<std::path::PathBuf> {
     use std::io::Write as _;
-    let (stem, ext) = match name.rsplit_once('.') {
-        Some((stem, ext)) if !stem.is_empty() => (stem.to_string(), format!(".{ext}")),
-        _ => (name.to_string(), String::new()),
-    };
-    for n in 1..1000 {
-        let file = if n == 1 {
-            format!("{stem}{ext}")
-        } else {
-            format!("{stem} {n}{ext}")
-        };
+    for file in numbered(name) {
         let path = dir.join(file);
         let mut options = std::fs::OpenOptions::new();
         options.write(true).create_new(true);
@@ -70,6 +63,94 @@ pub(crate) fn save_new(
         return Ok(path);
     }
     anyhow::bail!("too many files with that name in {}", dir.display())
+}
+
+/// "Plan.pdf", then "Plan 2.pdf" and on, as names a disk takes (`storable`).
+fn numbered(name: &str) -> impl Iterator<Item = String> {
+    let (stem, ext) = storable(name, cfg!(target_os = "windows"));
+    (1..1000).map(move |n| match n {
+        1 => format!("{stem}{ext}"),
+        n => format!("{stem} {n}{ext}"),
+    })
+}
+
+/// The name and the extension (with its dot) of a file called `name`, as a disk takes them:
+/// 255 bytes at most, room left for a number, which 120 Chinese characters are over. On
+/// Windows without what it refuses, nor as one of its devices (what is written to `NUL` is
+/// gone).
+fn storable(name: &str, windows: bool) -> (String, String) {
+    let mut name = name.to_string();
+    if windows {
+        name = name.replace(['<', '>', '"', '|', '?', '*'], "_");
+        name.truncate(name.trim_end_matches(['.', ' ']).len());
+        let first = name.split('.').next().unwrap_or_default().trim_end();
+        let upper = first.to_uppercase();
+        let numbered = |device: &str| {
+            let n = upper.strip_prefix(device).unwrap_or_default();
+            n.chars().count() == 1 && n.contains(|c| "123456789¹²³".contains(c))
+        };
+        if ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"].contains(&upper.as_str())
+            || numbered("COM")
+            || numbered("LPT")
+            || name.is_empty()
+        {
+            name.insert(0, '_');
+        }
+    }
+    let cut = |text: &str, most: usize| -> String {
+        let fits = |(at, c): &(usize, char)| at + c.len_utf8() <= most;
+        text.char_indices()
+            .take_while(fits)
+            .map(|(_, c)| c)
+            .collect()
+    };
+    match name.rsplit_once('.') {
+        Some((stem, ext)) if !stem.is_empty() && ext.len() <= 40 => {
+            (cut(stem, 200), format!(".{ext}"))
+        }
+        _ => (cut(&name, 240), String::new()),
+    }
+}
+
+/// `save_new`, unless the same file is in `dir` already, under the name or a numbered one:
+/// whether it is new. On the disk (or the share) for good when this returns, as the mail it
+/// is from may be put away next.
+pub(super) fn save_unless_there(
+    dir: &std::path::Path,
+    name: &str,
+    bytes: &[u8],
+) -> anyhow::Result<bool> {
+    for file in numbered(name) {
+        let path = dir.join(file);
+        let Ok(found) = std::fs::symlink_metadata(&path) else {
+            break;
+        };
+        if found.is_file()
+            && found.len() == bytes.len() as u64
+            && std::fs::read(&path).is_ok_and(|there| there == bytes)
+        {
+            return Ok(false);
+        }
+    }
+    let path = save_new(dir, name, bytes)?;
+    let kept = || -> anyhow::Result<()> {
+        use std::io::ErrorKind::{InvalidInput, Unsupported};
+        let file = std::fs::OpenOptions::new().write(true).open(&path)?;
+        match file.sync_all() {
+            // Some network folders have no such thing.
+            Err(error) if !matches!(error.kind(), InvalidInput | Unsupported) => Err(error)?,
+            _ => {}
+        }
+        // Said as not saved by now (`checking::within`): then it isn't, or it would be there
+        // twice the next time.
+        nimbra_core::quota::go_on()?;
+        Ok(())
+    };
+    if let Err(error) = kept() {
+        std::fs::remove_file(&path).ok();
+        return Err(error);
+    }
+    Ok(true)
 }
 
 /// What an attachment is fetched for.
@@ -261,6 +342,18 @@ fn previews_root() -> std::path::PathBuf {
 /// The folder of an account's Quick Look copies.
 fn account_previews(root: &std::path::Path, account: &str) -> Option<std::path::PathBuf> {
     mail::is_account_id(account).then(|| root.join(format!("account-{account}")))
+}
+
+/// The tile an attachment's icon sits on, `size` square, in its look's colours (`file_look`).
+pub(super) fn file_tile(tint: (u32, u32), size: f32) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(dp(size))
+        .rounded(dp(size * 4. / 15.))
+        .bg(gradient(135., c(tint.0, 1.), c(tint.1, 1.)))
 }
 
 /// An attachment's look by what it is: the icon on its tile and the tile's two colours
@@ -684,8 +777,8 @@ const ALWAYS_WIDEST: f32 = 280.;
 
 /// The strip over an email whose remote images are held back (always in the reader view; in
 /// the original view with Settings › Reading › Load remote images off), with the button that
-/// loads them for that email, and with `trust`, under a hairline, the buttons that load its
-/// sender's (or its domain's) from now on, or why there are none.
+/// loads them for that email, and with `trust` the buttons that load its sender's (or its
+/// domain's) from now on, or why there are none.
 pub(super) fn images_hidden(
     t: &Theme,
     id: impl Into<gpui::ElementId>,
@@ -754,136 +847,85 @@ fn image_strip(
     cx: &App,
 ) -> Div {
     let id: gpui::ElementId = id.into();
-    let key = format!("{id:?}");
-    // Cut to fit with "…" by the room it had when last drawn: GPUI's own truncation
-    // measures the text before the row has its width, and crops it instead (as the
-    // sidebar's account rows find, `fit`).
-    let room = STRIP_ROOM.with(|rooms| rooms.borrow().get(&key).copied());
-    let shown = room.map_or_else(|| says.to_string(), |room| fit(says, room, cx));
-    let strip = div()
-        .min_w(dp(0.))
-        .flex()
-        .items_center()
-        .gap(dp(10.))
-        .pl(dp(12.))
-        .pr(dp(6.))
-        .py(dp(6.))
-        .text_size(dp(13.))
-        .line_height(dp(18.))
-        .child(icon("image", 16., t.text3))
-        .child(
-            div()
-                .relative()
-                .flex_1()
-                .min_w(dp(0.))
-                .whitespace_nowrap()
-                .overflow_hidden()
-                .text_color(t.text3)
-                .child(shown)
-                // Notes the room the text has, and draws again when it changed.
-                .child(
-                    gpui::canvas(
-                        move |bounds, window, _| {
-                            let width = from_screen(bounds.size.width);
-                            let changed = STRIP_ROOM.with(|rooms| {
-                                rooms
-                                    .borrow_mut()
-                                    .insert(key.clone(), width)
-                                    .is_none_or(|was| (was - width).abs() > 0.5)
-                            });
-                            if changed {
-                                window.refresh();
-                            }
-                        },
-                        |_, _, _, _| {},
-                    )
-                    .absolute()
-                    .inset_0(),
-                ),
-        )
-        .child(
-            button(t, ButtonKind::Secondary, label, None)
-                .id(id.clone())
-                // What the strip says is the button's description: the strip has no
-                // node of its own.
-                .a11y_button(label.to_string())
-                .aria_description(says.to_string())
-                .flex_none()
-                .press_soft()
-                .on_click(press),
-        );
-    let framed = card(t).min_w(dp(0.)).flex().flex_col();
-    // A quiet line under a hairline, from the strip's left edge.
-    let note = |says: String| {
+    // One quiet line, its words wrapping as they need to.
+    let link = |id: gpui::ElementId, words: String, shown: String| {
+        let (hover, lit) = (t.hover, t.text);
         div()
-            .px(dp(12.))
-            .py(dp(8.))
-            .border_t_1()
-            .border_color(t.border)
-            .text_size(dp(12.5))
+            .id(id)
+            .a11y_button(words)
+            .flex_none()
+            .px(dp(7.))
+            .py(dp(3.))
+            .rounded(dp(7.))
+            .whitespace_nowrap()
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(t.text2)
+            .cursor_pointer()
+            .hover(move |s| s.bg(hover).text_color(lit))
+            .press(t)
+            .child(shown)
+    };
+    let quiet = || {
+        div()
+            .text_size(dp(12.))
             .line_height(dp(18.))
             .text_color(t.text3)
-            .child(says)
     };
+    let line = quiet()
+        .min_w(dp(0.))
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_x(dp(8.))
+        .gap_y(dp(2.))
+        .child(icon("image", 14., t.text3))
+        .child(div().min_w(dp(0.)).child(says.to_string()))
+        .child(
+            link(id.clone(), label.to_string(), label.to_string())
+                // What the line says is the button's description: the line has no node of
+                // its own.
+                .aria_description(says.to_string())
+                .on_click(press),
+        );
+    let framed = div().min_w(dp(0.)).flex().flex_col().gap(dp(2.));
     let always = match trust {
-        None => return framed.child(strip),
+        None => return framed.child(line),
         Some(Trust::Failed) => {
             return framed
-                .child(strip)
-                .child(note(t!("reading-images-failed").to_string()));
+                .child(line)
+                .child(quiet().child(t!("reading-images-failed")));
         }
         Some(Trust::Always(always)) => always,
     };
-    // On a line of their own under a hairline, from the strip's left edge: an address can
-    // be long, and the line above has no room to spare.
     let choice = |whole: bool, entry: &str| {
         let says = t!("reading-images-always-from", sender = entry);
-        let label = fit_by(&says, ALWAYS_WIDEST, |s| {
-            text_width_in(s, 13., crate::theme::SANS, FontWeight::SEMIBOLD, cx)
+        let shown = fit_by(&says, ALWAYS_WIDEST, |s| {
+            text_width_in(s, 12., crate::theme::SANS, FontWeight::MEDIUM, cx)
         });
         let choose = always.choose.clone();
-        button(t, ButtonKind::Secondary, &label, None)
-            .id(gpui::ElementId::NamedChild(
-                Arc::new(id.clone()),
-                if whole {
-                    "always-domain"
-                } else {
-                    "always-address"
-                }
-                .into(),
-            ))
-            // Its whole words, though the button may cut them short.
-            .a11y_button(says.clone())
-            .flex_none()
-            .press_soft()
-            .on_click(move |_, window, cx| choose(whole, window, cx))
+        let part = if whole {
+            "always-domain"
+        } else {
+            "always-address"
+        };
+        // Its whole words said, though it may show them cut short.
+        link(
+            gpui::ElementId::NamedChild(Arc::new(id.clone()), part.into()),
+            says.to_string(),
+            shown,
+        )
+        .on_click(move |_, window, cx| choose(whole, window, cx))
     };
     framed
-        .child(strip)
         .child(
-            div()
-                .flex()
-                .flex_wrap()
-                .gap(dp(6.))
-                // As far in from the strip's edges as Load images is above.
-                .p(dp(6.))
-                .border_t_1()
-                .border_color(t.border)
-                .text_size(dp(13.))
-                .line_height(dp(18.))
-                .child(choice(false, &always.address))
+            line.child(choice(false, &always.address))
                 .children(always.domain.as_deref().map(|domain| choice(true, domain))),
         )
         // Mail nothing could be told of: trusted by its address all the same, as most mail
         // apps do, and said so.
         .when(!always.verified, |d| {
-            d.child(note(t!("reading-images-unverified").to_string()))
+            d.child(quiet().child(t!("reading-images-unverified")))
         })
-}
-
-thread_local! {
-    /// The room each strip's text had when last drawn, by the strip's button id.
-    static STRIP_ROOM: std::cell::RefCell<HashMap<String, f32>> = Default::default();
 }
 
 /// An attachment card's widest.
@@ -901,7 +943,9 @@ const CARD_FIXED: f32 = 2. + 8. + 6. + 3. * 30. + 2. * 10. + BUTTONS_GAP;
 /// The room between a message's attachment cards, across and down.
 const FILES_GAP: f32 = 10.;
 /// The padding at the sides of "+N more", after the attachments over a message's text.
-const MORE_PAD: f32 = 14.;
+pub(super) const MORE_PAD: f32 = 14.;
+/// Save all's icon (`save_all_width`).
+pub(super) const SAVE_ALL_ICON: f32 = 14.;
 
 /// An attachment's kind (its extension, in capitals, or "File") and size, as its card
 /// says them.
@@ -941,9 +985,48 @@ fn card_width(att: &mail::Attachment, width: f32, cx: &App) -> f32 {
     (CARD_FIXED + name.max(about)).min(width.min(CARD_MAX)) + 1.
 }
 
+/// The outline and tint of the file chosen in Files, over its card's border and under what
+/// the card holds: they fade out once seen.
+fn file_flash(t: &Theme, att: &mail::Attachment) -> impl IntoElement {
+    // How long it shows, and the part of that before it fades.
+    const SHOWN: Duration = Duration::from_millis(2000);
+    const FULL: f32 = 0.6;
+    div()
+        .absolute()
+        .inset(px(-1.))
+        .rounded(dp(12.))
+        .border_1()
+        .border_color(t.violet)
+        .bg(t.selected)
+        .with_animation(
+            // Its own for each file, so another one chosen flashes too.
+            SharedString::from(format!("file-flash-{}-{}", att.message_id, att.name)),
+            gpui::Animation::new(SHOWN),
+            |d, delta| d.opacity(1. - ((delta - FULL) / (1. - FULL)).max(0.)),
+        )
+}
+
+/// The look of Save all and Select all, after a message's attachments: as tall as the cards,
+/// also on a line of their own (their tile, padding and border).
+pub(super) fn files_button(t: &Theme) -> Div {
+    card(t)
+        .flex()
+        .items_center()
+        .gap(dp(6.))
+        .px(dp(MORE_PAD))
+        .min_h(dp(30. + 12. + 2.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(t.text2)
+}
+
 /// How wide "+N more" is drawn, `says` being its words: its padding and border.
 fn more_width(says: &str, cx: &App) -> f32 {
     2. * MORE_PAD + 2. + text_width_in(says, 13., crate::theme::SANS, FontWeight::MEDIUM, cx) + 1.
+}
+
+/// How wide Save all is drawn: "+N more"'s padding and border, and its icon.
+fn save_all_width(cx: &App) -> f32 {
+    more_width(&t!("reading-save-all"), cx) + SAVE_ALL_ICON + 6.
 }
 
 /// How many of the cards (their widths, in order) two lines `width` wide hold, `gap` apart
@@ -1083,6 +1166,15 @@ mod quick_look_macos {
 /// A private temporary folder for one Quick Look preview of `account`'s mail.
 pub(crate) fn preview_dir(account: &str) -> anyhow::Result<std::path::PathBuf> {
     previews_in(&previews_root(), account)
+}
+
+/// A folder of its own for a picture opened from a mail of `account`; the sample mail's has
+/// no account to keep it under.
+pub(super) fn opened_dir(account: &str, demo: bool) -> anyhow::Result<std::path::PathBuf> {
+    if demo {
+        return private_folder_in(&previews_root());
+    }
+    preview_dir(account)
 }
 
 fn previews_in(root: &std::path::Path, account: &str) -> anyhow::Result<std::path::PathBuf> {
@@ -1314,6 +1406,7 @@ impl Nimbra {
             || self.finder_open
             || self.new_label.is_some()
             || self.space_sheet_here()
+            || self.rule_sheet_here()
             || self.space_menu.is_some()
             || self.home_menu.is_some()
             || self.news.is_some()
@@ -1407,9 +1500,16 @@ impl Nimbra {
             &self.light_shown,
             trusted,
         );
+        // The draft open in the composer: its email stays ready, not shown.
+        if let Some(at) = self.draft_written(mail) {
+            let key = crate::mail_views::message_key(&thread, mail, at);
+            for view in wanted.iter_mut().filter(|w| !w.history && w.key == key) {
+                view.open = false;
+            }
+        }
         // The conversations beside it in the list: their latest email loaded and laid out,
         // hidden, so that moving to one (J, K, a click) shows it at once.
-        let visible = self.visible();
+        let visible = self.shown_rows();
         if let Some(at) = visible.iter().position(|row| *row == self.selected) {
             let near = [at.checked_sub(1), at.checked_add(1)];
             for row in near.into_iter().flatten().filter_map(|at| visible.get(at)) {
@@ -1526,6 +1626,7 @@ impl Nimbra {
         self.mail_views.take_snapshots(
             self.folds_moving() || self.reader_scrolled.scrolling(),
             window.scale_factor(),
+            cx,
         );
     }
 
@@ -1819,6 +1920,17 @@ impl Nimbra {
         let account = self
             .compose_from()
             .unwrap_or_else(|| self.account_id.clone());
+        self.preview_file_of(account, name, bytes, cx);
+    }
+
+    /// Shows a file with Quick Look, from `account`'s private preview folder.
+    pub(super) fn preview_file_of(
+        &mut self,
+        account: String,
+        name: String,
+        bytes: Vec<u8>,
+        cx: &mut Context<Self>,
+    ) {
         cx.spawn(async move |this, cx| {
             let result = cx
                 .background_executor()
@@ -1985,11 +2097,7 @@ impl Nimbra {
                 return;
             }
             let result = within(cx.background_executor(), move || {
-                let bytes = match client {
-                    Some(client) => download_attachment(&*client, &att)?,
-                    None => crate::eml_files::attachment(&att.message_id, &att.attachment_id)
-                        .ok_or_else(|| anyhow::anyhow!("the message is no longer open"))?,
-                };
+                let bytes = attachment_bytes(client.as_deref(), &att)?;
                 if check && !is_what_it_says(&name, &bytes) {
                     return Err(anyhow::Error::new(NotWhatItSays));
                 }
@@ -2014,18 +2122,7 @@ impl Nimbra {
                         }
                         this.attachment_files.insert(key.clone(), path);
                         if what == Fetch::Save {
-                            // A check mark on the attachment for a moment.
-                            this.attachment_saved
-                                .insert(key.clone(), std::time::Instant::now());
-                            cx.spawn(async move |this, cx| {
-                                cx.background_executor().timer(Duration::from_secs(3)).await;
-                                this.update(cx, |this, cx| {
-                                    this.attachment_saved.remove(&key);
-                                    cx.notify();
-                                })
-                                .ok();
-                            })
-                            .detach();
+                            this.flash_saved(key.clone(), cx);
                         }
                     }
                     Err(error) if error.is::<NotWhatItSays>() => {
@@ -2045,7 +2142,7 @@ impl Nimbra {
 
     /// Leaves a mailing list that takes it in one click (`Header::one_click`): Nimbra asks
     /// it, and no page opens. What came of it is said in the window the button was in.
-    fn leave_list(
+    pub(super) fn leave_list(
         &mut self,
         link: &str,
         host: Option<gpui::AnyWindowHandle>,
@@ -2074,7 +2171,7 @@ impl Nimbra {
 
     /// What a list said to `leave_list`. After a no, the button opens its page instead;
     /// when it could not be reached, the button asks again.
-    fn list_answered(
+    pub(super) fn list_answered(
         &mut self,
         link: String,
         result: anyhow::Result<()>,
@@ -2082,17 +2179,32 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) {
         let site = site_of(&link);
+        let no = result.as_ref().err().map(|error| {
+            if error.is::<nimbra_core::unsubscribe::Refused>() {
+                subscriptions::Why::Refused
+            } else {
+                subscriptions::Why::Unreached
+            }
+        });
+        // Asked from the Subscriptions page, its line there says what came of it.
+        let alone = !self.subscription_answered(&link, no, cx);
         match result {
             Ok(()) => {
-                self.say_in(host, t!("reading-unsubscribe-sent", host = site));
+                if alone {
+                    self.say_in(host, t!("reading-unsubscribe-sent", host = site));
+                }
                 self.unsubscribing.insert(link, Leaving::Left);
             }
             Err(error) if error.is::<nimbra_core::unsubscribe::Refused>() => {
-                self.say_failure_in(host, t!("reading-unsubscribe-refused", host = site));
+                if alone {
+                    self.say_failure_in(host, t!("reading-unsubscribe-refused", host = site));
+                }
                 self.unsubscribing.insert(link, Leaving::Refused);
             }
             Err(error) => {
-                self.say_failure_in(host, crate::app::error_text(&error));
+                if alone {
+                    self.say_failure_in(host, crate::app::error_text(&error));
+                }
                 self.unsubscribing.remove(&link);
             }
         }
@@ -2102,7 +2214,7 @@ impl Nimbra {
     /// Leaves a mailing list: an https link opens in the browser (where the list asks for
     /// confirmation); a mailto address opens a prepared message, from the account the mail
     /// came to, in the window the button was in (`host`; `None` is the main window).
-    fn unsubscribe(
+    pub(super) fn unsubscribe(
         &mut self,
         link: &str,
         account: Option<String>,
@@ -2373,7 +2485,11 @@ impl Nimbra {
     /// unread conversation instead, and with none open yet, the one lit for it
     /// (`space_start`).
     pub(super) fn page_message(&mut self, down: bool, cx: &mut Context<Self>) {
-        if self.palette || self.pane == Pane::Sidebar || self.visible().is_empty() {
+        if self.palette
+            || self.pane == Pane::Sidebar
+            || self.visible().is_empty()
+            || self.subscriptions.is_open()
+        {
             return;
         }
         // Files, its list in view: Space looks at the file the keys are on.
@@ -2385,6 +2501,8 @@ impl Nimbra {
             if down && let Some(row) = self.space_start() {
                 self.show_list(false, cx);
                 self.open_unread(row, cx);
+            } else if down && self.aim_at_group() {
+                cx.notify();
             }
             return;
         }
@@ -2821,15 +2939,75 @@ impl Nimbra {
                     if let Some(height) = height {
                         picture = picture.h(dp(*height as f32));
                     }
-                    // A picture, named by its description when it has one.
-                    div()
+                    let menu = std::rc::Rc::new({
+                        let (src, alt) = (src.clone(), alt.clone());
+                        let account = Some(account.to_string()).filter(|id| !id.is_empty());
+                        move |this: &mut Self,
+                              at: gpui::Point<gpui::Pixels>,
+                              window: &mut Window,
+                              cx: &mut Context<Self>| {
+                            let image = super::image_menu::MailImage {
+                                src: src.clone(),
+                                alt: alt.clone(),
+                                account: account.clone(),
+                                window: window.window_handle(),
+                            };
+                            this.open_image_menu(image, at, window, cx);
+                        }
+                    });
+                    let (right, press, key, show) =
+                        (menu.clone(), menu.clone(), menu.clone(), menu);
+                    // Where it is drawn: a menu opened without the pointer goes under it.
+                    let drawn = std::rc::Rc::new(std::cell::Cell::new(gpui::Point::default()));
+                    let (noted, key_at, show_at) = (drawn.clone(), drawn.clone(), drawn);
+                    // A picture, named by its description when it has one. Its menu opens
+                    // with a right-click, and from the keyboard as one of the reader's stops.
+                    let picture = div()
                         .id(("image-block", id))
                         .role(gpui::Role::Image)
                         .when(!alt.trim().is_empty(), |d| {
                             d.aria_label(alt.trim().to_string())
                         })
+                        .reader_stop(self.key_stop(("image-block", id), cx), 10., t.violet)
+                        .on_mouse_down(
+                            MouseButton::Right,
+                            cx.listener(move |this, event: &gpui::MouseDownEvent, window, cx| {
+                                right(this, event.position, window, cx);
+                                cx.stop_propagation();
+                            }),
+                        )
+                        .on_click(
+                            cx.listener(move |this, event: &gpui::ClickEvent, window, cx| {
+                                // Return or Space; a plain click does nothing.
+                                if let gpui::ClickEvent::Keyboard(_) = event {
+                                    press(this, event.position(), window, cx);
+                                }
+                            }),
+                        )
+                        // Shift+F10 or the Menu key on it.
+                        .on_action(cx.listener(
+                            move |this, _: &super::keyboard_menus::ContextMenu, window, cx| {
+                                key(this, key_at.get(), window, cx);
+                            },
+                        ))
+                        .relative()
+                        .min_w(dp(0.))
                         .child(picture)
-                        .into_any_element()
+                        .child(
+                            gpui::canvas(
+                                move |bounds, _, _| noted.set(bounds.bottom_left()),
+                                |_, _, _, _| {},
+                            )
+                            .absolute()
+                            .inset_0(),
+                        );
+                    let picture = super::keyboard_menus::on_show_menu(
+                        picture,
+                        cx,
+                        move |this, window, cx| show(this, show_at.get(), window, cx),
+                    );
+                    // No wider than the picture, so only the picture itself has the menu.
+                    div().flex().child(picture).into_any_element()
                 }
                 // Not loaded (held back, on its way or failed): nothing, unless it has
                 // words of its own. The strip above says the images are held back.
@@ -2893,7 +3071,7 @@ impl Nimbra {
                 .child(div().flex_1().child(text.to_string()))
                 .child(mono(due.to_string(), t.amber))
         };
-        brief_frame(
+        help_frame(
             t,
             div()
                 .flex()
@@ -2978,7 +3156,8 @@ impl Nimbra {
         t: &Theme,
         column: f32,
         face: AnyElement,
-        name: &str,
+        name: AnyElement,
+        name_chars: usize,
         snippet: &str,
         files: Attached,
         when: &str,
@@ -3004,7 +3183,7 @@ impl Nimbra {
                     .flex_none()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(t.text2)
-                    .child(name.to_string()),
+                    .child(name),
             )
             .children(chip.map(|chip| chip.ml(dp(-4.))))
             .child(
@@ -3019,7 +3198,7 @@ impl Nimbra {
                     // mid-letter.
                     .child(short(snippet, {
                         let scale = row_text.size / 13.;
-                        let taken = 8. * scale * name.chars().count() as f32
+                        let taken = 8. * scale * name_chars as f32
                             + 7.5 * when.chars().count() as f32
                             + if files.any() {
                                 files.glyphs() * (MESSAGE_CLIP + ATTACHED_GAP) - ATTACHED_GAP + 12.
@@ -3051,7 +3230,8 @@ impl Nimbra {
     }
 
     /// Done, Delete and Snooze (as words unless `narrow`): the reading toolbar's first
-    /// actions, for the open thread or the picked ones.
+    /// actions, for the open thread or the picked ones. In Drafts only Discard: the others
+    /// are for mail received.
     pub(super) fn first_actions(
         &self,
         d: Div,
@@ -3078,18 +3258,20 @@ impl Nimbra {
                 crate::shortcuts::label("mark-done"),
             ),
         };
-        d.child(
-            action_button(t, icon, &word, !narrow)
-                .id("mark-done")
-                .accessibility_id("reader-mark-done")
-                .press(t)
-                .role(gpui::Role::Button)
-                .labelled_tip(t.dark, tip, key)
-                .on_click(cx.listener(|this, _, _, cx| this.press_done(cx))),
-        )
+        let drafts = self.in_drafts();
+        d.when(!drafts, |d| {
+            d.child(
+                action_button(t, icon, &word, !narrow)
+                    .id("mark-done")
+                    .accessibility_id("reader-mark-done")
+                    .press(t)
+                    .role(gpui::Role::Button)
+                    .labelled_tip(t.dark, tip, key)
+                    .on_click(cx.listener(|this, _, _, cx| this.press_done(cx))),
+            )
+        })
         .child({
             // In Drafts it deletes the draft itself (`sync`), and says so.
-            let drafts = self.mailbox.base() == View::Drafts;
             let trash = if drafts {
                 "reading-discard-draft"
             } else {
@@ -3107,36 +3289,38 @@ impl Nimbra {
                 )
                 .on_click(cx.listener(|this, _, _, cx| this.trash(cx)))
         })
-        .child({
-            // Where the Snooze menu drops from, also when opened with H.
-            let anchor = self.snooze_anchor.clone();
-            action_button(t, "clock", &t!("reading-snooze"), !narrow)
-                .id("snooze")
-                .accessibility_id("reader-snooze")
-                .relative()
-                .press(t)
-                .role(gpui::Role::Button)
-                .labelled_tip(
-                    t.dark,
-                    t!("reading-snooze"),
-                    crate::shortcuts::label("snooze"),
-                )
-                .child(
-                    gpui::canvas(
-                        move |bounds, _, _| {
-                            anchor.set(Some(gpui::point(
-                                bounds.left(),
-                                bounds.bottom() + to_screen(6.),
-                            )))
-                        },
-                        |_, _, _, _| {},
+        .when(!drafts, |d| {
+            d.child({
+                // Where the Snooze menu drops from, also when opened with H.
+                let anchor = self.snooze_anchor.clone();
+                action_button(t, "clock", &t!("reading-snooze"), !narrow)
+                    .id("snooze")
+                    .accessibility_id("reader-snooze")
+                    .relative()
+                    .press(t)
+                    .role(gpui::Role::Button)
+                    .labelled_tip(
+                        t.dark,
+                        t!("reading-snooze"),
+                        crate::shortcuts::label("snooze"),
                     )
-                    .absolute()
-                    .size_full(),
-                )
-                .on_click(cx.listener(|this, _, window, cx| {
-                    this.open_snooze(this.snooze_anchor.get(), window, cx)
-                }))
+                    .child(
+                        gpui::canvas(
+                            move |bounds, _, _| {
+                                anchor.set(Some(gpui::point(
+                                    bounds.left(),
+                                    bounds.bottom() + to_screen(6.),
+                                )))
+                            },
+                            |_, _, _, _| {},
+                        )
+                        .absolute()
+                        .size_full(),
+                    )
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.open_snooze(this.snooze_anchor.get(), window, cx)
+                    }))
+            })
         })
     }
 
@@ -3167,7 +3351,7 @@ impl Nimbra {
         } else {
             "reading-star"
         };
-        d.when(!self.in_scheduled(), |d| {
+        d.when(!self.in_scheduled() && !self.in_drafts(), |d| {
             d.child(
                 icon_button(t, read_icon)
                     .id("toggle-read")
@@ -3250,44 +3434,43 @@ impl Nimbra {
                     ),
             )
         })
-        .child(
-            icon_button(t, "more")
-                .id("more")
-                .accessibility_id("reader-more")
-                .aria_expanded(self.menu == Some(Menu::More))
-                .relative()
-                .child(menus::anchor_for(&self.menu_anchors, Menu::More))
-                .press(t)
-                .role(gpui::Role::Button)
-                .labelled_tip(t.dark, t!("reading-more-actions"), "")
-                .when(self.menu == Some(Menu::More), |d| d.bg(t.selected))
-                .on_click(
-                    cx.listener(|this, _, window, cx| this.toggle_menu(Menu::More, window, cx)),
-                ),
-        )
+        // Several drafts picked: it would have nothing in it.
+        .when(!(self.in_drafts() && self.picked.len() >= 2), |d| {
+            d.child(
+                icon_button(t, "more")
+                    .id("more")
+                    .accessibility_id("reader-more")
+                    .aria_expanded(self.menu == Some(Menu::More))
+                    .relative()
+                    .child(menus::anchor_for(&self.menu_anchors, Menu::More))
+                    .press(t)
+                    .role(gpui::Role::Button)
+                    .labelled_tip(t.dark, t!("reading-more-actions"), "")
+                    .when(self.menu == Some(Menu::More), |d| d.bg(t.selected))
+                    .on_click(
+                        cx.listener(|this, _, window, cx| this.toggle_menu(Menu::More, window, cx)),
+                    ),
+            )
+        })
     }
 
     pub(super) fn reading(&self, t: &Theme, cx: &mut Context<Self>) -> impl IntoElement {
         let m = &self.mails[self.selected];
         // The subject is broken into lines by hand (see `balance_title`), for the width the
         // reader gives it.
-        let pane_w = self.frame.map_or(0., |f| from_screen(f.size.width)) - self.pane_left();
+        let pane_w = self.reader_w();
         // Done, Delete and Snooze have their words (a narrow pane keeps every action but
         // drops them); replying is each message's own (its header's buttons, R, A and F). A narrow
         // pane also drops the previous and next arrows (the list, J and K do that too). Show
         // original is in More actions (and V).
         let narrow = pane_w
-            < worded_toolbar(
-                self.mailbox.base() == View::Drafts && !self.is_demo(),
-                &self.done_word(),
-                cx,
-            ) + if self.quick_button() { 32. } else { 0. };
-        let visible = self.visible();
-        let pos = visible
-            .iter()
-            .position(|i| *i == self.selected)
-            .unwrap_or(0)
-            + 1;
+            < worded_toolbar(self.in_drafts(), &self.done_word(), cx)
+                + if self.quick_button() { 32. } else { 0. }
+                + if self.asks() { 32. } else { 0. };
+        // Edit draft leaves no room for Ask in the narrowest pane; its keys still open it.
+        let ask_fits = self.mailbox.base() != View::Drafts || pane_w >= list::READER_MIN + 32.;
+        let stops = self.stops();
+        let pos = self.cursor_in(&stops).unwrap_or(0) + 1;
         let is_draft = self.mailbox.base() == View::Drafts && !self.is_demo();
         let scheduled = self.in_scheduled() && self.open_waiting().is_some();
         let original = self.original_on();
@@ -3324,6 +3507,7 @@ impl Nimbra {
             fold_lead: &self.fold_lead,
             scrolling: self.reader_scrolled.moving() && !self.mail_views.selecting(),
             to_latest: (&self.reader_scroll, &self.reader_to_latest),
+            written: self.draft_written(m),
         };
         // A reply to an earlier message is written under it, in the conversation, its
         // rows as far in as the messages' text (`reply_place`).
@@ -3339,91 +3523,20 @@ impl Nimbra {
             (place, div().mx(dp(-out)).child(view).into_any_element())
         });
         let inline = reply.is_some();
-        // Who is in the thread and its Brief, under the subject.
+        // Over the conversation: a new sender's Accept and Block. Over its latest message's
+        // text: what the writing help says of it all, and its images held back.
         let mut under = Vec::new();
-        if !original {
-            let faces = if m.rich { 68. } else { 48. };
-            let time = self.scheduled_time(
-                m,
-                column
-                    - 2. * READER_SIDE
-                    - faces
-                    - text_width(&m.participants, 12., crate::theme::SANS, cx)
-                    - 2. * 10.,
-                cx,
-            );
-            under.push(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(dp(10.))
-                    .child(
-                        div()
-                            .relative()
-                            .flex_none()
-                            .h(dp(28.))
-                            .w(dp(faces))
-                            .children(
-                                [
-                                    Some((m.tone, m.initials.clone())),
-                                    m.rich.then(|| (Tone::Mint, SharedString::from("JR"))),
-                                    Some((Tone::Graphite, self.me_initials.clone())),
-                                ]
-                                .into_iter()
-                                .flatten()
-                                .enumerate()
-                                .map(|(n, (tone, initials))| {
-                                    let face = if n == 0 {
-                                        self.sender_avatar(m, self.in_drafts(), 28.)
-                                    } else if n == 1
-                                        && m.rich
-                                        && let Some(e) = m.earlier.first()
-                                    {
-                                        self.face_held(
-                                            &e.header.from.address,
-                                            super::pictures::held(
-                                                e.header.own_copy,
-                                                e.header.authenticity,
-                                            ),
-                                            tone,
-                                            &initials,
-                                            28.,
-                                        )
-                                    } else if n == usize::from(m.rich) + 1 {
-                                        // The user, as their account shows everywhere.
-                                        self.account_avatar(self.account_of(m), 28.)
-                                    } else {
-                                        avatar(tone, &initials, 28.).into_any_element()
-                                    };
-                                    div()
-                                        .absolute()
-                                        .top_0()
-                                        .left(dp(n as f32 * 20.))
-                                        .child(face)
-                                }),
-                            ),
-                    )
-                    .child(
-                        meta(m.participants.clone(), t.text3)
-                            .flex_1()
-                            .min_w(dp(0.))
-                            .truncate(),
-                    )
-                    .child(mono(time, t.text3))
-                    .into_any_element(),
-            );
-            // The writing help's card takes the Brief's place while it shows.
-            if !self.ai_thread_card_shows(m, None) && !m.brief.is_empty() {
-                under.push(self.brief(t, m).into_any_element());
-            }
-        }
+        let mut over = Vec::new();
         if self.in_screener() {
             under.push(self.screener_card(t, m, cx).into_any_element());
         }
-        // The writing help's card, in either view: an email in its own formatting has it
-        // over its first message as the reader has it under the subject.
-        if let Some(card) = self.ai_card_view(t, m, None, &selectable, cx) {
-            under.push(card);
+        // The writing help's card, in either view, in the place of the sample's Brief.
+        match self.ai_card_view(t, m, None, &selectable, cx) {
+            Some(card) => over.push(card),
+            None if self.brief_shown && !m.brief.is_empty() => {
+                over.push(self.brief(t, m).into_any_element());
+            }
+            None => {}
         }
         // In its own formatting, with remote images held back: the button that loads them
         // for this conversation (the next one starts held back again), and the ones that
@@ -3438,7 +3551,7 @@ impl Nimbra {
             })
             .flatten();
         if let Some(header) = held {
-            under.push(
+            over.push(
                 images_hidden(
                     t,
                     "load-original-images",
@@ -3554,12 +3667,13 @@ impl Nimbra {
                                             t!("reading-next-thread"),
                                             crate::shortcuts::label("next"),
                                         )
-                                        .when(pos >= visible.len(), |d| d.opacity(0.4))
-                                        .aria_disabled(pos >= visible.len())
+                                        .when(pos >= stops.slots.len(), |d| d.opacity(0.4))
+                                        .aria_disabled(pos >= stops.slots.len())
                                         .on_click(cx.listener(|this, _, _, cx| this.step(1, cx))),
                                 )
                         })
                     })
+                    .children(self.ask_button(t, cx).filter(|_| ask_fits))
                     // The conversation's actions, for a screen reader.
                     .id("reader-toolbar")
                     .role(gpui::Role::Toolbar)
@@ -3575,6 +3689,8 @@ impl Nimbra {
                         .id("conversation")
                         .flex_1()
                         .min_h(dp(0.))
+                        // Before the first frame its width is not known.
+                        .when(pane_w > 0., |d| d.w(dp(pane_w)))
                         .overflow_y_scroll()
                         .track_scroll(&self.reader_scroll)
                         // A column kept narrow is centred in the pane.
@@ -3590,7 +3706,7 @@ impl Nimbra {
                             }))
                         })
                         // (A draft's own text opens it in the editor: `edits_on_click`.)
-                        .child(self.conversation(t, &conversation, under, reply, cx)),
+                        .child(self.conversation(t, &conversation, under, over, reply, cx)),
                 )
                 .child(crate::scrollbars::bar(t, &self.reader_scroll))
             })
@@ -3607,13 +3723,19 @@ impl Nimbra {
                 // Across the whole pane, its rows as far in as an email's in the original
                 // view (in line with its attachments), in the reader too.
                 .when(!inline, |d| {
-                    d.child(div().flex_none().w_full().child(self.compose_view(
-                        t,
-                        viewport,
-                        Some((pane_w, ORIGINAL_SIDE)),
-                        false,
-                        cx,
-                    )))
+                    d.child(
+                        div()
+                            .flex_none()
+                            .w_full()
+                            .when(pane_w > 0., |d| d.w(dp(pane_w)))
+                            .child(self.compose_view(
+                                t,
+                                viewport,
+                                Some((pane_w, ORIGINAL_SIDE)),
+                                false,
+                                cx,
+                            )),
+                    )
                 })
             })
             .children(self.menu_view(t, cx))
@@ -3628,7 +3750,8 @@ impl Nimbra {
     /// A conversation as the reader draws it, in the main window's reading pane and in a
     /// window of its own alike: the subject and the thread's banners, then its messages,
     /// which fold to their lines and open again (a single message is drawn on its own).
-    /// `under` goes under the banners (what only the reading pane shows), and `reply`, a
+    /// `under` goes under the banners (what only the reading pane shows), `over` between the
+    /// latest message's header and its text, and `reply`, a
     /// reply being written, under the message at its place (`reply_place`).
     ///
     /// What can be pressed in it is a stop for the keyboard of the place's (`conv.stops`,
@@ -3638,14 +3761,19 @@ impl Nimbra {
         t: &Theme,
         conv: &Conversation,
         under: Vec<AnyElement>,
-        reply: Option<(usize, AnyElement)>,
+        over: Vec<AnyElement>,
+        reply: Option<(ReplyPlace, AnyElement)>,
         cx: &mut Context<Self>,
     ) -> Div {
+        let in_pane = matches!(conv.selectable.place, super::selection::Place::Main(_));
+        if !in_pane || self.opened_in_pane(conv.mail) {
+            self.note_shown(conv.mail);
+        }
         let (id, account) = self.thread_key(conv.mail);
         conv.stops
             .begin(&format!("{account}\n{id}"), conv.to_latest.0);
         let before = self.stops_now.replace(Some(conv.stops.clone()));
-        let drawn = self.conversation_drawn(t, conv, under, reply, cx);
+        let drawn = self.conversation_drawn(t, conv, under, over, reply, cx);
         *self.stops_now.borrow_mut() = before;
         drawn
     }
@@ -3655,7 +3783,8 @@ impl Nimbra {
         t: &Theme,
         conv: &Conversation,
         under: Vec<AnyElement>,
-        reply: Option<(usize, AnyElement)>,
+        over: Vec<AnyElement>,
+        reply: Option<(ReplyPlace, AnyElement)>,
         cx: &mut Context<Self>,
     ) -> Div {
         let m = conv.mail;
@@ -3672,6 +3801,15 @@ impl Nimbra {
         let trailing = !above && (!m.header.attachments.is_empty() || m.rich);
         let email_last = original && !trailing;
         let divider = || div().h(dp(1.)).bg(t.border);
+        // In line with the text under it, which the reader sets in from its header.
+        let mut over = Some(over).filter(|over| !over.is_empty()).map(|over| {
+            div()
+                .flex()
+                .flex_col()
+                .gap(dp(10.))
+                .when(!original, |d| d.ml(dp(40.)))
+                .children(over)
+        });
         // The conversation's order (Settings › Appearance), and whether the message the
         // stack ends with is folded: only the oldest can, when it comes last.
         let newest_first = self.settings.newest_first;
@@ -3686,15 +3824,29 @@ impl Nimbra {
         }
         let target = self.thread_key(m);
         let hidden = hidden(m, self.revealed.contains(&target));
+        // The draft open in the composer is not shown as a message too.
+        let written = conv.written;
+        let mut reply = reply;
+        let mut top = reply
+            .take_if(|(place, _)| *place == ReplyPlace::Top)
+            .map(|(_, reply)| reply);
+        // The one message left beside a draft written again has no stack to put it in.
+        let over_one = top.take_if(|_| m.earlier.is_empty()).map(|top| {
+            let across = if original { ORIGINAL_SIDE } else { 0. };
+            div().mx(dp(-across)).child(top)
+        });
 
         let earlier = |face: AnyElement,
-                       name: &str,
+                       name: AnyElement,
+                       name_chars: usize,
                        snippet: &str,
                        files: Attached,
                        when: &str,
                        turn: f32,
                        chip: Option<Div>| {
-            self.folded_line(t, column, face, name, snippet, files, when, turn, chip)
+            self.folded_line(
+                t, column, face, name, name_chars, snippet, files, when, turn, chip,
+            )
         };
 
         let attachment = |name: &'static str, info: &'static str, from: u32, to: u32| {
@@ -3799,6 +3951,7 @@ impl Nimbra {
             .children(self.code_card(t, m, cx))
             .children(self.event_cards(t, m, cx))
             .children(under)
+            .children(over_one)
             // A conversation's messages, each under a line, oldest first and the latest
             // last (or the latest first, Settings › Appearance): the earlier ones fold to
             // their lines and open again, the latest stays open (a single message is drawn
@@ -3821,7 +3974,7 @@ impl Nimbra {
                                 .iter()
                                 .enumerate()
                                 .map(|(k, e)| {
-                                    if hidden.contains(&k) {
+                                    if hidden.contains(&k) || written == Some(k + 1) {
                                         return None;
                                     }
                                     let (tone, initials, when) = m.earlier_look(k);
@@ -3841,7 +3994,8 @@ impl Nimbra {
                                     );
                                     let line = earlier(
                                         face,
-                                        &e.sender,
+                                        self.folded_name(t, m, k, cx),
+                                        e.sender.chars().count(),
                                         &e.snippet,
                                         attached(&e.header),
                                         &when,
@@ -3939,54 +4093,98 @@ impl Nimbra {
                                 ),
                                 above,
                             );
-                            let latest_entry = div()
-                                .id(("message", 0usize))
-                                .role(gpui::Role::Article)
-                                .aria_label(self.message_said(m, 0))
-                                .flex()
-                                .flex_col()
-                                .gap(dp(12.))
-                                .pt(dp(FOLD_LINE_PAD))
-                                .pb(dp(LATEST_PAD))
-                                .px(dp(across))
-                                .border_t_1()
-                                .border_color(t.border)
-                                .child(self.message_header(t, m, 0, original, conv.selectable, cx))
-                                .children(files_over)
-                                .when(m.rich && above, |d| d.child(sample_files()))
-                                .child(
-                                    self.message_text(
+                            let latest_entry = (written != Some(0)).then(|| {
+                                div()
+                                    .id(("message", 0usize))
+                                    .role(gpui::Role::Article)
+                                    .aria_label(self.message_said(m, 0))
+                                    .flex()
+                                    .flex_col()
+                                    .gap(dp(12.))
+                                    .pt(dp(FOLD_LINE_PAD))
+                                    .pb(dp(LATEST_PAD))
+                                    .px(dp(across))
+                                    .border_t_1()
+                                    .border_color(t.border)
+                                    .child(self.message_header(
                                         t,
-                                        conv,
+                                        m,
                                         0,
-                                        (12., if trailing { 12. - ORIGINAL_SIDE } else { 14. }),
+                                        original,
+                                        conv.selectable,
                                         cx,
-                                    )
-                                    .when(!m.loaded, |d| {
-                                        d.child(self.loading_line(
+                                    ))
+                                    .children(files_over)
+                                    .children(over.take())
+                                    .when(m.rich && above, |d| d.child(sample_files()))
+                                    .child(
+                                        self.message_text(
                                             t,
-                                            m,
-                                            cx.entity(),
-                                            self.key_stop("message-retry", cx),
-                                        ))
+                                            conv,
+                                            0,
+                                            (12., if trailing { 12. - ORIGINAL_SIDE } else { 14. }),
+                                            cx,
+                                        )
+                                        .when(!m.loaded, |d| {
+                                            d.child(self.loading_line(
+                                                t,
+                                                m,
+                                                cx.entity(),
+                                                self.key_stop("message-retry", cx),
+                                            ))
+                                        })
+                                        .when(no_content(m), |d| d.child(no_content_line(t))),
+                                    )
+                                    .children(files_under)
+                                    .when(m.rich && !above, |d| d.child(sample_files()))
+                                    .when(mark_latest, |d| {
+                                        d.relative().child(latest_mark(scroll, to_latest))
                                     })
-                                    .when(no_content(m), |d| d.child(no_content_line(t))),
-                                )
-                                .children(files_under)
-                                .when(m.rich && !above, |d| d.child(sample_files()))
-                                .when(mark_latest, |d| {
-                                    d.relative().child(latest_mark(scroll, to_latest))
-                                })
-                                .into_any_element();
-                            let mut latest_entry = Some(latest_entry);
+                                    .into_any_element()
+                            });
+                            let mut latest_entry = latest_entry;
+                            // With the latest being written under it, the one before is the
+                            // last shown.
+                            if mark_latest
+                                && written == Some(0)
+                                && let Some(entry) =
+                                    earlier_entries.first_mut().and_then(Option::take)
+                            {
+                                earlier_entries[0] = Some(
+                                    div()
+                                        .relative()
+                                        .child(entry)
+                                        .child(latest_mark(scroll, to_latest))
+                                        .into_any_element(),
+                                );
+                            }
+                            // What is said over the latest's text (the summary, its images held
+                            // back) goes over the newest message still shown.
+                            if written == Some(0)
+                                && let Some(shown) =
+                                    earlier_entries.iter_mut().find(|e| e.is_some())
+                                && let Some(over) = over.take()
+                            {
+                                let entry = div()
+                                    .flex()
+                                    .flex_col()
+                                    .child(
+                                        div()
+                                            .px(dp(across))
+                                            .pb(dp(12.))
+                                            .debug_selector(|| "over-shown".into())
+                                            .child(over),
+                                    )
+                                    .children(shown.take());
+                                *shown = Some(entry.into_any_element());
+                            }
                             // The hidden messages' line, where the first of them would be.
                             let mut hidden_entry = (!hidden.is_empty()).then(|| {
                                 self.hidden_line(t, m, hidden.clone(), cx)
                                     .px(dp(across))
                                     .into_any_element()
                             });
-                            let mut reply = reply;
-                            stack_order(m.earlier.len(), newest_first)
+                            let stack = stack_order(m.earlier.len(), newest_first)
                                 .into_iter()
                                 .flat_map(|index| {
                                     let entry = match index {
@@ -3995,12 +4193,12 @@ impl Nimbra {
                                         k => earlier_entries[k - 1].take(),
                                     };
                                     let under = reply
-                                        .take_if(|(place, _)| *place == index)
+                                        .take_if(|(place, _)| *place == ReplyPlace::Under(index))
                                         .map(|(_, reply)| reply);
                                     [entry, under]
                                 })
-                                .flatten()
-                                .collect::<Vec<_>>()
+                                .flatten();
+                            top.into_iter().chain(stack).collect::<Vec<_>>()
                         }),
                 )
             })
@@ -4027,6 +4225,7 @@ impl Nimbra {
                     .gap(dp(if original { ORIGINAL_GAP } else { 22. }))
                     .child(self.message_header(t, m, 0, original, conv.selectable, cx))
                     .children(files_over)
+                    .children(over.take())
                     .when(m.rich && above, |d| d.child(sample_files()))
                     .child(
                         self.message_text(
@@ -4214,32 +4413,39 @@ impl Nimbra {
         if !self.body_failed.contains(&key) {
             return line;
         }
-        // The server has it no more: said, also to a screen reader, and nothing to try again.
-        if self.body_gone.contains(&key) {
-            let gone = t!("reading-message-gone");
-            return line.child(
-                div()
-                    .id("message-gone")
-                    .role(gpui::Role::Status)
-                    .aria_live(gpui::Live::Polite)
-                    .aria_label(gone.clone())
-                    .min_w(dp(0.))
-                    .child(gone),
-            );
+        let failed = t!("reading-load-failed");
+        let (said, again) = match self.body_why.get(&key) {
+            Some(BodyFailure::Gone) => (t!("reading-message-gone"), false),
+            Some(BodyFailure::TooLarge) => (t!("errors-too-large"), false),
+            Some(BodyFailure::Said(why)) => (format!("{failed}\n{why}").into(), true),
+            None => (failed, true),
+        };
+        // Said, also to a screen reader.
+        let line = line.child(
+            div()
+                .id("message-failed")
+                .role(gpui::Role::Status)
+                .aria_live(gpui::Live::Polite)
+                .aria_label(said.clone())
+                .min_w(dp(0.))
+                .child(said.clone()),
+        );
+        // Nothing to try again: it would end the same.
+        if !again {
+            return line;
         }
-        line.child(div().min_w(dp(0.)).child(t!("reading-load-failed")))
-            .child(
-                button(t, ButtonKind::Secondary, &t!("reading-try-again"), None)
-                    .id("message-retry")
-                    .reader_stop(stop, 9., t.violet)
-                    .a11y_button(t!("reading-try-again"))
-                    .aria_description(t!("reading-load-failed"))
-                    .press_soft()
-                    .on_click(move |_, _, cx| {
-                        let (id, account) = key.clone();
-                        owner.update(cx, |n, cx| n.load_body(id, account, cx));
-                    }),
-            )
+        line.child(
+            button(t, ButtonKind::Secondary, &t!("reading-try-again"), None)
+                .id("message-retry")
+                .reader_stop(stop, 9., t.violet)
+                .a11y_button(t!("reading-try-again"))
+                .aria_description(said)
+                .press_soft()
+                .on_click(move |_, _, cx| {
+                    let (id, account) = key.clone();
+                    owner.update(cx, |n, cx| n.load_body(id, account, cx));
+                }),
+        )
     }
 
     /// Reply, Reply all or Forward from message `index` of the conversation `window` shows:
@@ -4271,7 +4477,12 @@ impl Nimbra {
 
     /// Opens a menu of one message in the reader. In a message window, for its thread,
     /// made the open one first (`MessageWindow::on_thread`), once this click is over.
-    fn menu_from_reader(&mut self, menu: Menu, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn menu_from_reader(
+        &mut self,
+        menu: Menu,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(host) = window.root::<MessageWindow>().flatten() else {
             self.toggle_menu(menu, window, cx);
             return;
@@ -4282,6 +4493,47 @@ impl Nimbra {
                 host.update(cx, |host, cx| {
                     host.on_thread(window, cx, |n, window, cx| n.toggle_menu(menu, window, cx))
                 })
+            })
+            .ok();
+        });
+    }
+
+    /// Summarizes the conversation `window` shows, or closes its summary. In a message window,
+    /// its own conversation, once this click is over.
+    pub(super) fn summarize_from_reader(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let summarize = |n: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+            n.ai_message = None;
+            n.ai_summarize(Some(window.window_handle()), cx)
+        };
+        let Some(host) = window.root::<MessageWindow>().flatten() else {
+            summarize(self, window, cx);
+            return;
+        };
+        let here = window.window_handle();
+        cx.defer(move |cx| {
+            here.update(cx, |_, window, cx| {
+                host.update(cx, |host, cx| host.on_thread(window, cx, summarize))
+            })
+            .ok();
+        });
+    }
+
+    /// Opens the card of who wrote message `at` in the reader (`person_card.rs`). In a message
+    /// window, of its own conversation, once this click is over.
+    pub(super) fn person_from_reader(
+        &mut self,
+        at: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(host) = window.root::<MessageWindow>().flatten() else {
+            self.open_person(at, window, cx);
+            return;
+        };
+        let here = window.window_handle();
+        cx.defer(move |cx| {
+            here.update(cx, |_, window, cx| {
+                host.update(cx, |host, cx| host.open_person(at, window, cx))
             })
             .ok();
         });
@@ -4341,9 +4593,7 @@ impl Nimbra {
             )
             .to_string(),
         };
-        // Cut with "…" to the room its line has beside the arrow, when it was last drawn
-        // there: the main window and a message window show the same thread at their own
-        // widths (and each drew its line cut to the other's, by turns, as they redrew).
+        // The main window and a message window show the same thread at their own widths.
         let room_at = match place {
             super::selection::Place::Main(_) => format!("main/{thread}/{index}"),
             super::selection::Place::Window(key) => format!("window/{key}/{index}"),
@@ -4358,20 +4608,6 @@ impl Nimbra {
         let row = {
             let rooms = self.address_room.borrow();
             rooms.get(&row_key).or(rooms.get(&any_row)).copied()
-        };
-        let summary_rooms = self.address_room.clone();
-        let summary_key = format!("{room_at}/to");
-        let summary_shown = {
-            let summary = short(&summary, 90);
-            let arrow = if !header.from.address.is_empty() {
-                4. + 12.
-            } else {
-                0.
-            };
-            match summary_rooms.borrow().get(&summary_key) {
-                Some(room) => fit_meta(&summary, room - arrow, cx),
-                None => summary.to_string(),
-            }
         };
         // For a screen reader: who sent it, when, and everyone it went to by name and
         // address (the line under the name is cut short to fit; these are not).
@@ -4405,20 +4641,12 @@ impl Nimbra {
         } else {
             Default::default()
         };
-        let reply_button =
-            |name: &'static str, tip_text: SharedString, kind: ComposeKind, id: usize| {
-                icon_button(t, name)
-                    .id(("message-action", id))
-                    .reader_stop(self.key_stop(("message-action", id), cx), 8., t.violet)
-                    .press(t)
-                    .role(gpui::Role::Button)
-                    .labelled_tip(t.dark, tip_text, "")
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        // Not a click on the header row (which folds the message).
-                        cx.stop_propagation();
-                        this.answer_message(kind, index, window, cx)
-                    }))
-            };
+        // Beside the Draft chip, but in Drafts, whose toolbar has it.
+        let edits = (!self.in_drafts() && self.draft_message(mail) == Some(index))
+            .then(|| t!("app-assistant-edit"));
+        let edit_chip = edits
+            .clone()
+            .map(|label| self.edit_chip(t, label, index, cx));
         // An open message in a conversation folds again from its header row, as it opened
         // from its line (its buttons and recipients keep their own clicks).
         let foldable = index > 0;
@@ -4440,23 +4668,6 @@ impl Nimbra {
             others.dedup();
             others.len() > 1
         };
-        // The latest message of a snoozed thread says when it comes back.
-        let snoozed = (index == 0)
-            .then(|| {
-                super::threads::snooze_of(
-                    self.snoozed.iter().chain(&self.snoozed_elsewhere),
-                    &self.account_id,
-                    self.account_of(mail),
-                    mail.id.as_deref(),
-                )
-            })
-            .flatten()
-            .map(|(name, when)| (name, t!("reading-snoozed-until", when = when)));
-        // Understated indicator listing other accounts holding a copy.
-        let also_in = (index == 0)
-            .then(|| self.also_in(mail))
-            .flatten()
-            .map(|accounts| t!("reading-also-in", accounts = accounts));
         let mut what = attached(header);
         what.files |= index == 0 && mail.rich;
         let state = state_word(header, mail.listed_in);
@@ -4465,8 +4676,25 @@ impl Nimbra {
         let seal = super::certificates::security_seal(t, &header.security, index);
         let has_menu = !crate::eml_files::is_file_mail(mail);
         let brief_time = mail.brief_time(index);
+        // The address beside the name when who it is has to be checked: on mail warned about,
+        // and from someone new. Else it is in their card, and whom it went to is there.
+        let warned = (self.scam_place(mail) == Some(index))
+            .then(|| self.scam_verdict(mail))
+            .flatten();
+        let opens = self.opens_person(mail, header);
+        let count = opens.then(|| self.person_count(mail, header, cx)).flatten();
+        let shows_address = self.address_to_check(mail, index, header, count);
+        let arrow_w = if has_details { 4. + 12. } else { 0. };
+        let beside_w = if shows_address {
+            text_width(&header.from.address, 12., crate::theme::SANS, cx)
+        } else {
+            // A little over what is measured, so with room for it it is whole.
+            text_width(&short(&summary, 90), 12., crate::theme::SANS, cx).ceil() + 2.
+        };
+        // The conversation's summary, asked for from its latest message.
+        let summarizes = index == 0 && self.summarizes(mail);
         let fit = {
-            let answers = 2 + usize::from(reply_all);
+            let answers = 2 + usize::from(reply_all) + usize::from(summarizes);
             header_fit(
                 row,
                 &HeaderParts {
@@ -4474,20 +4702,25 @@ impl Nimbra {
                     name: text_width_in(&sender, 13., crate::theme::SANS, FontWeight::SEMIBOLD, cx)
                         .ceil()
                         + 2.,
-                    address: text_width(&header.from.address, 12., crate::theme::SANS, cx),
+                    address: beside_w,
+                    checked: shows_address,
                     seal: if seal.is_some() { 15. } else { 0. },
                     state: state
                         .as_ref()
                         // Its padding, icon and gap, then its word.
-                        .map(|(_, word, _)| (28. + mono_width(word, cx), 23.)),
+                        .map(|(_, word, _)| (28. + mono_width(word, cx), 23.))
+                        // Edit goes with the chip's word: the ⋯ has it too.
+                        .map(|(word, icon)| {
+                            let edit = edits.as_ref().map_or(0., |label| {
+                                NAME_GAP
+                                    + 2. * EDIT_PAD
+                                    + text_width(label, 12., crate::theme::SANS, cx)
+                            });
+                            (word + edit, icon)
+                        }),
                     answers: answers as f32 * ICON_BUTTON
                         + (answers - 1 + usize::from(has_menu)) as f32 * 2.,
                     menu: has_menu.then_some(ICON_BUTTON),
-                    marks: snoozed.as_ref().map_or(0., |(_, words)| {
-                        12. + 11. + 4. + mono_width(words, cx) + HEADER_GAP
-                    }) + also_in.as_ref().map_or(0., |words| {
-                        16. + text_width(words, 11.5, crate::theme::SANS, cx) + HEADER_GAP
-                    }),
                     clip: if what.any() {
                         what.glyphs() * (MESSAGE_CLIP + ATTACHED_GAP) - ATTACHED_GAP
                     } else {
@@ -4507,38 +4740,6 @@ impl Nimbra {
         .flatten()
         .filter(|_| fit.folded)
         .collect();
-        let marks: Vec<AnyElement> = snoozed
-            .map(|(name, when)| {
-                super::threads::snooze_chip(t, name, when)
-                    .max_w_full()
-                    .overflow_hidden()
-                    .into_any_element()
-            })
-            .into_iter()
-            .chain(also_in.map(|also_in| {
-                div()
-                    .id("also-in")
-                    .role(gpui::Role::Label)
-                    .aria_label(also_in.clone())
-                    .max_w_full()
-                    .px(dp(7.))
-                    .py(dp(1.5))
-                    .rounded(dp(5.))
-                    .bg(t.raised)
-                    .border_1()
-                    .border_color(t.border)
-                    .text_size(dp(11.5))
-                    .text_color(t.text3)
-                    .truncate()
-                    .child(also_in)
-                    .into_any_element()
-            }))
-            .collect();
-        let (marks_beside, marks_under) = if fit.marks_under {
-            (Vec::new(), marks)
-        } else {
-            (marks, Vec::new())
-        };
         // Under the name, the lines have the row to its end, the buttons being on the name's.
         let under_name = row.map(|row| (row - HEADER_FACE).max(0.));
         // Shortened, the whole of it is said under the pointer.
@@ -4565,6 +4766,101 @@ impl Nimbra {
             };
             (w - time).max(0.)
         });
+        // Who it went to, opening the details, in the room it has: beside the name, else on
+        // a line of its own under it.
+        let recipients = |room: Option<f32>, wide: bool, cx: &mut Context<Self>| {
+            let whole = short(&summary, 90);
+            // The arrow, on a line of its own, and beside the name when some are cut: it
+            // says there is more to read.
+            let arrow = has_details
+                && (wide || room.is_some_and(|room| fit_meta(&whole, room, cx) != *whole));
+            let summary_shown = match room {
+                Some(room) => fit_meta(&whole, room - if arrow { arrow_w } else { 0. }, cx),
+                None => whole.to_string(),
+            };
+            let thread = thread.clone();
+            let to_said = to_said.clone();
+            div()
+                .id(("recipients", index))
+                .reader_stop(self.key_stop(("recipients", index), cx), 7., t.violet)
+                // Who it went to; with an address, a button that
+                // opens the details card.
+                .map(|d| {
+                    let said = d.aria_label(summary.clone());
+                    let said = if to_said.is_empty() {
+                        said
+                    } else {
+                        said.aria_description(to_said)
+                    };
+                    if has_details {
+                        said.role(gpui::Role::Button).aria_expanded(open)
+                    } else {
+                        said.role(gpui::Role::Label)
+                    }
+                })
+                .relative()
+                .flex()
+                .items_center()
+                .gap(dp(4.))
+                // Shrinks with the column (a narrow pane, a large interface
+                // size) instead of running under the reply buttons. Its
+                // words clip themselves: clipped here, the line would cut
+                // off its own focus ring, which goes round it with some
+                // room beside the words.
+                .min_w(dp(0.))
+                .when_some(room.filter(|_| wide), |d, w| d.w(dp(w + 2. * RING_ROOM)))
+                .mx(dp(-RING_ROOM))
+                .px(dp(RING_ROOM))
+                .when(has_details, |d| d.cursor_pointer())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if !has_details {
+                        return;
+                    }
+                    cx.stop_propagation();
+                    let key = (thread.clone(), index);
+                    this.details = if this.details.as_ref() == Some(&key) {
+                        None
+                    } else {
+                        Some(key)
+                    };
+                    cx.notify();
+                }))
+                .child(
+                    div()
+                        .min_w(dp(0.))
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .child(meta(summary_shown, t.text3)),
+                )
+                .when(arrow, |d| {
+                    d.child(icon(if open { "up" } else { "down" }, 12., t.text3))
+                })
+        };
+        let address_beside = fit.address.filter(|_| shows_address);
+        let to_beside = fit
+            .address
+            .filter(|_| !shows_address)
+            .map(|room| recipients(Some(room), false, cx));
+        let to_under = to_beside
+            .is_none()
+            .then(|| recipients(recipients_w, true, cx));
+        let count_said = count.map(super::person_line::Count::said);
+        let line = self.person_line(t, mail, index, header, count, cx);
+        let summary = (summarizes && !fit.folded).then(|| self.summary_button(t, mail, place, cx));
+        let reply_button =
+            |name: &'static str, tip_text: SharedString, kind: ComposeKind, id: usize| {
+                icon_button(t, name)
+                    .id(("message-action", id))
+                    .reader_stop(self.key_stop(("message-action", id), cx), 8., t.violet)
+                    .press(t)
+                    .role(gpui::Role::Button)
+                    .labelled_tip(t.dark, tip_text, "")
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        // Not a click on the header row (which folds the message).
+                        cx.stop_propagation();
+                        this.answer_message(kind, index, window, cx)
+                    }))
+            };
         div()
             .flex()
             .flex_col()
@@ -4612,7 +4908,6 @@ impl Nimbra {
                     .child({
                         // A warned message's sender wears no logo or site icon: a shield for
                         // a strong sign, initials for a quiet one (`scam_card`).
-                        let warned = (index == 0).then(|| self.scam_verdict(mail)).flatten();
                         let strong = warned
                             .as_ref()
                             .is_some_and(|v| v.level == nimbra_core::scam::Level::Strong);
@@ -4633,23 +4928,38 @@ impl Nimbra {
                                 28.,
                             )
                         };
-                        // Initials: a click picks their colour (`Menu::AvatarColor`).
-                        let menu = Menu::AvatarColor(index);
+                        // A click opens their card, as on their name. The keys and a screen
+                        // reader have the name.
                         div()
                             .id(("message-face", index))
+                            .debug_selector(move || format!("message-face-{index}"))
                             .relative()
                             .flex_none()
+                            .rounded_full()
                             .child(face)
-                            .when(self.avatar_address_at(index).is_some(), |d| {
+                            .child(menus::anchor_for(
+                                &self.menu_anchors,
+                                Menu::AvatarColor(index),
+                            ))
+                            .when(opens, |d| {
                                 d.cursor_pointer()
-                                    .role(gpui::Role::Button)
-                                    .aria_label(t!("actions-menu-avatar-color"))
-                                    .child(menus::anchor_for(&self.menu_anchors, menu))
-                                    .tooltip(tip(t.dark, t!("actions-menu-avatar-color"), ""))
+                                    .hover(|s| s.opacity(0.85))
                                     .on_click(cx.listener(move |this, _, window, cx| {
                                         // Not a click on the header row (which folds it).
                                         cx.stop_propagation();
-                                        this.menu_from_reader(menu, window, cx)
+                                        this.person_from_reader(index, window, cx)
+                                    }))
+                            })
+                            // The user's own have no card: a click picks their colour.
+                            .when(!opens && self.avatar_address_at(index).is_some(), |d| {
+                                let words = t!("actions-menu-avatar-color");
+                                d.cursor_pointer()
+                                    .role(gpui::Role::Button)
+                                    .aria_label(words.clone())
+                                    .tooltip(tip(t.dark, words, ""))
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        cx.stop_propagation();
+                                        this.menu_from_reader(Menu::AvatarColor(index), window, cx)
                                     }))
                             })
                     })
@@ -4670,7 +4980,8 @@ impl Nimbra {
                             // (`header_fit`), and only then is the name cut with "…".
                             .child({
                                 // Picked as the subject is, ahead of the message's text: a
-                                // drag selects, a click still folds.
+                                // drag selects, a click opens their card (`person_name`), or
+                                // folds where they have none.
                                 let id = sender_id;
                                 let selected = self
                                     .selection_in(place)
@@ -4690,129 +5001,65 @@ impl Nimbra {
                                     .truncate()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(styled);
+                                let name = if opens {
+                                    let (place, len) = (place.clone(), sender.len());
+                                    self.person_name(
+                                        t,
+                                        ("person-name", index),
+                                        sender.to_string(),
+                                        index,
+                                        name.cursor_pointer(),
+                                        move |this| {
+                                            this.selection_in(&place)
+                                                .and_then(|s| s.in_block(id, len))
+                                                .is_none()
+                                        },
+                                        cx,
+                                    )
+                                    .when_some(count_said, |d, said| d.aria_description(said))
+                                    // From the edge the recipients under it start at: Tab
+                                    // goes to the name first (`reading_order`).
+                                    .mx(dp(-RING_ROOM))
+                                    .px(dp(RING_ROOM))
+                                    .flex_shrink_0()
+                                    .into_any_element()
+                                } else {
+                                    // Where its card opens all the same (`show_person`, for
+                                    // whom the user wrote to).
+                                    name.child(menus::anchor_for(
+                                        &self.menu_anchors,
+                                        Menu::Person(index),
+                                    ))
+                                    .into_any_element()
+                                };
                                 div()
                                     .flex()
                                     .items_center()
                                     .h(dp(HEADER_LINE))
                                     .gap(dp(NAME_GAP))
+                                    // Room for the ring round the name.
+                                    .ml(dp(-RING_ROOM))
+                                    .pl(dp(RING_ROOM))
                                     .min_w(dp(0.))
                                     .overflow_hidden()
                                     .child(name)
                                     .children(seal)
                                     // Cut to fit with "…" by hand: GPUI's own truncation lays
                                     // the text out before the row has its width, and crops it.
-                                    .children(
-                                        fit.address
-                                            .filter(|_| !header.from.address.is_empty())
-                                            .map(|room| {
-                                                let shown =
-                                                    fit_meta(&header.from.address, room, cx);
-                                                div()
-                                                    .flex_none()
-                                                    .whitespace_nowrap()
-                                                    .child(meta(shown, t.text3))
-                                            }),
-                                    )
+                                    .children(address_beside.map(|room| {
+                                        let shown = fit_meta(&header.from.address, room, cx);
+                                        div()
+                                            .debug_selector(|| "header-address".into())
+                                            .flex_none()
+                                            .whitespace_nowrap()
+                                            .child(meta(shown, t.text3))
+                                    }))
+                                    .children(to_beside)
                                     // Always whole, a draft's or a deleted message's.
                                     .children(state_chip(t, header, mail.listed_in, fit.state_word))
+                                    .children(edit_chip.filter(|_| fit.state_word))
                             })
-                            .child(
-                                div()
-                                    .id(("recipients", index))
-                                    .reader_stop(
-                                        self.key_stop(("recipients", index), cx),
-                                        7.,
-                                        t.violet,
-                                    )
-                                    // Who it went to; with an address, a button that
-                                    // opens the details card.
-                                    .map(|d| {
-                                        let said = d.aria_label(summary.clone());
-                                        let said = if to_said.is_empty() {
-                                            said
-                                        } else {
-                                            said.aria_description(to_said)
-                                        };
-                                        if has_details {
-                                            said.role(gpui::Role::Button).aria_expanded(open)
-                                        } else {
-                                            said.role(gpui::Role::Label)
-                                        }
-                                    })
-                                    .relative()
-                                    .flex()
-                                    .items_center()
-                                    .gap(dp(4.))
-                                    // Shrinks with the column (a narrow pane, a large interface
-                                    // size) instead of running under the reply buttons. Its
-                                    // words clip themselves: clipped here, the line would cut
-                                    // off its own focus ring, which goes round it with some
-                                    // room beside the words.
-                                    .min_w(dp(0.))
-                                    .when_some(recipients_w, |d, w| d.w(dp(w + 2. * RING_ROOM)))
-                                    .mx(dp(-RING_ROOM))
-                                    .px(dp(RING_ROOM))
-                                    .when(has_details, |d| d.cursor_pointer())
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        if !has_details {
-                                            return;
-                                        }
-                                        cx.stop_propagation();
-                                        let key = (thread.clone(), index);
-                                        this.details = if this.details.as_ref() == Some(&key) {
-                                            None
-                                        } else {
-                                            Some(key)
-                                        };
-                                        cx.notify();
-                                    }))
-                                    .child(
-                                        div()
-                                            .min_w(dp(0.))
-                                            .overflow_hidden()
-                                            .whitespace_nowrap()
-                                            .child(meta(summary_shown, t.text3)),
-                                    )
-                                    .when(has_details, |d| {
-                                        d.child(icon(
-                                            if open { "up" } else { "down" },
-                                            12.,
-                                            t.text3,
-                                        ))
-                                    })
-                                    // The line's whole width, as it was last drawn, for
-                                    // cutting the summary to fit with "…".
-                                    .child(
-                                        gpui::canvas(
-                                            move |bounds, window, _| {
-                                                let width =
-                                                    from_screen(bounds.size.width) - 2. * RING_ROOM;
-                                                let old = summary_rooms
-                                                    .borrow_mut()
-                                                    .insert(summary_key, width);
-                                                if old.is_none_or(|old| (old - width).abs() > 0.5) {
-                                                    window.refresh();
-                                                }
-                                            },
-                                            |_, _, _, _| {},
-                                        )
-                                        .absolute()
-                                        .top_0()
-                                        .left_0()
-                                        .size_full(),
-                                    ),
-                            )
-                            .when(!marks_under.is_empty(), |d| {
-                                d.child(
-                                    div()
-                                        .flex()
-                                        .flex_wrap()
-                                        .gap(dp(6.))
-                                        .mt(dp(6.))
-                                        .when_some(under_name, |d, w| d.w(dp(w)))
-                                        .children(marks_under),
-                                )
-                            }),
+                            .children(to_under),
                     )
                     // As close together as the toolbar's icons. With no room for them beside
                     // the name, the answers are in the ⋯ (`message_menu`).
@@ -4823,6 +5070,7 @@ impl Nimbra {
                             .h(dp(HEADER_LINE))
                             .items_center()
                             .gap(dp(2.))
+                            .children(summary)
                             .when(!fit.folded, |d| {
                                 d.child(reply_button(
                                     "reply",
@@ -4884,14 +5132,6 @@ impl Nimbra {
                                 )
                             }),
                     )
-                    .children(marks_beside.into_iter().map(|mark| {
-                        div()
-                            .flex()
-                            .flex_none()
-                            .items_center()
-                            .h(dp(HEADER_LINE))
-                            .child(mark)
-                    }))
                     // Where its folded line has it, so nothing moves as the message opens.
                     .when(what.any() && fit.clip, |d| {
                         d.child(
@@ -4917,6 +5157,9 @@ impl Nimbra {
                         )
                     }),
             )
+            // Over the row's whole width, under its buttons: beside them, the little the name
+            // leaves would cut it in a small window. In line with the name, with no gap.
+            .children(line.map(|line| line.mt(dp(-8.)).ml(dp(40.))))
             // As far from what is over and under it as from the pane's side: 8 is the
             // header's own gap over it, and 12 the gap under the header to the email's line.
             .when(open && !header.from.address.is_empty(), |d| {
@@ -5499,16 +5742,18 @@ impl Nimbra {
     }
 
     /// A message's attachments, each with Quick Look and Save, in a row `width` wide (each
-    /// name is cut to fit its card).
-    pub(super) fn attachment_row(
+    /// name is cut to fit its card): the first `shown` of them.
+    fn attachment_row(
         &self,
         t: &Theme,
-        attachments: &[mail::Attachment],
-        base: usize,
+        of: &MessageFiles,
+        shown: usize,
         width: f32,
-        account: Option<&str>,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
+        let (attachments, base) = (&of.files[..shown], of.base);
+        let account = of.account.as_deref();
+        let all_picked = self.picked_attachments(of);
         // The room for a name: the card's widest, or the row's width when that is less,
         // less the card's fixed parts.
         let name_room = width.min(CARD_MAX) - CARD_FIXED;
@@ -5544,13 +5789,17 @@ impl Nimbra {
                     .filter(|s| !s.is_empty())
                     .collect::<Vec<_>>()
                     .join(" · ");
-                // The file chosen in Files: outlined, and brought into view once.
+                // The file chosen in Files: brought into view once, and outlined for a moment
+                // among others (for good, it looked picked).
                 let target = self.file_target(att);
+                let picked = all_picked.contains(&i);
                 card(t)
                     .id(("attachment", base + i))
+                    .group("attachment")
+                    .when(picked, |d| d.bg(t.selected).border_color(t.violet))
                     .when(target, |d| {
                         d.relative()
-                            .border_color(t.violet)
+                            .when(of.many(), |d| d.child(file_flash(t, att)))
                             .when(self.found_scroll.get(), |d| d.child(self.found_mark(0.)))
                     })
                     .role(gpui::Role::ListItem)
@@ -5579,6 +5828,12 @@ impl Nimbra {
                                 t.violet,
                             )
                             .debug_selector(move || format!("attachment-open-{}", base + i))
+                            .map(|d| {
+                                let of = of.clone();
+                                let local = crate::eml_files::is_file(&att.message_id);
+                                let files = move |this: &Self| this.attachments_to_drag(&of, i);
+                                self.drags_out(d, local, t.dark, files, cx)
+                            })
                             .flex()
                             .flex_1()
                             .min_w(dp(0.))
@@ -5591,35 +5846,44 @@ impl Nimbra {
                                     .aria_label(att.name.clone())
                                     .cursor_pointer()
                                     .hover(move |s| s.text_color(accent))
-                                    .on_click(cx.listener(move |this, _, window, cx| {
-                                        this.fetch_attachment(
-                                            open.clone(),
-                                            open_from.as_deref(),
-                                            Fetch::Open,
-                                            message_window_of(window),
-                                            cx,
-                                        )
-                                    }))
                             })
-                            .child(
-                                div()
-                                    .flex()
-                                    .flex_none()
-                                    .items_center()
-                                    .justify_center()
-                                    .size(dp(30.))
-                                    .rounded(dp(8.))
-                                    .bg(gradient(135., c(tint.0, 1.), c(tint.1, 1.)))
-                                    .child(if opening {
-                                        crate::ui::spinning(
-                                            icon("reload", 15., gpui::white()),
-                                            Duration::from_millis(900),
-                                        )
+                            // ⌘ (Ctrl) or Shift picks it, as in Files.
+                            .when(opens || of.many(), |d| {
+                                let of = of.clone();
+                                d.on_click(cx.listener(
+                                    move |this, event: &gpui::ClickEvent, window, cx| {
+                                        let keys = event.modifiers();
+                                        if of.many() && (keys.secondary(cx) || keys.shift) {
+                                            this.pick_attachment(&of, i, keys.shift, cx);
+                                        } else if opens {
+                                            this.fetch_attachment(
+                                                open.clone(),
+                                                open_from.as_deref(),
+                                                Fetch::Open,
+                                                message_window_of(window),
+                                                cx,
+                                            )
+                                        }
+                                    },
+                                ))
+                            })
+                            .child({
+                                let tile = file_tile(tint, 30.).child(if opening {
+                                    crate::ui::spinning(
+                                        icon("reload", 15., gpui::white()),
+                                        Duration::from_millis(900),
+                                    )
+                                    .into_any_element()
+                                } else {
+                                    icon(glyph, 16., gpui::white()).into_any_element()
+                                });
+                                if of.many() {
+                                    self.attachment_pick_box(t, of, i, picked, tile, cx)
                                         .into_any_element()
-                                    } else {
-                                        icon(glyph, 16., gpui::white()).into_any_element()
-                                    }),
-                            )
+                                } else {
+                                    tile.into_any_element()
+                                }
+                            })
                             .child(
                                 div()
                                     .flex_1()
@@ -5747,54 +6011,211 @@ impl Nimbra {
         let all = (self.thread_key(m), base);
         // The file chosen in Files shows, however many are above it.
         let target = attachments.iter().any(|att| self.file_target(att));
+        // Save all, after them all, with two or more.
+        let save_all = (attachments.len() > 1).then(|| save_all_width(cx));
         let shown = if above && !target && !self.all_files.contains(&all) {
             let cards: Vec<f32> = attachments
                 .iter()
                 .map(|att| card_width(att, width, cx))
                 .collect();
-            two_lines(&cards, width, FILES_GAP, |n| {
-                more_width(&t!("reading-more-files", n = n), cx)
-            })
+            let with_save: Vec<f32> = cards.iter().copied().chain(save_all).collect();
+            if two_lines(&with_save, width, FILES_GAP, |_| 0.) == with_save.len() {
+                attachments.len()
+            } else {
+                two_lines(&cards, width, FILES_GAP, |n| {
+                    more_width(&t!("reading-more-files", n = n), cx)
+                        + save_all.map_or(0., |w| FILES_GAP + w)
+                })
+            }
         } else {
             attachments.len()
         };
         let rest = attachments.len() - shown;
-        let row = self.attachment_row(
-            t,
-            &attachments[..shown],
+        let of = MessageFiles {
+            thread: all.0.clone(),
             base,
-            width,
-            m.account.as_deref(),
-            cx,
-        );
-        Some(row.pl(dp(indent)).when(rest > 0, |d| {
-            let id = ("more-files", base);
-            d.child(
-                card(t)
-                    .id(id)
-                    .reader_stop(self.key_stop(id, cx), 8., t.violet)
-                    .role(gpui::Role::Button)
-                    .aria_label(t!("reading-more-files-a11y", n = rest))
-                    .aria_expanded(false)
-                    .flex()
-                    .items_center()
-                    .px(dp(MORE_PAD))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(t.text2)
-                    .cursor_pointer()
-                    .press(t)
-                    .child(t!("reading-more-files", n = rest))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.all_files.insert(all.clone());
-                        cx.notify();
-                    })),
-            )
-        }))
+            account: m.account.clone(),
+            files: attachments.into(),
+        };
+        let picking = !self.picked_attachments(&of).is_empty();
+        let row = self.attachment_row(t, &of, shown, width, cx);
+        Some(
+            row.pl(dp(indent))
+                .when(rest > 0, |d| {
+                    let id = ("more-files", base);
+                    d.child(
+                        card(t)
+                            .id(id)
+                            .reader_stop(self.key_stop(id, cx), 8., t.violet)
+                            .role(gpui::Role::Button)
+                            .aria_label(t!("reading-more-files-a11y", n = rest))
+                            .aria_expanded(false)
+                            .flex()
+                            .items_center()
+                            .px(dp(MORE_PAD))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(t.text2)
+                            .cursor_pointer()
+                            .press(t)
+                            .child(t!("reading-more-files", n = rest))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.all_files.insert(all.clone());
+                                cx.notify();
+                            })),
+                    )
+                })
+                .when(save_all.is_some(), |d| {
+                    d.child(self.save_all_card(t, &of, cx))
+                })
+                .when(picking, |d| d.child(self.pick_all_card(t, &of, cx))),
+        )
     }
 
-    /// The thread's labels, and the Trash and Spam notes, when they apply.
-    /// The thread's labels and its Trash or Spam notice, under the subject; nothing when it
-    /// has none, so the column's gap is not taken twice under the subject.
+    /// What the conversation carries, under its subject: its labels, each with its remove
+    /// button, when it comes back if it is snoozed, and the other accounts holding a copy.
+    /// With them, for a lone label, its width: it sits beside the subject.
+    fn thread_tags(
+        &self,
+        t: &Theme,
+        mail: &Mail,
+        cx: &mut Context<Self>,
+    ) -> Option<(AnyElement, Option<f32>)> {
+        let account = self.account_of(mail).to_string();
+        // Label ids are each account's own: another account's would get the wrong names.
+        let labels: Vec<(usize, mail::Label, Hsla)> = if account == self.account_id {
+            self.thread_labels(mail)
+                .into_iter()
+                .map(|(index, label)| (index, label, self.label_tint(t, &account, index)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let snoozed = super::threads::snooze_of(
+            self.snoozed.iter().chain(&self.snoozed_elsewhere),
+            &self.account_id,
+            &account,
+            mail.id.as_deref(),
+        );
+        let also_in = self.also_in(mail);
+        let alone = labels.len() == 1 && snoozed.is_none() && also_in.is_none();
+        let width = labels.first().filter(|_| alone).map(|(_, label, _)| {
+            let name = short(&self.label_shown(&account, &label.name), 30);
+            // Its border, padding, dot, gaps and ×.
+            text_width(&name, 12., crate::theme::SANS, cx).ceil() + 2. + 8. + 6. + 12. + 16. + 2.
+        });
+        let thread = (message_window::key_of(mail), account);
+        let count = labels.len();
+        let labels = (count > 0).then(|| {
+            div()
+                .id("thread-labels")
+                .role(gpui::Role::List)
+                .aria_label(t!("reading-labels-a11y"))
+                .flex()
+                .flex_wrap()
+                .gap(dp(6.))
+                .children(
+                    labels
+                        .into_iter()
+                        .enumerate()
+                        .map(|(n, (index, label, tint))| {
+                            let hover = t.hover;
+                            let id = label.id.clone();
+                            let (key, account) = thread.clone();
+                            let name = self.label_shown(&account, &label.name);
+                            div()
+                                .id(("thread-label", index))
+                                .debug_selector(move || format!("thread-label-{n}"))
+                                .role(gpui::Role::ListItem)
+                                .when(listening(), |d| d.aria_label(name.to_string()))
+                                .aria_position_in_set(n + 1)
+                                .aria_size_of_set(count)
+                                .flex()
+                                .items_center()
+                                .gap(dp(6.))
+                                .pl(dp(8.))
+                                // Its × has the same room on its right as over and
+                                // under it.
+                                .pr(dp(2.))
+                                .py(dp(2.))
+                                .rounded_full()
+                                .bg(t.hover)
+                                .border_1()
+                                .border_color(t.border)
+                                .child(div().size(dp(6.)).rounded_full().bg(tint))
+                                .child(meta(short(&name, 30), t.text2))
+                                .child(
+                                    // Drawn 16 across, taking the pointer over 24.
+                                    crate::ui::small_target(16.)
+                                        .id(("remove-label", index))
+                                        .reader_stop(
+                                            self.key_stop(("remove-label", index), cx),
+                                            f32::INFINITY,
+                                            t.violet,
+                                        )
+                                        .cursor_pointer()
+                                        .role(gpui::Role::Button)
+                                        .labelled_tip(t.dark, t!("reading-remove-label"), "")
+                                        .when(listening(), |d| d.aria_description(name.to_string()))
+                                        .child(
+                                            // The kit's `x` icon, centred as the
+                                            // recipient chip's (a "×" letter sits low).
+                                            crate::ui::small_target_face(16.)
+                                                .debug_selector(move || {
+                                                    format!("thread-label-x-{n}")
+                                                })
+                                                .rounded_full()
+                                                .group_hover(crate::ui::TARGET_GROUP, move |s| {
+                                                    s.bg(hover)
+                                                })
+                                                .child(crate::ui::icon("x", 10., t.text3)),
+                                        )
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            if let Some(row) =
+                                                this.row_to_act_on(&key, &account, cx)
+                                            {
+                                                this.remove_label(row, id.clone(), cx)
+                                            }
+                                        })),
+                                )
+                        }),
+                )
+        });
+        let snoozed = snoozed.map(|(name, when)| {
+            super::threads::snooze_chip(t, name, t!("reading-snoozed-until", when = when))
+                .max_w_full()
+                .overflow_hidden()
+        });
+        let also_in = also_in.map(|accounts| {
+            let also_in = t!("reading-also-in", accounts = accounts);
+            div()
+                .id("also-in")
+                .role(gpui::Role::Label)
+                .aria_label(also_in.clone())
+                .max_w_full()
+                .text_size(dp(12.))
+                .line_height(dp(18.))
+                .text_color(t.text3)
+                .truncate()
+                .child(also_in)
+        });
+        if labels.is_none() && snoozed.is_none() && also_in.is_none() {
+            return None;
+        }
+        let tags = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x(dp(10.))
+            .gap_y(dp(6.))
+            .min_w(dp(0.))
+            .children(labels)
+            .children(snoozed)
+            .children(also_in);
+        Some((tags.into_any_element(), width))
+    }
+
+    /// The thread's Trash or Spam notice, under the subject; nothing when it has none, so the
+    /// column's gap is not taken twice.
     pub(super) fn thread_banners(
         &self,
         t: &Theme,
@@ -5813,17 +6234,8 @@ impl Nimbra {
         let listed = self.row_of(&key, &account).is_some();
         let spam = (listed && self.mailbox.base() == View::Spam) || (has("SPAM") && !inbox);
         let trash = (listed && self.mailbox.base() == View::Trash) || (has("TRASH") && !inbox);
-        // Label ids are each account's own: another account's would get the wrong names.
-        let labels: Vec<(usize, mail::Label, Hsla)> = if account == self.account_id {
-            self.thread_labels(mail)
-                .into_iter()
-                .map(|(index, label)| (index, label, self.label_tint(t, &account, index)))
-                .collect()
-        } else {
-            Vec::new()
-        };
         let aside = aside_line(mail);
-        if labels.is_empty() && !trash && !spam && aside.is_none() {
+        if !trash && !spam && aside.is_none() {
             return None;
         }
         let thread = (key, account);
@@ -5832,100 +6244,13 @@ impl Nimbra {
             .flex()
             .flex_col()
             .gap(dp(10.))
-            .when(!labels.is_empty(), |d| {
-                let count = labels.len();
-                d.child(
-                    div()
-                        // The conversation's labels, each with its remove button.
-                        .id("thread-labels")
-                        .role(gpui::Role::List)
-                        .aria_label(t!("reading-labels-a11y"))
-                        .flex()
-                        .flex_wrap()
-                        .gap(dp(6.))
-                        .children(labels.into_iter().enumerate().map(
-                            |(n, (index, label, tint))| {
-                                let hover = t.hover;
-                                let id = label.id.clone();
-                                let (key, account) = thread.clone();
-                                let name = self.label_shown(&account, &label.name);
-                                div()
-                                    .id(("thread-label", index))
-                                    .debug_selector(move || format!("thread-label-{n}"))
-                                    .role(gpui::Role::ListItem)
-                                    .when(listening(), |d| d.aria_label(name.to_string()))
-                                    .aria_position_in_set(n + 1)
-                                    .aria_size_of_set(count)
-                                    .flex()
-                                    .items_center()
-                                    .gap(dp(6.))
-                                    .pl(dp(8.))
-                                    // Its × has the same room on its right as over and
-                                    // under it.
-                                    .pr(dp(2.))
-                                    .py(dp(2.))
-                                    .rounded_full()
-                                    .bg(t.hover)
-                                    .border_1()
-                                    .border_color(t.border)
-                                    .child(div().size(dp(6.)).rounded_full().bg(tint))
-                                    .child(meta(short(&name, 30), t.text2))
-                                    .child(
-                                        // Drawn 16 across, taking the pointer over 24.
-                                        crate::ui::small_target(16.)
-                                            .id(("remove-label", index))
-                                            .reader_stop(
-                                                self.key_stop(("remove-label", index), cx),
-                                                f32::INFINITY,
-                                                t.violet,
-                                            )
-                                            .cursor_pointer()
-                                            .role(gpui::Role::Button)
-                                            .labelled_tip(t.dark, t!("reading-remove-label"), "")
-                                            .when(listening(), |d| {
-                                                d.aria_description(name.to_string())
-                                            })
-                                            .child(
-                                                // The kit's `x` icon, centred as the
-                                                // recipient chip's (a "×" letter sits low).
-                                                crate::ui::small_target_face(16.)
-                                                    .debug_selector(move || {
-                                                        format!("thread-label-x-{n}")
-                                                    })
-                                                    .rounded_full()
-                                                    .group_hover(
-                                                        crate::ui::TARGET_GROUP,
-                                                        move |s| s.bg(hover),
-                                                    )
-                                                    .child(crate::ui::icon("x", 10., t.text3)),
-                                            )
-                                            .on_click(cx.listener(move |this, _, _, cx| {
-                                                if let Some(row) =
-                                                    this.row_to_act_on(&key, &account, cx)
-                                                {
-                                                    this.remove_label(row, id.clone(), cx)
-                                                }
-                                            })),
-                                    )
-                            },
-                        )),
-                )
-            })
             // What the conversation sets aside here (deleted, in Spam, or elsewhere when it is
             // listed in Trash or Spam), shown in place on asking, as Gmail does.
             .when_some(aside, |d, line| {
                 let showing = mail.showing_aside;
                 d.child(
-                    div()
-                        .flex()
+                    notice(t, None)
                         .items_center()
-                        .gap(dp(10.))
-                        .px(dp(14.))
-                        .py(dp(8.))
-                        .rounded(dp(10.))
-                        .bg(t.hover)
-                        .border_1()
-                        .border_color(t.border)
                         .child(icon(
                             if mail.listed_in.is_some() {
                                 "inbox"
@@ -5974,6 +6299,10 @@ impl Nimbra {
                                     if let Some(held) = &mut this.held {
                                         held.show_aside(!showing);
                                     }
+                                    // Out of sight, none of their files stays picked.
+                                    if showing {
+                                        this.picked_attachments.remove(&shows);
+                                    }
                                     cx.notify();
                                 },
                             )),
@@ -5982,16 +6311,8 @@ impl Nimbra {
             })
             .when(trash, |d| {
                 d.child(
-                    div()
-                        .flex()
+                    notice(t, None)
                         .items_center()
-                        .gap(dp(10.))
-                        .px(dp(14.))
-                        .py(dp(8.))
-                        .rounded(dp(10.))
-                        .bg(t.hover)
-                        .border_1()
-                        .border_color(t.border)
                         .child(icon("trash", 15., t.text3))
                         // The sentence wraps; the button keeps its size and stays inside.
                         .child({
@@ -6026,16 +6347,8 @@ impl Nimbra {
             })
             .when(spam, |d| {
                 d.child(
-                    div()
-                        .flex()
+                    notice(t, Some(t.rose))
                         .items_center()
-                        .gap(dp(10.))
-                        .px(dp(14.))
-                        .py(dp(8.))
-                        .rounded(dp(10.))
-                        .bg(t.rose.opacity(0.12))
-                        .border_1()
-                        .border_color(t.rose.opacity(0.4))
                         .child(icon("bell", 15., t.rose))
                         .child(
                             div()
@@ -6079,7 +6392,7 @@ impl Nimbra {
         if doubtful || self.in_drafts() {
             return None;
         }
-        let code = crate::codes::code(&m.subject, self.latest_blocks(m))?;
+        let code = nimbra_core::codes::code(&m.subject, self.latest_blocks(m))?;
         let (thread, account) = self.thread_key(m);
         let key = format!("code/{account}/{thread}/{}", header.message_id);
         let copied = self
@@ -6127,17 +6440,9 @@ impl Nimbra {
             button(t, ButtonKind::Primary, &t!("reading-copy-code"), None)
         };
         Some(
-            div()
-                .flex()
+            notice(t, None)
                 .flex_wrap()
                 .items_center()
-                .gap(dp(14.))
-                .px(dp(16.))
-                .py(dp(12.))
-                .rounded(dp(12.))
-                .bg(t.hover)
-                .border_1()
-                .border_color(t.border)
                 .child(
                     div()
                         // The code itself, named "Verification code".
@@ -6290,15 +6595,12 @@ impl Nimbra {
                 .flatten(),
             )
         });
-        card(t)
+        notice(t, None)
             .id(("event", i))
             .role(gpui::Role::Group)
             .aria_label(title.clone())
             .when_some(about, |d, about| d.aria_description(about))
-            .flex()
             .items_start()
-            .gap(dp(14.))
-            .p(dp(14.))
             // A day on a calendar page: the month over the day.
             .child(
                 div()
@@ -6497,8 +6799,8 @@ impl Nimbra {
         .detach();
     }
 
-    /// A thread's subject, with Unsubscribe at its top right when it is from a mailing list.
-    /// `width` is what the two have together.
+    /// A thread's subject, with its label at its right when it has only one, else what it
+    /// carries on a line under it (`thread_tags`). `width` is what the two have together.
     pub(super) fn subject_row(
         &self,
         t: &Theme,
@@ -6508,62 +6810,28 @@ impl Nimbra {
         selectable: &super::selection::Selectable,
         cx: &mut Context<Self>,
     ) -> Div {
-        const BUTTON_W: f32 = 112.;
-        const BUTTON_H: f32 = 32.;
         const GAP: f32 = 16.;
         // The open-all button's box (30pt, its 14pt icon in the middle), pulled past the
         // edge so the icon sits over the messages' arrows.
         const OUT: f32 = (30. - 14.) / 2.;
         // As much space before it as after it in the original view (its side less `OUT`).
         const ICON_GAP: f32 = ORIGINAL_SIDE - OUT;
-        // Never on mail warned about: unsubscribing would tell a scammer the address reads
-        // its mail.
-        let warned = self
-            .scam_verdict(mail)
-            .is_some_and(|v| v.level == nimbra_core::scam::Level::Strong);
-        let link = mail.header.unsubscribe.clone().filter(|_| !warned);
-        // Its word whole beside the subject where the row has room for it (Spanish's is
-        // twice English's), else on a line of its own under it; never narrower than
-        // English's button.
-        let leaving = link
+        let tags = self.thread_tags(t, mail, cx);
+        // Two fifths of the row at most, so the subject keeps the rest.
+        let tag_w = tags
             .as_ref()
-            .and_then(|l| self.unsubscribing.get(l))
-            .copied();
-        let one_click = mail.header.one_click && leaving != Some(Leaving::Refused);
-        let left = leaving == Some(Leaving::Left);
-        let fit = link.as_ref().map(|_| {
-            let fit = |label: &str| {
-                unsubscribe_fit(label, BUTTON_W, width, |s| {
-                    text_width_in(s, 13., crate::theme::SANS, FontWeight::SEMIBOLD, cx)
-                })
-            };
-            let ask = fit(&t!("reading-unsubscribe"));
-            if !mail.header.one_click {
-                return ask;
-            }
-            // Room for either word, so the button keeps its place once the list is left.
-            let done = fit(&t!("reading-unsubscribed"));
-            UnsubscribeFit {
-                width: ask.width.max(done.width),
-                own_line: ask.own_line || done.own_line,
-                label: if left { done.label } else { ask.label },
-            }
-        });
-        let own_line = fit.as_ref().is_some_and(|f| f.own_line);
-        // Unsubscribe beside the subject, not on a line of its own.
-        let beside = link.is_some() && !own_line;
+            .and_then(|(_, w)| *w)
+            .filter(|w| *w <= width * 0.4);
+        let beside = tag_w.is_some();
         // A conversation opens all its messages, or puts them back as it first shows.
         let conversation = !mail.earlier.is_empty();
-        let taken = match &fit {
-            Some(f) if beside => f.width + GAP,
-            _ => 0.,
-        } + if conversation {
-            30. - OUT + if beside { ICON_GAP } else { GAP }
-        } else {
-            0.
-        };
+        let taken = tag_w.map_or(0., |w| w + GAP)
+            + if conversation {
+                30. - OUT + if beside { ICON_GAP } else { GAP }
+            } else {
+                0.
+            };
         let title = balance_title(&mail.shown_subject(), size, (width - taken).max(0.), cx);
-        let account = mail.account.clone();
         // Selectable as the messages' text is, ahead of it (`selection::SUBJECT`).
         let id = super::selection::SUBJECT;
         let selected = self
@@ -6575,52 +6843,11 @@ impl Nimbra {
             t.violet.opacity(0.3),
         ));
         let layout = styled.layout().clone();
-        let unsubscribe = link.zip(fit).map(|(link, fit)| {
-            // Where it goes is the sender's choice, so the tooltip says.
-            let hint = match url::Url::parse(&link).ok() {
-                Some(_) if left => t!("reading-unsubscribe-sent", host = site_of(&link)),
-                Some(_) if one_click => t!("reading-unsubscribe-asks", host = site_of(&link)),
-                Some(url) if url.scheme() == "https" => match url.host_str() {
-                    Some(host) => t!("reading-unsubscribe-opens", host = short(host, 48)),
-                    None => t!("reading-unsubscribe-opens-page"),
-                },
-                _ => t!("reading-unsubscribe-prepares"),
-            };
-            let asked = leaving == Some(Leaving::Asked);
-            button(t, ButtonKind::Secondary, &fit.label, None)
-                .id("unsubscribe")
-                .reader_stop(self.key_stop("unsubscribe", cx), 9., t.violet)
-                .a11y_button(if left {
-                    t!("reading-unsubscribed")
-                } else {
-                    t!("reading-unsubscribe")
-                })
-                .when(asked || left, |b| {
-                    b.aria_disabled(true).cursor_default().opacity(0.6)
-                })
-                .aria_description(hint.clone())
-                .justify_center()
-                .w(dp(fit.width))
-                .h(dp(BUTTON_H))
-                .press_soft()
-                .tooltip(tip(t.dark, hint, ""))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let host = message_window_of(window);
-                    if one_click {
-                        this.leave_list(&link, host, cx)
-                    } else {
-                        this.unsubscribe(&link, account.clone(), host, cx)
-                    }
-                }))
-        });
-        let (next_to, under) = if own_line {
-            (None, unsubscribe)
-        } else {
-            (unsubscribe, None)
-        };
+        let tags = tags.map(|(tags, _)| tags);
+        let (next_to, under) = if beside { (tags, None) } else { (None, tags) };
         let row = div()
             .flex()
-            // The button sits in the middle of the subject, however many lines it takes.
+            // The label sits in the middle of the subject, however many lines it takes.
             .items_center()
             .gap(dp(GAP))
             .child(
@@ -6636,7 +6863,7 @@ impl Nimbra {
                     .min_w(dp(0.))
                     .child(subject_title(styled, size, t.text)),
             )
-            .children(next_to)
+            .children(next_to.map(|tags| div().flex_none().child(tags)))
             .when(conversation, |d| {
                 let target = self.thread_key(mail);
                 let expanded: Vec<bool> = mail.earlier.iter().map(|e| e.expanded).collect();
@@ -6663,14 +6890,7 @@ impl Nimbra {
                 )
             });
         match under {
-            // Too narrow for it beside the subject: on a line of its own under it, at the
-            // right, so the subject keeps the whole width.
-            Some(button) => div()
-                .flex()
-                .flex_col()
-                .gap(dp(GAP))
-                .child(row)
-                .child(div().flex().justify_end().child(button)),
+            Some(tags) => div().flex().flex_col().gap(dp(8.)).child(row).child(tags),
             None => row,
         }
     }
@@ -7010,6 +7230,24 @@ impl Nimbra {
             .or_else(|| (self.in_drafts() && mail.loaded).then_some(0))
     }
 
+    /// Edit draft pressed on message `index`, in the reading pane or a message window.
+    fn edit_from_reader(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(host) = window.root::<MessageWindow>().flatten() else {
+            return self.edit_message(index, false, cx);
+        };
+        // In a message window: its thread is made the open one first, once this click
+        // is over, as for its menus (`menu_from_reader`).
+        let here = window.window_handle();
+        cx.defer(move |cx| {
+            here.update(cx, |_, window, cx| {
+                host.update(cx, |host, cx| {
+                    host.on_thread(window, cx, |n, _, cx| n.edit_message(index, true, cx))
+                })
+            })
+            .ok();
+        });
+    }
+
     /// Opens message `at` of the open conversation in the editor, when it is its draft
     /// (`draft_message`); `in_window`: in a window of its own.
     pub(super) fn edit_message(&mut self, at: usize, in_window: bool, cx: &mut Context<Self>) {
@@ -7134,14 +7372,25 @@ impl Nimbra {
 
     /// Opens or folds message `k` of a conversation: `earlier[k]` of the thread's copy a
     /// message window reads first (the open mailbox's, else a cached list's), or when the
-    /// app has none, its window's own (`opened_elsewhere`).
-    fn set_open(&mut self, target: &ThreadKey, k: usize, open: bool) {
+    /// app has none, its window's own (`opened_elsewhere`). Folded, its files are picked no
+    /// longer.
+    pub(super) fn set_open(&mut self, target: &ThreadKey, k: usize, open: bool) {
         let Some(m) = self.copies_of(target).next() else {
+            if !open {
+                self.picked_attachments.remove(target);
+            }
             self.opened_elsewhere.insert((target.clone(), k), open);
             return;
         };
+        let mut folding = None;
         if let Some(e) = m.earlier.get_mut(k) {
             e.expanded = open;
+            if !open {
+                folding = (e.header.attachments.first()).map(|att| att.message_id.clone());
+            }
+        }
+        if let Some(message) = folding {
+            self.unpick_folded(target, &message);
         }
         // And as it is shown while it is read again.
         if let Some(mut held) = self.held.take() {
@@ -7167,9 +7416,10 @@ impl Nimbra {
     }
 
     /// Puts a conversation back as it first shows, for when it is opened again: its earlier
-    /// messages folded (the unread ones came open) and its middle hidden.
+    /// messages folded (the unread ones came open), its middle hidden and no file picked.
     pub(super) fn first_look(&mut self, thread: &ThreadKey) {
         self.revealed.remove(thread);
+        self.picked_attachments.remove(thread);
         for m in self.copies_of(thread) {
             m.show_aside(false);
             if m.earlier.iter().any(|e| e.expanded) {
@@ -7420,6 +7670,77 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// The name on earlier message `k`'s line, folded: a click on it opens the card of who
+    /// that is (`person_card.rs`), the rest of the line its message.
+    fn folded_name(&self, t: &Theme, m: &Mail, k: usize, cx: &Context<Self>) -> AnyElement {
+        let e = &m.earlier[k];
+        let name = e.sender.clone();
+        if !self.opens_person(m, &e.header) {
+            return name.into_any_element();
+        }
+        self.person_name(
+            t,
+            ("person-line", k + 1),
+            name.clone(),
+            k + 1,
+            div().child(name),
+            |_| true,
+            cx,
+        )
+        .into_any_element()
+    }
+
+    /// A sender's name (`words`) as what opens their card, under it: underlined under the
+    /// pointer. `clicked` is whether a press on it was a click, and not a drag that picked
+    /// some of it.
+    #[allow(clippy::too_many_arguments)]
+    fn person_name(
+        &self,
+        t: &Theme,
+        id: (&'static str, usize),
+        name: String,
+        index: usize,
+        words: Div,
+        clicked: impl Fn(&Self) -> bool + 'static,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let group = SharedString::from(format!("{}-{index}", id.0));
+        div()
+            .id(id)
+            .group(group.clone())
+            .reader_stop(self.key_stop(id, cx), 4., t.violet)
+            .role(gpui::Role::Button)
+            .aria_label(t!("reading-person-menu", name = name))
+            .relative()
+            .min_w(dp(0.))
+            .cursor_pointer()
+            .child(
+                div()
+                    .relative()
+                    .min_w(dp(0.))
+                    .child(words)
+                    .child(
+                        div()
+                            .absolute()
+                            .bottom_0()
+                            .left_0()
+                            .right_0()
+                            .h(dp(1.))
+                            .bg(t.text2)
+                            .invisible()
+                            .group_hover(group, |s| s.visible()),
+                    )
+                    .child(menus::anchor_for(&self.menu_anchors, Menu::Person(index))),
+            )
+            .on_click(cx.listener(move |this, _, window, cx| {
+                // Not a click on the row, which opens or folds the message.
+                cx.stop_propagation();
+                if clicked(this) {
+                    this.person_from_reader(index, window, cx)
+                }
+            }))
+    }
+
     /// A folded message: its line, which opens it on a click, and whose height is noted
     /// for opening from and folding to.
     fn folded_message(
@@ -7660,27 +7981,27 @@ impl TextCuts {
     }
 }
 
-/// The Brief's card: a 1px gradient frame (GPUI has no gradient strokes) round the raised
-/// card that holds `inner`. The writing help's card has it too (`ai_ui`).
-pub(super) fn brief_frame(t: &Theme, inner: Div) -> Div {
+/// What has to be seen before a message is read, over it: a scam, a new sender, a code, an
+/// invitation, Spam or Trash. One frame for them all, in `tint` for the ones that warn.
+pub(super) fn notice(t: &Theme, tint: Option<Hsla>) -> Div {
     div()
-        .p(dp(1.))
-        .rounded(dp(14.))
-        .bg(gradient(
-            100.,
-            c(crate::theme::primary().0, 0.75),
-            c(0xffb86b, 0.3),
-        ))
-        .shadow(vec![shadow(
-            c(crate::theme::primary().0, 0.16),
-            12.,
-            40.,
-            -12.,
-        )])
-        .child(
-            // The same room on every side.
-            div().p(dp(20.)).rounded(dp(13.)).bg(t.raised).child(inner),
-        )
+        .flex()
+        .gap(dp(12.))
+        .px(dp(16.))
+        .py(dp(12.))
+        .rounded(dp(12.))
+        .bg(tint.map_or(t.hover, |tint| tint.opacity(0.12)))
+}
+
+/// The frame of the writing help's card (`ai_ui`), over the text it is about, and of the
+/// sample's Brief.
+pub(super) fn help_frame(t: &Theme, inner: Div) -> Div {
+    div()
+        .px(dp(16.))
+        .py(dp(14.))
+        .rounded(dp(12.))
+        .bg(t.hover)
+        .child(inner)
 }
 
 /// A conversation where it is drawn (`Nimbra::conversation`): the main window's reading
@@ -7707,6 +8028,8 @@ pub(super) struct Conversation<'a> {
     /// Where it scrolls, and whether a reply was just docked under it: then it brings its
     /// latest message's start into view (`latest_mark`).
     pub(super) to_latest: (&'a gpui::ScrollHandle, &'a ToLatest),
+    /// The draft open in the composer there (`Nimbra::draft_written`).
+    pub(super) written: Option<usize>,
     /// The place's stops for the keyboard (`reader_keys`).
     pub(super) stops: &'a super::reader_keys::Scope,
 }
@@ -7811,6 +8134,28 @@ pub(super) struct Answered {
 }
 
 impl Answered {
+    /// The message at `place` of `mail`.
+    pub(super) fn at(mail: &Mail, place: usize) -> Self {
+        let header = match place {
+            0 => &mail.header,
+            k => &mail.earlier[k - 1].header,
+        };
+        Answered {
+            nth: mail.earlier.len() - place,
+            key: header.key.clone(),
+            message_id: header.message_id.clone(),
+        }
+    }
+
+    /// What finds it again, as a header.
+    pub(super) fn header(&self) -> Header {
+        Header {
+            key: self.key.clone(),
+            message_id: self.message_id.clone(),
+            ..Default::default()
+        }
+    }
+
     /// Its place in `mail`'s stack (`stack_order`), while it is still in the conversation.
     fn place(&self, mail: &Mail) -> Option<usize> {
         let len = mail.earlier.len();
@@ -7826,6 +8171,15 @@ impl Answered {
             k => is(&mail.earlier[k - 1].header),
         })
     }
+}
+
+/// Where in a conversation a message being written shows, when not docked under it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ReplyPlace {
+    /// Over the others: a draft opened again, with the latest message first.
+    Top,
+    /// Under the message at this place.
+    Under(usize),
 }
 
 /// Where in `mail`'s stack (`stack_order`) a reply to `answered` is written: under that
@@ -7848,18 +8202,45 @@ fn reply_place_in(
 
 impl Nimbra {
     /// Where in `mail`'s stack (`stack_order`) the reply docked in the main window's reading
-    /// pane is written (`reply_place_in`); `None` docks it under the conversation.
-    pub(super) fn reply_place(&self, mail: &Mail) -> Option<usize> {
+    /// pane is written (`reply_place_in`); `None` docks it under the conversation. A draft
+    /// opened again goes where the latest message does, as each save makes it that one.
+    pub(super) fn reply_place(&self, mail: &Mail) -> Option<ReplyPlace> {
         if self.compose_host.is_some() {
             return None;
         }
         let composer = self.compose.as_ref().filter(|_| self.compose_docked())?;
+        if composer.writes.is_some() {
+            return self.settings.newest_first.then_some(ReplyPlace::Top);
+        }
         reply_place_in(
             mail,
             composer.answers_at.as_ref()?,
             self.settings.newest_first,
             self.revealed.contains(&self.thread_key(mail)),
         )
+        .map(ReplyPlace::Under)
+    }
+
+    /// The message of `mail` (by its place, 0 the latest) open in the composer docked in the
+    /// main window's reading pane: a draft, written there instead of shown.
+    /// One just discarded there is not shown again while Undo waits.
+    pub(super) fn draft_written(&self, mail: &Mail) -> Option<usize> {
+        if mail.earlier.is_empty() {
+            return None;
+        }
+        let here = self.compose_host.is_none() && self.compose_docked();
+        let open = self.compose.as_ref().filter(|_| here);
+        let key = self.thread_key(mail);
+        let discarded = self
+            .parked
+            .iter()
+            .filter(|(kind, c)| {
+                *kind == super::composer::Parked::Discarded && c.dock_on.as_ref() == Some(&key)
+            })
+            .map(|(_, c)| c);
+        open.into_iter()
+            .chain(discarded)
+            .find_map(|c| c.writes.as_ref()?.place(mail))
     }
 }
 
@@ -7960,6 +8341,50 @@ fn state_chip(
     )
 }
 
+/// The padding at each side of the Edit beside a draft's chip.
+const EDIT_PAD: f32 = 7.;
+
+impl Nimbra {
+    /// Edit, beside the chip of the draft at `index`: opens it in the editor, as a click on
+    /// its text does.
+    fn edit_chip(
+        &self,
+        t: &Theme,
+        label: SharedString,
+        index: usize,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let hover = t.violet.opacity(0.14);
+        div()
+            .id(("edit-message-draft", index))
+            .debug_selector(|| format!("edit-message-draft-{index}"))
+            .reader_stop(
+                self.key_stop(("edit-message-draft", index), cx),
+                5.,
+                t.violet,
+            )
+            .flex()
+            .flex_none()
+            .items_center()
+            .h(dp(18.))
+            .px(dp(EDIT_PAD))
+            .rounded(dp(5.))
+            .text_size(dp(12.))
+            .text_color(t.violet)
+            .cursor_pointer()
+            .hover(move |d| d.bg(hover))
+            .role(gpui::Role::Button)
+            .aria_label(t!("reading-edit-draft"))
+            .tooltip(tip(t.dark, t!("reading-edit-draft-tip"), ""))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                // Not a click on the header row (which folds it).
+                cx.stop_propagation();
+                this.edit_from_reader(index, window, cx)
+            }))
+            .child(label)
+    }
+}
+
 /// The gap between the parts of a message's header, and between those of its name's line.
 const HEADER_GAP: f32 = 12.;
 const NAME_GAP: f32 = 8.;
@@ -7978,6 +8403,8 @@ const NAME_ENOUGH: f32 = 160.;
 struct HeaderParts {
     name: f32,
     address: f32,
+    /// What is beside the name is an address to check: its end counts more than the date's.
+    checked: bool,
     /// The seal of a signed or encrypted message.
     seal: f32,
     /// The chip of a draft or a deleted message, with its word and as its icon alone.
@@ -7986,8 +8413,6 @@ struct HeaderParts {
     answers: f32,
     /// The message's ⋯, where it has one for the answers to fold into.
     menu: Option<f32>,
-    /// When it comes back and the other accounts it is in, with their gaps.
-    marks: f32,
     /// The paperclip.
     clip: f32,
     /// When it came, in full and as the list says it.
@@ -8000,9 +8425,8 @@ struct HeaderParts {
 struct HeaderFit {
     /// The most the name takes.
     name: f32,
-    /// The room its address has; none where there is too little for any of it.
+    /// The room what is beside it has; none where there is too little for any of it.
     address: Option<f32>,
-    marks_under: bool,
     short_time: bool,
     folded: bool,
     time_under: bool,
@@ -8011,17 +8435,16 @@ struct HeaderFit {
 }
 
 /// The order a message's header gives way in, `row` wide, so that who wrote it can always be
-/// read: the address, then the snooze and the other accounts go under the name, the time
+/// read: what is beside the name (whom it went to, or an address to check), then the time
 /// gets shorter, the answers fold into the ⋯, the time goes to the end of the line under the
 /// name, the paperclip goes (its files show with the message) and a draft's chip keeps its
-/// icon alone. Only then is the name cut. All of it before the row was ever drawn (`row` is
-/// none).
+/// icon alone. Only then is the name cut. An address to check has the time shorter first.
+/// All of it before the row was ever drawn (`row` is none).
 fn header_fit(row: Option<f32>, parts: &HeaderParts) -> HeaderFit {
     let Some(row) = row else {
         return HeaderFit {
             name: parts.name,
             address: None,
-            marks_under: false,
             short_time: false,
             folded: false,
             time_under: false,
@@ -8031,13 +8454,12 @@ fn header_fit(row: Option<f32>, parts: &HeaderParts) -> HeaderFit {
     };
     let beside = |width: f32, gap: f32| if width > 0. { width + gap } else { 0. };
     // How many of the steps are taken, in their order.
-    let after = |steps: usize| {
-        let marks_under = steps >= 1;
-        let short_time = steps >= 2;
-        let folded = steps >= 3 && parts.menu.is_some();
-        let time_under = steps >= 4;
-        let clip = steps < 5;
-        let state_word = steps < 6;
+    let after = |steps: usize, brief: bool| {
+        let short_time = brief || steps >= 1;
+        let folded = steps >= 2 && parts.menu.is_some();
+        let time_under = steps >= 3;
+        let clip = steps < 4;
+        let state_word = steps < 5;
         // Its gap is there even when the time is not known.
         let time = match (time_under, short_time) {
             (true, _) => 0.,
@@ -8052,7 +8474,6 @@ fn header_fit(row: Option<f32>, parts: &HeaderParts) -> HeaderFit {
             + beside(parts.seal, NAME_GAP)
             + beside(state, NAME_GAP)
             + beside(buttons, HEADER_GAP)
-            + if marks_under { 0. } else { parts.marks }
             + if clip {
                 beside(parts.clip, HEADER_GAP)
             } else {
@@ -8067,7 +8488,6 @@ fn header_fit(row: Option<f32>, parts: &HeaderParts) -> HeaderFit {
             name: parts.name.min(room),
             // Gone before anything else gives way, so not back in the room that leaves.
             address: (steps == 0 && rest >= parts.address.min(CHIP_MIN_ADDRESS)).then_some(rest),
-            marks_under,
             short_time,
             folded,
             time_under,
@@ -8076,10 +8496,17 @@ fn header_fit(row: Option<f32>, parts: &HeaderParts) -> HeaderFit {
         }
     };
     let enough = parts.name.min(NAME_ENOUGH);
-    (0..6)
-        .map(after)
+    let brief = after(0, true);
+    if parts.checked
+        && brief.name >= enough
+        && (after(0, false).address).is_none_or(|room| room < parts.address)
+    {
+        return brief;
+    }
+    (0..5)
+        .map(|steps| after(steps, false))
         .find(|fit| fit.name >= enough)
-        .unwrap_or_else(|| after(6))
+        .unwrap_or_else(|| after(5, false))
 }
 
 /// How many details chips go on each line, given their widths (without a copy button) and
@@ -8147,7 +8574,7 @@ pub(super) fn ease_in_out(t: f32) -> f32 {
 
 /// A message header's first line (avatar, name, buttons, time), as tall as the avatar: as
 /// a folded message's line is.
-const HEADER_LINE: f32 = 28.;
+pub(super) const HEADER_LINE: f32 = 28.;
 
 /// The space over and under a folded message's line.
 const FOLD_LINE_PAD: f32 = 12.;
@@ -8224,20 +8651,7 @@ fn edits_on_click(
                 return;
             }
             cx.stop_propagation();
-            let Some(host) = window.root::<MessageWindow>().flatten() else {
-                return this.edit_message(index, false, cx);
-            };
-            // In a message window: its thread is made the open one first, once this click
-            // is over, as for its menus (`menu_from_reader`).
-            let here = window.window_handle();
-            cx.defer(move |cx| {
-                here.update(cx, |_, window, cx| {
-                    host.update(cx, |host, cx| {
-                        host.on_thread(window, cx, |n, _, cx| n.edit_message(index, true, cx))
-                    })
-                })
-                .ok();
-            });
+            this.edit_from_reader(index, window, cx);
         }))
 }
 
@@ -8277,11 +8691,6 @@ pub(super) fn email_frame(
     // While it opens, the web view keeps its full height and only that much shows.
     let (height, opening) = slot.shown_height();
     let full = slot.height();
-    // Its picture, under the web view. While the conversation moves (a message opening
-    // or folding), the web view steps aside and the picture moves with the app's own
-    // drawing, in step: the web view reaches the screen sooner than the app's frames, so
-    // it would run ahead of them. Only then is it drawn.
-    let picture = slot.snapshot();
     // Last time's picture of it, at launch, until it has loaded (`FirstLook`).
     let first = slot.first_look();
     let has_first = first.is_some();
@@ -8293,9 +8702,14 @@ pub(super) fn email_frame(
     // A picture let go is given back at the next frame: one comes, idle or not.
     let letting_go = slot.letting_go();
     let under = under.filter(|_| hold);
-    // Last time's picture is under the web view, in place from the start: the view is
-    // clear until its page paints over it, the same email at the same size.
-    let stand_in = !has_first && moving && picture.is_some();
+    // Windows paints the part covered by its picture in the canvas below.
+    let picture = if !cfg!(target_os = "windows") && !has_first && moving {
+        slot.snapshot()
+    } else {
+        None
+    };
+    #[cfg(not(target_os = "windows"))]
+    let drawing = picture.is_some();
     let frame = div()
         .ml(dp(-side))
         .mr(dp(-side))
@@ -8349,7 +8763,7 @@ pub(super) fn email_frame(
                         .absolute()
                         .top_0()
                         .left(px(lead))
-                        .right_0()
+                        .right(px(-lead))
                         .child(gpui::img(picture).w_full().h(px(shown)))
                 }))
                 .children(first.map(|(picture, shown)| {
@@ -8357,11 +8771,10 @@ pub(super) fn email_frame(
                         .absolute()
                         .top_0()
                         .left(px(lead))
-                        .right_0()
+                        .right(px(-lead))
                         .child(gpui::img(picture).w_full().h(px(shown)))
                 }))
-                // Drawn only while it stands in: kept on the GPU otherwise, for nothing.
-                .children(picture.filter(|_| stand_in && !has_first).map(|picture| {
+                .children(picture.map(|picture| {
                     gpui::img(picture)
                         .absolute()
                         .top_0()
@@ -8374,7 +8787,9 @@ pub(super) fn email_frame(
                     // input through the place it is given here.
                     #[cfg(target_os = "linux")]
                     let (view, drawn) = (slot.view.clone(), slot.view.clone());
-                    let place = move |bounds: gpui::Bounds<gpui::Pixels>, window: &mut Window| {
+                    let place = move |bounds: gpui::Bounds<gpui::Pixels>,
+                                      window: &mut Window,
+                                      _cx: &mut gpui::App| {
                         // Its window's scale, which follows the monitor it is on.
                         slot.view.set_scale(window.scale_factor());
                         if slot.measure_again() {
@@ -8385,36 +8800,24 @@ pub(super) fn email_frame(
                         if opening || has_under || letting_go || slot.waiting() {
                             window.request_animation_frame();
                         }
-                        // Its picture is drawn from this frame; the view steps aside
-                        // from the next (`Slot::stand_in`), which is asked for.
-                        let aside = slot.stand_in(stand_in);
-                        if stand_in && !aside {
+                        #[cfg(target_os = "windows")]
+                        let drawing = !has_first && slot.paint_snapshot(bounds, window);
+                        let ready = slot.picture_ready(drawing);
+                        if drawing && !ready {
                             window.request_animation_frame();
                         }
-                        if aside {
-                            // Out of sight while its picture stands in for it.
-                            let none = (
-                                f32::from(bounds.origin.x),
-                                f32::from(bounds.origin.y),
-                                0.,
-                                0.,
-                            );
-                            slot.place(
-                                (
-                                    f32::from(bounds.origin.x) + lead,
-                                    f32::from(bounds.origin.y),
-                                    f32::from(bounds.size.width) - lead,
-                                    full,
-                                ),
-                                none,
-                            );
-                            return;
-                        }
+                        #[cfg(target_os = "windows")]
+                        // One coming on screen has nothing there yet to blink: its picture
+                        // stands in from the first frame.
+                        let ready = ready || (drawing && !slot.view.showing());
+                        let aside = moving && ready;
                         // Under a message opening or folding: where the next frame has it.
                         let ahead = below
                             .as_ref()
                             .and_then(|b| b.get())
-                            .filter(|(bottom, _)| f32::from(bounds.origin.y) >= bottom - 1.)
+                            .filter(|(bottom, _)| {
+                                !aside && f32::from(bounds.origin.y) >= bottom - 1.
+                            })
                             .map_or(0., |(_, dy)| dy);
                         let bounds = gpui::Bounds {
                             origin: gpui::point(bounds.origin.x, bounds.origin.y + px(ahead)),
@@ -8422,28 +8825,39 @@ pub(super) fn email_frame(
                         };
                         // What of the pane is on screen, and of the email has opened.
                         let clip = window.content_mask().bounds.intersect(&bounds);
-                        slot.place(
-                            (
-                                f32::from(bounds.origin.x) + lead,
-                                f32::from(bounds.origin.y),
-                                f32::from(bounds.size.width) - lead,
-                                full,
-                            ),
-                            (
-                                f32::from(clip.origin.x) + lead,
-                                f32::from(clip.origin.y),
-                                f32::from(clip.size.width) - lead,
-                                f32::from(clip.size.height),
-                            ),
+                        let frame = (
+                            f32::from(bounds.origin.x) + lead,
+                            f32::from(bounds.origin.y),
+                            f32::from(bounds.size.width),
+                            full,
                         );
+                        let clip = (
+                            f32::from(clip.origin.x) + lead,
+                            f32::from(clip.origin.y),
+                            f32::from(clip.size.width) - lead,
+                            f32::from(clip.size.height),
+                        );
+                        // A fast drag can jump past the picture. Move the live child as
+                        // soon as GPUI submits this frame, not ahead of its header.
+                        #[cfg(target_os = "windows")]
+                        if moving && !aside && ahead == 0. && slot.view.showing() {
+                            window.defer(_cx, move |window, _| {
+                                slot.place(frame, clip, false, window)
+                            });
+                            return;
+                        }
+                        slot.place(frame, clip, aside, window);
                     };
                     gpui::canvas(
-                        move |bounds, window, _cx| {
-                            place(bounds, window);
+                        move |_bounds, _window, _cx| {
+                            #[cfg(not(target_os = "windows"))]
+                            place(_bounds, _window, _cx);
                             #[cfg(target_os = "linux")]
-                            return view.prepaint(bounds, window, _cx);
+                            return view.prepaint(_bounds, _window, _cx);
                         },
-                        move |_, _hitbox, _window, _cx| {
+                        move |_bounds, _hitbox, _window, _cx| {
+                            #[cfg(target_os = "windows")]
+                            place(_bounds, _window, _cx);
                             #[cfg(target_os = "linux")]
                             drawn.paint(_hitbox, _window, _cx);
                         },
@@ -8501,60 +8915,9 @@ pub(super) enum Leaving {
 }
 
 /// The website of a link, as a hint or a notice names it.
-fn site_of(link: &str) -> SharedString {
+pub(super) fn site_of(link: &str) -> SharedString {
     let url = url::Url::parse(link).ok();
     short(url.as_ref().and_then(|u| u.host_str()).unwrap_or(link), 48)
-}
-
-/// Where Unsubscribe goes in a subject row, and how it reads.
-#[derive(Debug, PartialEq)]
-struct UnsubscribeFit {
-    label: String,
-    width: f32,
-    /// On a line of its own under the subject, not beside it.
-    own_line: bool,
-}
-
-/// Unsubscribe in a subject row `row` wide: beside the subject, `least` wide (English's
-/// button) or as wide as its word, while that is two fifths of the row at most, so the
-/// subject keeps the rest; else on a line of its own, its word whole, or cut with "…"
-/// only where even the whole row is too narrow for it. `measure` gives a text's width in
-/// the button's semibold 13pt.
-fn unsubscribe_fit(
-    label: &str,
-    least: f32,
-    row: f32,
-    measure: impl Fn(&str) -> f32,
-) -> UnsubscribeFit {
-    // The button's padding (14 each side) and border, and a little slack for rounding.
-    const CHROME: f32 = 14. + 14. + 2. + 2.;
-    let whole = (measure(label) + CHROME).ceil().max(least);
-    let own_line = whole > (row * 0.4).max(least);
-    let room = row.max(least);
-    if whole <= room {
-        return UnsubscribeFit {
-            label: label.to_string(),
-            width: whole,
-            own_line,
-        };
-    }
-    let mut cut: Vec<char> = label.chars().collect();
-    while !cut.is_empty() {
-        cut.pop();
-        let shown = format!("{}…", cut.iter().collect::<String>().trim_end());
-        if measure(&shown) + CHROME <= room {
-            return UnsubscribeFit {
-                label: shown,
-                width: room,
-                own_line,
-            };
-        }
-    }
-    UnsubscribeFit {
-        label: "…".to_string(),
-        width: room,
-        own_line,
-    }
 }
 
 /// The text, cut with "…" so that it fits `room` (12 pt, `meta`'s size).
@@ -8593,17 +8956,19 @@ fn fit_text_in(text: &str, size: f32, weight: FontWeight, room: f32, cx: &App) -
 pub(super) fn worded_toolbar(draft: bool, done: &str, cx: &App) -> f32 {
     let word = |label: &str| worded_action(label, cx);
     // The list button, Done, Delete and Snooze as words, the five icons on the right, the
-    // arrows, the two lines and the space that pushes the right icons over (14 in all).
+    // arrows, the two lines and the space that pushes the right icons over (13 in all).
     let mut width = 2. * (LIST_RIGHT - 7.)
         + 30.
         + rule(7., 9.)
-        + word(done)
         + word(&trash_word(draft))
-        + word(&t!("reading-snooze"))
-        + 5. * 30.
+        + 4. * 30.
         + rule(7., 7.)
         + 2. * 30.
-        + 13. * 2.;
+        + 10. * 2.;
+    if !draft {
+        // Done, Snooze and Mark as unread, which a draft has not.
+        width += word(done) + word(&t!("reading-snooze")) + 30. + 3. * 2.;
+    }
     if draft {
         // Edit draft between its two spaces (`reading`), in its semibold 13pt.
         let button = button_width(&t!("reading-edit-draft"), cx);
@@ -8631,15 +8996,18 @@ pub(super) fn rule(before: f32, after: f32) -> f32 {
 /// `extra` (how many are picked, Select all) before the space that pushes the icons over:
 /// a pane narrower than this drops the words.
 pub(super) fn worded_bulk(extra: f32, drafts: bool, done: &str, cx: &App) -> f32 {
-    2. * (LIST_RIGHT - 7.)
+    let width = 2. * (LIST_RIGHT - 7.)
         + 30.
         + rule(7., 9.)
-        + worded_action(done, cx)
         + worded_action(&trash_word(drafts), cx)
-        + worded_action(&t!("reading-snooze"), cx)
         + extra
-        + 5. * 30.
-        + 12. * 2.
+        + 3. * 30.
+        + 8. * 2.;
+    if drafts {
+        return width;
+    }
+    // Done, Snooze, Mark as unread and More, which picked drafts have not.
+    width + worded_action(done, cx) + worded_action(&t!("reading-snooze"), cx) + 2. * 30. + 4. * 2.
 }
 
 /// How wide an `action_button` is with its word: its padding, icon and gap, and the word
@@ -8767,6 +9135,19 @@ pub(super) fn attachment_key(att: &mail::Attachment) -> (String, String) {
     (att.message_id.clone(), att.attachment_id.clone())
 }
 
+/// A file of a message: through its account (`download_attachment`), or, with none, from
+/// the email opened from a file it is in (`eml_files`).
+pub(super) fn attachment_bytes(
+    client: Option<&mail::Client>,
+    att: &mail::Attachment,
+) -> anyhow::Result<Vec<u8>> {
+    match client {
+        Some(client) => download_attachment(client, att),
+        None => crate::eml_files::attachment(&att.message_id, &att.attachment_id)
+            .ok_or_else(|| anyhow::anyhow!("the message is no longer open")),
+    }
+}
+
 /// A file of a message, found where the message is now (`download_found`).
 pub(super) fn download_attachment(
     client: &mail::Client,
@@ -8874,37 +9255,28 @@ mod a11y_tests;
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    /// Seven points a character, near the button's semibold 13pt.
-    fn seven_each(text: &str) -> f32 {
-        text.chars().count() as f32 * 7.
-    }
-
     #[test]
-    fn unsubscribe_shows_its_whole_word_beside_the_subject_or_on_a_line_of_its_own() {
-        // English's word fits the least width: the button stays as it was, beside it.
-        let fit = unsubscribe_fit("Unsubscribe", 112., 600., seven_each);
-        assert_eq!(
-            (fit.label.as_str(), fit.width, fit.own_line),
-            ("Unsubscribe", 112., false)
-        );
-        // English's stays beside the subject however narrow the row, as before.
-        assert!(!unsubscribe_fit("Unsubscribe", 112., 200., seven_each).own_line);
-        // A longer word widens the button to fit it whole, beside the subject (#968).
-        let fit = unsubscribe_fit("Cancelar suscripción", 112., 600., seven_each);
-        assert_eq!(fit.label, "Cancelar suscripción");
-        assert!(!fit.own_line && fit.width > 112. && fit.width >= seven_each(&fit.label) + 30.);
-        // Where it would take more than two fifths of the row, it goes under the subject,
-        // its word still whole.
-        let fit = unsubscribe_fit("Avsluta prenumeration", 112., 350., seven_each);
-        assert_eq!(fit.label, "Avsluta prenumeration");
-        assert!(fit.own_line && fit.width <= 350.);
-        // Only a row narrower than the word itself cuts it with "…".
-        let fit = unsubscribe_fit("Cancelar suscripción", 112., 120., seven_each);
-        assert!(fit.own_line && fit.width == 120. && fit.label.ends_with('…'));
-        assert!(seven_each(&fit.label) + 30. <= fit.width);
+    fn a_files_name_is_one_the_disk_takes() {
+        use super::storable;
+        let whole = |name: &str, windows| {
+            let (stem, ext) = storable(name, windows);
+            stem + &ext
+        };
+        assert_eq!(whole("Plan.v2.pdf", true), "Plan.v2.pdf");
+        assert_eq!(whole("Offer?.pdf", false), "Offer?.pdf");
+        assert_eq!(whole("Offer? <2>.pdf. ", true), "Offer_ _2_.pdf");
+        for device in ["NUL", "nul.pdf", "Com1.txt", "LPT³", "con .txt"] {
+            assert!(whole(device, true).starts_with('_'), "{device}");
+            assert_eq!(whole(device, false), device);
+        }
+        assert_eq!(whole("COM10.txt", true), "COM10.txt");
+        assert_eq!(whole("Console.txt", true), "Console.txt");
+        let long = whole(&("計".repeat(116) + ".pdf"), false);
+        assert!(long.len() <= 250 && long.ends_with("計.pdf"), "{long}");
+        assert!(whole(&"計".repeat(120), false).len() <= 250);
     }
+
+    use super::*;
 
     #[test]
     fn unsubscribe_says_what_the_list_answered() {
@@ -9438,18 +9810,47 @@ mod tests {
             state: Some((70., 23.)),
             answers: 94.,
             menu: Some(30.),
-            marks: 100.,
             clip: 12.,
             time: (170., 70.),
             arrow: 14.,
             ..HeaderParts::default()
         };
+        // The date gives way to an address to check, and to nothing else beside the name.
+        let whole = |checked, row| {
+            let parts = HeaderParts { checked, ..parts };
+            let fit = header_fit(Some(row), &parts);
+            (
+                fit.address.is_some_and(|room| room >= parts.address),
+                fit.short_time,
+            )
+        };
+        assert_eq!(whole(true, 1000.), (true, false));
+        let tight = (300..1000)
+            .map(|row| row as f32)
+            .find(|row| whole(false, *row).0)
+            .expect("wide enough")
+            - 1.;
+        assert_eq!(whole(false, tight), (false, false));
+        assert_eq!(whole(true, tight), (true, true));
+        // Also where the whole date would cut the name.
+        for row in 250..1000 {
+            let brief = HeaderParts {
+                checked: true,
+                time: (parts.time.1, parts.time.1),
+                ..parts
+            };
+            let checked = HeaderParts {
+                checked: true,
+                ..parts
+            };
+            let shows = |parts: &HeaderParts| header_fit(Some(row as f32), parts).address.is_some();
+            assert!(shows(&checked) || !shows(&brief), "at {row}");
+        }
         // How many of the steps each width takes.
         let taken = |row: f32| {
             let fit = header_fit(Some(row), &parts);
             [
                 fit.address.is_none(),
-                fit.marks_under,
                 fit.short_time,
                 fit.folded,
                 fit.time_under,
@@ -9470,8 +9871,8 @@ mod tests {
             );
             last = steps;
         }
-        assert_eq!(taken(1000.), [false; 8], "all of it with room");
-        assert_eq!(last, 7, "the name is cut last");
+        assert_eq!(taken(1000.), [false; 7], "all of it with room");
+        assert_eq!(last, 6, "the name is cut last");
     }
 
     #[test]

@@ -340,6 +340,61 @@ fn a_draft_deleted_in_drafts_leaves_its_count_at_once_and_says_discard() {
 }
 
 #[test]
+fn drafts_offers_nothing_meant_for_mail_received() {
+    use super::menus::{MoreAction, RowAction};
+    use nimbra_core::settings::RowButton;
+    // Mira's message is in the inbox: elsewhere its conversation can be marked done.
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    a_reply_in_drafts_open(View::Drafts, &nimbra, cx);
+    let row = nimbra.update(cx, |n, _| {
+        n.settings.row_buttons = vec![
+            RowButton::Done,
+            RowButton::Snooze,
+            RowButton::Remind,
+            RowButton::Read,
+            RowButton::Star,
+            RowButton::Spam,
+        ];
+        n.row_of("t1", &n.account_id).expect("in Drafts")
+    });
+    nimbra.read_with(cx, |n, _| {
+        let buttons: Vec<_> = n.row_buttons(row, &n.mails[row]);
+        let kinds: Vec<_> = buttons.iter().map(|(button, ..)| *button).collect();
+        assert!(kinds == [RowButton::Star, RowButton::Trash]);
+        assert!(!n.more_menu().iter().any(|(a, ..)| *a == MoreAction::Spam));
+        let menu = n.menu_state();
+        assert!(menu.targets && !menu.received && !menu.done && !menu.spam);
+    });
+    // Its keys do nothing there either.
+    let asked = fake.asked().len();
+    let unread = nimbra.read_with(cx, |n, _| n.mails[row].unread);
+    cx.simulate_keystrokes("e u h ! shift-u");
+    wait(cx, Duration::from_secs(1));
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.done[row] && !n.unread_only);
+        assert_eq!(n.mails[row].unread, unread);
+        assert!(n.snooze_window.is_none());
+    });
+    assert_eq!(fake.asked().len(), asked);
+    // Nor its row's menu.
+    cx.update(|window, cx| nimbra.update(cx, |n, cx| n.toggle_menu(Menu::Row(row), window, cx)));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        for action in [
+            RowAction::Done,
+            RowAction::MarkRead,
+            RowAction::MarkUnread,
+            RowAction::ReportSpam,
+        ] {
+            assert!(!n.row_actions.contains(&action));
+        }
+        assert!(n.row_actions.contains(&RowAction::DiscardDraft));
+    });
+}
+
+#[test]
 fn a_draft_discarded_from_its_conversation_is_deleted_for_good() {
     discarded_from_its_conversation(false);
 }
@@ -529,4 +584,544 @@ fn a_draft_whose_delete_was_undone_is_kept_when_quitting() {
         n.finish_before_quit(cx);
     });
     assert_eq!(fake.drafts.lock().unwrap().len(), 1);
+}
+
+/// The draft in Mira's conversation, opened in the Inbox by `newest_first`'s reader with
+/// Edit beside its chip.
+fn edited_in_its_conversation<'a>(
+    app: &'a mut gpui::TestAppContext,
+    fake: &Arc<Fake>,
+    newest_first: bool,
+) -> (
+    super::app_tests::OneApp,
+    Entity<Nimbra>,
+    &'a mut gpui::VisualTestContext,
+) {
+    let (one, nimbra, cx) = signed_in(app, fake.clone());
+    nimbra.update(cx, |n, _| n.settings.newest_first = newest_first);
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    click(cx, "edit-message-draft-0");
+    (one, nimbra, cx)
+}
+
+/// Where the open conversation's composer is written, and the message it is there for.
+fn written_at(n: &Nimbra) -> (Option<super::reading::ReplyPlace>, Option<usize>) {
+    let mail = &n.mails[n.selected];
+    (n.reply_place(mail), n.draft_written(mail))
+}
+
+#[test]
+fn a_draft_edited_in_its_conversation_is_written_there_in_its_place() {
+    use super::reading::ReplyPlace;
+    for (newest_first, place) in [(false, None), (true, Some(ReplyPlace::Top))] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, newest_first);
+        nimbra.read_with(cx, |n, _| {
+            assert!(n.compose_docked(), "not floating over the mail");
+            assert_eq!(written_at(n), (place, Some(0)));
+        });
+        // Its text is not shown twice, Mira's message still is.
+        assert!(cx.debug_bounds("message-body-0").is_none());
+        assert!(cx.debug_bounds("message-body-1").is_some());
+        // Closed as it was, the draft is a message again.
+        nimbra.update(cx, |n, cx| n.close_compose(cx));
+        cx.run_until_parked();
+        assert_eq!(open(&nimbra, cx), None);
+        assert!(cx.debug_bounds("message-body-0").is_some());
+    }
+}
+
+#[test]
+fn a_draft_written_in_its_conversation_stays_there_as_it_is_saved() {
+    use super::reading::ReplyPlace;
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, true);
+    cx.simulate_input("Hello ");
+    nimbra.update(cx, |n, cx| n.save_draft(cx));
+    wait(cx, Duration::from_secs(5));
+    // Read again, as the server's change says, without the draft being written.
+    nimbra.update(cx, |n, cx| {
+        let (id, account) = n.thread_key(&n.mails[n.selected]);
+        n.load_body(id, account, cx);
+    });
+    wait(cx, Duration::from_secs(1));
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.compose_docked());
+        assert_eq!(n.reply_place(&n.mails[n.selected]), Some(ReplyPlace::Top));
+    });
+    nimbra.update(cx, |n, cx| n.close_compose(cx));
+    wait(cx, Duration::from_secs(5));
+    nimbra.read_with(cx, |n, _| {
+        let mail = &n.mails[n.selected];
+        assert!(n.draft_message(mail).is_some(), "shown again once closed");
+    });
+}
+
+#[test]
+fn a_draft_in_the_inbox_opens_without_asking_the_server_again() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    fake.offline.store(true, SeqCst);
+    click(cx, "edit-message-draft-0");
+    assert!(
+        open(&nimbra, cx).is_some(),
+        "fetched as its conversation opened"
+    );
+}
+
+#[test]
+fn a_draft_discarded_where_it_is_written_leaves_its_conversation() {
+    for undo in [false, true] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, false);
+        nimbra.update(cx, |n, cx| n.discard_compose(cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("edit-message-draft-0").is_none());
+        if undo {
+            nimbra.update(cx, |n, cx| n.undo(cx));
+            cx.run_until_parked();
+            assert!(open(&nimbra, cx).is_some());
+            nimbra.read_with(cx, |n, _| assert!(n.compose_docked()));
+            continue;
+        }
+        // With the draft goes its message, which this server keeps apart.
+        let message = |id: &str| id.ends_with("m-d1");
+        fake.messages.lock().unwrap().retain(|m| !message(&m.id));
+        wait(cx, UNDO_DELAY + Duration::from_secs(1));
+        assert!(fake.drafts.lock().unwrap().is_empty());
+        assert!(cx.debug_bounds("edit-message-draft-0").is_none());
+        nimbra.read_with(cx, |n, _| assert!(n.row_of("t1", &n.account_id).is_some()));
+    }
+}
+
+/// Saved by hand in the original view, the conversation around it stays, and is read again
+/// once the composer closes.
+#[test]
+fn a_draft_saved_in_its_conversation_leaves_the_rest_on_screen() {
+    use super::reading::ReplyPlace;
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, true);
+    nimbra.update(cx, |n, _| n.original = true);
+    cx.simulate_input("Hello ");
+    nimbra.update(cx, |n, cx| n.save_draft(cx));
+    let in_place = |n: &Nimbra| {
+        assert!(n.mails[n.selected].loaded, "not the loading view");
+        assert_eq!(n.reply_place(&n.mails[n.selected]), Some(ReplyPlace::Top));
+    };
+    nimbra.read_with(cx, |n, _| in_place(n));
+    wait(cx, Duration::from_secs(5));
+    nimbra.read_with(cx, |n, _| in_place(n));
+    let read = fake.threads_read().len();
+    nimbra.update(cx, |n, cx| n.close_compose(cx));
+    wait(cx, Duration::from_secs(5));
+    assert!(fake.threads_read().len() > read, "read again");
+    nimbra.read_with(cx, |n, _| {
+        let mail = &n.mails[n.selected];
+        assert!(mail.loaded && n.draft_message(mail).is_some());
+    });
+    assert_eq!(fake.drafts.lock().unwrap().len(), 1);
+}
+
+/// Changed on a phone while its conversation stayed open here: what was fetched back then is
+/// not opened, to be saved over it.
+#[test]
+fn a_draft_fetched_ahead_long_ago_is_asked_for_again() {
+    for old in [false, true] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+        nimbra.update(cx, |n, cx| {
+            assert_eq!(n.drafts_ready.len(), 1);
+            // Ready still, a click in the conversation does not ask for it again.
+            n.load_selected(cx);
+            assert!(n.drafts_fetching.is_empty());
+            if old {
+                n.drafts_ready
+                    .values_mut()
+                    .for_each(|(_, at)| *at -= 120_000);
+            }
+        });
+        put_draft(&fake, "d1", "Make it one");
+        click(cx, "edit-message-draft-0");
+        nimbra.read_with(cx, |n, cx| {
+            let body = n.compose.as_ref().expect("open").outgoing(cx).body;
+            assert_eq!(body.contains("Make it one"), old, "{body}");
+        });
+    }
+}
+
+#[test]
+fn a_draft_floats_where_replies_do() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    nimbra.update(cx, |n, _| n.composer_place.reply_floats = true);
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    click(cx, "edit-message-draft-0");
+    assert!(open(&nimbra, cx).is_some());
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.compose_docked());
+        assert_eq!(written_at(n), (None, None), "its message shows behind it");
+    });
+}
+
+/// The summary goes over the newest message still shown, in either order.
+#[test]
+fn what_is_said_over_the_latest_stays_while_it_is_written() {
+    for newest_first in [false, true] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, newest_first);
+        assert!(cx.debug_bounds("over-shown").is_none(), "nothing to say");
+        assert!(cx.debug_bounds("message-body-1").is_some());
+        nimbra.update(cx, |n, cx| {
+            let row = n.selected;
+            n.brief_shown = true;
+            n.mails[row].brief = "Lunch on Friday, at noon.".into();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        nimbra.read_with(cx, |n, _| assert_eq!(written_at(n).1, Some(0)));
+        let over = cx.debug_bounds("over-shown").expect("the summary");
+        let message = cx.debug_bounds("message-body-1").expect("the message");
+        assert!(over.size.height > gpui::px(12.) && over.bottom() <= message.top());
+    }
+}
+
+#[test]
+fn writing_help_answers_the_conversation_not_the_draft() {
+    use crate::ai::context::Thread;
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, a_reply_in_drafts());
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    nimbra.read_with(cx, |n, _| {
+        let mail = &n.mails[n.selected];
+        assert_eq!(Thread::from_shown(mail).messages.len(), 2);
+        assert_eq!(Thread::to_answer(mail).messages.len(), 1);
+    });
+}
+
+/// Asked for before a save and answered after it: what comes is from before, and is not kept.
+#[test]
+fn a_draft_on_its_way_as_another_save_ends_is_asked_for_again() {
+    for wanted in [false, true] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+        nimbra.update(cx, |n, cx| {
+            n.drafts_ready.clear();
+            let row = n.selected;
+            match wanted {
+                true => n.open_draft(row, false, cx),
+                false => n.prefetch_draft(row, cx),
+            }
+            assert_eq!(n.drafts_fetching.len(), 1);
+            n.drafts_saved_over();
+            assert_eq!(n.drafts_outdated.len(), 1);
+        });
+        wait(cx, Duration::from_secs(5));
+        nimbra.read_with(cx, |n, _| {
+            assert!(n.drafts_outdated.is_empty() && n.drafts_fetching.is_empty());
+            assert_eq!(n.drafts_ready.len(), usize::from(!wanted));
+            assert_eq!(n.compose.is_some(), wanted);
+        });
+    }
+}
+
+/// A click in the conversation while its draft is written there asks for nothing.
+#[test]
+fn a_draft_being_written_is_not_fetched_again() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = edited_in_its_conversation(&mut app, &fake, false);
+    nimbra.update(cx, |n, cx| {
+        assert!(n.compose.is_some() && n.drafts_ready.is_empty());
+        n.load_selected(cx);
+        assert!(n.drafts_fetching.is_empty());
+    });
+}
+
+/// Drafts' rows on screen: each one's account and subject.
+fn drafts_listed(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut gpui::VisualTestContext,
+) -> Vec<(String, String)> {
+    nimbra.read_with(cx, |n, _| {
+        n.visible()
+            .into_iter()
+            .map(|i| &n.mails[i])
+            .map(|m| (n.account_of(m).to_string(), m.subject.to_string()))
+            .collect()
+    })
+}
+
+/// t1's draft open in every account's Drafts, with the accounts' ids, its server's first.
+fn a_draft_and_another_account<'a>(
+    app: &'a mut gpui::TestAppContext,
+    servers: &[Arc<Fake>; 2],
+) -> (
+    super::app_tests::OneApp,
+    Vec<String>,
+    Entity<Nimbra>,
+    &'a mut gpui::VisualTestContext,
+) {
+    let (one, ids, nimbra, cx) = launched_with(app, servers);
+    nimbra.update(cx, |n, cx| n.select_mailbox(View::every(View::Drafts), cx));
+    wait(cx, Duration::from_secs(1));
+    nimbra.update(cx, |n, cx| {
+        let row = n.row_of("t1", &ids[0]).expect("in Drafts");
+        n.on_desk(None, cx, |n, cx| n.open_draft(row, false, cx));
+    });
+    cx.run_until_parked();
+    assert!(open(&nimbra, cx).is_some());
+    (one, ids, nimbra, cx)
+}
+
+#[test]
+fn a_draft_whose_from_changes_leaves_the_drafts_it_was_in() {
+    let servers = [a_draft(), Fake::new("me@home.example")];
+    let mut app = gpui::TestAppContext::single();
+    let (_one, ids, nimbra, cx) = a_draft_and_another_account(&mut app, &servers);
+    assert_eq!(drafts_listed(&nimbra, cx).len(), 1);
+    nimbra.update(cx, |n, cx| n.set_compose_account(ids[1].clone(), None, cx));
+    // The server still lists the old one: its row stays out all the same.
+    wait(cx, Duration::from_secs(3));
+    let listed = drafts_listed(&nimbra, cx);
+    assert!(listed.iter().all(|(a, _)| *a == ids[1]), "{listed:?}");
+    let saved = |n: usize| servers[n].drafts.lock().unwrap().len();
+    assert_eq!(
+        (saved(0), saved(1)),
+        (0, 1),
+        "one draft, in the new account"
+    );
+}
+
+#[test]
+fn a_draft_whose_from_changes_back_is_listed_where_it_was() {
+    let servers = [a_draft(), Fake::new("me@home.example")];
+    let mut app = gpui::TestAppContext::single();
+    let (_one, ids, nimbra, cx) = a_draft_and_another_account(&mut app, &servers);
+    for id in [&ids[1], &ids[0]] {
+        nimbra.update(cx, |n, cx| n.set_compose_account(id.clone(), None, cx));
+        wait(cx, Duration::from_secs(3));
+    }
+    let listed = drafts_listed(&nimbra, cx);
+    assert!(listed.iter().any(|(a, _)| *a == ids[0]), "{listed:?}");
+    let saved = |n: usize| servers[n].drafts.lock().unwrap().len();
+    assert_eq!((saved(0), saved(1)), (1, 0));
+}
+
+#[test]
+fn a_draft_deleted_from_its_row_closes_its_composer() {
+    for undo in [false, true] {
+        let fake = a_draft();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        edit_in_drafts(&nimbra, cx);
+        assert!(open(&nimbra, cx).is_some());
+        nimbra.update(cx, |n, cx| {
+            n.selected = n.row_of("t1", &n.account_id).expect("in Drafts");
+            n.trash(cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(open(&nimbra, cx), None);
+        assert!(drafts_listed(&nimbra, cx).is_empty());
+        if undo {
+            nimbra.update(cx, |n, cx| n.undo(cx));
+            cx.run_until_parked();
+            assert!(open(&nimbra, cx).is_some());
+        }
+        wait(cx, UNDO_DELAY + Duration::from_secs(1));
+        assert_eq!(fake.drafts.lock().unwrap().is_empty(), !undo);
+    }
+}
+
+#[test]
+fn a_draft_opened_again_takes_the_signature_of_the_account_from_changes_to() {
+    let servers = [Fake::new("me@example.com"), Fake::new("me@home.example")];
+    // Written in Settings with its attributes in another order than cleaning gives them.
+    let work = r##"<table border="0" cellpadding="0" bgcolor="#fffffe"><tbody><tr><td valign="middle" style="padding:14px">At work</td></tr></tbody></table>"##;
+    assert_ne!(crate::signature::clean(work), work);
+    for edited in [false, true] {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, ids, nimbra, cx) = launched_with(&mut app, &servers);
+        nimbra.update(cx, |n, cx| {
+            for (id, html) in ids.iter().zip([work, "<div>At home</div>"]) {
+                let added = n.settings.add_signature(id).expect("a signature");
+                let of = n.settings.signatures.iter_mut().find(|s| s.id == added);
+                of.expect("just added").html = html.into();
+                n.settings.set_default_signature(id, Some(&added));
+            }
+            let signature = if edited {
+                work.replace("At work", "At work, till six")
+            } else {
+                work.to_string()
+            };
+            let written = mail::Outgoing {
+                to: "mira@example.com".into(),
+                html: Some(crate::editor::message_html("Hi", Some(&signature), None)),
+                ..Default::default()
+            };
+            let saved = mail::Provider::save_draft(&*servers[0], None, &written);
+            let id = saved.expect("saved").id;
+            let draft = mail::Provider::draft(&*servers[0], &id).expect("the draft");
+            assert!(n.edit_draft(draft, Some(ids[0].clone()), cx));
+            n.set_compose_account(ids[1].clone(), None, cx);
+        });
+        let signature = nimbra.read_with(cx, |n, _| {
+            let composer = n.compose.as_ref().expect("a composer");
+            composer.signature.clone().expect("a signature").1
+        });
+        assert_eq!(signature.contains("At home"), !edited, "{signature}");
+    }
+}
+
+/// Add a signature, under a draft that has none: one click puts in the address's default, or
+/// the only one there is; with several and no default, it asks which.
+#[test]
+fn add_a_signature_puts_in_the_one_of_the_address() {
+    let servers = [Fake::new("me@example.com")];
+    for (signatures, default, added) in [(2, true, true), (1, false, true), (2, false, false)] {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, ids, nimbra, cx) = launched_with(&mut app, &servers);
+        nimbra.update(cx, |n, cx| {
+            let made: Vec<String> = (0..signatures)
+                .map(|i| {
+                    let id = n.settings.add_signature(&ids[0]).expect("a signature");
+                    let of = n.settings.signatures.iter_mut().find(|s| s.id == id);
+                    of.expect("just added").html = format!("<div>Signature {i}</div>");
+                    id
+                })
+                .collect();
+            let default = default.then(|| made[made.len() - 1].as_str());
+            n.settings.set_default_signature(&ids[0], default);
+            let written = mail::Outgoing {
+                to: "mira@example.com".into(),
+                html: Some(crate::editor::message_html("Hi", None, None)),
+                ..Default::default()
+            };
+            let saved = mail::Provider::save_draft(&*servers[0], None, &written);
+            let draft = mail::Provider::draft(&*servers[0], &saved.expect("saved").id);
+            assert!(n.edit_draft(draft.expect("the draft"), Some(ids[0].clone()), cx));
+            let composer = n.compose.as_ref().expect("a composer");
+            assert!(composer.signature.is_none(), "it opens as it was saved");
+            let session = composer.serial;
+            let at = (0., 0.);
+            n.editor_event(
+                crate::editor::EditorEvent::SignatureMenu { session, at },
+                cx,
+            );
+            let signature = n.compose.as_ref().and_then(|c| c.signature.clone());
+            let wanted = added.then(|| made[made.len() - 1].clone());
+            assert_eq!(signature.map(|(id, _)| id), wanted);
+        });
+    }
+}
+
+/// A reply to Mira's message open in the conversation that has a draft already, with "Sure"
+/// written in it; `saved`: on the server too, as typing paused.
+fn answering_beside_the_draft(
+    nimbra: &Entity<Nimbra>,
+    saved: bool,
+    cx: &mut gpui::VisualTestContext,
+) -> u64 {
+    a_reply_in_drafts_open(View::Inbox, nimbra, cx);
+    nimbra.update(cx, |n, cx| {
+        let source = Source::earlier(&n.mails[n.selected], 0);
+        n.open_compose_from(ComposeKind::Reply, source, cx);
+    });
+    cx.run_until_parked();
+    cx.simulate_input("Sure");
+    if saved {
+        wait(cx, Duration::from_secs(5));
+    }
+    open(nimbra, cx).expect("the reply")
+}
+
+/// What the drafts on the server say.
+fn bodies(fake: &Fake) -> Vec<String> {
+    let drafts = fake.drafts.lock().unwrap();
+    drafts.values().map(|d| d.body.clone()).collect()
+}
+
+#[test]
+fn edit_beside_a_draft_puts_the_reply_being_written_away_and_opens_it() {
+    for saved in [false, true] {
+        let fake = a_reply_in_drafts();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        let reply = answering_beside_the_draft(&nimbra, saved, cx);
+        assert_eq!(fake.drafts.lock().unwrap().len(), 1 + usize::from(saved));
+        click(cx, "edit-message-draft-0");
+        wait(cx, Duration::from_secs(5));
+        nimbra.read_with(cx, |n, cx| {
+            let composer = n.compose.as_ref().expect("a composer");
+            assert_ne!(composer.serial, reply, "saved: {saved}");
+            assert_eq!(composer.draft_id.as_deref(), Some("d1"), "saved: {saved}");
+            assert!(composer.outgoing(cx).body.contains("See you at noon"));
+        });
+        let bodies = bodies(&fake);
+        assert_eq!(bodies.len(), 2, "{bodies:?}");
+        assert!(bodies.iter().any(|b| b.contains("Sure")), "{bodies:?}");
+        assert!(bodies.iter().any(|b| b.contains("See you at noon")));
+    }
+}
+
+#[test]
+fn undo_brings_back_the_reply_a_draft_took_the_place_of() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    let reply = answering_beside_the_draft(&nimbra, true, cx);
+    click(cx, "edit-message-draft-0");
+    wait(cx, Duration::from_secs(1));
+    assert_ne!(open(&nimbra, cx), Some(reply));
+    nimbra.update(cx, |n, cx| n.undo(cx));
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, cx| {
+        let body = n.compose.as_ref().expect("the reply").outgoing(cx).body;
+        assert!(body.contains("Sure"), "{body}");
+    });
+}
+
+#[test]
+fn edit_on_a_draft_floating_over_its_conversation_keeps_it_open() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    nimbra.update(cx, |n, _| n.composer_place.reply_floats = true);
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    click(cx, "edit-message-draft-0");
+    let serial = open(&nimbra, cx).expect("open");
+    nimbra.update(cx, |n, cx| n.edit_message(0, false, cx));
+    wait(cx, Duration::from_secs(1));
+    assert_eq!(open(&nimbra, cx), Some(serial));
+    assert_eq!(composers(&nimbra, cx), 1);
+}
+
+/// Begun while the draft asked for was on its way: it is not put away for it.
+#[test]
+fn a_message_begun_since_edit_was_pressed_stays_open() {
+    let fake = a_reply_in_drafts();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    a_reply_in_drafts_open(View::Inbox, &nimbra, cx);
+    let begun = nimbra.update(cx, |n, cx| {
+        n.drafts_ready.clear();
+        n.edit_message(0, false, cx);
+        assert!(n.draft_wanted.is_some());
+        n.open_compose(ComposeKind::New, cx);
+        n.compose.as_ref().map(|c| c.serial)
+    });
+    wait(cx, Duration::from_secs(1));
+    assert!(begun.is_some());
+    assert_eq!(open(&nimbra, cx), begun);
 }

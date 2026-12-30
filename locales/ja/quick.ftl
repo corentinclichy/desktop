@@ -98,3 +98,23 @@ quick-sum-move = { $folder }に移動
 quick-sheet-more = 続きは設定 › ショートカットで
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = クイックアクションを編集…
+
+quick-step-copy = コピー先
+quick-copy-detail = スレッド自体の移動先とは別に、もう 1 つコピーを入れます。
+quick-no-copy = コピーしない
+quick-sum-copy = { $folder } にコピー
+quick-one-folder = { $accounts } ではメールを 1 つのフォルダにしか置けず、コピーすると移動になるため
+quick-step-save = 添付ファイルの保存先
+quick-save-detail = 最初に保存します。取り消してもファイルは残ります。
+quick-save-off = 保存しない
+quick-save-gone = 現在このコンピュータにありません: { $folder }
+quick-sum-save = 添付ファイルを { $folder } に保存
+quick-saving = { $name }: 添付ファイルを保存中…
+quick-saved = { $folder } に保存したファイル: { $n }。取り消しても残ります。
+quick-saved-before = 添付ファイルはすでに { $folder } にあります。
+quick-no-files = 保存する添付ファイルはありません。
+quick-saved-only = その間にリストが変わったため、ほかの手順は実行されませんでした。
+quick-no-save-folder = フォルダ「{ $folder }」にアクセスできないため
+quick-not-saved = 「{ $file }」を保存できなかったため（{ $error }）
+quick-not-read = 添付ファイルを読み込めなかったため（{ $error }）
+quick-locked = 暗号化されていて、ここでは開けないため

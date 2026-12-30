@@ -161,6 +161,31 @@ fn a_screen_readers_show_menu_on_a_row_opens_its_menu() {
 }
 
 #[test]
+fn a_folders_menu_mutes_its_notifications_and_unmutes_them() {
+    let mut app = gpui::TestAppContext::single();
+    let fake = Fake::new("me@example.com");
+    let (_one, nimbra, cx) = with_folders(&mut app, &fake, &["Bank", "Clients"]);
+    let View::Label(index) = label(&nimbra, cx, "Clients") else {
+        unreachable!()
+    };
+    let menu = Menu::Label(index);
+    let muted = |cx: &mut gpui::VisualTestContext| {
+        nimbra.read_with(cx, |n, _| {
+            let id = &n.labels[index].id;
+            n.settings.is_label_muted(&n.account_id, id)
+        })
+    };
+    for (action, after) in [(SideAction::Mute, true), (SideAction::Unmute, false)] {
+        nimbra.update(cx, |n, cx| {
+            assert!(n.side_actions(menu).contains(&action));
+            n.menu_labels = vec![n.labels[index].clone()];
+            n.run_side_action(menu, action, cx);
+        });
+        assert_eq!(muted(cx), after);
+    }
+}
+
+#[test]
 fn shift_f10_on_a_folder_opens_its_menu_with_move_up_and_down() {
     let mut app = gpui::TestAppContext::single();
     let fake = Fake::new("me@example.com");
@@ -182,6 +207,8 @@ fn shift_f10_on_a_folder_opens_its_menu_with_move_up_and_down() {
             t!("actions-menu-new-folder-inside"),
             t!("actions-menu-move-up"),
             t!("actions-menu-move-down"),
+            t!("actions-menu-reset-order", section = "folders"),
+            t!("actions-menu-mute-notifications"),
             t!("actions-menu-delete-folder"),
         ]
     );
@@ -196,6 +223,15 @@ fn shift_f10_on_a_folder_opens_its_menu_with_move_up_and_down() {
     let actions = nimbra.read_with(cx, |n, _| n.side_actions(Menu::Label(index)));
     assert!(!actions.contains(&SideAction::MoveDown));
     assert!(actions.contains(&SideAction::MoveUp));
+    // Reset order puts the folders back by name, and forgets the order moved.
+    nimbra.update(cx, |n, cx| {
+        n.menu_labels = n.labels.get(index).cloned().into_iter().collect();
+        n.run_side_action(Menu::Label(index), SideAction::ResetOrder, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(order(&nimbra, cx), ["Bank", "Clients", "Tech"]);
+    let saved = nimbra.read_with(cx, |n, _| n.settings.sidebar_order.clone());
+    assert!(!saved.keys().any(|key| key.starts_with("labels:")));
 }
 
 #[test]
@@ -431,14 +467,66 @@ fn the_last_unread_thread_read_stays_listed_under_unread_until_it_goes() {
         let listed: Vec<_> = n.visible().iter().map(|&i| n.mails[i].id.clone()).collect();
         assert_eq!(listed, [Some("t1".to_string())]);
     });
-    // Nothing open any more, as in a mailbox just shown: back to All.
+    // Nothing open any more: it goes, and Unread stays, empty.
     nimbra.update(cx, |n, cx| {
         n.reader_idle = true;
         n.list_cursor = false;
         cx.notify();
     });
     cx.run_until_parked();
-    assert!(!unread_only(cx));
+    assert!(unread_only(cx));
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.visible().is_empty() && n.unread_empty())
+    });
+}
+
+#[test]
+fn unread_stays_empty_once_the_last_is_done_and_keys_touch_no_read_thread() {
+    let mut app = gpui::TestAppContext::single();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("t1", &["INBOX", "UNREAD"], 2_000));
+    fake.add(Fake::thread("t2", &["INBOX"], 1_000));
+    let (_one, _, nimbra, cx) = launched_with(&mut app, std::slice::from_ref(&fake));
+    cx.simulate_keystrokes("shift-u");
+    cx.run_until_parked();
+    nimbra.update(cx, |n, cx| n.open_selected(cx));
+    cx.run_until_parked();
+    // The last unread one goes, then the same keys again: the read one stays as it is.
+    cx.simulate_keystrokes("e");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("e e # s j e");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.unread_only && n.unread_empty() && n.aimless());
+        let read = n.row_of("t2", &n.account_id).expect("still listed in All");
+        assert!(!n.done[read] && !n.mails[read].starred);
+    });
+    // Back in All by choice.
+    cx.simulate_keystrokes("shift-u");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| assert!(!n.unread_only && n.visible().len() == 1));
+}
+
+#[test]
+fn unread_can_be_picked_with_nothing_unread_and_new_mail_shows_in_it() {
+    let mut app = gpui::TestAppContext::single();
+    let fake = Fake::new("me@example.com");
+    fake.add(Fake::thread("t1", &["INBOX"], 2_000));
+    fake.add(Fake::thread("t2", &["INBOX"], 1_000));
+    let (_one, _, nimbra, cx) = launched_with(&mut app, std::slice::from_ref(&fake));
+    cx.simulate_keystrokes("shift-u");
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| assert!(n.unread_only && n.unread_empty()));
+    // One comes in: listed, and not opened by itself.
+    nimbra.update(cx, |n, cx| {
+        n.mails[1].unread = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    nimbra.read_with(cx, |n, _| {
+        assert_eq!(n.visible(), [1]);
+        assert!(n.unread_only && n.aimless());
+    });
 }
 
 #[test]

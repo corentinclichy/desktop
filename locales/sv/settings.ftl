@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Söker efter en ny version bland Nimbras utgåvor på GitHub med några timmars mellanrum, hämtar den i bakgrunden och ber dig starta om. Sökningen skickar inget annat än själva förfrågan.
        *[linux] Söker efter en ny version på nimbra.me med några timmars mellanrum och erbjuder den. Systemet installerar den från Nimbras paketkälla, sedan startar du om. Sökningen skickar inget annat än själva förfrågan.
     }
+settings-auto-update-detail-github = Söker efter en ny version bland Nimbras utgåvor på GitHub med några timmars mellanrum, hämtar den i bakgrunden och ber dig starta om. Sökningen skickar inget annat än själva förfrågan.
 settings-mail-app = Standardapp för e-post
 settings-mail-app-make-default = Gör till standard
 settings-mail-app-windows = Öppnar Inställningar i Windows, där du väljer Nimbra för e-post.
@@ -337,6 +338,8 @@ settings-newest-first = Senaste meddelandet först
 settings-newest-first-detail = Konversationer öppnas med det senaste meddelandet överst.
 settings-conversations = Gruppera meddelanden i konversationer
 settings-conversations-detail = Svar hamnar tillsammans på en rad. Avstängt visar listan varje mejl för sig.
+settings-group-by-sender = Gruppera e-post efter avsändare
+settings-group-by-sender-detail = Konversationer med en person eller tjänst delar en rad.
 settings-deduplicate-mail = Slå ihop duplicerade mejl
 settings-deduplicate-mail-detail = När samma mejl når flera av dina konton visas det som en rad i Alla inkorgar och du aviseras bara en gång. Det du gör med det gäller alla kopior.
 settings-pictures = Profilbilder
@@ -608,6 +611,13 @@ settings-notify-about = Meddela om
 settings-notify-inbox = Inkorg
 settings-notify-all-folders = Alla mappar
 settings-notify-all-folders-detail = Även dina egna mappar och etiketter. Aldrig Skräppost, Papperskorg eller Skickat.
+settings-notify-except = Utom
+settings-notify-except-detail = E-post i dessa meddelar dig aldrig.
+settings-notify-except-detail-inbox = E-post i dessa meddelar dig aldrig, inte ens i inkorgen.
+settings-notify-except-add = Lägg till
+settings-notify-unmute = Slå på notiser för { $name }
+settings-notify-muted = Inga notiser
+settings-notify-except-idle = { $name } spelar bara roll med Alla mappar: e-post som sorteras hit ger ändå ingen notis.
 settings-sound = Spela upp ett ljud
 settings-sound-hear = Lyssna
 settings-notification-pictures = Visa avsändarbilder

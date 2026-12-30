@@ -219,6 +219,7 @@ settings-auto-update-detail =
         [windows] Каждые несколько часов проверяет выпуски Nimbra на GitHub на наличие новой версии, загружает её в фоне и предлагает перезапустить. Проверка не отправляет ничего, кроме самого запроса.
        *[linux] Каждые несколько часов проверяет nimbra.me на наличие новой версии и предлагает её. Ваша система устанавливает её из источника пакетов Nimbra, затем вы перезапускаете приложение. Проверка не отправляет ничего, кроме самого запроса.
     }
+settings-auto-update-detail-github = Каждые несколько часов проверяет выпуски Nimbra на GitHub на наличие новой версии, загружает её в фоне и предлагает перезапустить. Проверка не отправляет ничего, кроме самого запроса.
 settings-mail-app = Почтовое приложение по умолчанию
 settings-mail-app-make-default = Сделать основным
 settings-mail-app-windows = Открывает «Параметры» Windows, где можно выбрать Nimbra для почты.
@@ -353,6 +354,8 @@ settings-newest-first = Сначала новые письма
 settings-newest-first-detail = Цепочки открываются с последним письмом вверху.
 settings-conversations = Группировать письма в цепочки
 settings-conversations-detail = Ответы собраны в одной строке. Если выключено, список показывает каждое письмо отдельно.
+settings-group-by-sender = Группировать письма по отправителю
+settings-group-by-sender-detail = Цепочки с одним человеком или сервисом занимают одну строку.
 settings-deduplicate-mail = Объединять дубликаты писем
 settings-deduplicate-mail-detail = Если одно и то же письмо приходит в несколько ваших аккаунтов, во «Всех входящих» оно показано одной строкой, а уведомление приходит один раз. Действия с ним применяются ко всем копиям.
 settings-pictures = Фото профилей
@@ -635,6 +638,13 @@ settings-notify-about = Откуда уведомлять
 settings-notify-inbox = Входящие
 settings-notify-all-folders = Все папки
 settings-notify-all-folders-detail = Включая ваши папки и ярлыки. Никогда о спаме, корзине и отправленных.
+settings-notify-except = Кроме
+settings-notify-except-detail = Письма в них никогда не уведомляют.
+settings-notify-except-detail-inbox = Письма в них никогда не уведомляют, даже во «Входящих».
+settings-notify-except-add = Добавить
+settings-notify-unmute = Включить уведомления для { $name }
+settings-notify-muted = Без звука
+settings-notify-except-idle = { $name } важно только при «Все папки»: письма, разложенные сюда, и так не уведомляют.
 settings-sound = Воспроизводить звук
 settings-sound-hear = Прослушать
 settings-notification-pictures = Показывать фото отправителей

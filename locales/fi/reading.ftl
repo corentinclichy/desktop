@@ -79,6 +79,14 @@ reading-save-ask = Tallenna…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Tallennettu kansioon { $folder }
 reading-save-to = Tallenna kansioon { $folder }
+reading-save-all = Tallenna kaikki
+reading-save-picked = Tallenna { $n }
+reading-files-dragged = { $n ->
+    [one] 1 tiedosto
+   *[other] { $n } tiedostoa
+}
+reading-save-all-to = Tallenna kaikki kansioon { $folder }
+reading-drag-not-ready = { $name } latautuu vielä. Vedä se ulos uudelleen hetken päästä.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = TIEDOSTO
 reading-attachments-need-account = Liitteet vaativat yhdistetyn tilin.
@@ -86,6 +94,7 @@ reading-preview-failed = Tiedostoa ei voitu esikatsella: { $error }
 reading-save-failed = Liitettä ei voitu tallentaa: { $error }
 reading-ask-save-failed = Tallennuspaikkaa ei voitu kysyä: { $error }
 reading-download-failed = Liitettä ei voitu hakea: { $error }
+reading-image-failed = Kuvaa ei voitu hakea: { $error }
 reading-open-not-what-it-says = Tämä liite ei ole sitä, mitä sen nimi kertoo, joten sitä ei avattu.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Kansiota { $folder } ei löydy, joten liite tallennettiin Latauksiin.
@@ -333,3 +342,20 @@ scam-link-title = Tämä linkki vie muualle
 scam-link-detail = Tekstissä lukee { $shown }, mutta linkki avaa sivuston { $opens }.
 scam-link-stay = Älä avaa
 scam-link-open = Avaa silti
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historia: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Näytä kaikki
+reading-person-none = Ei muita keskusteluja
+reading-person-about = Tietoa lähettäjästä
+reading-person-count =
+    { $n ->
+        [one] { $n } muu keskustelu
+       *[other] { $n } muuta keskustelua
+    }
+reading-person-count-over = Yli { $n } muuta keskustelua
+reading-person-show-in = Näytä aina kohteessa
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

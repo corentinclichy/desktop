@@ -84,6 +84,16 @@ reading-save-ask = Uložit…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Uloženo do: { $folder }
 reading-save-to = Uložit do: { $folder }
+reading-save-all = Uložit vše
+reading-save-picked = Uložit { $n }
+reading-files-dragged = { $n ->
+    [one] 1 soubor
+    [few] { $n } soubory
+    [many] { $n } souboru
+   *[other] { $n } souborů
+}
+reading-save-all-to = Uložit vše do složky { $folder }
+reading-drag-not-ready = { $name } se ještě stahuje. Za chvíli ho přetáhněte znovu.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = SOUBOR
 reading-attachments-need-account = Přílohy vyžadují připojený účet.
@@ -91,6 +101,7 @@ reading-preview-failed = Náhled souboru se nepodařil: { $error }
 reading-save-failed = Přílohu nešlo uložit: { $error }
 reading-ask-save-failed = Nešlo se zeptat, kam uložit: { $error }
 reading-download-failed = Přílohu nešlo získat: { $error }
+reading-image-failed = Obrázek nešlo získat: { $error }
 reading-open-not-what-it-says = Tato příloha není tím, za co ji vydává její název, a proto se neotevřela.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Složka { $folder } neexistuje, takže se uložilo do Stažených souborů.
@@ -370,3 +381,21 @@ scam-link-title = Tento odkaz vede jinam
 scam-link-detail = Text uvádí { $shown }, ale odkaz otevře { $opens }.
 scam-link-stay = Neotevírat
 scam-link-open = Přesto otevřít
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historie: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Zobrazit vše
+reading-person-none = Žádné další konverzace
+reading-person-about = O odesílateli
+reading-person-count =
+    { $n ->
+        [one] { $n } další konverzace
+        [few] { $n } další konverzace
+       *[other] { $n } dalších konverzací
+    }
+reading-person-count-over = Více než { $n } dalších konverzací
+reading-person-show-in = Vždy zobrazit v
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

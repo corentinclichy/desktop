@@ -79,6 +79,14 @@ reading-save-ask = Guardar…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Guardado en { $folder }
 reading-save-to = Guardar en { $folder }
+reading-save-all = Guardar todo
+reading-save-picked = Guardar { $n }
+reading-files-dragged = { $n ->
+    [one] 1 archivo
+   *[other] { $n } archivos
+}
+reading-save-all-to = Guardar todo en { $folder }
+reading-drag-not-ready = { $name } todavía se está descargando. Vuelve a arrastrarlo en un momento.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = ARCHIVO
 reading-attachments-need-account = Los adjuntos requieren una cuenta conectada.
@@ -86,6 +94,7 @@ reading-preview-failed = No se pudo previsualizar el archivo: { $error }
 reading-save-failed = No se pudo guardar el adjunto: { $error }
 reading-ask-save-failed = No se pudo preguntar dónde guardar: { $error }
 reading-download-failed = No se pudo obtener el adjunto: { $error }
+reading-image-failed = No se pudo obtener la imagen: { $error }
 reading-open-not-what-it-says = Este adjunto no es lo que dice su nombre, así que no se ha abierto.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } no existe, así que se guardó en Descargas.
@@ -333,3 +342,20 @@ scam-link-title = Este enlace lleva a otro sitio
 scam-link-detail = El texto dice { $shown }, pero el enlace abre { $opens }.
 scam-link-stay = No abrir
 scam-link-open = Abrir de todos modos
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historial con { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Mostrar todo
+reading-person-none = No hay más conversaciones
+reading-person-about = Sobre el remitente
+reading-person-count =
+    { $n ->
+        [one] { $n } conversación más
+       *[other] { $n } conversaciones más
+    }
+reading-person-count-over = Más de { $n } conversaciones más
+reading-person-show-in = Mostrar siempre en
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

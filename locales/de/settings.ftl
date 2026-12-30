@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Sieht alle paar Stunden in Nimbras Releases auf GitHub nach einer neuen Version, lädt sie im Hintergrund und bittet dich um einen Neustart. Die Prüfung sendet nichts außer der Anfrage.
        *[linux] Sieht alle paar Stunden auf nimbra.me nach einer neuen Version und bietet sie an. Dein System installiert sie aus Nimbras Paketquelle, dann startest du neu. Die Prüfung sendet nichts außer der Anfrage.
     }
+settings-auto-update-detail-github = Sieht alle paar Stunden in Nimbras Releases auf GitHub nach einer neuen Version, lädt sie im Hintergrund und bittet dich um einen Neustart. Die Prüfung sendet nichts außer der Anfrage.
 settings-mail-app = Standard-Mail-App
 settings-mail-app-make-default = Als Standard
 settings-mail-app-windows = Öffnet die Windows-Einstellungen, in denen du Nimbra für E-Mail wählst.
@@ -337,6 +338,8 @@ settings-newest-first = Neueste Nachricht zuerst
 settings-newest-first-detail = Konversationen öffnen mit der neuesten Nachricht oben.
 settings-conversations = Nachrichten zu Konversationen gruppieren
 settings-conversations-detail = Antworten stehen zusammen in einer Zeile. Aus, zeigt die Liste jede E-Mail einzeln.
+settings-group-by-sender = E-Mails nach Absender gruppieren
+settings-group-by-sender-detail = Konversationen mit einer Person oder einem Dienst teilen sich eine Zeile.
 settings-deduplicate-mail = Doppelte E-Mails zusammenfassen
 settings-deduplicate-mail-detail = Wenn dieselbe E-Mail in mehreren deiner Konten ankommt, zeigt „Alle Posteingänge“ sie als eine Zeile, und du wirst nur einmal benachrichtigt. Was du damit machst, gilt für jede Kopie.
 settings-pictures = Profilbilder
@@ -608,6 +611,13 @@ settings-notify-about = Benachrichtigen für
 settings-notify-inbox = Posteingang
 settings-notify-all-folders = Alle Ordner
 settings-notify-all-folders-detail = Auch deine eigenen Ordner und Labels. Nie Spam, Papierkorb oder Gesendet.
+settings-notify-except = Außer
+settings-notify-except-detail = Mails hier benachrichtigen dich nie.
+settings-notify-except-detail-inbox = Mails hier benachrichtigen dich nie, auch nicht im Posteingang.
+settings-notify-except-add = Hinzufügen
+settings-notify-unmute = { $name } nicht mehr stummschalten
+settings-notify-muted = Stummgeschaltet
+settings-notify-except-idle = { $name } wirkt nur bei „Alle Ordner“: Mails, die hier abgelegt werden, benachrichtigen ohnehin nicht.
 settings-sound = Ton abspielen
 settings-sound-hear = Anhören
 settings-notification-pictures = Bilder der Absender zeigen

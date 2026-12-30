@@ -106,3 +106,23 @@ quick-sum-move = Mută în { $folder }
 quick-sheet-more = Mai multe în Setări › Scurtături
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = Editează acțiunile rapide…
+
+quick-step-copy = Copiază și în
+quick-copy-detail = O a doua copie, oriunde ajunge conversația.
+quick-no-copy = Fără copie
+quick-sum-copy = Copiază în { $folder }
+quick-one-folder = pe { $accounts } un e-mail poate fi într-un singur dosar, deci o copie l-ar muta
+quick-step-save = Salvează atașamentele în
+quick-save-detail = Înainte de toate; Anulare lasă fișierele acolo.
+quick-save-off = Nu salva
+quick-save-gone = Nu este acum pe acest computer: { $folder }
+quick-sum-save = Salvează atașamentele în { $folder }
+quick-saving = { $name }: se salvează atașamentele…
+quick-saved = Fișiere salvate în { $folder }: { $n }. Anulare le lasă acolo.
+quick-saved-before = Atașamentele sunt deja în { $folder }.
+quick-no-files = Niciun atașament de salvat.
+quick-saved-only = Lista s-a schimbat între timp, așa că ceilalți pași nu au fost făcuți.
+quick-no-save-folder = dosarul „{ $folder }” nu poate fi accesat
+quick-not-saved = „{ $file }” nu a putut fi salvat ({ $error })
+quick-not-read = atașamentele nu au putut fi citite ({ $error })
+quick-locked = criptat și nu poate fi deschis aici

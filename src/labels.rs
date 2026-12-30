@@ -51,8 +51,10 @@ impl Nimbra {
             View::Label(index) => self.labels.get(index).map(|l| l.id.clone()),
             _ => None,
         };
+        let grouped = self.grouped_labels();
         change(&mut self.labels);
         nimbra_core::listing::sort_labels(&mut self.labels);
+        self.forget_moved_groups(grouped);
         // A list being fetched now may be from before this change (`refresh_labels`).
         self.labels_asked = None;
         // Label mailboxes in memory are kept by position, which may have moved.
@@ -357,6 +359,7 @@ impl Nimbra {
         cx: &mut Context<Self>,
     ) {
         self.move_label_colors(account, &listed, old, new);
+        self.move_label_mutes(account, &listed, old, new);
         self.move_label_order(account, &listed, old, new);
         if account != self.account_id {
             let kept = listed.clone();
@@ -402,6 +405,28 @@ impl Nimbra {
         }
         for (_, to, color) in &moved {
             self.settings.set_label_color(account, to, Some(color));
+        }
+    }
+
+    /// `account`'s muted labels stay muted under the ids they are `listed` by after a rename
+    /// of `old` to `new`, as their colours do (`move_label_colors`).
+    fn move_label_mutes(&mut self, account: &str, listed: &[mail::Label], old: &str, new: &str) {
+        let moved: Vec<(String, String)> = self
+            .labels_of(account)
+            .iter()
+            .filter(|label| self.settings.is_label_muted(account, &label.id))
+            .filter_map(|label| {
+                let name = renamed_path(&label.name, old, new)?;
+                let to = listed.iter().find(|l| l.name == name)?;
+                (to.id != label.id).then(|| (label.id.clone(), to.id.clone()))
+            })
+            .collect();
+        // Every old id off first: a new id may be one an old one had.
+        for (from, _) in &moved {
+            self.settings.mute_label(account, from, false);
+        }
+        for (_, to) in &moved {
+            self.settings.mute_label(account, to, true);
         }
     }
 
@@ -515,6 +540,10 @@ impl Nimbra {
                                 mail.labels.retain(|l| *l != id);
                             }
                         }
+                    }
+                    // An IMAP folder's id is its name: one made again by it is not muted.
+                    if this.settings.mute_label(&account, &id, false) {
+                        this.save_settings(cx);
                     }
                     this.merge_every_labels();
                     let deleted = if tag {
@@ -697,6 +726,10 @@ impl Nimbra {
     pub(super) fn targets(&self) -> Vec<usize> {
         if let Some(rows) = &self.targets_for {
             return rows.clone();
+        }
+        // Subscriptions is over the list: nothing under it is meant.
+        if self.subscriptions.is_open() {
+            return Vec::new();
         }
         let visible = self.visible();
         if self.picked.is_empty() {
@@ -2266,6 +2299,7 @@ impl Nimbra {
                     match aside {
                         Some(_) if shown => self.load_selected(cx),
                         Some(_) => {}
+                        None if self.acts_on_group() => self.group_removed(&rows, cx),
                         None => {
                             self.picked.clear();
                             self.after_removed(cx);
@@ -3035,7 +3069,7 @@ impl Nimbra {
     ) -> super::mailbox::Over {
         self.menu = None;
         let aside = self.aside();
-        if aside.is_none() && self.picked.len() >= 2 {
+        if aside.is_none() && self.acts_on_many() {
             return self.label_picked(label_id, say, cx);
         }
         let index = aside.unwrap_or(self.selected);

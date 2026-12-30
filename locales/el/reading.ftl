@@ -79,6 +79,14 @@ reading-save-ask = Αποθήκευση…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Αποθηκεύτηκε σε: { $folder }
 reading-save-to = Αποθήκευση σε: { $folder }
+reading-save-all = Αποθήκευση όλων
+reading-save-picked = Αποθήκευση { $n }
+reading-files-dragged = { $n ->
+    [one] 1 αρχείο
+   *[other] { $n } αρχεία
+}
+reading-save-all-to = Αποθήκευση όλων στο { $folder }
+reading-drag-not-ready = Το { $name } κατεβαίνει ακόμα. Σύρετέ το ξανά σε λίγο.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = ΑΡΧΕΙΟ
 reading-attachments-need-account = Τα συνημμένα χρειάζονται συνδεδεμένο λογαριασμό.
@@ -86,6 +94,7 @@ reading-preview-failed = Δεν ήταν δυνατή η προεπισκόπη�
 reading-save-failed = Δεν ήταν δυνατή η αποθήκευση του συνημμένου: { $error }
 reading-ask-save-failed = Δεν ήταν δυνατή η ερώτηση για τη θέση αποθήκευσης: { $error }
 reading-download-failed = Δεν ήταν δυνατή η λήψη του συνημμένου: { $error }
+reading-image-failed = Δεν ήταν δυνατή η λήψη της εικόνας: { $error }
 reading-open-not-what-it-says = Αυτό το συνημμένο δεν είναι αυτό που λέει το όνομά του, γι’ αυτό δεν άνοιξε.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Ο φάκελος «{ $folder }» δεν υπάρχει, οπότε αποθηκεύτηκε στις Λήψεις.
@@ -333,3 +342,20 @@ scam-link-title = Αυτός ο σύνδεσμος οδηγεί αλλού
 scam-link-detail = Το κείμενο λέει { $shown }, αλλά ο σύνδεσμος ανοίγει { $opens }.
 scam-link-stay = Να μην ανοίξει
 scam-link-open = Άνοιγμα ούτως ή άλλως
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Ιστορικό με { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Εμφάνιση όλων
+reading-person-none = Καμία άλλη συζήτηση
+reading-person-about = Σχετικά με τον αποστολέα
+reading-person-count =
+    { $n ->
+        [one] { $n } άλλη συζήτηση
+       *[other] { $n } άλλες συζητήσεις
+    }
+reading-person-count-over = Πάνω από { $n } άλλες συζητήσεις
+reading-person-show-in = Εμφάνιση πάντα σε
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

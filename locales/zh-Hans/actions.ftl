@@ -58,6 +58,9 @@ actions-menu-nowhere = 暂时没有可移到的位置。
 actions-menu-copy = 拷贝
 actions-menu-open-link = 打开链接
 actions-menu-copy-link = 拷贝链接
+actions-menu-save-image = 将图片存储为…
+actions-menu-copy-image = 拷贝图片
+actions-menu-open-image = 打开图片
 actions-menu-copy-nimbra-link = 拷贝 Nimbra 链接
 actions-link-copied = 已拷贝链接
 actions-address-copied = 已拷贝地址
@@ -78,6 +81,8 @@ actions-menu-delete-label = 删除标签…
 actions-menu-delete-tag = 删除标记…
 actions-menu-move-up = 上移
 actions-menu-move-down = 下移
+actions-menu-mute-notifications = 静音通知
+actions-menu-unmute-notifications = 取消静音通知
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = 在边栏中显示
@@ -90,6 +95,7 @@ actions-menu-reset-order =
     { $section ->
         [split] 重置收件箱类别顺序
         [labels] 重置标签顺序
+        [folders] 重置文件夹顺序
        *[other] 重置邮箱顺序
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -105,9 +111,12 @@ actions-menu-original = 原始视图
 actions-menu-forward-attachment = 作为附件转发
 actions-menu-print-conversation = 打印对话
 actions-menu-print = 打印
+actions-menu-save-all-attachments = 保存所有附件
 actions-menu-avatar-color = 头像颜色
 actions-menu-always-show-in = 始终显示在…
 actions-menu-category-automatic = 自动
+actions-menu-category-put = { $name } 将始终显示在{ $category }
+actions-menu-category-put-automatic = { $name } 已恢复自动分类
 actions-menu-filter-like-this = 过滤类似邮件
 actions-menu-block-name = 阻止{ $name }
 actions-menu-unblock-name = 取消阻止{ $name }
@@ -237,6 +246,7 @@ actions-menu-conversation-a11y = 对话操作
 actions-menu-mailbox-a11y = 邮箱操作
 actions-menu-account-a11y = 账户操作
 actions-menu-label-a11y = 标签操作
+actions-menu-image-a11y = 图片操作
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = 上个月
 actions-snooze-next-month-a11y = 下个月

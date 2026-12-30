@@ -8,14 +8,47 @@ use nimbra_core::testing::Fake;
 use std::sync::{Mutex, MutexGuard};
 
 /// Held by a test while its app is open: the app's files are the run's (its settings, its
-/// stores), so one app at a time, each on folders as a new install has them.
-pub(super) type OneApp = MutexGuard<'static, ()>;
+/// stores), so one app at a time, each on folders as a new install has them. Dropped, it
+/// closes the app.
+pub(super) struct OneApp {
+    app: Option<gpui::TestAppContext>,
+    _one: MutexGuard<'static, ()>,
+}
+
+impl OneApp {
+    /// `app` is closed with this. Left open, GPUI keeps a test's windows until the process
+    /// ends, and they keep their accounts' databases: over a thousand of them, past the
+    /// files macOS lets a process have open.
+    fn closes(&mut self, app: &gpui::TestAppContext) {
+        self.app = Some(app.clone());
+    }
+}
+
+impl Drop for OneApp {
+    fn drop(&mut self) {
+        // A failed test has said why: a second panic here would end the whole run.
+        if std::thread::panicking() {
+            return;
+        }
+        let Some(app) = self.app.take() else {
+            return;
+        };
+        // The windows first, so that no app is left to wait for its mail as it quits.
+        app.update(|cx| {
+            for window in cx.windows() {
+                let _ = window.update(cx, |_, window, _| window.remove_window());
+            }
+        });
+        app.quit();
+    }
+}
 
 /// The app's window, as `main` opens it, on the sample mail.
 pub(super) fn open(
     app: &mut gpui::TestAppContext,
 ) -> (OneApp, Entity<Nimbra>, &mut gpui::VisualTestContext) {
-    let one = one_app();
+    let mut one = one_app();
+    one.closes(app);
     let (nimbra, cx) = window(app);
     (one, nimbra, cx)
 }
@@ -198,7 +231,8 @@ pub(super) fn launched_after<'a>(
     Entity<Nimbra>,
     &'a mut gpui::VisualTestContext,
 ) {
-    let one = one_app();
+    let mut one = one_app();
+    one.closes(app);
     let mut settings = crate::settings::Settings::default();
     let mut ids = Vec::new();
     for fake in servers {
@@ -242,7 +276,21 @@ pub(super) fn one_app() -> OneApp {
     // Keys a test changed in Settings › Shortcuts are the process's own: back to the defaults.
     crate::shortcuts::set_current(Default::default());
     crate::quick_actions::set_current(Default::default());
-    one
+    OneApp {
+        app: None,
+        _one: one,
+    }
+}
+
+#[test]
+fn an_app_closes_with_its_test() {
+    let mut app = gpui::TestAppContext::single();
+    let server = Fake::new("me@example.com");
+    let (one, _ids, nimbra, _cx) = launched_with(&mut app, &[server]);
+    let left = nimbra.downgrade();
+    drop(nimbra);
+    drop(one);
+    assert!(left.upgrade().is_none());
 }
 
 /// The app's window signed in to `fake`'s account, as it is at launch once the keychain
@@ -1766,6 +1814,23 @@ fn an_account_left_with_its_last_label_deleted_brings_none_to_all_inboxes() {
 }
 
 #[test]
+fn deleting_a_muted_label_unmutes_it() {
+    let work = server_with("me@work.example", "w1");
+    let old = mail::Client::create_label(&*work, "Old").expect("a label");
+    let mut app = gpui::TestAppContext::single();
+    let (_one, _ids, nimbra, cx) = launched_with(&mut app, &[work]);
+    nimbra.update(cx, |nimbra, cx| {
+        let account = nimbra.account_id.clone();
+        nimbra.settings.mute_label(&account, &old.id, true);
+        nimbra.delete_label(old.id.clone(), cx);
+    });
+    cx.run_until_parked();
+    nimbra.read_with(cx, |nimbra, _| {
+        assert!(nimbra.settings.muted_labels.is_empty())
+    });
+}
+
+#[test]
 fn a_label_made_in_another_account_stays_in_all_inboxes_when_it_lists_again() {
     let (work, home) = (
         server_with("me@work.example", "w1"),
@@ -1795,7 +1860,10 @@ fn saved_accounts() -> Vec<String> {
         .collect()
 }
 
-fn notice(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) -> Option<SharedString> {
+pub(super) fn notice(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut gpui::VisualTestContext,
+) -> Option<SharedString> {
     nimbra.read_with(cx, |nimbra, _| nimbra.notice.clone())
 }
 
@@ -2613,7 +2681,10 @@ fn pick(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext, ids: &[&str])
 }
 
 /// The action queue's pill, as it would show.
-fn queue_pill(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) -> Option<queue::Pill> {
+pub(super) fn queue_pill(
+    nimbra: &Entity<Nimbra>,
+    cx: &mut gpui::VisualTestContext,
+) -> Option<queue::Pill> {
     nimbra.read_with(cx, |nimbra, _| nimbra.queue_pill())
 }
 
@@ -2918,6 +2989,39 @@ fn a_mailbox_s_error_goes_once_it_loads_though_a_refused_change_said_the_same() 
         cx.run_until_parked();
         assert_eq!(notice(nimbra, cx), None);
     });
+}
+
+/// A conversation that cannot be read says why in its own place: the mailbox did load, so
+/// nothing is said over it. One too large is not asked for again at each listing.
+#[test]
+fn a_conversation_too_large_is_said_in_its_place_and_not_asked_for_again() {
+    let fake = inbox();
+    fake.fail_thread("t1", nimbra_core::testing::Failure::TooLarge, usize::MAX);
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    let asked = || {
+        let read = fake.threads_read();
+        read.iter().filter(|(id, _)| id == "t1").count()
+    };
+    nimbra.update(cx, |n, cx| {
+        let row = n.row_of("t1", &n.account_id.clone()).expect("t1 is listed");
+        n.selected = row;
+        n.open_selected(cx);
+        n.load_selected(cx);
+    });
+    cx.run_until_parked();
+    let before = asked();
+    assert!(before > 0, "it was asked for");
+    nimbra.read_with(cx, |n, _| {
+        let key = ("t1".to_string(), n.account_id.clone());
+        assert!(n.body_failed.contains(&key));
+        assert_eq!(n.body_why.get(&key), Some(&mailbox::BodyFailure::TooLarge));
+    });
+    assert_eq!(notice(&nimbra, cx), None, "the mailbox did load");
+    nimbra.update(cx, |n, cx| n.refresh(cx));
+    cx.run_until_parked();
+    assert_eq!(asked(), before, "not asked for again");
+    assert_eq!(notice(&nimbra, cx), None);
 }
 
 #[test]
@@ -3447,7 +3551,7 @@ fn a_folder_can_be_dropped_past_the_sidebars_bottom() {
     let scroll = nimbra.read_with(cx, |nimbra, _| nimbra.sidebar_scroll.clone());
     let (view, none) = (scroll.bounds(), Modifiers::none());
     // The folders in view, with many more below.
-    scroll.set_offset(point(px(0.), px(-500.)));
+    scroll.set_offset(point(px(0.), px(-530.)));
     nimbra.update(cx, |_, cx| cx.notify());
     cx.run_until_parked();
     let (x, end) = (view.center().x, scroll.max_offset().y);
@@ -3914,6 +4018,85 @@ fn a_reply_on_its_way_does_not_make_its_row_say_draft() {
         row_says(&["INBOX", "DRAFT"], cx),
         "taken back: a draft again"
     );
+}
+
+#[test]
+fn a_reply_on_its_way_shows_its_signatures_picture() {
+    let fake = Fake::new("me@example.com");
+    fake.add_message("t1", "m1", &["INBOX"], 1_000);
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake);
+    let logo = image::RgbaImage::from_pixel(120, 60, image::Rgba([120, 80, 230, 255]));
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(logo)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .unwrap();
+    let kept = nimbra_core::signature_pictures::add(png.get_ref()).unwrap();
+    let src = nimbra_core::signature_pictures::src(&kept.id);
+    nimbra.update(cx, |n, cx| {
+        let account = n.account_id.clone();
+        assert!(n.open_listed(&account, "t1", cx), "t1 is listed");
+    });
+    wait(cx, Duration::from_secs(1));
+    nimbra.update(cx, |n, cx| n.open_compose(ComposeKind::Reply, cx));
+    cx.run_until_parked();
+    cx.simulate_input("Yes");
+    // As the web editor, which tests have none of, leaves it.
+    nimbra.update(cx, |n, _| {
+        let composer = n.compose.as_mut().expect("the reply");
+        composer.rich = true;
+        composer.html = "<div>Yes</div>".into();
+        let signature = format!("<div>Ana</div><div><img src=\"{src}\"></div>");
+        composer.signature = Some(("s".into(), signature));
+    });
+    cx.simulate_keystrokes("secondary-enter");
+    let html = nimbra.read_with(cx, |n, _| {
+        let row = n.row_of("t1", &n.account_id).expect("t1 is listed");
+        let last = n.mails[row].messages().pop().expect("the reply");
+        assert!(last.header.message_id.starts_with("on-its-way:"));
+        last.html.expect("its HTML").to_string()
+    });
+    assert!(html.contains("src=\"data:image/png;base64,"), "{html}");
+    assert!(!html.contains("nimbra-sig:"), "{html}");
+}
+
+#[test]
+fn a_draft_in_drafts_shows_its_signatures_picture_as_soon_as_it_is_closed() {
+    let fake = Fake::new("me@example.com");
+    // Drafts has one already, so its list is on screen.
+    fake.add_message("t1", "d1", &["DRAFT"], 1_000);
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake);
+    let logo = image::RgbaImage::from_pixel(120, 60, image::Rgba([120, 80, 230, 255]));
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgba8(logo)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .unwrap();
+    let kept = nimbra_core::signature_pictures::add(png.get_ref()).unwrap();
+    let src = nimbra_core::signature_pictures::src(&kept.id);
+    nimbra.update(cx, |n, cx| n.select_mailbox(View::Drafts, cx));
+    wait(cx, Duration::from_secs(1));
+    nimbra.update(cx, |n, cx| n.open_compose(ComposeKind::New, cx));
+    cx.run_until_parked();
+    cx.simulate_input("Yes");
+    // As the web editor, which tests have none of, leaves it.
+    nimbra.update(cx, |n, _| {
+        let composer = n.compose.as_mut().expect("a new message");
+        composer.rich = true;
+        composer.text = "Yes".into();
+        composer.edits += 1;
+        composer.html = "<div>Yes</div>".into();
+        let signature = format!("<div>Ana</div><div><img src=\"{src}\"></div>");
+        composer.signature = Some(("s".into(), signature));
+    });
+    nimbra.update(cx, |n, cx| n.close_compose(cx));
+    // At once, before any answer from the server.
+    let html = nimbra.read_with(cx, |n, _| {
+        let row = n.mails.iter().find_map(|m| m.html.as_ref());
+        row.expect("its row, with its HTML").to_string()
+    });
+    assert!(html.contains("src=\"data:image/png;base64,"), "{html}");
+    assert!(!html.contains("nimbra-sig:"), "{html}");
 }
 
 #[test]
@@ -4459,13 +4642,13 @@ fn another_conversation_opens_at_its_top_not_where_the_last_was_scrolled() {
     nimbra.update(cx, |nimbra, cx| {
         nimbra
             .reader_scroll
-            .set_offset(gpui::point(px(0.), px(-100.)));
+            .set_offset(gpui::point(px(0.), px(-60.)));
         cx.notify();
     });
     cx.run_until_parked();
     assert_eq!(
         offset(&nimbra, cx),
-        -100.,
+        -60.,
         "the first stays where it was scrolled"
     );
 
@@ -4764,6 +4947,106 @@ fn space_with_no_split_opens_the_lit_first_unread_in_the_lists_place() {
         assert_eq!(n.selected, rows[3]);
         assert!(!n.list_fills(), "the conversation is shown");
     });
+}
+
+#[test]
+fn back_does_not_go_to_the_row_lit_in_an_idle_pane() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    // Nothing open; a row clicked; the pane idle again.
+    let row = nimbra.update(cx, |n, cx| {
+        let row = n.visible()[3];
+        n.click_row(row, gpui::Modifiers::none(), 1, cx);
+        row
+    });
+    cx.simulate_keystrokes("escape");
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.can_go_back(), "nowhere to go back to")
+    });
+    cx.dispatch_action(Back);
+    cx.dispatch_action(Forward);
+    nimbra.read_with(cx, |n, _| {
+        assert!(n.reader_waits(), "nothing opened");
+        assert_eq!(n.selected, row);
+    });
+}
+
+/// Back from an idle pane opens the conversation before; forward from there has nowhere to
+/// go, as the row that was lit was never open.
+#[test]
+fn forward_does_not_go_to_the_row_lit_in_an_idle_pane() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    cx.simulate_keystrokes("j");
+    cx.simulate_keystrokes("j");
+    let shown = nimbra.update(cx, |n, _| {
+        assert!(n.can_go_back());
+        n.reader_idle = true;
+        n.selected
+    });
+    cx.dispatch_action(Back);
+    nimbra.read_with(cx, |n, _| {
+        assert_ne!(n.selected, shown);
+        assert!(!n.can_go_forward(), "the lit row was not open");
+    });
+}
+
+#[test]
+fn the_mouses_back_and_forward_buttons_go_back_and_forward() {
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = open(&mut app);
+    let press = |cx: &mut gpui::VisualTestContext, back: bool| {
+        let direction = if back {
+            gpui::NavigationDirection::Back
+        } else {
+            gpui::NavigationDirection::Forward
+        };
+        let (at, button) = (
+            gpui::point(px(600.), px(300.)),
+            MouseButton::Navigate(direction),
+        );
+        cx.simulate_mouse_down(at, button, gpui::Modifiers::none());
+        cx.simulate_mouse_up(at, button, gpui::Modifiers::none());
+    };
+    // Nothing open and nowhere to go: nothing opens, so nothing is read.
+    press(cx, true);
+    press(cx, false);
+    assert!(
+        nimbra.read_with(cx, |n, _| n.reader_waits()),
+        "nothing opened"
+    );
+    // Beside the list: as ⌘[ and ⌘].
+    cx.simulate_keystrokes("j");
+    let first = nimbra.read_with(cx, |n, _| n.selected);
+    cx.simulate_keystrokes("j");
+    let next = nimbra.read_with(cx, |n, _| n.selected);
+    press(cx, true);
+    assert_eq!(nimbra.read_with(cx, |n, _| n.selected), first);
+    press(cx, false);
+    assert_eq!(nimbra.read_with(cx, |n, _| n.selected), next);
+    // No split: from the open conversation to the list, and forward into it again.
+    nimbra.update(cx, |n, cx| {
+        n.look.no_split = true;
+        n.show_list(false, cx);
+    });
+    cx.run_until_parked();
+    press(cx, true);
+    assert!(
+        nimbra.read_with(cx, |n, _| n.list_fills()),
+        "back to the list"
+    );
+    press(cx, false);
+    nimbra.read_with(cx, |n, _| {
+        assert!(!n.list_fills(), "the conversation again");
+        assert_eq!(n.selected, next);
+    });
+    // On the list, Back goes nowhere, and Forward only into what Back left.
+    press(cx, true);
+    press(cx, true);
+    nimbra.read_with(cx, |n, _| assert!(n.list_fills() && n.selected == next));
+    nimbra.update(cx, |n, cx| n.show_list(true, cx));
+    press(cx, false);
+    assert!(nimbra.read_with(cx, |n, _| n.list_fills()));
 }
 
 #[test]
@@ -6301,7 +6584,7 @@ fn the_welcome_and_add_account_fit_a_narrow_tile() {
 }
 
 /// Turns Combine duplicate emails on and opens All inboxes.
-fn combine_in_all_inboxes(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) {
+pub(super) fn combine_in_all_inboxes(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) {
     nimbra.update(cx, |n, cx| {
         n.set_deduplicate_mail(true, cx);
         n.select_mailbox(View::ALL_INBOXES, cx);
@@ -6400,11 +6683,20 @@ impl mail::Provider for DedupFake {
             && let Some(last) = messages.last_mut()
         {
             last.message_id = msg_id.clone();
+            last.unread = summary.unread;
         }
         Ok(messages)
     }
     fn download(&self, message_id: &str, attachment_id: &str) -> anyhow::Result<Vec<u8>> {
         self.0.download(message_id, attachment_id)
+    }
+    fn import_message(
+        &self,
+        raw: &[u8],
+        label: &str,
+        state: &mail::Carried,
+    ) -> anyhow::Result<String> {
+        self.0.import_message(raw, label, state)
     }
     fn change(&self, id: &str, change: mail::Change) -> anyhow::Result<()> {
         self.0.change(id, change)
@@ -6476,7 +6768,7 @@ impl mail::Provider for DedupFake {
     }
 }
 
-fn launched_dedup<'a>(
+pub(super) fn launched_dedup<'a>(
     app: &'a mut gpui::TestAppContext,
     servers: &[Arc<Fake>],
 ) -> (
@@ -6485,7 +6777,8 @@ fn launched_dedup<'a>(
     Entity<Nimbra>,
     &'a mut gpui::VisualTestContext,
 ) {
-    let one = one_app();
+    let mut one = one_app();
+    one.closes(app);
     let mut settings = crate::settings::Settings::default();
     let mut ids = Vec::new();
     for fake in servers {
@@ -6503,7 +6796,13 @@ fn launched_dedup<'a>(
     (one, ids, nimbra, cx)
 }
 
-fn dedup_summary(id: &str, labels: &[&str], at: i64, snippet: &str, msg_id: &str) -> mail::Summary {
+pub(super) fn dedup_summary(
+    id: &str,
+    labels: &[&str],
+    at: i64,
+    snippet: &str,
+    msg_id: &str,
+) -> mail::Summary {
     let mut s = Fake::thread(id, labels, at);
     s.snippet = snippet.into();
     s.message_ids = vec![msg_id.into()];
@@ -7429,6 +7728,11 @@ fn a_conversation_with_a_draft_read_again_folds_no_message_open() {
     fake.add_message("t1", "d1", &["DRAFT"], 1_500);
     let mut app = gpui::TestAppContext::single();
     let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    // The first check may list the inbox from a store with nothing in it yet; the next one
+    // has it.
+    downloaded(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.refresh(cx));
+    cx.run_until_parked();
     nimbra.update(cx, |n, cx| {
         let account = n.account_id.clone();
         assert!(n.open_listed(&account, "t1", cx), "t1 is listed");
@@ -7798,4 +8102,13 @@ fn a_pills_x_has_the_same_room_on_its_right_as_over_and_under_it() {
     });
     cx.run_until_parked();
     even(cx, "recipient-0-0", "recipient-x-0-0");
+}
+
+#[test]
+fn gmail_with_all_mail_hidden_says_what_to_turn_on() {
+    let error = anyhow::Error::new(mail::AllMailHidden);
+    assert_eq!(error_text(&error), t!("errors-all-mail-hidden").to_string());
+    // What a server said on top of it stays as it is.
+    let said = error.context("Gmail said no");
+    assert_eq!(error_text(&said), "Gmail said no");
 }

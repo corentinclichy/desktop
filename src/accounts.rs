@@ -401,6 +401,30 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// An account's inbox, in the Space it is in.
+    pub(super) fn open_inbox_of(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.show_space_of(id, cx);
+        if self.account_id != id {
+            self.switch_account(id.to_string(), cx);
+        }
+        // An account comes back on the mailbox it was left on: this is about its inbox.
+        self.select_mailbox_now(View::Inbox, cx);
+    }
+
+    /// An account's row in the sidebar, clicked or opened by the keys: its Inbox when it is
+    /// the account shown, else the account as it was left. One left under every account's
+    /// mailboxes (All inboxes) opens on its Inbox: its row asks for its own mail.
+    pub(super) fn show_account(&mut self, id: String, cx: &mut Context<Self>) {
+        if id == self.account_id {
+            self.select_mailbox(View::Inbox, cx);
+            return;
+        }
+        self.switch_account(id.clone(), cx);
+        if self.account_id == id && self.mailbox.is_every() {
+            self.select_mailbox_now(View::Inbox, cx);
+        }
+    }
+
     /// Shows another of the accounts signed in on this Mac. One connected in the background
     /// (`connect_others`) with its store open is handed over as it is, and comes back as it
     /// was left (`LeftView`), at once; another connects first.
@@ -409,6 +433,7 @@ impl Nimbra {
             self.switch_sample_account(id, cx);
             return;
         }
+        self.leave_subscriptions();
         self.leave_sidebar(cx);
         let reachable = self.config.is_some() || self.not_gmail(&id);
         if !reachable || id == self.account_id || !mail::is_account_id(&id) {
@@ -635,8 +660,9 @@ impl Nimbra {
             self.duplicate_unread_overlap = overlap;
         }
         self.mailbox = mailbox;
-        self.done = vec![false; mails.len()];
         self.mails = mails;
+        self.list_whole_groups();
+        self.done = vec![false; self.mails.len()];
         // Its conversation gone with its account: no other opens in its place.
         let gone = |(_, of): &(String, String)| !self.is_on(of);
         self.reader_idle = left.reader_idle || left.open.as_ref().is_some_and(gone);
@@ -1240,7 +1266,7 @@ impl Nimbra {
         self.prefetching = false;
         self.loading_more = false;
         self.body_failed.clear();
-        self.body_gone.clear();
+        self.body_why.clear();
         self.mailbox = View::Inbox;
         self.mails.clear();
         self.done.clear();
@@ -1745,6 +1771,13 @@ impl Nimbra {
     /// threads cleared in the meantime, then saves it. Scrolled down, what is on screen
     /// stays where it is (`list_anchor`).
     pub(super) fn install(&mut self, fresh: Vec<Mail>, cx: &mut Context<Self>) {
+        self.put_on_screen(fresh, true, cx);
+    }
+
+    /// `install` for rows the app has, a group's older mail say, not a listing of the
+    /// server's (`listed`): what only a listing settles stays, such as the changes on their
+    /// way, what was said, and where Back goes.
+    pub(super) fn put_on_screen(&mut self, fresh: Vec<Mail>, listed: bool, cx: &mut Context<Self>) {
         // Files' rows go with its files: both are read again (an account turned off, say).
         if self.in_files() && !self.is_demo() {
             self.load_files(cx);
@@ -1776,6 +1809,7 @@ impl Nimbra {
                 .collect();
             fresh.splice(0..0, gone);
         }
+        self.add_whole_groups(&mut fresh);
         // With what was changed here and is not listed yet (`pending`): what left this
         // mailbox elsewhere is left out, but the rows cleared here stay for Undo.
         let shown = self.account_id.clone();
@@ -1795,7 +1829,7 @@ impl Nimbra {
             self.mailbox,
             &shown,
             &mut fresh,
-            true,
+            listed,
             |m| key_of(m).is_some_and(|key| cleared.contains(&key)),
             |m| m.account.clone().unwrap_or_else(|| shown.clone()),
             |a| spaces::in_shown_space(&self.settings, a),
@@ -1864,6 +1898,7 @@ impl Nimbra {
         for i in &self.history {
             self.done[*i] = true;
         }
+        self.keep_found_mail();
         // Discarded drafts stay hidden while their delete is on its way, and until the
         // listing no longer has them.
         // Only in Drafts: a reply's draft has its conversation's id (`leave_out_hidden_drafts`).
@@ -1891,14 +1926,20 @@ impl Nimbra {
             self.selected = only;
         }
         if self.done.get(self.selected) == Some(&true) {
-            self.selected = self.visible().first().copied().unwrap_or(0);
+            self.select_first();
         }
         if let Some(anchor) = anchor {
             self.hold_anchor(anchor);
         }
-        self.back.clear();
-        self.forward.clear();
-        self.mailbox_loaded();
+        if listed {
+            self.back.clear();
+            self.forward.clear();
+            self.mailbox_loaded();
+            self.groups_due = true;
+        } else {
+            self.back = self.back.iter().filter_map(|&row| now(row)).collect();
+            self.forward = self.forward.iter().filter_map(|&row| now(row)).collect();
+        }
         self.loaded();
         self.cache.insert(self.mailbox, self.listed_light());
         self.count_listed();
@@ -1924,7 +1965,7 @@ impl Nimbra {
                 self.selected = 0;
                 self.open_selected(cx);
                 self.show_list(false, cx);
-            } else if wanted.missed() {
+            } else if !listed || wanted.missed() {
                 // Not listed yet (the server lags behind a notification): the next ones.
                 self.open_when_listed = Some(wanted);
             }
@@ -2162,6 +2203,7 @@ impl Nimbra {
             return;
         }
         self.abandon_sends(&account);
+        self.forget_subscriptions(&account, cx);
         self.wipe_account(&account, cx);
         nimbra_core::accounts::remove(&mut self.settings, &account);
         crate::gmail_sorting::set(&account, false);
@@ -2300,6 +2342,7 @@ impl Nimbra {
         let message = self.undo_message.take_if(|((_, of), _)| of == account);
         let discard = self.undo_discard.take_if(|(_, of)| of == account);
         let unscheduled = self.undo_unscheduled.take_if(|(of, _)| of == account);
+        let category = self.undo_category.take_if(|put| put.account == account);
         let in_place = self.undo_in_place.take_if(|threads| {
             threads.retain(|thread| thread.account != account);
             threads.is_empty()
@@ -2311,6 +2354,7 @@ impl Nimbra {
         if message.is_some()
             || discard.is_some()
             || unscheduled.is_some()
+            || category.is_some()
             || in_place.is_some()
             || quick
             || away
@@ -2384,9 +2428,11 @@ impl Nimbra {
             return;
         }
         self.abandon_sends(&account);
+        self.forget_subscriptions(&account, cx);
         self.wipe_account(&account, cx);
         self.settings.accounts.retain(|a| a.id != account);
         self.settings.muted_accounts.remove(&account);
+        self.settings.muted_labels.remove(&account);
         self.settings.off_accounts.remove(&account);
         crate::gmail_sorting::set(&account, false);
         // The last account on gone, the first one turned off comes on (and is shown below),
@@ -2416,6 +2462,7 @@ impl Nimbra {
             self.tell(t!("accounts-signed-out-other"));
             return;
         }
+        self.leave_subscriptions();
         // No switch_account/reset_account follows the last removal. Invalidate
         // late browser and mailbox callbacks here too.
         self.account_gen += 1;
@@ -2438,6 +2485,7 @@ impl Nimbra {
         self.forget_checked();
         self.cache.clear();
         self.mails.clear();
+        self.row_tints.borrow_mut().forget();
         self.done.clear();
         self.undo_away.clear();
         self.forget_undo();

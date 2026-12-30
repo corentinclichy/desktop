@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Tjekker Nimbras udgivelser på GitHub for en ny version med få timers mellemrum, henter den i baggrunden og beder dig genstarte. Tjekket sender ikke andet end selve forespørgslen.
        *[linux] Tjekker nimbra.me for en ny version med få timers mellemrum og tilbyder den. Dit system installerer den fra Nimbras pakkekilde, og derefter genstarter du. Tjekket sender ikke andet end selve forespørgslen.
     }
+settings-auto-update-detail-github = Tjekker Nimbras udgivelser på GitHub for en ny version med få timers mellemrum, henter den i baggrunden og beder dig genstarte. Tjekket sender ikke andet end selve forespørgslen.
 settings-mail-app = Standardmailprogram
 settings-mail-app-make-default = Gør til standard
 settings-mail-app-windows = Åbner Indstillinger i Windows, hvor du vælger Nimbra til e-mail.
@@ -337,6 +338,8 @@ settings-newest-first = Nyeste besked først
 settings-newest-first-detail = Samtaler åbner med den seneste besked øverst.
 settings-conversations = Saml beskeder i samtaler
 settings-conversations-detail = Svar står samlet i én række. Slået fra viser listen hver mail for sig.
+settings-group-by-sender = Gruppér mail efter afsender
+settings-group-by-sender-detail = Samtaler med én person eller tjeneste deler én række.
 settings-deduplicate-mail = Saml duplikerede e-mails
 settings-deduplicate-mail-detail = Når den samme e-mail når flere af dine konti, vises den som én række i Alle indbakker, og du får kun besked én gang. Det, du gør med den, gælder for alle kopier.
 settings-pictures = Profilbilleder
@@ -608,6 +611,13 @@ settings-notify-about = Giv besked om
 settings-notify-inbox = Indbakke
 settings-notify-all-folders = Alle mapper
 settings-notify-all-folders-detail = Også dine egne mapper og etiketter. Aldrig Spam, Papirkurv eller Sendt.
+settings-notify-except = Undtagen
+settings-notify-except-detail = Mail i disse giver dig aldrig besked.
+settings-notify-except-detail-inbox = Mail i disse giver dig aldrig besked, heller ikke i din indbakke.
+settings-notify-except-add = Tilføj
+settings-notify-unmute = Slå notifikationer til for { $name }
+settings-notify-muted = Lydløs
+settings-notify-except-idle = { $name } betyder kun noget med Alle mapper: mail, der lægges her, giver alligevel ikke besked.
 settings-sound = Afspil en lyd
 settings-sound-hear = Lyt
 settings-notification-pictures = Vis afsenderbilleder

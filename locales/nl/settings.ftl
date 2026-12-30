@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Zoekt om de paar uur in de releases van Nimbra op GitHub naar een nieuwe versie, downloadt die op de achtergrond en vraagt je om te herstarten. De controle verstuurt niets behalve het verzoek.
        *[linux] Zoekt om de paar uur op nimbra.me naar een nieuwe versie en biedt die aan. Je systeem installeert die uit de pakketbron van Nimbra, daarna herstart je. De controle verstuurt niets behalve het verzoek.
     }
+settings-auto-update-detail-github = Zoekt om de paar uur in de releases van Nimbra op GitHub naar een nieuwe versie, downloadt die op de achtergrond en vraagt je om te herstarten. De controle verstuurt niets behalve het verzoek.
 settings-mail-app = Standaard-mailapp
 settings-mail-app-make-default = Maak standaard
 settings-mail-app-windows = Opent Instellingen van Windows, waar je Nimbra kiest voor e-mail.
@@ -337,6 +338,8 @@ settings-newest-first = Nieuwste bericht eerst
 settings-newest-first-detail = Gesprekken openen met het nieuwste bericht bovenaan.
 settings-conversations = Berichten groeperen in gesprekken
 settings-conversations-detail = Antwoorden staan samen op één rij. Uit, toont de lijst elke e-mail apart.
+settings-group-by-sender = E-mail groeperen op afzender
+settings-group-by-sender-detail = Gesprekken met één persoon of dienst delen één rij.
 settings-deduplicate-mail = Dubbele e-mails samenvoegen
 settings-deduplicate-mail-detail = Als dezelfde e-mail in meerdere van je accounts aankomt, toont Alle inboxen die als één rij en krijg je maar één melding. Wat je ermee doet, geldt voor elke kopie.
 settings-pictures = Profielfoto’s
@@ -608,6 +611,13 @@ settings-notify-about = Meld voor
 settings-notify-inbox = Inbox
 settings-notify-all-folders = Alle mappen
 settings-notify-all-folders-detail = Ook je eigen mappen en labels. Nooit Spam, Prullenmand of Verstuurd.
+settings-notify-except = Behalve
+settings-notify-except-detail = Mail hierin geeft nooit een melding.
+settings-notify-except-detail-inbox = Mail hierin geeft nooit een melding, ook niet in je inbox.
+settings-notify-except-add = Toevoegen
+settings-notify-unmute = { $name } niet meer dempen
+settings-notify-muted = Gedempt
+settings-notify-except-idle = { $name } telt alleen bij Alle mappen: mail die hier wordt opgeborgen, geeft toch al geen melding.
 settings-sound = Speel een geluid af
 settings-sound-hear = Beluister
 settings-notification-pictures = Toon foto’s van afzenders

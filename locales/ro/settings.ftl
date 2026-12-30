@@ -211,6 +211,7 @@ settings-auto-update-detail =
         [windows] Caută o versiune nouă printre lansările Nimbra de pe GitHub la câteva ore, o descarcă în fundal și vă cere să reporniți. Verificarea nu trimite nimic în afară de cerere.
        *[linux] Caută o versiune nouă pe nimbra.me la câteva ore și v-o oferă. Sistemul o instalează din sursa de pachete Nimbra, apoi reporniți. Verificarea nu trimite nimic în afară de cerere.
     }
+settings-auto-update-detail-github = Caută o versiune nouă printre lansările Nimbra de pe GitHub la câteva ore, o descarcă în fundal și vă cere să reporniți. Verificarea nu trimite nimic în afară de cerere.
 settings-mail-app = Aplicație de e-mail implicită
 settings-mail-app-make-default = Setează ca implicită
 settings-mail-app-windows = Deschide Setările Windows, unde alegeți Nimbra pentru e-mail.
@@ -345,6 +346,8 @@ settings-newest-first = Cel mai nou mesaj primul
 settings-newest-first-detail = Conversațiile se deschid cu ultimul mesaj sus.
 settings-conversations = Grupează mesajele în conversații
 settings-conversations-detail = Răspunsurile stau împreună pe un rând. Dezactivat, lista arată fiecare e-mail separat.
+settings-group-by-sender = Grupează e-mailurile după expeditor
+settings-group-by-sender-detail = Conversațiile cu o singură persoană sau un singur serviciu ocupă un singur rând.
 settings-deduplicate-mail = Combină e-mailurile duplicat
 settings-deduplicate-mail-detail = Când același e-mail ajunge în mai multe conturi ale dvs., Toate inboxurile îl afișează pe un singur rând și primiți o singură notificare. Ce faceți cu el se aplică tuturor copiilor.
 settings-pictures = Poze de profil
@@ -621,6 +624,13 @@ settings-notify-about = Notifică pentru
 settings-notify-inbox = Inbox
 settings-notify-all-folders = Toate dosarele
 settings-notify-all-folders-detail = Inclusiv dosarele și etichetele proprii. Niciodată Spam, Coș de gunoi sau Trimise.
+settings-notify-except = Cu excepția
+settings-notify-except-detail = E-mailurile din acestea nu te notifică niciodată.
+settings-notify-except-detail-inbox = E-mailurile din acestea nu te notifică niciodată, nici în Inbox.
+settings-notify-except-add = Adaugă
+settings-notify-unmute = Activează notificările pentru { $name }
+settings-notify-muted = Fără sunet
+settings-notify-except-idle = { $name } contează doar cu Toate dosarele: e-mailurile puse aici oricum nu notifică.
 settings-sound = Redă un sunet
 settings-sound-hear = Ascultă
 settings-notification-pictures = Afișează pozele expeditorilor

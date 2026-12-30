@@ -1,5 +1,6 @@
 //! Conversations dragged from the list onto the sidebar: the inbox (one account's, every
-//! account's, or an account's row) brings them back, Done archives, Trash and Spam move them
+//! account's, or an account's row) brings them back (another account's row asks for one of
+//! its folders and moves them there, `move_across.rs`), Done archives, Trash and Spam move them
 //! there, Starred stars them, Snoozed opens the snooze picker, and a label moves them there
 //! (Move to). What they do is what the same keys and buttons do, with the same Undo.
 
@@ -23,6 +24,8 @@ pub(super) struct DraggedThreads {
     /// The shared mailbox they are in (`labels::shared_group_of`), or `None` for the
     /// account's own mail: a label takes them only in the same one (`accepts`).
     pub(super) shared: Option<String>,
+    /// They are in Drafts, which some mailboxes do not take (`takes_drafts`).
+    pub(super) drafts: bool,
     pub(super) dark: bool,
     /// The row picked up, drawn again for its card.
     pub(super) look: RowLook,
@@ -37,6 +40,7 @@ pub(super) struct RowLook {
     snippet: SharedString,
     time: SharedString,
     text: super::list::RowText,
+    pub(super) tint: Option<crate::color_rules::Tint>,
     size: Option<gpui::Size<gpui::Pixels>>,
 }
 
@@ -48,8 +52,10 @@ impl crate::glide::Card for DraggedThreads {
         size: Option<gpui::Size<gpui::Pixels>>,
     ) -> AnyElement {
         use crate::glide::blend;
-        let t = Theme::of(self.dark);
         let look = &self.look;
+        let t = Theme::of(self.dark);
+        // In its row's tint.
+        let t = look.tint.and_then(|tint| t.tinted(tint)).unwrap_or(t);
         let (m, s, lift) = (pose.morph.clamp(0., 1.), pose.scale, pose.lift);
         let text = look.text;
         let (w, h) = size
@@ -224,6 +230,15 @@ pub(super) fn accepts(view: View, onto: Option<&str>, dragged: Option<&str>) -> 
     }
 }
 
+/// Whether drafts can be dropped on `view`: not on Inbox, Done, Snoozed and Spam, which are
+/// for mail received.
+pub(super) fn takes_drafts(view: View) -> bool {
+    !matches!(
+        view.base(),
+        View::Inbox | View::Done | View::Snoozed | View::Spam
+    )
+}
+
 impl Nimbra {
     /// `rows` become what the next action applies to, as if picked: several are picked,
     /// one is opened.
@@ -289,6 +304,7 @@ impl Nimbra {
             snippet: mail.preview().to_string().into(),
             time: mail.time.clone(),
             text,
+            tint: self.row_tint(mail),
             size,
         };
         let labels = self.labels_of(self.account_of(mail));
@@ -297,6 +313,7 @@ impl Nimbra {
             threads,
             title: mail.shown_subject().to_string(),
             shared,
+            drafts: self.in_drafts(),
             dark,
             look,
         })
@@ -311,7 +328,7 @@ impl Nimbra {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.in_scheduled() {
+        if self.in_scheduled() || (self.in_drafts() && !takes_drafts(onto)) {
             return;
         }
         let visible: HashSet<usize> = self.visible().into_iter().collect();
@@ -325,14 +342,31 @@ impl Nimbra {
             self.list_changed(cx);
             return;
         }
-        // An account's row takes only its own conversations.
+        // An account's row takes its own conversations back into its inbox. Those of one
+        // other account it takes into a folder picked next (`move_across.rs`), where it can.
         if let Some(account) = account
             && rows
                 .iter()
                 .any(|&i| self.account_of(&self.mails[i]) != account)
         {
-            self.notice = Some(t!("list-drag-other-account"));
-            cx.notify();
+            // Asked before anything is picked: one that takes none leaves all as it was.
+            self.targets_for = Some(rows.clone());
+            let takes = self.takes_across(account);
+            self.targets_for = None;
+            if takes {
+                self.act_on(&rows, cx);
+                self.open_palette_into(account, cx);
+            } else {
+                let accounts: HashSet<&str> = rows
+                    .iter()
+                    .map(|&i| self.account_of(&self.mails[i]))
+                    .collect();
+                self.notice = Some(match accounts.len() {
+                    0 | 1 => t!("list-drag-other-account"),
+                    _ => t!("actions-menu-one-account"),
+                });
+                cx.notify();
+            }
             return;
         }
         self.act_on(&rows, cx);

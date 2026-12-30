@@ -173,7 +173,7 @@ fn a_wheel_brings_labels_into_view_ready_to_open() {
     for _ in 0..12 {
         cx.simulate_event(ScrollEvent {
             position: view.center(),
-            delta: ScrollDelta::Pixels(point(px(0.), px(-97.))),
+            delta: ScrollDelta::Pixels(point(px(0.), px(-113.))),
             ..Default::default()
         });
         // Each step's own frame has its rows, one under the other with no gap.
@@ -622,6 +622,52 @@ fn the_wheel_scrolls_the_rows_over_a_docked_title_and_stops_its_glide(
     // The wheel's way, and no more than the glide's first steps with it.
     assert!(at <= px(-100.) && at > px(-200.), "{at:?}");
     assert!(!gliding);
+}
+
+/// The sidebar's titles that are docked.
+fn docked_titles(cx: &mut VisualTestContext) -> Vec<&'static str> {
+    let keys = ["accounts", "mailbox", "labels", "tags"];
+    keys.into_iter()
+        .filter(|key| docked(cx, key).is_some())
+        .collect()
+}
+
+/// Turns the wheel far past the sidebar's top (`up`) or bottom, where it is: its very next
+/// frame docks the titles the last one did.
+fn wheel_past(nimbra: &Entity<Nimbra>, cx: &mut VisualTestContext, up: bool) {
+    let view = nimbra.read_with(cx, |nimbra, _| nimbra.sidebar_scroll.bounds());
+    frames(cx, 2);
+    let titles = docked_titles(cx);
+    cx.simulate_event(ScrollEvent {
+        position: view.center(),
+        delta: ScrollDelta::Pixels(point(px(0.), px(if up { 900. } else { -900. }))),
+        ..Default::default()
+    });
+    assert_eq!(docked_titles(cx), titles, "up: {up}");
+}
+
+#[gpui::test]
+fn no_title_docks_when_the_wheel_turns_over_a_sidebar_that_fits(app: &mut gpui::TestAppContext) {
+    let (_one, nimbra, cx) = with_labels(app, a_tree_of(3));
+    cx.simulate_resize(gpui::size(px(1200.), px(900.)));
+    frames(cx, 3);
+    let end = nimbra.read_with(cx, |nimbra, _| nimbra.sidebar_scroll.max_offset().y);
+    assert_eq!(end, px(0.), "everything fits");
+    assert!(docked_titles(cx).is_empty());
+    for up in [false, true] {
+        wheel_past(&nimbra, cx, up);
+    }
+}
+
+#[gpui::test]
+fn the_wheel_past_an_end_docks_no_other_title(app: &mut gpui::TestAppContext) {
+    let (_one, nimbra, cx) = with_labels(app, labels_and_a_tag());
+    frames(cx, 3);
+    wheel_past(&nimbra, cx, true);
+    let end = nimbra.read_with(cx, |nimbra, _| nimbra.sidebar_scroll.max_offset().y);
+    scroll_to(&nimbra, cx, end);
+    assert!(!docked_titles(cx).contains(&"tags"), "in view at the end");
+    wheel_past(&nimbra, cx, false);
 }
 
 #[gpui::test]

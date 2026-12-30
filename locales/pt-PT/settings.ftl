@@ -203,6 +203,7 @@ settings-auto-update-detail =
         [windows] Procura uma nova versão nas versões do Nimbra no GitHub de poucas em poucas horas, descarrega-a em segundo plano e pede para reiniciar. A verificação não envia nada além do pedido.
        *[linux] Procura uma nova versão em nimbra.me de poucas em poucas horas e propõe-na. O sistema instala-a a partir da fonte de pacotes do Nimbra e depois basta reiniciar. A verificação não envia nada além do pedido.
     }
+settings-auto-update-detail-github = Procura uma nova versão nas versões do Nimbra no GitHub de poucas em poucas horas, descarrega-a em segundo plano e pede para reiniciar. A verificação não envia nada além do pedido.
 settings-mail-app = App de e-mail predefinida
 settings-mail-app-make-default = Predefinir
 settings-mail-app-windows = Abre as Definições do Windows, onde escolhe o Nimbra para e-mail.
@@ -337,6 +338,8 @@ settings-newest-first = Mensagem mais recente primeiro
 settings-newest-first-detail = As conversas abrem com a mensagem mais recente no topo.
 settings-conversations = Agrupar mensagens em conversas
 settings-conversations-detail = As respostas ficam juntas numa linha. Desativado, a lista mostra cada e-mail em separado.
+settings-group-by-sender = Agrupar correio por remetente
+settings-group-by-sender-detail = As conversas com uma só pessoa ou serviço partilham uma linha.
 settings-deduplicate-mail = Combinar e-mails duplicados
 settings-deduplicate-mail-detail = Quando o mesmo e-mail chega a várias das suas contas, Todas as caixas de entrada mostra-o numa única linha e recebe uma única notificação. O que fizer com ele aplica-se a todas as cópias.
 settings-pictures = Imagens de perfil
@@ -608,6 +611,13 @@ settings-notify-about = Notificar sobre
 settings-notify-inbox = Caixa de entrada
 settings-notify-all-folders = Todas as pastas
 settings-notify-all-folders-detail = Também as pastas e etiquetas próprias. Nunca Spam, Lixo ou Enviados.
+settings-notify-except = Exceto
+settings-notify-except-detail = O correio nestas nunca o notifica.
+settings-notify-except-detail-inbox = O correio nestas nunca o notifica, nem na caixa de entrada.
+settings-notify-except-add = Adicionar
+settings-notify-unmute = Reativar notificações de { $name }
+settings-notify-muted = Sem notificações
+settings-notify-except-idle = { $name } só conta com Todas as pastas: o correio arquivado aqui já não notifica.
 settings-sound = Reproduzir um som
 settings-sound-hear = Ouvir
 settings-notification-pictures = Mostrar imagens dos remetentes

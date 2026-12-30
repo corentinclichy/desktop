@@ -219,6 +219,7 @@ settings-auto-update-detail =
         [windows] Co kilka godzin sprawdza nową wersję w wydaniach Nimbry na GitHubie, pobiera ją w tle i prosi o ponowne uruchomienie. Sprawdzanie nie wysyła niczego poza samym zapytaniem.
        *[linux] Co kilka godzin sprawdza nową wersję na nimbra.me i ją proponuje. Twój system instaluje ją ze źródła pakietów Nimbry, a potem uruchamiasz ją ponownie. Sprawdzanie nie wysyła niczego poza samym zapytaniem.
     }
+settings-auto-update-detail-github = Co kilka godzin sprawdza nową wersję w wydaniach Nimbry na GitHubie, pobiera ją w tle i prosi o ponowne uruchomienie. Sprawdzanie nie wysyła niczego poza samym zapytaniem.
 settings-mail-app = Domyślna aplikacja pocztowa
 settings-mail-app-make-default = Ustaw jako domyślną
 settings-mail-app-windows = Otwiera Ustawienia systemu Windows, gdzie wybierzesz Nimbrę dla poczty.
@@ -353,6 +354,8 @@ settings-newest-first = Najnowsza wiadomość na górze
 settings-newest-first-detail = Wątki otwierają się z najnowszą wiadomością na górze.
 settings-conversations = Grupuj wiadomości w wątki
 settings-conversations-detail = Odpowiedzi są razem w jednym wierszu. Po wyłączeniu lista pokazuje każdą wiadomość osobno.
+settings-group-by-sender = Grupuj pocztę według nadawcy
+settings-group-by-sender-detail = Wątki z jedną osobą lub usługą zajmują jeden wiersz.
 settings-deduplicate-mail = Łącz zduplikowane e-maile
 settings-deduplicate-mail-detail = Gdy ten sam e-mail trafia na kilka Twoich kont, we Wszystkich odebranych jest widoczny jako jeden wiersz, a powiadomienie przychodzi tylko raz. To, co z nim zrobisz, dotyczy każdej kopii.
 settings-pictures = Zdjęcia profilowe
@@ -639,6 +642,13 @@ settings-notify-about = Powiadamiaj o
 settings-notify-inbox = Odebrane
 settings-notify-all-folders = Wszystkie foldery
 settings-notify-all-folders-detail = Także twoje własne foldery i etykiety. Nigdy Spam, Kosz ani Wysłane.
+settings-notify-except = Oprócz
+settings-notify-except-detail = Poczta w nich nigdy nie powiadamia.
+settings-notify-except-detail-inbox = Poczta w nich nigdy nie powiadamia, nawet w Odebranych.
+settings-notify-except-add = Dodaj
+settings-notify-unmute = Wyłącz wyciszenie: { $name }
+settings-notify-muted = Bez powiadomień
+settings-notify-except-idle = { $name } ma znaczenie tylko przy opcji „Wszystkie foldery”: poczta odkładana tutaj i tak nie powiadamia.
 settings-sound = Odtwarzaj dźwięk
 settings-sound-hear = Posłuchaj
 settings-notification-pictures = Pokazuj zdjęcia nadawców

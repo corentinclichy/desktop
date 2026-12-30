@@ -79,6 +79,14 @@ reading-save-ask = Mentés…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Mentve ide: { $folder }
 reading-save-to = Mentés ide: { $folder }
+reading-save-all = Összes mentése
+reading-save-picked = { $n } mentése
+reading-files-dragged = { $n ->
+    [one] 1 fájl
+   *[other] { $n } fájl
+}
+reading-save-all-to = Összes mentése ide: { $folder }
+reading-drag-not-ready = A(z) { $name } még töltődik. Egy pillanat múlva húzd ki újra.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = FÁJL
 reading-attachments-need-account = A mellékletekhez csatlakoztatott fiók kell.
@@ -86,6 +94,7 @@ reading-preview-failed = Nem sikerült megtekinteni a fájlt: { $error }
 reading-save-failed = Nem sikerült menteni a mellékletet: { $error }
 reading-ask-save-failed = Nem sikerült megkérdezni, hová mentsen: { $error }
 reading-download-failed = Nem sikerült letölteni a mellékletet: { $error }
+reading-image-failed = Nem sikerült letölteni a képet: { $error }
 reading-open-not-what-it-says = Ez a melléklet nem az, aminek a neve mutatja, ezért nem nyílt meg.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Nem található: { $folder }, ezért a Letöltések mappába került.
@@ -333,3 +342,19 @@ scam-link-title = Ez a hivatkozás máshová vezet
 scam-link-detail = A szövegben ez áll: { $shown }, de a hivatkozás ezt nyitja meg: { $opens }.
 scam-link-stay = Ne nyissa meg
 scam-link-open = Megnyitás mégis
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Előzmények: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Összes megjelenítése
+reading-person-none = Nincs más beszélgetés
+reading-person-about = A feladóról
+reading-person-count =
+    { $n ->
+       *[other] { $n } további beszélgetés
+    }
+reading-person-count-over = Több mint { $n } további beszélgetés
+reading-person-show-in = Mindig itt jelenjen meg
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

@@ -59,6 +59,9 @@ actions-menu-nowhere = Det finns ingenstans att flytta det här än.
 actions-menu-copy = Kopiera
 actions-menu-open-link = Öppna länk
 actions-menu-copy-link = Kopiera länk
+actions-menu-save-image = Spara bild som…
+actions-menu-copy-image = Kopiera bild
+actions-menu-open-image = Öppna bild
 actions-menu-copy-nimbra-link = Kopiera Nimbra-länk
 actions-link-copied = Länken har kopierats
 actions-address-copied = Adressen har kopierats
@@ -79,6 +82,8 @@ actions-menu-delete-label = Radera etikett…
 actions-menu-delete-tag = Radera tagg…
 actions-menu-move-up = Flytta upp
 actions-menu-move-down = Flytta ned
+actions-menu-mute-notifications = Stäng av notiser
+actions-menu-unmute-notifications = Slå på notiser
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Visa i sidofältet
@@ -91,6 +96,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Återställ ordningen för inkorgskategorier
         [labels] Återställ ordningen för etiketter
+        [folders] Återställ ordningen för mappar
        *[other] Återställ ordningen för brevlådor
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -106,9 +112,12 @@ actions-menu-original = Originalvy
 actions-menu-forward-attachment = Vidarebefordra som bilaga
 actions-menu-print-conversation = Skriv ut konversationen
 actions-menu-print = Skriv ut
+actions-menu-save-all-attachments = Spara alla bilagor
 actions-menu-avatar-color = Avatarfärg
 actions-menu-always-show-in = Visa alltid i…
 actions-menu-category-automatic = Automatiskt
+actions-menu-category-put = { $name } visas alltid i { $category }
+actions-menu-category-put-automatic = { $name } sorteras automatiskt igen
 actions-menu-filter-like-this = Filtrera meddelanden som detta
 actions-menu-block-name = Blockera { $name }
 actions-menu-unblock-name = Avblockera { $name }
@@ -241,6 +250,7 @@ actions-menu-conversation-a11y = Åtgärder för konversation
 actions-menu-mailbox-a11y = Åtgärder för brevlåda
 actions-menu-account-a11y = Åtgärder för konto
 actions-menu-label-a11y = Åtgärder för etikett
+actions-menu-image-a11y = Åtgärder för bild
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Föregående månad
 actions-snooze-next-month-a11y = Nästa månad

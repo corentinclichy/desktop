@@ -205,6 +205,8 @@ settings-auto-update-detail =
         [windows] Checks Nimbra's releases on GitHub for a new version every few hours, downloads it in the background, and asks you to restart. The check sends nothing but the request.
        *[linux] Checks nimbra.me for a new version every few hours and offers it. Your system installs it from Nimbra's package source, then you restart. The check sends nothing but the request.
     }
+# Linux, the tarball and the AppImage, which download their updates themselves.
+settings-auto-update-detail-github = Checks Nimbra's releases on GitHub for a new version every few hours, downloads it in the background, and asks you to restart. The check sends nothing but the request.
 settings-mail-app = Default mail app
 settings-mail-app-make-default = Make default
 # Under Default mail app on Windows, where Make default opens Windows' own Settings.
@@ -343,6 +345,8 @@ settings-newest-first = Newest message first
 settings-newest-first-detail = Conversations open with the latest message at the top.
 settings-conversations = Group messages into conversations
 settings-conversations-detail = Replies sit together in one row. Off, the list shows each email on its own.
+settings-group-by-sender = Group mail by sender
+settings-group-by-sender-detail = Conversations with one person or service share one row.
 settings-deduplicate-mail = Combine duplicate emails
 settings-deduplicate-mail-detail = When the same email reaches several of your accounts, All inboxes shows it as one row and you’re alerted once. What you do to it applies to every copy.
 settings-pictures = Profile Pictures
@@ -630,6 +634,22 @@ settings-notify-about = Notify about
 settings-notify-inbox = Inbox
 settings-notify-all-folders = All folders
 settings-notify-all-folders-detail = Your own folders and labels too. Never Spam, Trash or Sent.
+# Under Notify about, while some labels or folders are muted (their right-click menu's
+# Mute notifications): a heading and its line, then a chip for each, whose × unmutes it,
+# and an Add chip. The longer line is said when one of them is a label, which can be on
+# mail that stays in the inbox.
+settings-notify-except = Except
+settings-notify-except-detail = Mail in these never notifies you.
+settings-notify-except-detail-inbox = Mail in these never notifies you, even in your Inbox.
+settings-notify-except-add = Add
+# A chip's × for screen readers. { $name } is the label's or folder's name.
+settings-notify-unmute = Unmute { $name }
+# After a label or folder whose new mail never notifies: in the list to mute one from, and
+# said after its name in the sidebar.
+settings-notify-muted = Muted
+# A muted folder's chip with Notify about: Inbox, dimmed: mail filed in a folder does not
+# notify then anyway. { $name } is its name.
+settings-notify-except-idle = { $name } only matters with All folders: mail filed here doesn’t notify anyway.
 settings-sound = Play a sound
 settings-sound-hear = Hear it
 settings-notification-pictures = Show sender pictures

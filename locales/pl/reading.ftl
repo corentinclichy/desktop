@@ -79,6 +79,16 @@ reading-save-ask = Zapisz…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Zapisano w: { $folder }
 reading-save-to = Zapisz w: { $folder }
+reading-save-all = Zapisz wszystkie
+reading-save-picked = Zapisz { $n }
+reading-files-dragged = { $n ->
+    [one] 1 plik
+    [few] { $n } pliki
+    [many] { $n } plików
+   *[other] { $n } pliku
+}
+reading-save-all-to = Zapisz wszystkie w folderze { $folder }
+reading-drag-not-ready = { $name } wciąż się pobiera. Przeciągnij go ponownie za chwilę.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = PLIK
 reading-attachments-need-account = Załączniki wymagają połączonego konta.
@@ -86,6 +96,7 @@ reading-preview-failed = Nie udało się wyświetlić podglądu pliku: { $error 
 reading-save-failed = Nie udało się zapisać załącznika: { $error }
 reading-ask-save-failed = Nie udało się zapytać, gdzie zapisać: { $error }
 reading-download-failed = Nie udało się pobrać załącznika: { $error }
+reading-image-failed = Nie udało się pobrać obrazu: { $error }
 reading-open-not-what-it-says = Ten załącznik nie jest tym, na co wskazuje jego nazwa, więc nie został otwarty.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Folder { $folder } nie istnieje, więc zapisano w Pobranych.
@@ -353,3 +364,22 @@ scam-link-title = Ten link prowadzi gdzie indziej
 scam-link-detail = W tekście jest { $shown }, ale link otwiera { $opens }.
 scam-link-stay = Nie otwieraj
 scam-link-open = Otwórz mimo to
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historia: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Pokaż wszystkie
+reading-person-none = Brak innych wątków
+reading-person-about = O nadawcy
+reading-person-count =
+    { $n ->
+        [one] { $n } inny wątek
+        [few] { $n } inne wątki
+        [many] { $n } innych wątków
+       *[other] { $n } innego wątku
+    }
+reading-person-count-over = Ponad { $n } innych wątków
+reading-person-show-in = Zawsze pokazuj w
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

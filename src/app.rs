@@ -16,7 +16,7 @@ use crate::checking::{Asked, Checks, within, within_unless};
 use crate::data::{Mail, inbox};
 use crate::gmail;
 use crate::input::{InputEvent, TextInput};
-use crate::keyboard::{self, LabelRow, Pane, Row as SidebarRow};
+use crate::keyboard::{self, LabelRow, Listed, Pane, Row as SidebarRow};
 use crate::leaving::{self, End, Leaving, SavedAs, Steps, Underway};
 use crate::mail::{self, View};
 use crate::rich::{self, Block, Kind};
@@ -84,6 +84,10 @@ mod local_drafts;
 #[path = "outgoing.rs"]
 mod outgoing;
 
+#[path = "attachment_picks.rs"]
+mod attachment_picks;
+#[path = "attachments_out.rs"]
+mod attachments_out;
 #[path = "files_view.rs"]
 mod files_view;
 #[path = "new_senders.rs"]
@@ -92,9 +96,16 @@ mod new_senders;
 mod scheduled_view;
 #[path = "screener.rs"]
 mod screener;
+#[path = "send_window.rs"]
+pub(crate) mod send_window;
+#[cfg(test)]
+#[path = "send_window_tests.rs"]
+mod send_window_tests;
 use outgoing::Unreached;
 use scheduled_view::{SCHEDULED_LABEL, scheduled_row};
 
+#[path = "field_menu.rs"]
+pub(crate) mod field_menu;
 #[path = "menus.rs"]
 mod menus;
 use menus::*;
@@ -141,6 +152,8 @@ mod diagnostics;
 #[path = "drag_labels.rs"]
 mod drag_labels;
 // Right-click menus and dragging in the sidebar, from the keyboard.
+#[path = "image_menu.rs"]
+pub(crate) mod image_menu;
 #[path = "keyboard_menus.rs"]
 pub(crate) mod keyboard_menus;
 // Conversations dragged from the list onto the sidebar.
@@ -190,8 +203,19 @@ use list::*;
 #[path = "note_card.rs"]
 mod note_card;
 
+#[path = "person_card.rs"]
+mod person_card;
+#[path = "person_line.rs"]
+mod person_line;
 #[path = "scam_card.rs"]
 mod scam_card;
+
+// The tints colour rules give the list's rows, and the sheet a rule is made in.
+#[path = "color_rule_sheet.rs"]
+mod color_rule_sheet;
+pub(crate) use color_rule_sheet::rule_sheet_bindings;
+#[path = "row_tints.rs"]
+mod row_tints;
 
 // Spaces: groups of accounts, and switching between them (`spaces.rs`).
 #[path = "space_menu.rs"]
@@ -207,6 +231,18 @@ pub use spaces::GoSpace;
 // The sample mail with Spaces: each account's own inbox, and mail arriving over time.
 #[path = "sample_spaces.rs"]
 mod sample_spaces;
+// The inbox with senders grouped: one row for all of a sender's conversations.
+#[path = "group_actions.rs"]
+mod group_actions;
+use group_actions::GroupAsk;
+#[path = "group_older.rs"]
+mod group_older;
+#[path = "group_row.rs"]
+mod group_row;
+#[path = "grouped_list.rs"]
+mod grouped_list;
+#[path = "open_group.rs"]
+mod open_group;
 
 // Two-finger swipes on the list's rows (`swipe.rs` decides, this draws and runs them).
 #[cfg(test)]
@@ -219,11 +255,17 @@ mod account_switch_tests;
 #[path = "app_tests.rs"]
 mod app_tests;
 #[cfg(test)]
+#[path = "attachment_picks_tests.rs"]
+mod attachment_picks_tests;
+#[cfg(test)]
 #[path = "bulk_tests.rs"]
 mod bulk_tests;
 #[cfg(test)]
 #[path = "certificates_tests.rs"]
 mod certificates_tests;
+#[cfg(test)]
+#[path = "color_rules_tests.rs"]
+mod color_rules_tests;
 #[cfg(test)]
 #[path = "conversation_draft_tests.rs"]
 mod conversation_draft_tests;
@@ -243,6 +285,9 @@ mod first_sync_tests;
 #[path = "flow_tests.rs"]
 pub(crate) mod flow_tests;
 #[cfg(test)]
+#[path = "group_actions_tests.rs"]
+mod group_actions_tests;
+#[cfg(test)]
 #[path = "kept_rows_tests.rs"]
 mod kept_rows_tests;
 #[cfg(test)]
@@ -252,11 +297,20 @@ mod local_drafts_tests;
 #[path = "mail_safety_tests.rs"]
 mod mail_safety_tests;
 #[cfg(test)]
+#[path = "move_across_tests.rs"]
+mod move_across_tests;
+#[cfg(test)]
 #[path = "no_network_tests.rs"]
 mod no_network_tests;
 #[cfg(test)]
+#[path = "open_group_tests.rs"]
+mod open_group_tests;
+#[cfg(test)]
 #[path = "openpgp_keys_tests.rs"]
 mod openpgp_keys_tests;
+#[cfg(test)]
+#[path = "person_card_tests.rs"]
+mod person_card_tests;
 #[cfg(test)]
 #[path = "place_tests.rs"]
 mod place_tests;
@@ -266,6 +320,9 @@ mod pull_tests;
 #[cfg(test)]
 #[path = "question_tests.rs"]
 mod question_tests;
+#[cfg(test)]
+#[path = "quick_save_tests.rs"]
+mod quick_save_tests;
 #[cfg(test)]
 #[path = "quick_tests.rs"]
 mod quick_tests;
@@ -279,11 +336,17 @@ mod reader_keys_tests;
 #[path = "sample_spaces_tests.rs"]
 mod sample_spaces_tests;
 #[cfg(test)]
+#[path = "scam_inbox_tests.rs"]
+mod scam_inbox_tests;
+#[cfg(test)]
 #[path = "screener_tests.rs"]
 mod screener_tests;
 #[cfg(test)]
 #[path = "send_later_tests.rs"]
 mod send_later_tests;
+#[cfg(test)]
+#[path = "sender_groups_tests.rs"]
+mod sender_groups_tests;
 #[cfg(test)]
 #[path = "spaces_tests.rs"]
 mod spaces_tests;
@@ -302,11 +365,18 @@ mod desk;
 // Writing help in the reader: the summary and translation card (`crate::ai`).
 #[path = "ai_compose.rs"]
 mod ai_compose;
+// Writing help's Fix grammar, in the message itself.
+#[path = "proofread.rs"]
+mod proofread;
 // The composer's templates: saved messages to start from.
 #[path = "ai_ui.rs"]
 mod ai_ui;
+#[path = "ask_panel.rs"]
+mod ask_panel;
 #[path = "reading.rs"]
 pub(crate) mod reading;
+#[path = "subscriptions.rs"]
+mod subscriptions;
 #[path = "templates.rs"]
 mod templates;
 pub(crate) use reading::file_size;
@@ -319,10 +389,14 @@ mod palette;
 #[path = "panes.rs"]
 mod panes;
 
+#[path = "move_across.rs"]
+mod move_across;
 #[path = "pictures.rs"]
 mod pictures;
 #[path = "quick_run.rs"]
 mod quick_run;
+#[path = "quick_save.rs"]
+mod quick_save;
 #[path = "row_people.rs"]
 mod row_people;
 
@@ -377,6 +451,10 @@ actions!(
         FindSameSubject,
         /// Copies the address of the thread's sender (`finder::related_person`).
         CopySenderAddress,
+        /// A colour rule for mail like the thread (`color_rule_sheet.rs`).
+        ColorMail,
+        /// The card of the person the thread is with (`person_card.rs`).
+        ShowPerson,
         Compose,
         Reply,
         ReplyAll,
@@ -397,6 +475,10 @@ actions!(
         AiTranslateMessage,
         /// The newest message in a language picked from a list (`ai_ui`).
         AiTranslateTo,
+        /// The newsletters the user gets (`subscriptions`).
+        ShowSubscriptions,
+        /// The panel beside the mail where the user asks about it (`ask_panel`).
+        AiAsk,
         /// Writing help's menu in the composer (`ai_compose`).
         AiCompose,
         /// Turns images in the reader off, or on again (`Settings::reader_images`).
@@ -542,6 +624,11 @@ enum Status {
 enum Ask {
     /// Delete these threads for good, by (thread id, account).
     DeleteForever(Vec<(String, String)>),
+    /// Mark a group's conversations done, move them to Trash, or delete them for good
+    /// (`group_actions.rs`).
+    DoneGroup(GroupAsk),
+    TrashGroup(GroupAsk),
+    DeleteGroupForever(GroupAsk),
     /// Ask Google for permanent deletion, then do what was asked (the account shown's).
     GrantFullAccess(Granted),
     /// Empty Trash or Spam for good, in these accounts (every account's under All inboxes).
@@ -594,6 +681,8 @@ pub(crate) struct AssistantFilter {
     pub(crate) filter: nimbra_core::filters::Filter,
     pub(crate) delete: bool,
     pub(crate) labels: Vec<mail::Label>,
+    /// When the assistant stops waiting: a yes after it does nothing.
+    pub(crate) until: std::time::Instant,
     pub(crate) answer: Answer<bool>,
 }
 
@@ -603,9 +692,58 @@ pub(crate) struct AssistantSend {
     pub(crate) account: String,
     pub(crate) email: String,
     pub(crate) draft: mail::Draft,
+    /// What the draft in Drafts said when it was asked about (`mcp::says`).
+    pub(crate) was: crate::mcp::Said,
+    /// It says more than what is in Drafts (`mcp::SendAsked`).
+    pub(crate) edited: bool,
+    /// The question is whether to delete it.
+    pub(crate) delete: bool,
     /// Recipients the account has never written with: worth a second look.
     pub(crate) unknown: Vec<String>,
+    /// When the assistant stops waiting: a yes after it does nothing.
+    pub(crate) until: std::time::Instant,
     pub(crate) answer: Answer<Result<String, String>>,
+    /// Hears what became of it once its Undo delay is over.
+    pub(crate) ended: Answer<crate::mcp::SendEnded>,
+}
+
+/// An assistant's message the user said yes to, while Undo can still stop it.
+struct AssistantHeld {
+    serial: u64,
+    /// Its draft, and whether it says more than that has (`AssistantSend::edited`).
+    draft_id: String,
+    edited: bool,
+    /// Where its question was, when that had a window of its own: its Undo is there.
+    place: Option<send_window::Place>,
+    /// What there was to undo here as it began to wait (`Nimbra::undo_mark`): anything since
+    /// is newer, and Undo here is for that.
+    mark: threads::UndoMark,
+    ended: Answer<crate::mcp::SendEnded>,
+}
+
+impl AssistantSend {
+    fn wanted(&self) -> bool {
+        self.answer.wanted(self.until)
+    }
+
+    /// Whether the user has never written to `address`.
+    fn is_unknown(&self, address: &str) -> bool {
+        self.unknown.iter().any(|u| u.eq_ignore_ascii_case(address))
+    }
+}
+
+/// What the user pressed in the emails shown in an assistant's conversation, as the small
+/// window asks about it (`mcp::choices`).
+pub(crate) struct AssistantChoice {
+    pub(crate) choice: crate::mcp::choices::Choice,
+    pub(crate) account: String,
+    pub(crate) emails: Vec<String>,
+    pub(crate) people: Vec<(String, String)>,
+    /// To accept someone whose mail looks like a scam: why it does.
+    pub(crate) warning: Option<crate::mcp::choices::ChoiceWarning>,
+    /// When the card stops waiting: a yes after it does nothing.
+    pub(crate) until: std::time::Instant,
+    pub(crate) answer: Answer<Result<(), String>>,
 }
 
 /// An answer the assistants' server waits for, kept with a sheet that may be copied.
@@ -620,6 +758,29 @@ impl<T> Clone for Answer<T> {
 impl<T> Answer<T> {
     pub(crate) fn new(sender: futures::channel::oneshot::Sender<T>) -> Self {
         Answer(Arc::new(std::sync::Mutex::new(Some(sender))))
+    }
+
+    /// Whether someone still waits for it: not answered, not given up on, and before `until`.
+    fn wanted(&self, until: std::time::Instant) -> bool {
+        let sender = self.0.lock();
+        let sender = sender.unwrap_or_else(std::sync::PoisonError::into_inner);
+        std::time::Instant::now() < until && sender.as_ref().is_some_and(|s| !s.is_canceled())
+    }
+
+    /// Ready once who asked waits no more. It doesn't keep the answer: dropped, it is a no.
+    fn given_up(&self) -> impl std::future::Future<Output = ()> + use<T> {
+        let answer = Arc::downgrade(&self.0);
+        futures::future::poll_fn(move |cx| {
+            let Some(answer) = answer.upgrade() else {
+                return std::task::Poll::Ready(());
+            };
+            let mut sender = answer
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            sender
+                .as_mut()
+                .map_or(std::task::Poll::Ready(()), |s| s.poll_canceled(cx))
+        })
     }
 
     pub(crate) fn give(&self, yes: T) {
@@ -703,6 +864,8 @@ pub(crate) fn error_text(error: &anyhow::Error) -> String {
     }
     let text = if own::<mail::MayHaveArrived>(error).is_some() {
         t!("errors-may-have-arrived")
+    } else if own::<mail::TooLarge>(error).is_some() {
+        t!("errors-too-large")
     } else if let Some(needs) = own::<mail::NeedsAppPassword>(error) {
         let provider = match needs.0 {
             mail::AppPasswordProvider::Apple => "apple",
@@ -725,6 +888,12 @@ pub(crate) fn error_text(error: &anyhow::Error) -> String {
         t!("errors-busy")
     } else if own::<mail::OtherMailbox>(error).is_some() {
         t!("errors-other-mailbox")
+    } else if own::<mail::NoMessageId>(error).is_some() {
+        t!("errors-no-message-id")
+    } else if own::<mail::NotKept>(error).is_some() {
+        t!("errors-not-kept")
+    } else if own::<mail::AllMailHidden>(error).is_some() {
+        t!("errors-all-mail-hidden")
     } else if let Some(unavailable) = own::<nimbra_core::delegated::Unavailable>(error) {
         t!(
             "errors-shared-mailbox-unavailable",
@@ -817,6 +986,8 @@ pub(super) struct RemovedDuplicate {
 struct MeantFor {
     mailbox: View,
     threads: Vec<ThreadKey>,
+    /// They are a group's, opened from its row (`group_actions.rs`).
+    group: bool,
 }
 
 /// The message a reply or forward is about.
@@ -961,6 +1132,16 @@ fn assistant_filter_details(t: &Theme, asked: &AssistantFilter) -> impl IntoElem
         ))
 }
 
+/// The subject, text and file names of an assistant's message as its question shows them,
+/// without the characters no one sees: those could make them read as something else.
+fn shown_of(send: &AssistantSend) -> (String, String, Vec<String>) {
+    use crate::mcp::text::{clean, clean_to_edit};
+    let draft = &send.draft;
+    let files = draft.attachments.iter().map(|a| clean(&a.name)).collect();
+    let text = clean_to_edit(&assistant_send_text(draft));
+    (clean_to_edit(&draft.subject), text, files)
+}
+
 /// The message an assistant wants to send, as the sheet shows it: who it goes to (anyone
 /// the account has never written with marked), the subject, all of its text and its files.
 fn assistant_send_details(t: &Theme, send: &AssistantSend) -> impl IntoElement {
@@ -982,18 +1163,18 @@ fn assistant_send_details(t: &Theme, send: &AssistantSend) -> impl IntoElement {
             .child(div().flex_1().min_w_0().text_color(t.text).child(value))
     };
     let people = |list: &str| -> Vec<AnyElement> {
-        list.split(',')
-            .map(str::trim)
-            .filter(|p| !p.is_empty())
-            .map(|person| {
-                let unknown = send
-                    .unknown
-                    .iter()
-                    .any(|u| person.to_lowercase().contains(&u.to_lowercase()));
+        send_window::people(list)
+            .into_iter()
+            .map(|(name, address)| {
+                let unknown = send.is_unknown(&address);
                 div()
                     .flex()
-                    .gap(dp(6.))
-                    .child(person.to_string())
+                    .flex_wrap()
+                    .gap_x(dp(6.))
+                    .when(!name.is_empty(), |d| {
+                        d.child(div().max_w_full().child(name))
+                    })
+                    .child(div().max_w_full().child(address))
                     .when(unknown, |d| {
                         d.child(div().text_color(t.rose).child(t!("app-assistant-send-new")))
                     })
@@ -1029,8 +1210,7 @@ fn assistant_send_details(t: &Theme, send: &AssistantSend) -> impl IntoElement {
         .as_ref()
         .map(|p| p.address.clone())
         .unwrap_or_else(|| send.email.clone());
-    let text = assistant_send_text(draft);
-    let files: Vec<String> = draft.attachments.iter().map(|a| a.name.clone()).collect();
+    let (subject, text, files) = shown_of(send);
     div()
         .flex()
         .flex_col()
@@ -1050,7 +1230,7 @@ fn assistant_send_details(t: &Theme, send: &AssistantSend) -> impl IntoElement {
         .when(!draft.bcc.trim().is_empty(), |d| {
             d.child(field(t!("app-assistant-send-bcc"), &draft.bcc))
         })
-        .child(row(t!("app-assistant-send-subject"), draft.subject.clone()))
+        .child(row(t!("app-assistant-send-subject"), subject))
         .when(!files.is_empty(), |d| {
             d.child(row(t!("app-assistant-send-files"), files.join(", ")))
         })
@@ -1072,6 +1252,7 @@ fn assistant_send_details(t: &Theme, send: &AssistantSend) -> impl IntoElement {
 /// on a Wayland desktop that draws none (GNOME): there the app's frame moves it once the
 /// pointer has gone a little way (`csd`).
 pub(crate) fn drag_or_zoom(event: &gpui::MouseDownEvent, window: &mut Window, _: &mut App) {
+    crate::ui::TITLE_PRESS_TAKEN.set(true);
     if crate::csd::title_press(event, window) || cfg!(target_os = "linux") {
         return;
     }
@@ -1151,6 +1332,8 @@ pub struct Nimbra {
     settings_space: Option<String>,
     /// New Space or Edit Space, open over the window (`space_sheet.rs`).
     space_sheet: Option<space_sheet::SpaceSheet>,
+    /// A colour rule being made or edited (`color_rule_sheet.rs`).
+    rule_sheet: Option<color_rule_sheet::RuleSheet>,
     /// A Space's right-click menu, open over the window (`space_menu.rs`).
     space_menu: Option<space_menu::SpaceMenu>,
     /// Home's right-click menu, in the switcher before there are Spaces (`space_menu.rs`).
@@ -1261,13 +1444,17 @@ pub struct Nimbra {
     /// Earlier messages opening or folding, by thread and place (`reading::Fold`).
     folds: std::cell::RefCell<HashMap<(ThreadKey, usize), reading::Fold>>,
     /// Drafts fetched ahead as their rows are opened in Drafts (`prefetch_draft`), so
-    /// Edit draft opens the composer at once.
-    drafts_ready: HashMap<ThreadKey, mail::Draft>,
+    /// Edit draft opens the composer at once, and when each came (`now_ms`).
+    drafts_ready: HashMap<ThreadKey, (mail::Draft, i64)>,
     /// Drafts being fetched now, so a row opened again or Edit draft never fetches twice.
     drafts_fetching: std::collections::HashSet<ThreadKey>,
+    /// Those of them asked for before a draft was saved here: the answer may be from before
+    /// it, and is not used.
+    drafts_outdated: std::collections::HashSet<ThreadKey>,
     /// Edit draft was pressed while its draft was still on its way: opened when it is here
-    /// (`true`: in a window of its own).
-    draft_wanted: Option<(ThreadKey, bool)>,
+    /// (`true`: in a window of its own), in place of the message being written in the main
+    /// window as it was pressed, by its serial.
+    draft_wanted: Option<(ThreadKey, bool, Option<u64>)>,
     /// Closed composers whose new drafts show in Drafts as made-up rows (`show_in_drafts`)
     /// until Drafts is listed again, by row id: Edit draft on such a row brings its
     /// composer back, as Gmail does not know the row's id.
@@ -1295,6 +1482,10 @@ pub struct Nimbra {
     /// now: their draft ids, which stay the same across saves, so their rows are opened by
     /// id (`prefetch_draft`) rather than looked for in Drafts by a thread just changed.
     saved_drafts: HashMap<ThreadKey, String>,
+    /// The draft ids of the drafts read or saved here this session, by the message each is
+    /// (its key or Message-ID) and the account: with several in a conversation, the one
+    /// pressed is opened, not whichever its thread is answered with (`prefetch_draft`).
+    known_drafts: HashMap<(String, String), String>,
     /// Rows a change here took out of the lists kept for a return (`reflect`), for Undo
     /// to put back, by (thread id, account).
     pruned: crate::pending::Pruned,
@@ -1314,6 +1505,8 @@ pub struct Nimbra {
     /// Messages whose attachments over their text all show (`reading::message_files`), by
     /// thread and the message's row base.
     all_files: std::collections::HashSet<(ThreadKey, usize)>,
+    /// Attachments picked to drag or save together, by conversation.
+    picked_attachments: HashMap<ThreadKey, Vec<attachment_picks::PickedAttachments>>,
     /// The conversation open in the reader, put back as it first shows once another is
     /// (`first_look`).
     opened: Option<ThreadKey>,
@@ -1379,6 +1572,8 @@ pub struct Nimbra {
     /// Where the editor was last placed in its window (its top left), for a menu opened
     /// from inside it.
     editor_origin: std::rc::Rc<std::cell::Cell<(f32, f32)>>,
+    /// And its size there, for a drop to tell whether it is on the message.
+    editor_size: std::rc::Rc<std::cell::Cell<(f32, f32)>>,
     /// What each item of the open signature menu does, in order.
     signature_choices: Vec<SignatureChoice>,
     /// What each item of the Templates menu does, as it opened (`templates.rs`).
@@ -1430,6 +1625,8 @@ pub struct Nimbra {
     parked_due: std::collections::HashMap<u64, u64>,
     /// The last timer's number, counting up.
     parked_timer: u64,
+    /// Draft saves still running for messages sent without waiting for them, by serial.
+    late_saves: std::collections::HashMap<u64, outgoing::LateSave>,
     composer_serial: u64,
     /// Messages to send later, from this Mac.
     scheduled: Vec<Scheduled>,
@@ -1455,6 +1652,8 @@ pub struct Nimbra {
     screened_changes: HashMap<(String, String), screener::Done>,
     /// The Screener's answer Z takes back.
     undo_answered: Option<screener::Answered>,
+    /// The sender put in an inbox category last, that Z puts back (`put_sender_in`).
+    undo_category: Option<menus::CategoryPut>,
     /// The scheduled message Change time's menu is open for: (account, draft id).
     rescheduling: Option<(String, String)>,
     schedule_watch: bool,
@@ -1492,10 +1691,16 @@ pub struct Nimbra {
     no_network: bool,
     /// Messages between Send and Gmail having them, of every account.
     sends: Vec<Arc<Job>>,
-    /// The serial of a message an assistant sent (`mcp`) while Undo can still stop it, and
-    /// the last serial given to one (from `ASSISTANT_SERIALS`, never a composer's).
-    assistant_held: Option<u64>,
+    /// An assistant's message (`mcp`) while Undo can still stop it.
+    assistant_held: Option<AssistantHeld>,
     assistant_serial: u64,
+    /// A yes to an assistant's message, while its draft is read to see it hasn't changed.
+    assistant_checking: bool,
+    /// When the sheet last opened for an assistant's question (`ask_in_sheet`).
+    assistant_asked: std::time::Instant,
+    /// The window asking about an assistant's message, or the pill counting down to its
+    /// going (`send_window`).
+    assistant_window: Option<gpui::WindowHandle<send_window::SendWindow>>,
     /// The assistants connected now (`mcp`), by name, once per connection.
     pub(super) assistants_connected: Vec<String>,
     /// Not sent, and neither Drafts nor this Mac has them: quitting would lose them.
@@ -1551,6 +1756,11 @@ pub struct Nimbra {
     /// Where each attachment saved this session went (by message and attachment id), so Show
     /// in Folder shows that file again rather than saving another copy.
     attachment_files: HashMap<(String, String), std::path::PathBuf>,
+    /// Attachments downloaded for a drag this session, from the moment it started
+    /// (`attachments_out::drags_out`), by message and attachment id.
+    drag_downloads: HashMap<(String, String), std::sync::Arc<attachments_out::Download>>,
+    /// The attachments being dragged, for a drop past the window's edge (`render` hears it).
+    dragging_files: Option<attachments_out::DraggedFile>,
     /// The events of each calendar invitation read this session (`invite.rs`), by message
     /// and attachment id: `None` while it is fetched, or when it could not be.
     invites: HashMap<(String, String), Option<Vec<crate::invite::Event>>>,
@@ -1698,6 +1908,8 @@ pub struct Nimbra {
     folding: HashMap<&'static str, (std::time::Instant, usize)>,
     /// The label rows the sidebar last drew, and those that came in since (`see_labels`).
     labels_seen: std::cell::RefCell<sidebar::LabelsSeen>,
+    /// The tints the colour rules give the list's rows, remembered between frames.
+    row_tints: std::cell::RefCell<row_tints::RowTints>,
     /// The same for labels folding the labels under them away and back, by fold key
     /// (`keyboard::TreeLabel::fold_key`).
     label_folding: HashMap<String, (std::time::Instant, usize)>,
@@ -1783,6 +1995,11 @@ pub struct Nimbra {
     /// Those still being sent that Undo no longer reaches (another mailbox is open by now):
     /// what the server refuses, or a cancel, is taken back from here.
     quick_going: Vec<quick_run::UndoQuick>,
+    /// Conversations a quick action is saving the attachments of (`quick_save`).
+    quick_saving: HashSet<ThreadKey>,
+    /// The conversations being moved into another account (`move_across.rs`): asked again
+    /// meanwhile, they are left to the run before.
+    moving_across: HashSet<ThreadKey>,
     /// Conversations a quick action could not put in their folder, and why: they do not
     /// leave the inbox (`start_steps`).
     unfiled: HashMap<ThreadKey, anyhow::Error>,
@@ -1806,8 +2023,8 @@ pub struct Nimbra {
     more_failed: HashSet<View>,
     /// Threads whose content could not be loaded.
     body_failed: HashSet<ThreadKey>,
-    /// Those of them the server said it has no more (`load_body`).
-    body_gone: HashSet<ThreadKey>,
+    /// Why, for those of them where that is said in the message's place (`load_body`).
+    body_why: HashMap<ThreadKey, mailbox::BodyFailure>,
     /// The open conversation as it was, while it is read again (`Nimbra::install`): only
     /// for the reader to draw (`with_held`). Its row has no content until that is read.
     held: Option<Mail>,
@@ -1842,6 +2059,9 @@ pub struct Nimbra {
     /// Writing help's cards for the open conversation (`ai_ui`): one for the whole of it and
     /// one for each message asked about from its own ⋯, each until it is closed.
     ai_cards: Vec<ai_ui::AiCard>,
+    subscriptions: subscriptions::Subscriptions,
+    /// The panel beside the mail where the user asks about it.
+    ask: ask_panel::Ask,
     /// What the items of writing help's open menu do, as it showed them (`ai_compose`).
     ai_choices: Vec<ai_compose::AiChoice>,
     /// The window writing help's menu last opened in, for its next page.
@@ -1875,6 +2095,9 @@ pub struct Nimbra {
     note_edits: Vec<note_card::NoteEdit>,
     /// What each item of the open Move to menu does.
     move_targets: Vec<MoveTarget>,
+    /// Move to's last rows, one for each other account that can take the conversations
+    /// (`move_across.rs`), and the index of the first.
+    move_accounts: (usize, Vec<String>),
     /// The quick actions their menu lists, by id (`Menu::Quick`).
     menu_quick: Vec<String>,
     /// A thread to open once it appears in the list (from a clicked notification or a
@@ -2069,8 +2292,13 @@ pub struct Nimbra {
     shortcuts_on_start: bool,
     /// NIMBRA_SCREEN=more: the reading pane's ⋯ menu opens once the window is up.
     more_on_start: bool,
+    /// NIMBRA_SCREEN=grouped-open: the first group opens once the window
+    /// is drawn.
+    grouped_on_start: Option<open_group::OnStart>,
     /// NIMBRA_SCREEN=quick-actions or quick-actions-bulk: their menu, the same.
     quick_on_start: bool,
+    /// NIMBRA_SCREEN=person: the card of the open message's sender is open at launch.
+    person_on_start: bool,
     /// NIMBRA_SCREEN=queue or queue-offline: Actions opens once the window is up.
     queue_on_start: bool,
     /// NIMBRA_SCREEN=queue-toast: the move's Undo pill, not Actions (screenshots).
@@ -2080,8 +2308,31 @@ pub struct Nimbra {
     /// The menu a click outside just closed, and when. Lets a click on the menu's own
     /// button close it instead of closing and instantly reopening it.
     menu_dismissed: Option<(Menu, std::time::Instant)>,
+    /// The person's card asked for last (`Menu::Person`), the count naming each, and the
+    /// file picked in it, which the reader brings into view (`show_file`), with the search it
+    /// was opened in.
+    person_card: Option<person_card::PersonCard>,
+    person_serial: u64,
+    /// The sender a row's menu or the toolbar's ⋯ can put in a category
+    /// (`Menu::RowCategory`), as it opened.
+    row_category: Option<(menus::Sender, Arc<mail::Client>)>,
+    /// Where someone's mail is to go, picked on their card or in a menu and still to be made
+    /// (`sort_sender`), and whether one is being made.
+    person_sorts: Vec<(
+        String,
+        Arc<mail::Client>,
+        Option<nimbra_core::sorting::Category>,
+    )>,
+    person_sorting: bool,
+    person_file: Option<(String, mail::Attachment)>,
+    /// How many conversations there are with the senders shown (`person_line`).
+    person_counts: std::rc::Rc<std::cell::RefCell<person_line::Counts>>,
+    /// The sample mail's Brief is open (its Summarize).
+    brief_shown: bool,
     /// The reader a right-click opened the Copy menu in, and its window.
     copy_from: Option<(selection::Place, gpui::AnyWindowHandle)>,
+    /// The picture whose menu is open in the reader (`open_image_menu`).
+    image_menu: Option<image_menu::MailImage>,
     /// What a right-click in an email offers (`open_email_menu`), while its menu is open.
     #[cfg(target_os = "linux")]
     email_menu: Option<crate::webview::wpe::EmailMenu>,
@@ -2092,6 +2343,10 @@ pub struct Nimbra {
     menu_anchors: menus::Anchors,
     /// What the scam checks found in the conversations read (`scam_card`).
     scam: std::cell::RefCell<scam_card::Cache>,
+    /// The kept messages of the conversations New senders shows, for the scam checks
+    /// (`new_senders`), with when and how many times they were asked for: None while read,
+    /// or when none are kept.
+    sender_mail: std::cell::RefCell<new_senders::Held>,
     /// "Show original": the message's own HTML in a web view instead of the native reader.
     original: bool,
     /// The conversation `original` was turned on for, to show a search's words only its
@@ -2137,9 +2392,14 @@ pub struct Nimbra {
     pending_focus: Option<FocusHandle>,
     /// The list's Unread filter.
     unread_only: bool,
-    /// Switched to Unread with a thread open that was read already: that thread, which is
-    /// then not listed there (the open thread otherwise stays listed once read).
-    unread_left_out: Option<ThreadKey>,
+    /// The open thread, unread when Unread listed it: read since, it stays listed until it
+    /// is left. No other read thread is, wherever the selection falls.
+    unread_held: Option<ThreadKey>,
+    /// The mailbox Unread stays on in once nothing is unread: it was picked there with
+    /// nothing unread, or has listed some. In another it goes back to All (`settle_unread`).
+    unread_in: Option<(String, View)>,
+    /// What `reader_idle` and `list_cursor` were before an empty Unread left nothing open.
+    unread_idled: Option<(bool, bool)>,
     /// The thread open before switching to Unread, and the one Unread opened in its place
     /// (`None`: none, nothing unread): back in All, the first is open again unless another
     /// was opened meanwhile.
@@ -2200,6 +2460,12 @@ pub struct Nimbra {
     palette: bool,
     palette_sel: usize,
     palette_mode: palette::PaletteMode,
+    /// The account whose folders the bar lists alone (`PaletteMode::Into`): the one
+    /// conversations of another account were dropped on.
+    palette_into: Option<String>,
+    /// Copy to is lit in the bar instead of Move to: the folder picked gets a copy, and
+    /// only other accounts' folders are listed.
+    palette_copy: bool,
     palette_input: Entity<TextInput>,
     _palette_events: gpui::Subscription,
     /// What the bar lists for the words in it.
@@ -2262,9 +2528,36 @@ pub struct Nimbra {
     /// The message list: shown or hidden, its width, and an in-progress resize
     /// (mouse x at the start, width at the start).
     list_open: bool,
+    /// No split: the mouse's back button left the open conversation for the list, so its
+    /// forward button opens it again (`mouse_forward`).
+    list_by_back: bool,
     list_width: f32,
     /// No split and row density (`list_look.rs`).
     look: crate::list_look::ListLook,
+    /// The group whose row the keys are on, by its entry (`SenderGroup::entry`): nothing of it is
+    /// open, and no conversation is aimed at.
+    group_cursor: Option<String>,
+    /// The group whose conversations are the list now (`open_group.rs`).
+    open_group: Option<open_group::OpenGroup>,
+    /// A click just put another list under the pointer: a double-click's second half does
+    /// nothing to it.
+    list_swapped: bool,
+    /// The groups' conversations in the mail kept on this Mac, by mailbox, and what they
+    /// were read for (`grouped_list.rs`).
+    group_mail: HashMap<View, Vec<Mail>>,
+    group_mail_for: Option<grouped_list::ReadFor>,
+    /// The kept mail may have more or fewer of them by now; and one reading at a time.
+    groups_due: bool,
+    /// Older mail was downloaded since, and when it was last read for that (`look_at_fills`).
+    groups_behind: bool,
+    groups_filled: Option<std::time::Instant>,
+    reading_groups: bool,
+    /// What the server found of the groups' older mail (`group_older.rs`), and the groups it
+    /// has no more of, until the mailbox is checked again.
+    found_mail: Vec<Mail>,
+    whole_groups: std::collections::HashSet<String>,
+    groups_opened: u64,
+    kept_groups: std::cell::RefCell<grouped_list::KeptGroups>,
     /// Where the composer opens, as last left (`composer_place.rs`).
     composer_place: crate::composer_place::ComposerPlace,
     /// The swipes' actions (Settings › General), and the row being swiped (`swiping.rs`).
@@ -2459,6 +2752,7 @@ impl Nimbra {
         // With its Spaces, each sample account has an inbox of its own.
         let mails = match (demo, sample_spaces) {
             (true, true) => crate::data::sample_accounts::inboxes(),
+            (true, false) if screen.contains("grouped") => crate::data::sample_groups::inbox(),
             (true, false) => inbox(),
             (false, _) => Vec::new(),
         };
@@ -2519,8 +2813,10 @@ impl Nimbra {
                 &palette_input,
                 |this, _, event: &InputEvent, cx| match event {
                     InputEvent::Changed => this.palette_changed(cx),
-                    InputEvent::Down | InputEvent::Tab => this.palette_step(1, cx),
-                    InputEvent::Up | InputEvent::BackTab => this.palette_step(-1, cx),
+                    InputEvent::Down => this.palette_step(1, cx),
+                    InputEvent::Up => this.palette_step(-1, cx),
+                    InputEvent::Tab => this.palette_tab(false, cx),
+                    InputEvent::BackTab => this.palette_tab(true, cx),
                     InputEvent::Enter => this.run_palette(cx),
                     InputEvent::BackspaceAtStart => this.palette_back(cx),
                     InputEvent::Blur => {}
@@ -2661,6 +2957,9 @@ impl Nimbra {
             no_network: false,
             sends: Vec::new(),
             assistant_held: None,
+            assistant_checking: false,
+            assistant_asked: std::time::Instant::now(),
+            assistant_window: None,
             assistant_serial: 0,
             assistants_connected: Vec::new(),
             stranded: Vec::new(),
@@ -2683,6 +2982,8 @@ impl Nimbra {
             attachment_saved: HashMap::new(),
             unsubscribing: HashMap::new(),
             attachment_files: HashMap::new(),
+            drag_downloads: HashMap::new(),
+            dragging_files: None,
             invites: HashMap::new(),
             save_to: crate::saving::load(),
             notice_window: None,
@@ -2729,6 +3030,7 @@ impl Nimbra {
             last_frame: None,
             folding: HashMap::new(),
             labels_seen: Default::default(),
+            row_tints: Default::default(),
             label_folding: HashMap::new(),
             filter_gen: 0,
             filter_switched: None,
@@ -2760,6 +3062,8 @@ impl Nimbra {
             undo_quick: None,
             quick_behind: Vec::new(),
             quick_going: Vec::new(),
+            quick_saving: HashSet::new(),
+            moving_across: HashSet::new(),
             unfiled: HashMap::new(),
             undo_message: None,
             undo_discard: None,
@@ -2770,7 +3074,7 @@ impl Nimbra {
             next_pages: HashMap::new(),
             more_failed: HashSet::new(),
             body_failed: HashSet::new(),
-            body_gone: HashSet::new(),
+            body_why: HashMap::new(),
             held: None,
             loading_more: false,
             loading_from: Vec::new(),
@@ -2784,6 +3088,8 @@ impl Nimbra {
             raw_source: None,
             raw_source_seq: 0,
             ai_cards: Vec::new(),
+            subscriptions: subscriptions::Subscriptions::new(),
+            ask: ask_panel::Ask::default(),
             ai_choices: Vec::new(),
             ai_menu_window: None,
             ai_menu_from_button: false,
@@ -2800,6 +3106,7 @@ impl Nimbra {
             _new_label_subscription: None,
             note_edits: Vec::new(),
             move_targets: Vec::new(),
+            move_accounts: (0, Vec::new()),
             menu_quick: Vec::new(),
             editor: None,
             editor_failed: false,
@@ -2843,6 +3150,7 @@ impl Nimbra {
             space_rows_stale: false,
             settings_space: None,
             space_sheet: None,
+            rule_sheet: None,
             space_menu: None,
             home_menu: None,
             space_pager: Default::default(),
@@ -2868,6 +3176,7 @@ impl Nimbra {
             modal_return: None,
             editor_window: None,
             editor_origin: Default::default(),
+            editor_size: Default::default(),
             signature_choices: Vec::new(),
             template_choices: Vec::new(),
             from_choices: Vec::new(),
@@ -2876,6 +3185,7 @@ impl Nimbra {
             chip_sizes: Default::default(),
             parked: Vec::new(),
             parked_due: Default::default(),
+            late_saves: Default::default(),
             parked_timer: 0,
             composer_serial: 0,
             scheduled: Vec::new(),
@@ -2890,12 +3200,15 @@ impl Nimbra {
             screeners_asked: 0,
             screened_changes: HashMap::new(),
             undo_answered: None,
+            undo_category: None,
+            row_category: None,
             rescheduling: None,
             schedule_watch: false,
             details: None,
             folds: Default::default(),
             drafts_ready: HashMap::new(),
             drafts_fetching: Default::default(),
+            drafts_outdated: Default::default(),
             draft_wanted: None,
             closed_drafts: Vec::new(),
             local_drafts: Vec::new(),
@@ -2906,6 +3219,7 @@ impl Nimbra {
             sent_drafts: HashSet::new(),
             discarding: HashSet::new(),
             saved_drafts: HashMap::new(),
+            known_drafts: HashMap::new(),
             pruned: HashMap::new(),
             fold_heights: Default::default(),
             text_cuts: Default::default(),
@@ -2914,6 +3228,7 @@ impl Nimbra {
             opened_elsewhere: HashMap::new(),
             revealed: Default::default(),
             all_files: Default::default(),
+            picked_attachments: Default::default(),
             opened: None,
             display: None,
             pending: Default::default(),
@@ -2976,7 +3291,9 @@ impl Nimbra {
             snooze_keys: None,
             shortcuts_on_start: screen == "shortcuts",
             more_on_start: screen == "more",
+            grouped_on_start: open_group::OnStart::of(&screen),
             quick_on_start: screen.starts_with("quick-actions"),
+            person_on_start: screen == "person",
             queue_on_start: screen.starts_with("queue") && screen != "queue-toast",
             queue_toast_on_start: screen == "queue-toast",
             send_later_on_start: match screen.as_str() {
@@ -3000,12 +3317,22 @@ impl Nimbra {
             window_frames: HashMap::new(),
             menu: None,
             menu_dismissed: None,
+            person_card: None,
+            person_serial: 0,
+            person_sorts: Vec::new(),
+            person_sorting: false,
+            person_file: None,
+            person_counts: Default::default(),
+            // NIMBRA_SCREEN=summary: the sample's summary open (screenshots).
+            brief_shown: screen == "summary",
             copy_from: None,
+            image_menu: None,
             #[cfg(target_os = "linux")]
             email_menu: None,
             from_anchor: Default::default(),
             menu_anchors: Default::default(),
             scam: Default::default(),
+            sender_mail: Default::default(),
             original: false,
             original_for_found: None,
             original_images: true,
@@ -3019,7 +3346,9 @@ impl Nimbra {
             compose: None,
             pending_focus: None,
             unread_only: false,
-            unread_left_out: None,
+            unread_held: None,
+            unread_in: None,
+            unread_idled: None,
             unread_return: None,
             removed_by: HashMap::new(),
             drafted: HashMap::new(),
@@ -3072,6 +3401,8 @@ impl Nimbra {
             palette: false,
             palette_sel: 0,
             palette_mode: palette::PaletteMode::Commands,
+            palette_into: None,
+            palette_copy: false,
             palette_input,
             _palette_events: palette_events,
             palette_rows: Vec::new(),
@@ -3080,8 +3411,27 @@ impl Nimbra {
             recent_moves: Vec::new(),
             dark: std::env::var("NIMBRA_THEME").as_deref() != Ok("light"),
             list_open: std::env::var("NIMBRA_LIST").as_deref() != Ok("closed"),
+            list_by_back: false,
             list_width,
-            look: crate::list_look::load(),
+            look: {
+                let mut look = crate::list_look::load();
+                // NIMBRA_SCREEN=grouped and its like show the sample grouped.
+                look.group_by_sender |= screen.contains("grouped");
+                look
+            },
+            group_cursor: None,
+            open_group: None,
+            list_swapped: false,
+            group_mail: HashMap::new(),
+            group_mail_for: None,
+            groups_due: false,
+            groups_behind: false,
+            groups_filled: None,
+            reading_groups: false,
+            found_mail: Vec::new(),
+            whole_groups: Default::default(),
+            groups_opened: 0,
+            kept_groups: Default::default(),
             composer_place: crate::composer_place::load(),
             swipes: crate::swipe::load(),
             sidebar_prefs: crate::sidebar_prefs::load(),
@@ -3149,7 +3499,7 @@ impl Nimbra {
             this.seed_sample_scheduled();
             // Opened in Scheduled (NIMBRA_MAILBOX): on its first message.
             if this.in_scheduled() {
-                this.selected = this.visible().first().copied().unwrap_or(0);
+                this.select_first();
             }
         }
         // NIMBRA_SCREEN=scheduled-toast: the notice Send later shows, with its View.
@@ -3171,17 +3521,79 @@ impl Nimbra {
             screen.as_str(),
             "compose" | "send-later" | "send-later-date"
         ) {
-            this.open_compose(ComposeKind::New, cx);
+            // The assistants' demo (`mcp::demo`) opens the draft of its conversation there.
+            #[cfg(all(target_os = "macos", debug_assertions))]
+            let draft = std::env::var_os("NIMBRA_DEMO_DRAFT");
+            #[cfg(not(all(target_os = "macos", debug_assertions)))]
+            let draft: Option<std::ffi::OsString> = None;
+            match draft {
+                #[cfg(all(target_os = "macos", debug_assertions))]
+                Some(path) => {
+                    this.edit_draft(send_window::made_up(&path).1, None, cx);
+                }
+                _ => this.open_compose(ComposeKind::New, cx),
+            }
         }
+        this.show_sample_subscriptions(&screen, cx);
         // NIMBRA_SCREEN=reply: a reply docked under the open conversation (screenshots).
-        if screen == "reply" {
+        // reply-ai: with writing help writing it.
+        if screen == "reply" || screen == "reply-ai" {
+            let written = screen == "reply-ai";
             // Once the conversation is open, as a click on Reply would find it.
             cx.spawn(async move |this, cx| {
                 cx.background_executor()
                     .timer(std::time::Duration::from_millis(800))
                     .await;
-                this.update(cx, |this, cx| this.open_compose(ComposeKind::Reply, cx))
-                    .ok();
+                this.update(cx, |this, cx| {
+                    this.open_compose(ComposeKind::Reply, cx);
+                    if written {
+                        let intent = String::new();
+                        this.start_review(crate::ai::actions::Action::Reply { intent }, cx);
+                    }
+                })
+                .ok();
+            })
+            .detach();
+        }
+        // NIMBRA_SCREEN=reply-fix: a reply with mistakes in it, being proofread.
+        // reply-ask: the same reply, its formatting being improved.
+        // reply-words: the same reply, with the field that asks what to change.
+        if ["reply-fix", "reply-ask", "reply-words"].contains(&screen.as_str()) {
+            let words = screen == "reply-words";
+            let action = if screen == "reply-fix" {
+                crate::ai::actions::Action::FixGrammar
+            } else {
+                let instruction = "improve the formatting".into();
+                crate::ai::actions::Action::Ask { instruction }
+            };
+            cx.spawn(async move |this, cx| {
+                let clock = cx.background_executor().clone();
+                let wait = |ms| clock.timer(std::time::Duration::from_millis(ms));
+                wait(800).await;
+                this.update(cx, |this, cx| {
+                    this.open_compose(ComposeKind::Reply, cx);
+                    if let Some(composer) = this.compose.as_mut() {
+                        composer.load = Some(
+                            "<div>Hi Mira,</div><div><br></div><div>The launch on \
+                             <b>Desember 9</b> work for me, and I has checked the \
+                             <a href=\"https://example.com/deck\">pricing teirs</a>.</div>\
+                             <div>I send you a date for the embargo <i>before friday</i>.</div>"
+                                .into(),
+                        );
+                    }
+                    cx.notify();
+                })
+                .ok();
+                // Once the editor shows it.
+                wait(1500).await;
+                this.update(cx, |this, cx| {
+                    if words {
+                        this.ask_in_message(ai_compose::AskFor::Ask, cx);
+                    } else {
+                        this.start_review(action, cx);
+                    }
+                })
+                .ok();
             })
             .detach();
         }
@@ -3453,6 +3865,13 @@ impl Nimbra {
         // The sample's Spaces: each account's own rows, and its mail arriving.
         if sample_spaces {
             this.start_sample_spaces(cx);
+            // NIMBRA_SCREEN=palette-move: Move to again, for the mail now shown, with the
+            // inbox of the Space's other account. palette-copy: with Copy to clicked.
+            if matches!(screen.as_str(), "palette-move" | "palette-copy") {
+                this.close_palette(cx);
+                this.open_palette(palette::PaletteMode::Move, cx);
+                this.set_palette_copy(screen == "palette-copy", cx);
+            }
             // NIMBRA_SCREEN=settings-space: the page of the Space shown.
             if screen == "settings-space" {
                 this.settings_space = Some(this.settings.active_space_id().to_string());
@@ -3526,6 +3945,8 @@ impl Nimbra {
             // settings-accounts-picture: the first account shows as having a picture of the
             // user's own, in memory only, for its ×.
             let chosen = screen == "settings-accounts-picture";
+            // settings-grouped: Appearance scrolled to "Group mail by sender".
+            let row = (screen == "settings-grouped").then_some("group-by-sender");
             // After the main window is up.
             cx.spawn(async move |this, cx| {
                 this.update(cx, |this, cx| {
@@ -3535,7 +3956,7 @@ impl Nimbra {
                     if chosen && let Some(first) = this.settings.accounts.first() {
                         this.chosen_photos.insert(first.id.clone());
                     }
-                    this.open_settings_on(Some(tab), None, cx)
+                    this.open_settings_with(Some(tab), None, false, row, cx);
                 })
                 .ok();
             })
@@ -3578,6 +3999,9 @@ impl Nimbra {
                     ("mira.kovac@gmail.com".into(), "Label_2".into(), false),
                 ],
             ));
+        }
+        if screen == "ask" {
+            this.show_sample_ask(cx);
         }
         // NIMBRA_SCREEN=news: the newsletter question, as it asks by itself.
         if screen == "news" {
@@ -3628,6 +4052,8 @@ impl Nimbra {
         }
         this.watch_news(cx);
         cx.background_spawn(async { crate::notes::load() }).detach();
+        cx.background_spawn(async { crate::color_rules_kept::load() })
+            .detach();
         // Already signed in on a previous run: go straight to the inbox. The keychain is
         // read off the main thread because macOS may show a permission prompt for it, and
         // the window should not freeze (or fail to appear) while that is open.
@@ -3727,6 +4153,7 @@ impl Nimbra {
             || self.confirm.is_some()
             || self.new_label.is_some()
             || self.space_sheet_here()
+            || self.rule_sheet_here()
             || self.news.is_some()
             || self.raw_source_over_main()
     }
@@ -3885,6 +4312,21 @@ impl Nimbra {
                 t!("app-delete-forever-body"),
                 t!("app-delete-forever"),
             ),
+            Some(Ask::DoneGroup(ask)) => (
+                t!("list-group-done-title", n = ask.threads.len()),
+                ask.said(),
+                t!("actions-menu-mark-done"),
+            ),
+            Some(Ask::TrashGroup(ask)) => (
+                t!("list-group-trash-title", n = ask.threads.len()),
+                ask.said(),
+                t!("actions-menu-move-to-trash"),
+            ),
+            Some(Ask::DeleteGroupForever(ask)) => (
+                t!("app-delete-forever-title", n = ask.threads.len()),
+                ask.said_forever(),
+                t!("app-delete-forever"),
+            ),
             Some(Ask::GrantFullAccess(_)) => (
                 t!("app-full-access-title"),
                 t!("app-full-access-body"),
@@ -3938,6 +4380,11 @@ impl Nimbra {
                 t!("app-allow-assistant-title", name = short(client, 30)),
                 t!("app-allow-assistant-body", name = short(client, 30)),
                 t!("app-allow-assistant"),
+            ),
+            Some(Ask::SendForAssistant(send)) if send.delete => (
+                t!("app-assistant-delete-title"),
+                SharedString::default(),
+                t!("reading-delete"),
             ),
             Some(Ask::SendForAssistant(send)) => (
                 t!(
@@ -4002,7 +4449,7 @@ impl Nimbra {
         );
         // Sending is not destructive: the accent's button, with Edit beside it to take the
         // message to the composer (not while one is open: it would open beneath it).
-        let sending = matches!(&self.confirm, Some(Ask::SendForAssistant(_)));
+        let sending = matches!(&self.confirm, Some(Ask::SendForAssistant(send)) if !send.delete);
         let can_edit = sending && self.compose.is_none();
         // Nor is making a filter.
         let primary = sending
@@ -4048,7 +4495,9 @@ impl Nimbra {
                     )])
                     .own_press()
                     .child(title_text(&title, 20., t.text))
-                    .child(div().text_color(t.text2).child(body))
+                    .when(!body.is_empty(), |d| {
+                        d.child(div().text_color(t.text2).child(body))
+                    })
                     .children(picker)
                     .child(
                         crate::ui::dialog_buttons(
@@ -4106,7 +4555,7 @@ impl Nimbra {
                                         if none_picked {
                                             return;
                                         }
-                                        this.confirm_yes(cx);
+                                        this.confirm_pressed(cx);
                                     }))
                                     .into_any_element(),
                                 ),
@@ -4119,10 +4568,31 @@ impl Nimbra {
             )
     }
 
+    /// Asks an assistant's question in the sheet.
+    fn ask_in_sheet(&mut self, ask: Ask) {
+        self.confirm = Some(ask);
+        self.assistant_asked = std::time::Instant::now();
+    }
+
+    /// The sheet's yes is pressed. Not to an assistant's question that has just opened: that
+    /// is the second click of a double click in the conversation (`send_window::SETTLE`).
+    fn confirm_pressed(&mut self, cx: &mut Context<Self>) {
+        let assistants = matches!(
+            self.confirm,
+            Some(Ask::AllowAssistant(..) | Ask::SendForAssistant(_) | Ask::FilterForAssistant(_))
+        );
+        if !assistants || self.assistant_asked.elapsed() >= send_window::SETTLE {
+            self.confirm_yes(cx);
+        }
+    }
+
     /// Yes, to what the sheet asks.
     fn confirm_yes(&mut self, cx: &mut Context<Self>) {
         match self.confirm.take() {
             Some(Ask::DeleteForever(ids)) => self.delete_forever(ids, cx),
+            Some(Ask::DoneGroup(ask)) => self.remove_group(ask, mail::Change::Archive, cx),
+            Some(Ask::TrashGroup(ask)) => self.remove_group(ask, mail::Change::Trash, cx),
+            Some(Ask::DeleteGroupForever(ask)) => self.delete_group_forever(ask, cx),
             Some(Ask::GrantFullAccess(granted)) => self.grant_full_access(granted, cx),
             Some(Ask::DeleteSpace(id)) => self.delete_space(&id, cx),
             Some(Ask::EmptyBin(bin, accounts)) => self.empty_bin(bin, accounts, cx),
@@ -4135,9 +4605,11 @@ impl Nimbra {
                 }
             }
             Some(Ask::AllowAssistant(_, answer)) => answer.give(true),
-            Some(Ask::SendForAssistant(send)) => self.send_for_assistant(send, cx),
-            Some(Ask::FilterForAssistant(asked)) => asked.answer.give(true),
-            None => {}
+            Some(Ask::SendForAssistant(send)) => self.send_for_assistant(send, None, cx),
+            Some(Ask::FilterForAssistant(asked)) if asked.answer.wanted(asked.until) => {
+                asked.answer.give(true)
+            }
+            Some(Ask::FilterForAssistant(_)) | None => {}
         }
         cx.notify();
     }
@@ -4172,6 +4644,15 @@ impl Nimbra {
                 0.
             };
         (side_now + list_now, end)
+    }
+
+    /// The reading pane's width once any slide ends. What is in it is laid out at this width
+    /// from the slide's start, so it wraps once instead of at every width on the way; the
+    /// pane cuts off what it has no room for yet.
+    pub(super) fn reader_w(&self) -> f32 {
+        self.frame.map_or(0., |f| from_screen(f.size.width))
+            - self.pane_layout().1
+            - self.ask_room()
     }
 
     /// How far the reading pane's left edge will move during the next frame of a sidebar or
@@ -4228,23 +4709,34 @@ impl Nimbra {
     /// A conversation in a window of its own (brought forward if it already has one): one
     /// of the list, or one a link named (`message_links`), from any account (`mail.account`).
     pub(super) fn open_mail_window(&mut self, mail: Mail, cx: &mut Context<Self>) {
+        self.note_again(&self.thread_key(&mail));
         let key = message_window::key_of(&mail);
+        let account = self.account_of(&mail).to_string();
         self.message_windows
             .retain(|handle| handle.read(cx).is_ok());
         let open: Vec<gpui::AnyWindowHandle> =
             self.message_windows.iter().map(|h| (*h).into()).collect();
         self.window_frames.retain(|handle, _| open.contains(handle));
         for handle in &self.message_windows {
-            if handle.read(cx).is_ok_and(|w| w.key() == key) {
+            // One of a file is of no account: the same whichever is shown.
+            if handle.read(cx).is_ok_and(|w| {
+                w.key() == key && (w.account() == account || crate::eml_files::is_file(&key))
+            }) {
                 handle
                     .update(cx, |_, window, _| window.activate_window())
                     .ok();
                 return;
             }
         }
-        let account = self.account_of(&mail).to_string();
         let owner = cx.entity();
-        let original = self.settings.original_view;
+        let original = if self
+            .open_mail()
+            .is_some_and(|open| self.thread_key(&open) == self.thread_key(&mail))
+        {
+            self.original
+        } else {
+            self.settings.original_view
+        };
         let offset = self.message_windows.len() as f32 * 24.;
         // Opened after this update: the new window reads the app as it draws.
         cx.defer(move |cx| {
@@ -4302,6 +4794,16 @@ impl Nimbra {
     /// The account a thread is from (`None` on a mail means the one shown).
     fn account_of<'a>(&'a self, mail: &'a Mail) -> &'a str {
         mail.account.as_deref().unwrap_or(&self.account_id)
+    }
+
+    /// What Tab walks: the Subscriptions page's buttons while it is open, else the open
+    /// conversation's.
+    fn stops_here(&self) -> reader_keys::Scope {
+        if self.subscriptions.is_open() {
+            self.subscriptions.stops.clone()
+        } else {
+            self.reader_stops.clone()
+        }
     }
 
     /// Whether `view` shows the same email in several accounts as one row: every account's
@@ -4498,6 +5000,7 @@ impl Nimbra {
         MeantFor {
             mailbox: self.mailbox,
             threads,
+            group: rows.len() > 1 && self.group_at(rows[0]).is_some(),
         }
     }
 
@@ -4881,6 +5384,7 @@ impl Nimbra {
         let mut rows: Vec<usize> = (0..self.mails.len())
             .filter(|&i| self.shows(i, &query))
             .collect();
+        self.drop_unshown_beyond(&mut rows, true);
         // The sample's arrivals (kept after its other rows) on top, the newest first.
         if self.sample_spaces {
             rows.sort_by_key(|&i| std::cmp::Reverse(self.mails[i].timestamp_ms));
@@ -4898,6 +5402,7 @@ impl Nimbra {
     fn is_visible(&self, i: usize) -> bool {
         i < self.mails.len()
             && self.shows(i, &self.demo_query())
+            && !self.is_beyond_the_list(i)
             && (i == self.selected || !self.folded_away(self.section_at(i)) || !self.in_sections())
     }
 
@@ -4905,7 +5410,8 @@ impl Nimbra {
     fn unread_listed(&self) -> usize {
         let query = self.demo_query();
         (0..self.mails.len())
-            .filter(|&i| self.mails[i].unread && self.shows(i, &query))
+            .filter(|&i| self.mails[i].unread && !self.mails[i].beyond)
+            .filter(|&i| self.shows(i, &query))
             .count()
     }
 
@@ -4943,9 +5449,10 @@ impl Nimbra {
     }
 
     /// Whether any thread is listed, without collecting them.
-    fn any_visible(&self) -> bool {
+    pub(super) fn any_visible(&self) -> bool {
         let query = self.demo_query();
-        (0..self.mails.len()).any(|i| self.shows(i, &query))
+        (0..self.mails.len()).any(|i| !self.mails[i].beyond && self.shows(i, &query))
+            || (self.open_group.is_some() && (self.more_older() || !self.shown_rows().is_empty()))
     }
 
     /// The sample data is searched locally, for this.
@@ -4987,16 +5494,16 @@ impl Nimbra {
                 !self.done[i] && (found || self.note_found(&self.mails[i], &asks))
             }
             (true, View::Drafts) => self.mails[i].is_sample_draft(),
+            (true, View::Promotions) => !self.done[i] && self.mails[i].header.unsubscribe.is_some(),
             (true, View::Inbox | View::ALL_INBOXES) if self.mails[i].is_sample_draft() => false,
             (true, View::Inbox | View::ALL_INBOXES) | (false, _) => {
-                // The open thread stays listed under Unread even once it is read, unless it
-                // was read already when Unread was picked.
+                // The open thread stays listed under Unread even once it is read
+                // (`unread_held`).
                 !self.done[i]
                     && (!self.unread_only
                         || self.mails[i].unread
                         || (i == self.selected
-                            && self.unread_left_out.as_ref()
-                                != Some(&self.thread_key(&self.mails[i]))))
+                            && self.unread_held.as_ref() == Some(&self.thread_key(&self.mails[i]))))
             }
             (true, _) => false,
         }
@@ -5019,9 +5526,11 @@ impl Nimbra {
                 self.space_band_scroll.reveal(self.space_cursor);
             }
             self.reveal_cursor.set(true);
+        } else if self.step_subscriptions(delta, cx) {
+            // The page has the keys.
         } else if self.in_files() {
             self.files_step(delta, cx);
-        } else if delta.abs() == 1 && self.aimless() {
+        } else if delta.abs() == 1 && self.group_cursor.is_none() && self.aimless() {
             // No row lit (no split) or none open (beside the reader): the first J or K
             // lights, or opens, the one it moves from.
             self.aim(cx);
@@ -5031,15 +5540,31 @@ impl Nimbra {
             self.list_cursor = true;
             // Moved on: a thread asked for earlier does not take over when it is listed.
             self.open_when_listed = None;
-            let visible = self.visible();
-            if let Some(pos) = visible.iter().position(|i| *i == self.selected) {
-                let next = keyboard::step(pos, delta, visible.len());
-                self.open(visible[next]);
-                // No split: J and K move along the list, opening nothing until Return.
-                if self.list_fills() {
-                    self.load_selected(cx);
-                } else {
-                    self.open_selected(cx);
+            let stops = self.stops();
+            let next = match self.cursor_in(&stops) {
+                Some(pos) => Some(keyboard::step(pos, delta, stops.slots.len())),
+                None if stops.slots.is_empty() || !self.off_the_list() => None,
+                None if delta.abs() == 1 => Some(0),
+                None => Some(keyboard::step(0, delta, stops.slots.len())),
+            };
+            if let Some(next) = next {
+                if delta > 0 && next + 1 == stops.slots.len() {
+                    self.wake_older(cx);
+                }
+                match stops.slots[next] {
+                    list::Slot::Row(row) => {
+                        self.open(row);
+                        // No split: J and K move along the list, opening nothing until Return.
+                        if self.list_fills() {
+                            self.load_selected(cx);
+                        } else {
+                            self.open_selected(cx);
+                        }
+                    }
+                    // Nor does a group open as the keys pass it.
+                    group => {
+                        self.light_group(group, &stops);
+                    }
                 }
                 if next == 0 {
                     // The top, with the heading above the first thread.
@@ -5052,30 +5577,30 @@ impl Nimbra {
         cx.notify();
     }
 
-    /// The next unread conversation below the open one, in the list's visible order, from
-    /// any account under All inboxes. None at the end of the list: it does not wrap.
-    pub(super) fn next_unread_row(&self) -> Option<usize> {
-        let visible = self.visible();
-        let at = visible.iter().position(|i| *i == self.selected)?;
-        visible[at + 1..]
-            .iter()
-            .copied()
-            .find(|&i| self.mails[i].unread)
-    }
-
-    /// Opens `next_unread_row`, as J would open a row. Nothing when none is left, or when
-    /// several conversations are picked, since then "next" is not clear.
+    /// Opens the next unread conversation below the open one (`next_unread_in`), as J would
+    /// open a row, from any account under All inboxes; a group with unread mail is lit.
+    /// Nothing when none is left, or when several conversations are picked, since then
+    /// "next" is not clear.
     pub(super) fn open_next_unread(&mut self, cx: &mut Context<Self>) {
         if self.picked.len() > 1 {
             return;
         }
-        if let Some(row) = self.next_unread_row() {
-            self.open_unread(row, cx);
+        let stops = self.stops();
+        match self.next_unread_in(&stops) {
+            Some(list::Slot::Row(row)) => self.open_unread(row, cx),
+            Some(group) => {
+                self.light_group(group, &stops);
+                cx.notify();
+            }
+            None => {}
         }
     }
 
     /// Opens the unread row `row` for Space, as J would open it.
     pub(super) fn open_unread(&mut self, row: usize, cx: &mut Context<Self>) {
+        if self.subscriptions.is_open() {
+            return;
+        }
         self.picked.clear();
         self.pick_end = None;
         self.list_cursor = true;
@@ -5128,46 +5653,89 @@ impl Nimbra {
 
     /// Opens a thread and records the previous one so Back can return to it.
     fn open(&mut self, i: usize) {
+        self.group_cursor = None;
         if i != self.selected {
             // A note being written in the reader stays with its conversation, to go on with
             // when it is open again (`note_card.rs`).
             self.leave_note_edits();
-            self.back.push(self.selected);
+            // Only a conversation that was showing: the lit row of an idle pane is no
+            // place to go back to, and going there would read it.
+            if !self.reader_idle {
+                self.back.push(self.selected);
+            }
             self.forward.clear();
             self.selected = i;
         }
     }
 
     fn can_go_back(&self) -> bool {
-        self.back.iter().any(|i| !self.done[*i])
+        self.subscriptions.is_open() || self.back.iter().any(|i| !self.done[*i])
     }
 
     fn can_go_forward(&self) -> bool {
-        self.forward.iter().any(|i| !self.done[*i])
+        !self.subscriptions.is_open() && self.forward.iter().any(|i| !self.done[*i])
     }
 
     fn go_back(&mut self, cx: &mut Context<Self>) {
-        // Skip threads that were marked done in the meantime.
+        // Back from the Subscriptions page is to the list under it.
+        if self.close_subscriptions(cx) {
+            return;
+        }
+        // Skip threads that were marked done in the meantime. With none left, nothing
+        // opens: the row lit in an idle pane would be read.
         while let Some(i) = self.back.pop() {
             if !self.done[i] {
-                self.forward.push(self.selected);
+                if !self.reader_idle {
+                    self.forward.push(self.selected);
+                }
                 self.selected = i;
+                self.open_selected(cx);
                 break;
             }
         }
-        self.open_selected(cx);
         cx.notify();
     }
 
+    /// The mouse's back button (and a Mac's swipe between pages): with no split, from the
+    /// open conversation to the list, as the reader's back arrow, and on the list nothing
+    /// (a conversation opened there would be read unseen); otherwise as the toolbar's
+    /// back arrow, and nothing when it is dimmed (never opening the top conversation).
+    fn mouse_back(&mut self, cx: &mut Context<Self>) {
+        if self.no_split() && !self.list_open && self.compose.is_none() && !self.palette {
+            self.show_list(true, cx);
+            self.list_by_back = true;
+        } else if !self.list_fills() && self.can_go_back() {
+            self.go_back(cx);
+        }
+    }
+
+    /// The mouse's forward button: with no split, back into the conversation the back
+    /// button left; otherwise as the toolbar's forward arrow, when it is not dimmed.
+    fn mouse_forward(&mut self, cx: &mut Context<Self>) {
+        if self.list_fills() {
+            if self.list_by_back && self.visible().contains(&self.selected) {
+                self.show_list(false, cx);
+                self.open_selected(cx);
+            }
+        } else if self.can_go_forward() {
+            self.go_forward(cx);
+        }
+    }
+
     fn go_forward(&mut self, cx: &mut Context<Self>) {
+        if self.subscriptions.is_open() {
+            return;
+        }
         while let Some(i) = self.forward.pop() {
             if !self.done[i] {
-                self.back.push(self.selected);
+                if !self.reader_idle {
+                    self.back.push(self.selected);
+                }
                 self.selected = i;
+                self.open_selected(cx);
                 break;
             }
         }
-        self.open_selected(cx);
         cx.notify();
     }
 }
@@ -5175,9 +5743,9 @@ impl Nimbra {
 // ---------------------------------------------------------------- helpers
 
 /// Breaks a title into lines for `width` (in points) at `size`, the way a typesetter
-/// would: only at spaces (so "(PR #3345)" or "owner/repo" never split), and balanced, so
-/// the lines are about even and the last is never a lone word. The breaks are returned as
-/// newlines in place of those spaces, so character positions do not change.
+/// would: only at spaces (so "(PR #3345)" or "owner/repo" never split), and with no word or
+/// two left alone on the last (`title_lines`). The breaks are returned as newlines in place
+/// of those spaces, so character positions do not change.
 fn balance_title(text: &str, size: f32, width: f32, cx: &App) -> String {
     if width <= 0. || !text.contains(' ') {
         return text.to_string();
@@ -5186,9 +5754,24 @@ fn balance_title(text: &str, size: f32, width: f32, cx: &App) -> String {
         |s: &str| -> f32 { text_width_in(s, size, crate::theme::SANS, SUBJECT_WEIGHT, cx) };
     let words: Vec<&str> = text.split(' ').collect();
     let widths: Vec<f32> = words.iter().map(|w| measure(w)).collect();
-    let space = measure(" ");
-    // Greedy line filling at a given width: the index of the first word of each line.
-    let fill = |limit: f32| -> Vec<usize> {
+    // A little slack: the italic tail and kerning make real lines slightly wider.
+    let starts = title_lines(&widths, measure(" "), width * 0.97);
+    let mut out = String::with_capacity(text.len());
+    for (i, word) in words.iter().enumerate() {
+        if i > 0 {
+            out.push(if starts.contains(&i) { '\n' } else { ' ' });
+        }
+        out.push_str(word);
+    }
+    out
+}
+
+/// The first word of each line of a title whose words are `widths` wide, in `limit`: each
+/// line filled, so no blank is left beside the title. When that leaves a last line under a
+/// third of the room, the lines are about even instead, and no more of them.
+fn title_lines(widths: &[f32], space: f32, limit: f32) -> Vec<usize> {
+    // The lines at a given width, and how wide the last is.
+    let fill = |limit: f32| -> (Vec<usize>, f32) {
         let mut starts = vec![0];
         let mut line = 0.;
         for (i, w) in widths.iter().enumerate() {
@@ -5200,38 +5783,38 @@ fn balance_title(text: &str, size: f32, width: f32, cx: &App) -> String {
                 line = next;
             }
         }
-        starts
+        (starts, line)
     };
-    // A little slack: the italic tail and kerning make real lines slightly wider.
-    let limit = width * 0.97;
-    let lines = fill(limit).len();
-    if lines == 1 {
-        return text.to_string();
+    let (full, last) = fill(limit);
+    if full.len() == 1 || last >= limit / 3. {
+        return full;
     }
     // The narrowest width that still needs no more lines than that: balanced lines.
     let (mut lo, mut hi) = (limit * 0.4, limit);
     for _ in 0..14 {
         let mid = (lo + hi) / 2.;
-        if fill(mid).len() <= lines {
+        if fill(mid).0.len() <= full.len() {
             hi = mid;
         } else {
             lo = mid;
         }
     }
-    // Not quite that narrow: lines fill at least four fifths of the room, so a long title
-    // reads wide rather than as a tall block.
-    let starts = fill(hi.max(limit * 0.8));
-    let mut out = String::with_capacity(text.len());
-    for (i, word) in words.iter().enumerate() {
-        if i > 0 {
-            out.push(if starts.contains(&i) { '\n' } else { ' ' });
-        }
-        out.push_str(word);
-    }
-    out
+    fill(hi).0
 }
 
-/// An open email's subject: Geist in semibold, its lines balanced by `balance_title`.
+#[cfg(test)]
+#[test]
+fn a_title_fills_its_lines_unless_the_last_would_be_short() {
+    // Ten words of 50 in 300: five on the first line, and as many on the second.
+    assert_eq!(title_lines(&[50.; 10], 10., 300.), [0, 5]);
+    // Eight: three on the last line are enough to leave the first full.
+    assert_eq!(title_lines(&[50.; 8], 10., 300.), [0, 5]);
+    // Six would leave one alone: three and three.
+    assert_eq!(title_lines(&[50.; 6], 10., 300.), [0, 3]);
+    assert_eq!(title_lines(&[50.; 3], 10., 300.), [0]);
+}
+
+/// An open email's subject: Geist in semibold, broken into lines by `balance_title`.
 fn subject_title(text: impl IntoElement, size: f32, color: Hsla) -> Div {
     div()
         .font_family(crate::theme::SANS)
@@ -5718,7 +6301,7 @@ impl Nimbra {
     /// less the room the sidebar takes (there is no list on this screen).
     fn status_width(&self) -> f32 {
         self.frame.map_or(f32::MAX, |f| {
-            from_screen(f.size.width) - self.sidebar_width(0.)
+            from_screen(f.size.width) - self.sidebar_width(0.) - self.ask_room()
         })
     }
 
@@ -6061,6 +6644,36 @@ impl Render for Nimbra {
             // Its last pixels at a fractional scale (`ui::backdrop`).
             .children(crate::ui::backdrop(self.theme().surface))
             .child(main)
+            // Attachments let go where nothing in the window took them: maybe over a draft's
+            // own window (`drop_dragged_files`).
+            .on_drop(
+                cx.listener(|this, dragged: &attachments_out::DraggedFile, window, cx| {
+                    this.dragging_files = None;
+                    this.drop_dragged_files(dragged, window, cx)
+                }),
+            )
+            // Dragged past the window's edge, its card goes rather than stay at the edge.
+            .on_drag_move(
+                |e: &gpui::DragMoveEvent<attachments_out::DraggedFile>, window, cx| {
+                    if e.drag(cx)
+                        .left_window(e.event.position, window.viewport_size())
+                    {
+                        window.refresh();
+                    }
+                },
+            )
+            // Let go past the window's edge, still Nimbra's drag (over a draft's window):
+            // no element of the window hears that drop.
+            .on_mouse_up_out(
+                gpui::MouseButton::Left,
+                cx.listener(|this, _, window, cx| {
+                    if let Some(dragged) = this.dragging_files.take()
+                        && cx.has_active_drag()
+                    {
+                        this.drop_dragged_files(&dragged, window, cx)
+                    }
+                }),
+            )
             .child(crate::glide::layer(window))
             // Its own frame where the desktop draws none (`csd`).
             .children(crate::csd::frame(
@@ -6118,10 +6731,12 @@ impl Nimbra {
         self.fit_panes(window, cx);
         if self._stop_lost.is_none() {
             self._stop_lost = Some(cx.on_focus_lost(window, |this, window, cx| {
-                if window
-                    .focused(cx)
-                    .is_some_and(|f| this.reader_stops.owns(&f) || this.owns_note_field(&f, cx))
-                {
+                if window.focused(cx).is_some_and(|f| {
+                    this.reader_stops.owns(&f)
+                        || this.subscriptions.stops.owns(&f)
+                        || this.owns_note_field(&f, cx)
+                        || this.ask_owns(&f, cx)
+                }) {
                     window.focus(&this.focus, cx);
                 }
             }));
@@ -6136,6 +6751,7 @@ impl Nimbra {
                     // Back from another device or Gmail on the web: a draft open here may
                     // have been sent or deleted there.
                     this.recheck_drafts(cx);
+                    this.question_takes_keys(cx);
                 }
             }));
             // After the first frame: nothing of it waits on the Keychain or Contacts.
@@ -6150,10 +6766,22 @@ impl Nimbra {
                 this.toggle_menu(Menu::More, window, cx)
             });
         }
+        if let Some(opens) = self.grouped_on_start.take() {
+            // Once the list and the message are drawn: a menu opens at what it is for.
+            cx.spawn_in(window, async move |this, cx| {
+                cx.background_executor().timer(Duration::from_secs(1)).await;
+                this.update_in(cx, |this, _, cx| this.open_on_start(opens, cx))
+                    .ok();
+            })
+            .detach();
+        }
         if std::mem::take(&mut self.quick_on_start) {
             cx.defer_in(window, |this, window, cx| {
                 this.toggle_menu(Menu::Quick, window, cx)
             });
+        }
+        if std::mem::take(&mut self.person_on_start) {
+            cx.defer_in(window, |this, window, cx| this.open_person(0, window, cx));
         }
         if std::mem::take(&mut self.queue_toast_on_start)
             && let Some(job) = self.jobs.first()
@@ -6357,15 +6985,22 @@ impl Nimbra {
         }
         // Empty, with more out there that did not come: asked again in a while.
         self.tend_unlisted(cx);
+        self.tend_groups(cx);
+        // After what tends the mail: from here on it is only drawn.
+        self.keep_groups_for_frame(cx);
         // Infinite list: the next page starts loading a few screens before the end of the
         // list (or straight away when the list does not fill the pane yet), and one page is
         // kept ahead: a page that lands within that reach asks for the next one. A check
         // running meanwhile does not hold it up (`load_more` drops a page it outdated).
-        // Not under a folded Everything else: its rows are not shown.
-        if self.more().is_some()
-            && !self.loading_more
-            && !(self.in_sections() && self.folded_away(list::Section::Rest))
-            && (!self.list_laid_out()
+        // Not under a folded Everything else (`in_sections`): its rows are not shown. Nor under
+        // Unread with nothing unread: its list never fills, and every page would load.
+        let seeking = self.seeking_unread();
+        if self.more_to_list()
+            && !self.unread_empty()
+            && !self.loading_page()
+            && (seeking || !(self.in_sections() && self.folded_away(list::Section::Rest)))
+            && (seeking
+                || !self.list_laid_out()
                 || self.near_list_end()
                 || self.next_page_coming()
                 || self.selecting_all.is_some())
@@ -6377,7 +7012,11 @@ impl Nimbra {
                 this.update(cx, |this, cx| {
                     // Select all picks each page as it lands, and asks for the next.
                     let selecting = this.keep_selecting_all(cx);
-                    if selecting || this.near_list_end() || this.next_page_coming() {
+                    if selecting
+                        || this.near_list_end()
+                        || this.next_page_coming()
+                        || this.seeking_unread()
+                    {
                         this.load_more(cx);
                     }
                 })
@@ -6473,7 +7112,7 @@ impl Nimbra {
             self.pull_gen += 1;
         }
         self.watch_edge(window, cx);
-        self.open_new_unread(cx);
+        self.settle_unread(cx);
         let place = self.sidebar_place(0.);
         if place.is_none() {
             // Nothing see-through to blur behind (`erase::sidebar` says where it is).
@@ -6487,8 +7126,13 @@ impl Nimbra {
         if self.peek.moving() || self.sidebar_sliding() {
             window.request_animation_frame();
         }
-        // Files says itself what it has none of, under its filters.
-        let empty = !self.any_visible() && !self.in_files();
+        // Files says itself what it has none of, under its filters, and so does Unread.
+        // Looking for the unread further down, the list shows, with its filters and the rows
+        // still to come.
+        let empty = !self.any_visible()
+            && !self.in_files()
+            && !self.seeking_unread()
+            && !self.unread_empty();
         // An inbox known to be empty, checked again: the sky, waiting.
         // Also while it opens to what was empty last time.
         let zero_waiting = empty && self.zero_while_loading();
@@ -6539,9 +7183,11 @@ impl Nimbra {
                     cx.stop_propagation();
                 }
             }))
-            .on_action(
-                cx.listener(|this, _: &crate::input::Copy, _, cx| this.copy_reader_selection(cx)),
-            )
+            .on_action(cx.listener(|this, _: &crate::input::Copy, _, cx| {
+                if !this.copy_card_pick(cx) {
+                    this.copy_reader_selection(cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &Next, _, cx| this.step(1, cx)))
             .on_action(cx.listener(|this, _: &Prev, _, cx| this.step(-1, cx)))
             .on_action(cx.listener(|this, _: &First, _, cx| this.step_to_end(false, cx)))
@@ -6553,30 +7199,31 @@ impl Nimbra {
             // The reading pane is drawn again for its ring (it is a cached view).
             .on_action(
                 cx.listener(|this, _: &reader_keys::IntoReader, window, cx| {
-                    if this.reader_stops.enter(true, window, cx) {
+                    if this.stops_here().enter(true, window, cx) {
                         this.notify_reader(cx);
                     }
                 }),
             )
             .on_action(
                 cx.listener(|this, _: &reader_keys::IntoReaderLast, window, cx| {
-                    if this.reader_stops.enter(false, window, cx) {
+                    if this.stops_here().enter(false, window, cx) {
                         this.notify_reader(cx);
                     }
                 }),
             )
             .on_action(cx.listener(|this, _: &reader_keys::StopNext, window, cx| {
-                if !this.reader_stops.step(true, window, cx) {
+                if !this.stops_here().step(true, window, cx) {
                     window.focus(&this.focus, cx);
                 }
                 this.notify_reader(cx);
             }))
             .on_action(cx.listener(|this, _: &reader_keys::StopPrev, window, cx| {
-                if !this.reader_stops.step(false, window, cx) {
+                if !this.stops_here().step(false, window, cx) {
                     window.focus(&this.focus, cx);
                 }
                 this.notify_reader(cx);
             }))
+            .children(crate::ui::title_band())
             .child(crate::ui::clicks_end_keyboard_focus())
             .on_action(cx.listener(|this, _: &OpenSidebarRow, _, cx| {
                 if this.space_band_cursor().is_some() && !this.palette {
@@ -6586,7 +7233,11 @@ impl Nimbra {
                     this.open_sidebar_row(cx)
                 }
             }))
-            .on_action(cx.listener(|this, _: &PickThread, _, cx| this.pick_thread(cx)))
+            .on_action(cx.listener(|this, _: &PickThread, _, cx| {
+                if !this.act_on_subscriptions(subscriptions::Act::Pick, cx) {
+                    this.pick_thread(cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &PickDown, _, cx| this.pick_more(1, cx)))
             .on_action(cx.listener(|this, _: &PickUp, _, cx| this.pick_more(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenInWindow, _, cx| {
@@ -6650,7 +7301,11 @@ impl Nimbra {
                 }),
             )
             .on_action(cx.listener(|this, _: &MarkDone, _, cx| {
-                if !this.palette && this.aim(cx) {
+                if !this.act_on_subscriptions(subscriptions::Act::Keep, cx)
+                    && !this.palette
+                    && !this.in_drafts()
+                    && this.aim(cx)
+                {
                     this.mark_done(cx)
                 }
             }))
@@ -6663,7 +7318,13 @@ impl Nimbra {
                     this.open_compose(ComposeKind::Reply, cx)
                 }
             }))
-            .on_action(cx.listener(|this, _: &SendMail, _, cx| this.send_mail(cx)))
+            .on_action(cx.listener(|this, _: &SendMail, window, cx| {
+                // Opened from an assistant's conversation, it is not yet what is typed in.
+                let asked_in = this.compose.as_ref().is_some_and(|c| c.for_assistant);
+                if !(asked_in && this.focus.is_focused(window)) {
+                    this.send_mail(cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &SaveDraft, _, cx| this.save_draft(cx)))
             .on_action(cx.listener(|this, _: &AttachFiles, _, cx| {
                 if this.compose.is_some() {
@@ -6687,7 +7348,7 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &MarkUnread, _, cx| {
-                if this.aim(cx) {
+                if !this.in_drafts() && this.aim(cx) {
                     this.toggle_unread(cx)
                 }
             }))
@@ -6724,6 +7385,19 @@ impl Nimbra {
                     this.copy_sender_address(this.selected, cx)
                 }
             }))
+            .on_action(cx.listener(|this, _: &ColorMail, _, cx| {
+                if !this.palette
+                    && this.aim(cx)
+                    && let Some(row) = this.one_target()
+                {
+                    this.color_mail(row, None, cx)
+                }
+            }))
+            .on_action(cx.listener(|this, _: &ShowPerson, window, cx| {
+                if !this.palette && this.aim(cx) {
+                    this.show_person(window, cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &AiSummarize, window, cx| {
                 this.ai_message = None;
                 this.ai_summarize(Some(window.window_handle()), cx)
@@ -6736,6 +7410,10 @@ impl Nimbra {
                     this.ai_translate_menu(window, cx)
                 }),
             )
+            .on_action(
+                cx.listener(|this, _: &ShowSubscriptions, _, cx| this.show_subscriptions(cx)),
+            )
+            .on_action(cx.listener(|this, _: &AiAsk, _, cx| this.toggle_ask(cx)))
             .on_action(cx.listener(|this, _: &TogglePalette, _, cx| {
                 if this.palette {
                     this.close_palette(cx);
@@ -6744,7 +7422,11 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &OpenSnooze, window, cx| {
-                if !this.palette && !this.visible().is_empty() && !this.modal_open() && this.aim(cx)
+                if !this.palette
+                    && !this.in_drafts()
+                    && !this.visible().is_empty()
+                    && !this.modal_open()
+                    && this.aim(cx)
                 {
                     this.leave_sidebar(cx);
                     this.open_snooze(None, window, cx);
@@ -6801,14 +7483,16 @@ impl Nimbra {
                 d.on_action(cx.listener(|this, _: &MenuMarkDone, _, cx| this.mark_done(cx)))
             })
             .when(enabled.targets, |d| {
-                d.on_action(cx.listener(|this, _: &MenuMarkUnread, _, cx| this.toggle_unread(cx)))
-                    .on_action(cx.listener(|this, _: &MenuStar, _, cx| this.toggle_star(cx)))
+                d.on_action(cx.listener(|this, _: &MenuStar, _, cx| this.toggle_star(cx)))
                     .on_action(cx.listener(|this, _: &MenuTrash, _, cx| this.trash(cx)))
-                    .on_action(cx.listener(|this, _: &MenuSnooze, window, cx| {
-                        this.open_snooze(None, window, cx)
-                    }))
                     .on_action(cx.listener(|this, _: &MenuMoveTo, _, cx| {
                         this.open_palette(palette::PaletteMode::Move, cx)
+                    }))
+            })
+            .when(enabled.received, |d| {
+                d.on_action(cx.listener(|this, _: &MenuMarkUnread, _, cx| this.toggle_unread(cx)))
+                    .on_action(cx.listener(|this, _: &MenuSnooze, window, cx| {
+                        this.open_snooze(None, window, cx)
                     }))
             })
             .when(enabled.spam, |d| {
@@ -6874,17 +7558,26 @@ impl Nimbra {
                     this.close_news(cx);
                 } else if this.account_sheet_over_main() {
                     this.close_account_sheet(cx);
+                } else if this.rule_sheet_here() {
+                    this.dismiss_rule_sheet(cx);
                 } else if this.dismiss_notice(cx) {
                     // The notice at the bottom, before the panes (`menus::notices`).
-                } else if this.reader_stops.has_focus(window) {
+                } else if this.escape_picked_attachments(cx) {
+                } else if this.stops_here().has_focus(window) {
                     // On a stop in the open conversation: the keys go back to the list.
                     window.focus(&this.focus, cx);
                     this.notify_reader(cx);
                 } else if this.pane == Pane::Sidebar && !this.palette {
                     this.leave_sidebar(cx);
+                } else if this.escape_subscriptions(cx) {
+                    // Back to the mailbox under the page, in the end.
                 } else if !this.picked.is_empty() && !this.palette {
                     this.clear_picked(cx);
-                } else if this.list_fills() && this.list_cursor && !this.palette {
+                } else if this.list_fills()
+                    && this.list_cursor
+                    && this.open_group.is_none()
+                    && !this.palette
+                {
                     // No split: the keyboard's lit row goes dark, as when the list first shows.
                     this.list_cursor = false;
                     cx.notify();
@@ -6900,6 +7593,8 @@ impl Nimbra {
                     this.request_close_compose(cx);
                 } else if this.no_split() && !this.list_open && !this.palette {
                     this.show_list(true, cx);
+                } else if this.open_group.is_some() && !this.palette {
+                    this.close_group(cx);
                 } else if !this.no_split() && !this.reader_idle && !this.palette {
                     // Beside the list: the open thread closes, back to the idle pane.
                     this.reader_idle = true;
@@ -6914,10 +7609,13 @@ impl Nimbra {
                 }
             }))
             .on_action(cx.listener(|this, _: &Confirm, _, cx| {
-                if this.palette {
+                if this.act_on_subscriptions(subscriptions::Act::Leave, cx) {
+                } else if this.palette {
                     this.run_palette(cx);
                 } else if this.pane == Pane::Sidebar {
                     this.open_sidebar_row(cx);
+                } else if let Some(entry) = this.group_cursor.clone() {
+                    this.open_group(&entry, true, cx);
                 } else if this.list_fills() {
                     // No split: the thread under the cursor, in the list's place.
                     if this.visible().contains(&this.selected) && this.aim(cx) {
@@ -6949,6 +7647,14 @@ impl Nimbra {
             .when(!self.modal_open(), |d| {
                 d.on_action(cx.listener(|this, _: &Back, _, cx| this.go_back(cx)))
                     .on_action(cx.listener(|this, _: &Forward, _, cx| this.go_forward(cx)))
+                    .on_mouse_down(
+                        MouseButton::Navigate(gpui::NavigationDirection::Back),
+                        cx.listener(|this, _, _, cx| this.mouse_back(cx)),
+                    )
+                    .on_mouse_down(
+                        MouseButton::Navigate(gpui::NavigationDirection::Forward),
+                        cx.listener(|this, _, _, cx| this.mouse_forward(cx)),
+                    )
             })
             .on_action(cx.listener(|this, _: &Reload, _, cx| this.reload(cx)))
             .on_action(cx.listener(|this, _: &MenuReload, _, cx| this.reload(cx)))
@@ -7013,7 +7719,11 @@ impl Nimbra {
             )
             .map(|d| match self.status {
                 _ if self.in_empty_space() => {
-                    d.child(self.empty_space(&t, viewport.0 - self.sidebar_width(0.), cx))
+                    let width = viewport.0 - self.sidebar_width(0.) - self.ask_room();
+                    d.child(self.empty_space(&t, width, cx))
+                }
+                _ if self.subscriptions.is_open() => {
+                    d.child(self.subscriptions_view(&t, window.is_a11y_active(), cx))
                 }
                 _ if zero_shown => d.child(self.zero(&t, self.zero_line.showing(), cx)),
                 Status::Ready if empty && (self.next_page_coming() || self.holding_unlisted()) => {
@@ -7038,6 +7748,7 @@ impl Nimbra {
                 Status::Loading => d.child(self.skeleton(&t, cx)),
                 _ => d.child(self.status_screen(&t, cx)),
             })
+            .children(self.ask_slot())
             .when(self.offline && !list_shown && place.is_none(), |d| {
                 // No list and no reload button to carry it.
                 d.child(
@@ -7118,9 +7829,8 @@ impl Nimbra {
                         // Its own rows too: near its top or bottom edge, it scrolls.
                         .on_drag_move::<sidebar::DraggedView>(cx.listener(
                             |this, event: &gpui::DragMoveEvent<sidebar::DraggedView>, _, cx| {
-                                let view = event.drag(cx).view;
-                                this.dragged_label =
-                                    matches!(view.base(), View::Label(_)).then_some(view);
+                                this.dragged_label = (event.drag(cx).row.view())
+                                    .filter(|view| matches!(view.base(), View::Label(_)));
                                 this.drag_over_sidebar(event, true, cx);
                             },
                         ))
@@ -7160,6 +7870,7 @@ impl Nimbra {
                 .when(self.sidebar_grab.is_some(), |d| {
                     d.child(self.sidebar_drag(cx))
                 })
+                .when(self.pull > 0., |d| d.child(self.pull_release(cx)))
                 // Deferred: painted after the panes, which would cover its right half.
                 .child(gpui::deferred(
                     div()
@@ -7212,6 +7923,9 @@ impl Nimbra {
             })
             .when(self.space_sheet_here(), |d| {
                 d.child(self.space_sheet_view(&t, cx))
+            })
+            .when(self.rule_sheet_here(), |d| {
+                d.child(self.rule_sheet_view(&t, cx))
             })
             .when(self.space_menu.is_some(), |d| {
                 d.child(self.space_menu_view(&t, viewport, cx))

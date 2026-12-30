@@ -79,6 +79,16 @@ reading-save-ask = Сохранить…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Сохранено в папку «{ $folder }»
 reading-save-to = Сохранить в папку «{ $folder }»
+reading-save-all = Сохранить все
+reading-save-picked = Сохранить { $n }
+reading-files-dragged = { $n ->
+    [one] { $n } файл
+    [few] { $n } файла
+    [many] { $n } файлов
+   *[other] { $n } файла
+}
+reading-save-all-to = Сохранить все в «{ $folder }»
+reading-drag-not-ready = { $name } ещё загружается. Перетащите его снова через минуту.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = ФАЙЛ
 reading-attachments-need-account = Для вложений нужен подключённый аккаунт.
@@ -86,6 +96,7 @@ reading-preview-failed = Не удалось просмотреть файл: { 
 reading-save-failed = Не удалось сохранить вложение: { $error }
 reading-ask-save-failed = Не удалось спросить, куда сохранить: { $error }
 reading-download-failed = Не удалось получить вложение: { $error }
+reading-image-failed = Не удалось получить изображение: { $error }
 reading-open-not-what-it-says = Содержимое вложения не совпадает с его названием, поэтому оно не открыто.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Папки «{ $folder }» нет, поэтому файл сохранён в «Загрузки».
@@ -353,3 +364,21 @@ scam-link-title = Эта ссылка ведёт в другое место
 scam-link-detail = В тексте указано { $shown }, но ссылка открывает { $opens }.
 scam-link-stay = Не открывать
 scam-link-open = Всё равно открыть
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = История переписки: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Показать все
+reading-person-none = Других цепочек нет
+reading-person-about = Об отправителе
+reading-person-count =
+    { $n ->
+        [one] { $n } другая цепочка
+        [few] { $n } другие цепочки
+       *[other] { $n } других цепочек
+    }
+reading-person-count-over = Более { $n } других цепочек
+reading-person-show-in = Всегда показывать в
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

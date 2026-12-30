@@ -102,3 +102,23 @@ quick-sum-move = Flytta till { $folder }
 quick-sheet-more = Fler i Inställningar › Kortkommandon
 # Last in the quick actions menu of the toolbar: opens Settings › Shortcuts.
 quick-menu-edit = Redigera snabbåtgärder…
+
+quick-step-copy = Kopiera även till
+quick-copy-detail = En extra kopia, var konversationen själv än hamnar.
+quick-no-copy = Ingen kopia
+quick-sum-copy = Kopiera till { $folder }
+quick-one-folder = hos { $accounts } kan ett mejl bara ligga i en mapp, så en kopia skulle flytta det
+quick-step-save = Spara bilagor i
+quick-save-detail = Allra först; Ångra låter filerna ligga kvar.
+quick-save-off = Spara inte
+quick-save-gone = Finns inte på den här datorn nu: { $folder }
+quick-sum-save = Spara bilagor i { $folder }
+quick-saving = { $name }: sparar bilagor…
+quick-saved = Filer sparade i { $folder }: { $n }. Ångra låter dem ligga kvar.
+quick-saved-before = Bilagorna finns redan i { $folder }.
+quick-no-files = Inga bilagor att spara.
+quick-saved-only = Listan ändrades under tiden, så de andra stegen utfördes inte.
+quick-no-save-folder = mappen ”{ $folder }” kan inte nås
+quick-not-saved = ”{ $file }” kunde inte sparas ({ $error })
+quick-not-read = bilagorna kunde inte läsas ({ $error })
+quick-locked = krypterat och kan inte öppnas här

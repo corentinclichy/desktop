@@ -59,6 +59,9 @@ actions-menu-nowhere = Δεν υπάρχει ακόμη πού να μετακι
 actions-menu-copy = Αντιγραφή
 actions-menu-open-link = Άνοιγμα συνδέσμου
 actions-menu-copy-link = Αντιγραφή συνδέσμου
+actions-menu-save-image = Αποθήκευση εικόνας ως…
+actions-menu-copy-image = Αντιγραφή εικόνας
+actions-menu-open-image = Άνοιγμα εικόνας
 actions-menu-copy-nimbra-link = Αντιγραφή συνδέσμου Nimbra
 actions-link-copied = Ο σύνδεσμος αντιγράφηκε
 actions-address-copied = Η διεύθυνση αντιγράφηκε
@@ -79,6 +82,8 @@ actions-menu-delete-label = Διαγραφή ετικέτας…
 actions-menu-delete-tag = Διαγραφή σήμανσης…
 actions-menu-move-up = Μετακίνηση πάνω
 actions-menu-move-down = Μετακίνηση κάτω
+actions-menu-mute-notifications = Σίγαση ειδοποιήσεων
+actions-menu-unmute-notifications = Κατάργηση σίγασης ειδοποιήσεων
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Εμφάνιση στην πλαϊνή στήλη
@@ -91,6 +96,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Επαναφορά σειράς κατηγοριών εισερχομένων
         [labels] Επαναφορά σειράς ετικετών
+        [folders] Επαναφορά σειράς φακέλων
        *[other] Επαναφορά σειράς γραμματοκιβωτίων
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -106,9 +112,12 @@ actions-menu-original = Αρχική προβολή
 actions-menu-forward-attachment = Προώθηση ως συνημμένο
 actions-menu-print-conversation = Εκτύπωση συζήτησης
 actions-menu-print = Εκτύπωση
+actions-menu-save-all-attachments = Αποθήκευση όλων των συνημμένων
 actions-menu-avatar-color = Χρώμα avatar
 actions-menu-always-show-in = Εμφάνιση πάντα σε…
 actions-menu-category-automatic = Αυτόματα
+actions-menu-category-put = { $name }: εμφάνιση πάντα σε { $category }
+actions-menu-category-put-automatic = { $name }: ξανά αυτόματη ταξινόμηση
 actions-menu-filter-like-this = Φιλτράρισμα παρόμοιων μηνυμάτων
 actions-menu-block-name = Αποκλεισμός { $name }
 actions-menu-unblock-name = Άρση αποκλεισμού { $name }
@@ -241,6 +250,7 @@ actions-menu-conversation-a11y = Ενέργειες συζήτησης
 actions-menu-mailbox-a11y = Ενέργειες γραμματοκιβωτίου
 actions-menu-account-a11y = Ενέργειες λογαριασμού
 actions-menu-label-a11y = Ενέργειες ετικέτας
+actions-menu-image-a11y = Ενέργειες εικόνας
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Προηγούμενος μήνας
 actions-snooze-next-month-a11y = Επόμενος μήνας

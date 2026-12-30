@@ -3,11 +3,12 @@
 //! file to import; the desktop app adds what only it keeps under `app` (`AppPart`), and
 //! checks those itself.
 //!
-//! Every setting someone can change in Settings goes in the file. Left out on purpose:
-//! what assistants may do (a file must never grant access to mail), Apple Contacts (each
-//! Mac's own permission), Gatekeeper (it holds mail back from the moment it is turned on, and
-//! is kept with each account's mail, as blocked senders are), and state that is no setting
-//! (where windows sit, what was seen).
+//! Every setting someone can change in Settings goes in the file, the colour rules too (they
+//! hold addresses and subject words, which the line under the buttons says). Left out on
+//! purpose: what assistants may do (a file must never grant access to mail), Apple Contacts
+//! (each Mac's own permission), Gatekeeper (it holds mail back from the moment it is turned
+//! on, and is kept with each account's mail, as blocked senders are), and state that is no
+//! setting (where windows sit, what was seen).
 
 use super::*;
 use crate::store::Store;
@@ -34,6 +35,7 @@ const TRAY: &str = "tray";
 const SAVING: &str = "saving";
 const AI: &str = "ai";
 const NOTES: &str = "notes";
+const COLOR_RULES: &str = "color_rules";
 const DISPLAY: &str = "display";
 
 /// The stores the accounts' filters are kept in (`Nimbra::filter_stores`).
@@ -106,6 +108,7 @@ impl Nimbra {
             saving: Some(self.save_to.clone()),
             ai: Some(crate::ai::settings::load().for_backup()),
             notes: crate::notes::read(|notes| notes.for_backup(note_accounts(&self.settings))),
+            color_rules: crate::color_rules_kept::read(Clone::clone),
             display: Some(DisplayPart {
                 prefs: crate::display_prefs::current(),
                 interface_size: Some(crate::ui::interface_size(self.settings.interface_zoom)),
@@ -200,6 +203,9 @@ impl Nimbra {
         }
         if let Some(notes) = part.notes {
             crate::notes::restore(notes.by_ids(note_accounts(&self.settings)));
+        }
+        if let Some(rules) = part.color_rules {
+            crate::color_rules_kept::restore(rules);
         }
         if let Some(display) = part.display {
             // The engine keeps interface sizes to its own steps (175% at most): the app's
@@ -474,108 +480,19 @@ impl SettingsWindow {
     pub(super) fn import_dialog(&self, t: &Theme, cx: &mut Context<Self>) -> Option<AnyElement> {
         let import = self.confirm_import.as_ref()?;
         let detail = replace_detail(&import.plan, &import.name, spaces_in(&import.backup));
-        let replace = div()
-            .id("confirm-import")
-            .a11y_button(t!("settings-backup-replace"))
-            .flex()
-            .flex_none()
-            .items_center()
-            .px(dp(14.))
-            .py(dp(6.))
-            .rounded(dp(9.))
-            .bg(t.rose)
-            .text_color(gpui::white())
-            .font_weight(FontWeight::SEMIBOLD)
-            .cursor_pointer()
-            .hover(|s| s.opacity(0.9))
-            .child(t!("settings-backup-replace"))
-            .on_click(cx.listener(|this, _, _, cx| this.confirm_import(cx)));
-        Some(
-            div()
-                .id("import-dialog-scrim")
-                // It has the keyboard while it is up: the dialog a screen reader hears, its
-                // title as its name and what the file would replace as its description.
-                .role(Role::AlertDialog)
-                .aria_label(t!("settings-backup-replace-title"))
-                .aria_description(detail.clone())
-                .absolute()
-                .inset_0()
-                .flex()
-                .items_center()
-                .justify_center()
-                .bg(t.scrim)
-                .occlude()
-                .track_focus(&self.dialog_focus)
-                // Escape is the app's Dismiss (bound before the keys get here): the dialog
-                // takes it first, being deeper than the window's own.
-                .on_action(cx.listener(|this, _: &Dismiss, _, cx| this.cancel_import(cx)))
-                .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                    match event.keystroke.key.as_str() {
-                        // Return does the button with the focus: Cancel, or the other.
-                        "enter" if this.dialog_buttons[0].is_focused(window) => {
-                            this.cancel_import(cx)
-                        }
-                        "enter" => this.confirm_import(cx),
-                        _ => {}
-                    }
-                }))
-                .on_mouse_down(
-                    gpui::MouseButton::Left,
-                    cx.listener(|this, _, _, cx| this.cancel_import(cx)),
-                )
-                .child(
-                    div()
-                        .id("import-dialog")
-                        .w(dp(400.))
-                        .flex()
-                        .flex_col()
-                        .gap(dp(10.))
-                        .p(dp(24.))
-                        .rounded(dp(16.))
-                        .bg(t.raised)
-                        .border_1()
-                        .border_color(t.border_strong)
-                        .shadow(vec![shadow(
-                            c(0x000000, if t.dark { 0.6 } else { 0.2 }),
-                            24.,
-                            60.,
-                            -10.,
-                        )])
-                        .own_press()
-                        .child(
-                            div()
-                                .text_size(dp(15.))
-                                .line_height(dp(20.))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .child(t!("settings-backup-replace-title")),
-                        )
-                        .child(div().text_color(t.text2).child(detail))
-                        .child(
-                            crate::ui::dialog_buttons(
-                                None,
-                                [
-                                    (button(
-                                        t,
-                                        ButtonKind::Secondary,
-                                        &t!("settings-cancel"),
-                                        None,
-                                    )
-                                    .id("cancel-import")
-                                    .a11y_button(t!("settings-cancel"))
-                                    .map(|b| self.dialog_button(b, 0, t))
-                                    .press_soft()
-                                    .on_click(
-                                        cx.listener(|this, _, _, cx| this.cancel_import(cx)),
-                                    ))
-                                    .into_any_element(),
-                                    (self.dialog_button(replace, 1, t)).into_any_element(),
-                                ],
-                            )
-                            .pt(dp(10.)),
-                        ),
-                )
-                .into_any_element(),
-        )
+        Some(self.question_dialog(
+            t,
+            Question {
+                id: "import",
+                title: t!("settings-backup-replace-title"),
+                detail: Some(detail.into()),
+                warnings: Vec::new(),
+                confirm: t!("settings-backup-replace"),
+                on_cancel: Self::cancel_import,
+                on_confirm: Self::confirm_import,
+            },
+            cx,
+        ))
     }
 }
 
@@ -600,6 +517,8 @@ struct AppPart {
     /// Notes on conversations, by account address (`Notes::for_backup`), added to those here
     /// (`notes::restore`).
     notes: Option<crate::notes::Notes>,
+    /// Colour rules, written whole; importing replaces those here (`color_rules_kept::restore`).
+    color_rules: Option<crate::color_rules::ColorRules>,
     /// Settings › Appearance: the system's text size followed, the contrast, and the
     /// interface size as picked (`display_prefs.rs`).
     display: Option<DisplayPart>,
@@ -635,6 +554,7 @@ fn app_values(
         (SAVING, json(&part.saving)?),
         (AI, json(&part.ai)?),
         (NOTES, json(&part.notes)?),
+        (COLOR_RULES, json(&part.color_rules)?),
         (DISPLAY, json(&part.display)?),
     ];
     Ok(parts
@@ -670,6 +590,7 @@ fn app_part(app: &std::collections::BTreeMap<String, serde_json::Value>) -> AppP
         saving: read(app, SAVING),
         ai: read(app, AI),
         notes: read(app, NOTES),
+        color_rules: read(app, COLOR_RULES),
         display: read(app, DISPLAY),
     }
 }
@@ -1014,7 +935,7 @@ mod tests {
         };
         assert_eq!(
             replace_detail(&plan(&[], &[], &[]), "b.json", 0),
-            "Your preferences, shortcuts, quick actions and swipe actions become the ones in “b.json”."
+            "Your preferences, color rules, shortcuts, quick actions and swipe actions become the ones in “b.json”."
         );
         assert_eq!(
             replace_detail(
@@ -1027,7 +948,7 @@ mod tests {
                 0
             ),
             format!(
-                "Your preferences, shortcuts, quick actions and swipe actions become the ones in “b.json”, and so do \
+                "Your preferences, color rules, shortcuts, quick actions and swipe actions become the ones in “b.json”, and so do \
                  the signatures, addresses and label colors of a@x.example and b@x.example. \
                  m@x.example is not on this {device}: add it, then import again to bring back its \
                  signatures. It also adds c@x.example, signed out: sign in once it is done."
@@ -1141,6 +1062,14 @@ mod tests {
                 notes.set("ana@example.com", "t1", "Call back Friday", "", 1);
                 notes
             }),
+            color_rules: Some(crate::color_rules::ColorRules {
+                rules: vec![crate::color_rules::Rule {
+                    id: "r1".into(),
+                    on: true,
+                    tint: crate::color_rules::Tint::Blue,
+                    when: crate::color_rules::When::Search("from:ana@example.com".into()),
+                }],
+            }),
             display: Some(DisplayPart {
                 prefs: crate::display_prefs::DisplayPrefs {
                     follow_text_size: false,
@@ -1149,6 +1078,75 @@ mod tests {
                 interface_size: Some(200),
             }),
         }
+    }
+
+    #[test]
+    fn color_rules_go_out_and_come_back_whole() {
+        let rules = crate::color_rules::ColorRules {
+            rules: ["from:dana@example.com", "invoice receipt"]
+                .map(|search| crate::color_rules::Rule {
+                    id: format!("id-{search}"),
+                    on: search.starts_with("from"),
+                    tint: crate::color_rules::Tint::Teal,
+                    when: crate::color_rules::When::Search(search.into()),
+                })
+                .into(),
+        };
+        let part = AppPart {
+            color_rules: Some(rules.clone()),
+            ..Default::default()
+        };
+        let app = app_values(&part).unwrap();
+        assert_eq!(app[COLOR_RULES]["rules"].as_array().map(Vec::len), Some(2));
+        let back = app_part(&app).color_rules.expect("the rules");
+        assert_eq!(back, rules);
+        // Every part set, as a computer someone set up would have it.
+        assert_eq!(app_part(&app_values(&every_part()).unwrap()), every_part());
+    }
+
+    #[test]
+    fn a_backup_with_no_or_damaged_color_rules_leaves_those_here() {
+        let mut app = app_values(&every_part()).unwrap();
+        assert!(app_part(&app).color_rules.is_some());
+        // Absent: an older file, or another app's.
+        app.remove(COLOR_RULES);
+        assert_eq!(app_part(&app).color_rules, None);
+        // Damaged, which does not stop the other parts coming back.
+        for damaged in [
+            serde_json::json!("nonsense"),
+            serde_json::json!(["a", "b"]),
+            serde_json::json!({"rules": "all of them"}),
+        ] {
+            app.insert(COLOR_RULES.into(), damaged);
+            let part = app_part(&app);
+            assert_eq!(part.color_rules, None);
+            assert_eq!(part.shortcuts, Some(mark_done_on_d()));
+            assert_eq!(part.notes, every_part().notes);
+        }
+        // Nor do rules of which this version reads none; an empty list is no rules.
+        let mauve =
+            serde_json::json!({"id": "x", "on": true, "tint": "mauve", "when": {"search": "a"}});
+        app.insert(
+            COLOR_RULES.into(),
+            serde_json::json!({"version": 2, "rules": [mauve]}),
+        );
+        assert_eq!(app_part(&app).color_rules, None);
+        app.insert(
+            COLOR_RULES.into(),
+            serde_json::json!({"version": 1, "rules": []}),
+        );
+        assert_eq!(app_part(&app).color_rules, Some(Default::default()));
+        // One rule that does not read is skipped alone.
+        app.insert(
+            COLOR_RULES.into(),
+            serde_json::json!({"rules": [
+                {"id": "x", "on": true, "tint": "mauve", "when": {"search": "a"}},
+                {"id": "y", "on": true, "tint": "red", "when": {"search": "b"}},
+            ]}),
+        );
+        let rules = app_part(&app).color_rules.expect("the rules that read");
+        assert_eq!(rules.rules.len(), 1);
+        assert_eq!(rules.rules[0].id, "y");
     }
 
     #[test]

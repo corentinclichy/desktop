@@ -189,6 +189,7 @@ settings-auto-update-detail =
         [windows] 每隔幾小時在 GitHub 上的 Nimbra 版本頁面檢查新版本，在背景下載，並請你重新啟動。檢查時只會送出請求本身。
        *[linux] 每隔幾小時在 nimbra.me 檢查新版本並提示你。你的系統會從 Nimbra 的套件來源安裝，然後你再重新啟動。檢查時只會送出請求本身。
     }
+settings-auto-update-detail-github = 每隔幾小時在 GitHub 上的 Nimbra 版本頁面檢查新版本，在背景下載，並請你重新啟動。檢查時只會送出請求本身。
 settings-mail-app = 預設郵件應用程式
 settings-mail-app-make-default = 設為預設
 settings-mail-app-windows = 將開啟 Windows 設定，請在其中選擇 Nimbra 作為電子郵件應用程式。
@@ -323,6 +324,8 @@ settings-newest-first = 最新郵件優先
 settings-newest-first-detail = 打開對話時，最新的郵件會顯示在最上方。
 settings-conversations = 將郵件分組為對話
 settings-conversations-detail = 回覆會合併在同一列。關閉後，列表會個別顯示每封郵件。
+settings-group-by-sender = 依寄件者將郵件分組
+settings-group-by-sender-detail = 與同一個人或服務的對話合併為一列。
 settings-deduplicate-mail = 合併重複郵件
 settings-deduplicate-mail-detail = 同一封郵件送達您的多個帳號時，「所有收件匣」會將其顯示為一行，並僅通知一次。您對它的操作會套用到所有副本。
 settings-pictures = 個人資料圖片
@@ -592,6 +595,13 @@ settings-notify-about = 通知範圍
 settings-notify-inbox = 收件匣
 settings-notify-all-folders = 所有資料夾
 settings-notify-all-folders-detail = 也包括你自己的資料夾和標籤。不包括垃圾郵件、垃圾桶和寄件備份。
+settings-notify-except = 例外
+settings-notify-except-detail = 其中的郵件永遠不會通知你。
+settings-notify-except-detail-inbox = 其中的郵件永遠不會通知你，即使在收件匣中。
+settings-notify-except-add = 新增
+settings-notify-unmute = 取消靜音 { $name }
+settings-notify-muted = 已靜音
+settings-notify-except-idle = { $name } 僅在「所有資料夾」時有效：歸入此處的郵件本來就不會通知。
 settings-sound = 播放聲音
 settings-sound-hear = 試聽
 settings-notification-pictures = 顯示寄件人圖片

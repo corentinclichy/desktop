@@ -59,6 +59,9 @@ actions-menu-nowhere = Aucun endroit où déplacer ceci pour l’instant.
 actions-menu-copy = Copier
 actions-menu-open-link = Ouvrir le lien
 actions-menu-copy-link = Copier le lien
+actions-menu-save-image = Enregistrer l’image sous…
+actions-menu-copy-image = Copier l’image
+actions-menu-open-image = Ouvrir l’image
 actions-menu-copy-nimbra-link = Copier le lien Nimbra
 actions-link-copied = Lien copié
 actions-address-copied = Adresse copiée
@@ -79,6 +82,8 @@ actions-menu-delete-label = Supprimer le libellé…
 actions-menu-delete-tag = Supprimer l’étiquette…
 actions-menu-move-up = Monter
 actions-menu-move-down = Descendre
+actions-menu-mute-notifications = Désactiver les notifications
+actions-menu-unmute-notifications = Réactiver les notifications
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Afficher dans la barre latérale
@@ -91,6 +96,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Rétablir l’ordre des catégories de la boîte de réception
         [labels] Rétablir l’ordre des libellés
+        [folders] Rétablir l’ordre des dossiers
        *[other] Rétablir l’ordre des boîtes
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -106,9 +112,12 @@ actions-menu-original = Vue originale
 actions-menu-forward-attachment = Transférer en pièce jointe
 actions-menu-print-conversation = Imprimer la conversation
 actions-menu-print = Imprimer
+actions-menu-save-all-attachments = Enregistrer toutes les pièces jointes
 actions-menu-avatar-color = Couleur de l’avatar
 actions-menu-always-show-in = Toujours afficher dans…
 actions-menu-category-automatic = Automatique
+actions-menu-category-put = { $name } s’affichera toujours dans { $category }
+actions-menu-category-put-automatic = { $name } est de nouveau trié automatiquement
 actions-menu-filter-like-this = Filtrer les messages similaires
 actions-menu-block-name = Bloquer { $name }
 actions-menu-unblock-name = Débloquer { $name }
@@ -241,6 +250,7 @@ actions-menu-conversation-a11y = Actions sur la conversation
 actions-menu-mailbox-a11y = Actions sur la boîte
 actions-menu-account-a11y = Actions sur le compte
 actions-menu-label-a11y = Actions sur le libellé
+actions-menu-image-a11y = Actions sur l’image
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Mois précédent
 actions-snooze-next-month-a11y = Mois suivant

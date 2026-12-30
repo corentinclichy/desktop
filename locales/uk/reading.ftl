@@ -79,6 +79,16 @@ reading-save-ask = Зберегти…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Збережено в «{ $folder }»
 reading-save-to = Зберегти в «{ $folder }»
+reading-save-all = Зберегти всі
+reading-save-picked = Зберегти { $n }
+reading-files-dragged = { $n ->
+    [one] { $n } файл
+    [few] { $n } файли
+    [many] { $n } файлів
+   *[other] { $n } файлу
+}
+reading-save-all-to = Зберегти всі в «{ $folder }»
+reading-drag-not-ready = { $name } ще завантажується. Перетягніть його знову за мить.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = ФАЙЛ
 reading-attachments-need-account = Для вкладень потрібен підключений обліковий запис.
@@ -86,6 +96,7 @@ reading-preview-failed = Не вдалося переглянути файл: { 
 reading-save-failed = Не вдалося зберегти вкладення: { $error }
 reading-ask-save-failed = Не вдалося запитати, куди зберегти: { $error }
 reading-download-failed = Не вдалося отримати вкладення: { $error }
+reading-image-failed = Не вдалося отримати зображення: { $error }
 reading-open-not-what-it-says = Вміст вкладення не відповідає його назві, тому його не відкрито.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = Папки «{ $folder }» немає, тому файл збережено в «Завантаження».
@@ -353,3 +364,21 @@ scam-link-title = Це посилання веде в інше місце
 scam-link-detail = У тексті вказано { $shown }, але посилання відкриває { $opens }.
 scam-link-stay = Не відкривати
 scam-link-open = Усе одно відкрити
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Історія листування: { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Показати всі
+reading-person-none = Інших розмов немає
+reading-person-about = Про відправника
+reading-person-count =
+    { $n ->
+        [one] { $n } інша розмова
+        [few] { $n } інші розмови
+       *[other] { $n } інших розмов
+    }
+reading-person-count-over = Понад { $n } інших розмов
+reading-person-show-in = Завжди показувати в
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

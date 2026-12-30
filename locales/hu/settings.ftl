@@ -191,6 +191,7 @@ settings-auto-update-detail =
         [windows] Néhány óránként új verziót keres a Nimbra GitHub-kiadásai között, a háttérben letölti, és újraindítást kér. Az ellenőrzés a kérésen kívül semmit sem küld.
        *[linux] Néhány óránként új verziót keres a nimbra.me oldalon, és felajánlja. A rendszer a Nimbra csomagforrásából telepíti, majd Ön újraindítja. Az ellenőrzés a kérésen kívül semmit sem küld.
     }
+settings-auto-update-detail-github = Néhány óránként új verziót keres a Nimbra GitHub-kiadásai között, a háttérben letölti, és újraindítást kér. Az ellenőrzés a kérésen kívül semmit sem küld.
 settings-mail-app = Alapértelmezett levelezőalkalmazás
 settings-mail-app-make-default = Legyen alapértelmezett
 settings-mail-app-windows = Megnyitja a Windows Gépházat, ahol a Nimbrát választhatja az e-mailekhez.
@@ -325,6 +326,8 @@ settings-newest-first = Legújabb üzenet elöl
 settings-newest-first-detail = A beszélgetések a legutóbbi üzenettel felül nyílnak meg.
 settings-conversations = Üzenetek csoportosítása beszélgetésekbe
 settings-conversations-detail = A válaszok egy sorban vannak együtt. Kikapcsolva a lista minden e-mailt külön mutat.
+settings-group-by-sender = Levelek csoportosítása feladó szerint
+settings-group-by-sender-detail = Az egy személlyel vagy szolgáltatással folytatott beszélgetések egy sorba kerülnek.
 settings-deduplicate-mail = Ismétlődő e-mailek összevonása
 settings-deduplicate-mail-detail = Ha ugyanaz az e-mail több fiókjába is megérkezik, az Összes bejövő nézetben egyetlen sorként jelenik meg, és csak egy értesítés érkezik róla. Amit vele tesz, az minden másolatra érvényes.
 settings-pictures = Profilképek
@@ -596,6 +599,13 @@ settings-notify-about = Értesítés ezekről
 settings-notify-inbox = Bejövő
 settings-notify-all-folders = Összes mappa
 settings-notify-all-folders-detail = A saját mappái és címkéi is. A Spam, a Kuka és az Elküldött soha.
+settings-notify-except = Kivéve
+settings-notify-except-detail = Az ezekbe érkező levelekről sosem kap értesítést.
+settings-notify-except-detail-inbox = Az ezekbe érkező levelekről sosem kap értesítést, a Bejövőben sem.
+settings-notify-except-add = Hozzáadás
+settings-notify-unmute = { $name } némításának feloldása
+settings-notify-muted = Némítva
+settings-notify-except-idle = A(z) { $name } csak az Összes mappa beállítással számít: az ide sorolt levelek amúgy sem értesítenek.
 settings-sound = Hang lejátszása
 settings-sound-hear = Meghallgatás
 settings-notification-pictures = Feladók képeinek mutatása

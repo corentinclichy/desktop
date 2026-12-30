@@ -84,6 +84,16 @@ reading-save-ask = Save…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Saved to { $folder }
 reading-save-to = Save to { $folder }
+reading-save-all = Save all
+# In Save all's place while some of a message's attachments are picked; { $n } is how many.
+reading-save-picked = Save { $n }
+# On the card under the pointer while several attachments are dragged.
+reading-files-dragged = { $n ->
+    [one] 1 file
+   *[other] { $n } files
+}
+reading-save-all-to = Save all to { $folder }
+reading-drag-not-ready = { $name } is still downloading. Drag it out again in a moment.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = FILE
 reading-attachments-need-account = Attachments need a connected account.
@@ -91,6 +101,7 @@ reading-preview-failed = Could not preview the file: { $error }
 reading-save-failed = Could not save the attachment: { $error }
 reading-ask-save-failed = Could not ask where to save: { $error }
 reading-download-failed = Could not get the attachment: { $error }
+reading-image-failed = Could not get the image: { $error }
 reading-open-not-what-it-says = This attachment isn't what its name says it is, so it wasn't opened.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } isn't there, so it was saved to Downloads.
@@ -366,3 +377,24 @@ scam-link-title = This link goes somewhere else
 scam-link-detail = The text says { $shown }, but the link opens { $opens }.
 scam-link-stay = Don't open
 scam-link-open = Open anyway
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = History with { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Show all
+reading-person-none = No other conversations
+# In the place of that count when there is none: opens the sender's card.
+reading-person-about = About the sender
+# Under a sender's name: how many conversations there are with them besides the open one.
+reading-person-count =
+    { $n ->
+        [one] { $n } other conversation
+       *[other] { $n } other conversations
+    }
+# As above, when there are more than were counted.
+reading-person-count-over = More than { $n } other conversations
+# Over Automatic and the inbox categories: where their mail goes, picked on the card.
+reading-person-show-in = Always show in
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

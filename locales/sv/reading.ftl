@@ -79,6 +79,14 @@ reading-save-ask = Spara…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Sparad i { $folder }
 reading-save-to = Spara i { $folder }
+reading-save-all = Spara alla
+reading-save-picked = Spara { $n }
+reading-files-dragged = { $n ->
+    [one] 1 fil
+   *[other] { $n } filer
+}
+reading-save-all-to = Spara alla i { $folder }
+reading-drag-not-ready = { $name } laddas fortfarande ned. Dra ut den igen om en stund.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = FIL
 reading-attachments-need-account = Bilagor kräver ett anslutet konto.
@@ -86,6 +94,7 @@ reading-preview-failed = Det gick inte att förhandsvisa filen: { $error }
 reading-save-failed = Det gick inte att spara bilagan: { $error }
 reading-ask-save-failed = Det gick inte att fråga var den ska sparas: { $error }
 reading-download-failed = Det gick inte att hämta bilagan: { $error }
+reading-image-failed = Det gick inte att hämta bilden: { $error }
 reading-open-not-what-it-says = Den här bilagan är inte det som namnet säger, så den öppnades inte.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } finns inte, så den sparades i Hämtade filer.
@@ -333,3 +342,20 @@ scam-link-title = Den här länken går någon annanstans
 scam-link-detail = Texten säger { $shown }, men länken öppnar { $opens }.
 scam-link-stay = Öppna inte
 scam-link-open = Öppna ändå
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historik med { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Visa alla
+reading-person-none = Inga andra konversationer
+reading-person-about = Om avsändaren
+reading-person-count =
+    { $n ->
+        [one] { $n } annan konversation
+       *[other] { $n } andra konversationer
+    }
+reading-person-count-over = Fler än { $n } andra konversationer
+reading-person-show-in = Visa alltid i
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

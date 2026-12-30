@@ -24,15 +24,16 @@ use crate::app::keyboard_menus::{
     ToggleUnreadOnly,
 };
 use crate::app::{
-    AddLabel, AddNote, AiCompose, AiSummarize, AiTranslateMessage, AiTranslateTo, AttachFiles,
-    Back, Compose, Confirm, CopySenderAddress, FindFromSender, FindSameSubject, FindWithSender,
-    First, FocusSearch, FocusSidebar, Forward, ForwardMessage, GoAllMail, GoDrafts, GoInbox,
-    GoScheduled, GoSent, GoSnoozed, GoStarred, HideApp, HideWindow, Last, MarkDone, MarkUnread,
-    Minimize, MoveTo, Next, NextSpace, OpenInWindow, OpenSettings, OpenSnooze, PageDown, PageUp,
-    PickDown, PickThread, PickUp, Prev, PrevSpace, Print, PrintMessage, Reload, Reply, ReplyAll,
-    ReportSpam, SaveDraft, SearchAnywhere, SelectAllThreads, SendLaterMenu, SendMail,
-    SendScheduledNow, ToggleCcBcc, ToggleFullCompose, ToggleList, ToggleOriginal, TogglePalette,
-    ToggleReaderImages, ToggleShortcuts, ToggleSidebar, ToggleStar, ToggleTheme, Trash, Undo,
+    AddLabel, AddNote, AiAsk, AiCompose, AiSummarize, AiTranslateMessage, AiTranslateTo,
+    AttachFiles, Back, ColorMail, Compose, Confirm, CopySenderAddress, FindFromSender,
+    FindSameSubject, FindWithSender, First, FocusSearch, FocusSidebar, Forward, ForwardMessage,
+    GoAllMail, GoDrafts, GoInbox, GoScheduled, GoSent, GoSnoozed, GoStarred, HideApp, HideWindow,
+    Last, MarkDone, MarkUnread, Minimize, MoveTo, Next, NextSpace, OpenInWindow, OpenSettings,
+    OpenSnooze, PageDown, PageUp, PickDown, PickThread, PickUp, Prev, PrevSpace, Print,
+    PrintMessage, Reload, Reply, ReplyAll, ReportSpam, SaveDraft, SearchAnywhere, SelectAllThreads,
+    SendLaterMenu, SendMail, SendScheduledNow, ShowPerson, ShowSubscriptions, ToggleCcBcc,
+    ToggleFullCompose, ToggleList, ToggleOriginal, TogglePalette, ToggleReaderImages,
+    ToggleShortcuts, ToggleSidebar, ToggleStar, ToggleTheme, Trash, Undo,
 };
 
 /// The operating system key bindings are read and written for: GPUI spells the platform
@@ -174,6 +175,20 @@ pub static TABLE: &[Shortcut] = {
         ),
         s("ai-translate", Reading, &[], M, boxed::<AiTranslateMessage>),
         s("ai-translate-to", Reading, &[], M, boxed::<AiTranslateTo>),
+        s(
+            "subscriptions",
+            Reading,
+            &[],
+            None,
+            boxed::<ShowSubscriptions>,
+        ),
+        s(
+            "ai-ask",
+            Reading,
+            &["alt-cmd-j", "ctrl-alt-j"],
+            None,
+            boxed::<AiAsk>,
+        ),
         s("back", Reading, &["cmd-["], None, boxed::<Back>),
         s("forward", Reading, &["cmd-]"], None, boxed::<Forward>),
         s("first", Reading, &["home", "cmd-up"], M, boxed::<First>),
@@ -236,6 +251,7 @@ pub static TABLE: &[Shortcut] = {
             boxed::<ReportSpam>,
         ),
         // No keys out of the box: Settings can give them some.
+        s("person", Reading, &[], M, boxed::<ShowPerson>),
         s("find-from", Reading, &[], M, boxed::<FindFromSender>),
         s("find-with", Reading, &[], M, boxed::<FindWithSender>),
         s("find-subject", Reading, &[], M, boxed::<FindSameSubject>),
@@ -246,6 +262,7 @@ pub static TABLE: &[Shortcut] = {
             M,
             boxed::<CopySenderAddress>,
         ),
+        s("color-mail", Organising, &[], M, boxed::<ColorMail>),
         s(
             "reader-images",
             Reading,
@@ -1623,6 +1640,9 @@ mod tests {
         // And copying the sender's address.
         ("cmd-shift-c", M, "CopySenderAddress"),
         ("ctrl-shift-c", M, "CopySenderAddress"),
+        // And the Ask panel.
+        ("alt-cmd-j", None, "AiAsk"),
+        ("ctrl-alt-j", None, "AiAsk"),
     ];
 
     #[test]

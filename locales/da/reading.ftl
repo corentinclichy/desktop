@@ -79,6 +79,14 @@ reading-save-ask = Gem…
 # { $folder } is a folder's name, such as Downloads.
 reading-saved-to = Gemt i { $folder }
 reading-save-to = Gem i { $folder }
+reading-save-all = Gem alle
+reading-save-picked = Gem { $n }
+reading-files-dragged = { $n ->
+    [one] 1 fil
+   *[other] { $n } filer
+}
+reading-save-all-to = Gem alle i { $folder }
+reading-drag-not-ready = { $name } hentes stadig. Træk den ud igen om lidt.
 # An attachment's kind when its name has no extension.
 reading-attachment-kind-file = FIL
 reading-attachments-need-account = Bilag kræver en forbundet konto.
@@ -86,6 +94,7 @@ reading-preview-failed = Kunne ikke vise et eksempel på filen: { $error }
 reading-save-failed = Kunne ikke gemme bilaget: { $error }
 reading-ask-save-failed = Kunne ikke spørge, hvor der skal gemmes: { $error }
 reading-download-failed = Kunne ikke hente bilaget: { $error }
+reading-image-failed = Kunne ikke hente billedet: { $error }
 reading-open-not-what-it-says = Dette bilag er ikke det, navnet siger, så det blev ikke åbnet.
 # { $folder } is the folder chosen in Settings, which is missing.
 reading-saved-to-downloads = { $folder } findes ikke, så det blev gemt i Overførsler.
@@ -333,3 +342,20 @@ scam-link-title = Dette link går et andet sted hen
 scam-link-detail = Teksten siger { $shown }, men linket åbner { $opens }.
 scam-link-stay = Åbn ikke
 scam-link-open = Åbn alligevel
+
+# A person's card, under the sender's name: the last conversations and files with them.
+# Opens it, from the message's ⋯ menu or the name; $name is the person's.
+reading-person-menu = Historik med { $name }
+# Beside "Conversations" and beside "Files", each listing the last three.
+reading-person-show-all = Vis alle
+reading-person-none = Ingen andre samtaler
+reading-person-about = Om afsenderen
+reading-person-count =
+    { $n ->
+        [one] { $n } anden samtale
+       *[other] { $n } andre samtaler
+    }
+reading-person-count-over = Mere end { $n } andre samtaler
+reading-person-show-in = Vis altid i
+# The latest message's text, after who wrote it: a first name, or "You".
+reading-person-said = { $name }: { $text }

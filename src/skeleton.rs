@@ -355,10 +355,12 @@ impl Nimbra {
         // As the real toolbar (`reading.rs`), so nothing in it moves as the mail comes.
         let drafts = self.in_drafts();
         let quick = self.quick_button();
-        let needs = worded_toolbar(false, &t!("reading-done"), cx) + if quick { 32. } else { 0. };
-        let worded = self
-            .frame
-            .is_none_or(|f| from_screen(f.size.width) - self.pane_left() >= needs);
+        let needs = worded_toolbar(drafts, &t!("reading-done"), cx)
+            + if quick { 32. } else { 0. }
+            + if self.asks() { 32. } else { 0. };
+        let worded = self.frame.is_none_or(|f| {
+            from_screen(f.size.width) - self.pane_left() - self.ask_room() >= needs
+        });
         let labels = !self.only_folders(&self.account_id);
         let tools = div()
             .flex()
@@ -371,13 +373,17 @@ impl Nimbra {
             .opacity(WAITING)
             .child(icon_button(t, "list"))
             .child(toolbar_rule(t, 7., if worded { 9. } else { 7. }))
-            .child(action_button(t, "done", &t!("reading-done"), worded))
+            .when(!drafts, |d| {
+                d.child(action_button(t, "done", &t!("reading-done"), worded))
+            })
             .child(action_button(t, "trash", &trash_word(drafts), worded))
-            .child(action_button(t, "clock", &t!("reading-snooze"), worded))
+            .when(!drafts, |d| {
+                d.child(action_button(t, "clock", &t!("reading-snooze"), worded))
+            })
             .child(div().flex_1())
             .children(
                 [
-                    Some("mail-dot"),
+                    (!drafts).then_some("mail-dot"),
                     Some("star"),
                     labels.then_some("tag"),
                     Some("folder-input"),

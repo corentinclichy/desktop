@@ -186,6 +186,7 @@ settings-auto-update-detail =
         [windows] 数時間ごとにGitHub上のNimbraのリリースで新しいバージョンを確認し、バックグラウンドでダウンロードしてから、再起動を求めます。確認の際にはリクエスト以外何も送信されません。
        *[linux] 数時間ごとにnimbra.meで新しいバージョンを確認してお知らせします。システムがNimbraのパッケージソースからインストールしたら、再起動してください。確認の際にはリクエスト以外何も送信されません。
     }
+settings-auto-update-detail-github = 数時間ごとにGitHub上のNimbraのリリースで新しいバージョンを確認し、バックグラウンドでダウンロードしてから、再起動を求めます。確認の際にはリクエスト以外何も送信されません。
 settings-mail-app = デフォルトのメールアプリ
 settings-mail-app-make-default = デフォルトにする
 settings-mail-app-windows = Windowsの設定が開きます。そこでメールにNimbraを選択してください。
@@ -320,6 +321,8 @@ settings-newest-first = 新しいメッセージを先頭に
 settings-newest-first-detail = 会話を開くと、最新のメッセージがいちばん上に表示されます。
 settings-conversations = メッセージを会話にまとめる
 settings-conversations-detail = 返信を1行にまとめて表示します。オフにすると、メールを1通ずつ表示します。
+settings-group-by-sender = 送信者ごとにメールをまとめる
+settings-group-by-sender-detail = 同じ相手や同じサービスとの会話を1行にまとめます。
 settings-deduplicate-mail = 重複したメールをまとめる
 settings-deduplicate-mail-detail = 同じメールが複数のアカウントに届いたとき、「すべての受信ボックス」では1行で表示し、通知は1回だけ届きます。そのメールへの操作は、すべてのコピーに適用されます。
 settings-pictures = プロフィール画像
@@ -586,6 +589,13 @@ settings-notify-about = 通知の対象
 settings-notify-inbox = 受信ボックス
 settings-notify-all-folders = すべてのフォルダ
 settings-notify-all-folders-detail = 自分で作成したフォルダとラベルも含みます。迷惑メール、ゴミ箱、送信済みは対象外です。
+settings-notify-except = 除外
+settings-notify-except-detail = これらのメールは通知されません。
+settings-notify-except-detail-inbox = これらのメールは受信ボックスにあっても通知されません。
+settings-notify-except-add = 追加
+settings-notify-unmute = { $name } のミュートを解除
+settings-notify-muted = ミュート中
+settings-notify-except-idle = { $name } は「すべてのフォルダ」のときだけ有効です。ここに振り分けられたメールはもともと通知されません。
 settings-sound = サウンドを再生
 settings-sound-hear = 再生
 settings-notification-pictures = 送信者の画像を表示

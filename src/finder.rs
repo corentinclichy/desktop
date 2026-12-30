@@ -95,10 +95,10 @@ pub(super) const SEARCH_TIPS: &[(&str, &str)] = &[
 ];
 
 /// The tip whose words are only an example, so they are the language's own ("-mot  a OR b").
-const COMBINE_TIP: &str = "search-tip-combine";
+pub(super) const COMBINE_TIP: &str = "search-tip-combine";
 
 /// What a tip shows to type, its message `what`.
-fn tip_words(typed: &'static str, what: &str) -> SharedString {
+pub(super) fn tip_words(typed: &'static str, what: &str) -> SharedString {
     if what == COMBINE_TIP {
         t!("search-tip-combine-words")
     } else {
@@ -146,7 +146,7 @@ fn finished(typed: &str, start: usize, word: &str) -> String {
 }
 
 /// A search word for a label or folder by name (`in:"Work/Clients"`).
-fn in_word(name: &str) -> String {
+pub(super) fn in_word(name: &str) -> String {
     use nimbra_core::query::{Group, Place, Term, What};
     Query {
         groups: vec![Group(vec![Term {
@@ -467,6 +467,7 @@ pub(super) fn found_words(query: &Query) -> Vec<String> {
         .filter(|term| !term.not)
         .filter_map(|term| match &term.what {
             What::Text(w)
+            | What::Word(w)
             | What::Subject(w)
             | What::From(w)
             | What::To(w)
@@ -661,6 +662,12 @@ pub(super) fn lit(t: &Theme, text: impl Into<SharedString>, words: &[String]) ->
         .into_any_element()
 }
 
+/// `typed` with its dates read in the language shown, and its words as every account reads
+/// them.
+fn as_read(typed: &str) -> String {
+    read_query(typed).map_or_else(|| typed.to_string(), |q| q.to_string())
+}
+
 /// The search the accounts are asked for `typed`: with `in:anywhere` added when it looks in
 /// Trash and Spam too (unless typed already).
 pub(super) fn sent_query(typed: &str, anywhere: bool) -> String {
@@ -734,7 +741,7 @@ impl Nimbra {
 
     /// The accounts a search started here looks in: the search's own, every account's
     /// from All inboxes (and every account's other mailboxes), or the account shown.
-    fn search_scope_here(&self) -> Scope {
+    pub(super) fn search_scope_here(&self) -> Scope {
         if !self.several_accounts() {
             Scope::Account(self.account_id.clone())
         } else if self.mailbox.base() == View::Search {
@@ -1921,15 +1928,25 @@ impl Nimbra {
     /// Runs a search: the results list, opening `open` in it if given. `open` is shown at
     /// once, and stays in the list even if Gmail's results do not include it.
     pub(super) fn search_for(&mut self, query: &str, open: Option<Mail>, cx: &mut Context<Self>) {
-        let open_mail = open;
-        let open = open_mail.as_ref().and_then(|m| m.id.clone());
-        // Opened afresh for this search (`open_found`), even if it was open before it.
-        self.opened = None;
         let recent = &mut self.settings.recent_searches;
         recent.retain(|q| !q.eq_ignore_ascii_case(query));
         recent.insert(0, query.to_string());
         recent.truncate(6);
         self.save_settings(cx);
+        self.search_unkept(query, open, cx);
+    }
+
+    /// `search_for`, without keeping it among the recent searches.
+    pub(super) fn search_unkept(
+        &mut self,
+        query: &str,
+        open: Option<Mail>,
+        cx: &mut Context<Self>,
+    ) {
+        let open_mail = open;
+        let open = open_mail.as_ref().and_then(|m| m.id.clone());
+        // Opened afresh for this search (`open_found`), even if it was open before it.
+        self.opened = None;
         self.close_finder(cx);
         let text = query.to_string();
         self.search
@@ -1938,8 +1955,14 @@ impl Nimbra {
         if let Some(id) = &open
             && self.mailbox.base() == View::Search
             && self.query == sent_query(query, self.search_anywhere)
-            && let Some(index) = self.mails.iter().position(|m| m.id.as_ref() == Some(id))
+            && self.search_scope == self.scope()
+            && let Some(wanted) = &open_mail
+            && let Some(index) = self.mails.iter().position(|m| {
+                // Two accounts can have the same id for a conversation of each.
+                m.id.as_ref() == Some(id) && self.account_of(m) == self.account_of(wanted)
+            })
         {
+            self.finder_scope = None;
             self.open(index);
             self.open_selected(cx);
             self.show_list(false, cx);
@@ -2761,6 +2784,11 @@ impl Nimbra {
             )
     }
 
+    /// What `query` is while the search for it is shown.
+    pub(super) fn asked_for(&self, typed: &str) -> String {
+        sent_query(&as_read(typed), self.search_anywhere)
+    }
+
     /// Runs the typed query: against Gmail (its full search syntax works), or locally
     /// on the sample data.
     pub(super) fn run_search(&mut self, cx: &mut Context<Self>) {
@@ -2769,8 +2797,8 @@ impl Nimbra {
             self.clear_search(cx);
             return;
         }
-        // Dates read in the language shown, the words as every account reads them.
-        let query = read_query(&typed).map_or(typed, |q| q.to_string());
+        self.leave_subscriptions();
+        let query = as_read(&typed);
         if matches!(self.status, Status::SignedOut | Status::SigningIn) || self.in_empty_space() {
             return;
         }
@@ -2795,7 +2823,7 @@ impl Nimbra {
             self.more_failed.remove(&search);
         }
         self.search_words = read_query(&query).map_or_else(Vec::new, |q| found_words(&q));
-        self.query = sent_query(&query, self.search_anywhere);
+        self.query = self.asked_for(&typed);
         // Before the list goes, as on the way to a mailbox (`enter_mailbox`).
         self.keep_undo_away();
         self.mailbox = view;
@@ -3568,6 +3596,7 @@ mod tests {
             sender_address: String::new(),
             brand_domain: None,
             authenticity: mail::Authenticity::Unknown,
+            proof: mail::Proof::Unread,
             subject: String::new(),
             snippet: String::new(),
             timestamp_ms,

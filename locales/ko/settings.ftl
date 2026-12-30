@@ -186,6 +186,7 @@ settings-auto-update-detail =
         [windows] 몇 시간마다 GitHub의 Nimbra 릴리스에서 새 버전을 확인하고, 백그라운드에서 다운로드한 다음 재시작을 요청합니다. 확인할 때는 요청 외에 아무것도 보내지 않습니다.
        *[linux] 몇 시간마다 nimbra.me에서 새 버전을 확인하고 알려 드립니다. 시스템이 Nimbra 패키지 소스에서 설치하면 재시작하십시오. 확인할 때는 요청 외에 아무것도 보내지 않습니다.
     }
+settings-auto-update-detail-github = 몇 시간마다 GitHub의 Nimbra 릴리스에서 새 버전을 확인하고, 백그라운드에서 다운로드한 다음 재시작을 요청합니다. 확인할 때는 요청 외에 아무것도 보내지 않습니다.
 settings-mail-app = 기본 메일 앱
 settings-mail-app-make-default = 기본으로 설정
 settings-mail-app-windows = Windows 설정이 열립니다. 여기에서 이메일 앱으로 Nimbra를 선택하십시오.
@@ -320,6 +321,8 @@ settings-newest-first = 최신 메시지 먼저
 settings-newest-first-detail = 대화를 열면 최신 메시지가 맨 위에 표시됩니다.
 settings-conversations = 메시지를 대화로 묶기
 settings-conversations-detail = 답장이 한 줄에 함께 표시됩니다. 끄면 목록에 이메일이 하나씩 따로 표시됩니다.
+settings-group-by-sender = 보낸 사람별로 메일 묶기
+settings-group-by-sender-detail = 한 사람 또는 한 서비스와 주고받은 대화를 한 줄로 표시합니다.
 settings-deduplicate-mail = 중복 이메일 합치기
 settings-deduplicate-mail-detail = 같은 이메일이 여러 계정에 도착하면 모든 받은 편지함에서 한 줄로 표시하고 알림은 한 번만 보냅니다. 이 이메일에 한 작업은 모든 사본에 적용됩니다.
 settings-pictures = 프로필 사진
@@ -586,6 +589,13 @@ settings-notify-about = 알림 대상
 settings-notify-inbox = 받은 편지함
 settings-notify-all-folders = 모든 폴더
 settings-notify-all-folders-detail = 직접 만든 폴더와 라벨도 포함합니다. 스팸, 휴지통, 보낸 편지함은 제외됩니다.
+settings-notify-except = 제외
+settings-notify-except-detail = 여기에 있는 메일은 알리지 않습니다.
+settings-notify-except-detail-inbox = 여기에 있는 메일은 받은 편지함에 있어도 알리지 않습니다.
+settings-notify-except-add = 추가
+settings-notify-unmute = { $name } 알림 켜기
+settings-notify-muted = 무음
+settings-notify-except-idle = { $name }은(는) 모든 폴더일 때만 적용됩니다. 여기로 분류된 메일은 어차피 알리지 않습니다.
 settings-sound = 사운드 재생
 settings-sound-hear = 들어 보기
 settings-notification-pictures = 발신자 사진 보기

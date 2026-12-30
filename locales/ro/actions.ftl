@@ -60,6 +60,9 @@ actions-menu-nowhere = Încă nu există unde să mutați asta.
 actions-menu-copy = Copiază
 actions-menu-open-link = Deschide linkul
 actions-menu-copy-link = Copiază linkul
+actions-menu-save-image = Salvează imaginea ca…
+actions-menu-copy-image = Copiază imaginea
+actions-menu-open-image = Deschide imaginea
 actions-menu-copy-nimbra-link = Copiază linkul Nimbra
 actions-link-copied = Link copiat
 actions-address-copied = Adresă copiată
@@ -80,6 +83,8 @@ actions-menu-delete-label = Șterge eticheta…
 actions-menu-delete-tag = Șterge marcajul…
 actions-menu-move-up = Mută în sus
 actions-menu-move-down = Mută în jos
+actions-menu-mute-notifications = Dezactivează notificările
+actions-menu-unmute-notifications = Activează notificările
 
 # A mailbox's right-click menu in the sidebar.
 actions-menu-show-in-sidebar = Afișează în bara laterală
@@ -92,6 +97,7 @@ actions-menu-reset-order =
     { $section ->
         [split] Resetează ordinea categoriilor căsuței de intrare
         [labels] Resetează ordinea etichetelor
+        [folders] Resetează ordinea dosarelor
        *[other] Resetează ordinea căsuțelor
     }
 # Deletes everything in Trash or Spam for good. { $bin } is "spam" or "trash".
@@ -107,9 +113,12 @@ actions-menu-original = Vizualizare originală
 actions-menu-forward-attachment = Redirecționează ca atașament
 actions-menu-print-conversation = Tipărește conversația
 actions-menu-print = Tipărește
+actions-menu-save-all-attachments = Salvează toate atașamentele
 actions-menu-avatar-color = Culoarea avatarului
 actions-menu-always-show-in = Afișează mereu în…
 actions-menu-category-automatic = Automat
+actions-menu-category-put = { $name } va apărea mereu în { $category }
+actions-menu-category-put-automatic = { $name } este sortat din nou automat
 actions-menu-filter-like-this = Filtrează mesaje similare
 actions-menu-block-name = Blochează { $name }
 actions-menu-unblock-name = Deblochează { $name }
@@ -245,6 +254,7 @@ actions-menu-conversation-a11y = Acțiuni pentru conversație
 actions-menu-mailbox-a11y = Acțiuni pentru căsuță
 actions-menu-account-a11y = Acțiuni pentru cont
 actions-menu-label-a11y = Acțiuni pentru etichetă
+actions-menu-image-a11y = Acțiuni pentru imagine
 # For screen readers: the arrows beside the month in the Snooze and Send later calendar.
 actions-snooze-previous-month-a11y = Luna anterioară
 actions-snooze-next-month-a11y = Luna următoare

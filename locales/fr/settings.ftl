@@ -205,6 +205,7 @@ settings-auto-update-detail =
         [windows] Cherche une nouvelle version parmi les publications de Nimbra sur GitHub toutes les quelques heures, la télécharge en arrière-plan et vous propose de redémarrer. La vérification n’envoie rien d’autre que la requête.
        *[linux] Cherche une nouvelle version sur nimbra.me toutes les quelques heures et vous la propose. Votre système l’installe depuis le dépôt de paquets de Nimbra, puis vous redémarrez. La vérification n’envoie rien d’autre que la requête.
     }
+settings-auto-update-detail-github = Cherche une nouvelle version parmi les publications de Nimbra sur GitHub toutes les quelques heures, la télécharge en arrière-plan et vous propose de redémarrer. La vérification n’envoie rien d’autre que la requête.
 settings-mail-app = App de messagerie par défaut
 settings-mail-app-make-default = Définir par défaut
 settings-mail-app-windows = Ouvre les Paramètres de Windows, où vous choisissez Nimbra pour les e-mails.
@@ -339,6 +340,8 @@ settings-newest-first = Message le plus récent en premier
 settings-newest-first-detail = Les conversations s’ouvrent avec le dernier message en haut.
 settings-conversations = Regrouper les messages en conversations
 settings-conversations-detail = Les réponses sont réunies sur une seule ligne. Désactivé, la liste affiche chaque e-mail séparément.
+settings-group-by-sender = Regrouper les e-mails par expéditeur
+settings-group-by-sender-detail = Les conversations avec une seule personne ou un seul service partagent une ligne.
 settings-deduplicate-mail = Regrouper les e-mails en double
 settings-deduplicate-mail-detail = Quand le même e-mail arrive dans plusieurs de vos comptes, Toutes les boîtes de réception l’affiche sur une seule ligne et vous n’êtes averti qu’une fois. Ce que vous en faites s’applique à toutes les copies.
 settings-pictures = Photos de profil
@@ -610,6 +613,13 @@ settings-notify-about = M’avertir pour
 settings-notify-inbox = Boîte de réception
 settings-notify-all-folders = Tous les dossiers
 settings-notify-all-folders-detail = Vos propres dossiers et libellés aussi. Jamais Spam, Corbeille ni Envoyés.
+settings-notify-except = Sauf
+settings-notify-except-detail = Les messages ici ne vous avertissent jamais.
+settings-notify-except-detail-inbox = Les messages ici ne vous avertissent jamais, même dans votre boîte de réception.
+settings-notify-except-add = Ajouter
+settings-notify-unmute = Réactiver les notifications de { $name }
+settings-notify-muted = En sourdine
+settings-notify-except-idle = { $name } ne compte qu’avec Tous les dossiers : les messages classés ici n’avertissent pas de toute façon.
 settings-sound = Émettre un son
 settings-sound-hear = Écouter
 settings-notification-pictures = Afficher la photo des expéditeurs
