@@ -1407,6 +1407,7 @@ impl Nimbra {
             || self.new_label.is_some()
             || self.space_sheet_here()
             || self.rule_sheet_here()
+            || self.smart_sheet.is_some()
             || self.space_menu.is_some()
             || self.home_menu.is_some()
             || self.news.is_some()
@@ -3410,7 +3411,11 @@ impl Nimbra {
                 .child(menus::anchor_for(&self.menu_anchors, Menu::MoveTo))
                 .press(t)
                 .role(gpui::Role::Button)
-                .labelled_tip(t.dark, t!("reading-move-to"), "")
+                .labelled_tip(
+                    t.dark,
+                    t!("reading-move-to"),
+                    crate::shortcuts::label("move-to"),
+                )
                 .on_click(
                     cx.listener(|this, _, window, cx| this.toggle_menu(Menu::MoveTo, window, cx)),
                 ),
@@ -4849,12 +4854,22 @@ impl Nimbra {
         let summary = (summarizes && !fit.folded).then(|| self.summary_button(t, mail, place, cx));
         let reply_button =
             |name: &'static str, tip_text: SharedString, kind: ComposeKind, id: usize| {
+                // The keys answer the latest message: only its buttons show them.
+                let key = if index > 0 || self.in_scheduled() {
+                    SharedString::default()
+                } else {
+                    crate::shortcuts::label(match kind {
+                        ComposeKind::ReplyAll => "reply-all",
+                        ComposeKind::Forward => "forward-message",
+                        _ => "reply",
+                    })
+                };
                 icon_button(t, name)
                     .id(("message-action", id))
                     .reader_stop(self.key_stop(("message-action", id), cx), 8., t.violet)
                     .press(t)
                     .role(gpui::Role::Button)
-                    .labelled_tip(t.dark, tip_text, "")
+                    .labelled_tip(t.dark, tip_text, key)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         // Not a click on the header row (which folds the message).
                         cx.stop_propagation();
@@ -6946,6 +6961,11 @@ impl Nimbra {
                 .mt(dp(FOLD_LINE_PAD + ORIGINAL_GAP))
                 .px(dp(ORIGINAL_SIDE))
             });
+        // Not in a column narrower than its pane: the bar is clear of it there.
+        let beside = match conv.widest {
+            Some(widest) if conv.column >= widest => 0.,
+            _ => crate::scrollbars::beside_email(),
+        };
         let frame = |slot: std::rc::Rc<crate::mail_views::Slot>, gaps, line| {
             // Its Try again, when its page never drew: a stop for the keyboard.
             let retry = slot
@@ -6963,7 +6983,8 @@ impl Nimbra {
                 line,
                 t,
                 retry,
-            );
+            )
+            .pr(dp(beside));
             match conv.emails {
                 Some((views, _)) => views.under_emails(frame),
                 None => frame,
@@ -6983,6 +7004,7 @@ impl Nimbra {
                 .mr(dp(-ORIGINAL_SIDE))
                 .mt(dp(FOLD_LINE_PAD - gaps.0))
                 .mb(dp(-gaps.1))
+                .pr(dp(beside))
                 .border_t_1()
                 .border_color(t.border)
                 .child(

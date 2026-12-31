@@ -4,7 +4,7 @@
 use super::finder::{found_preview, lit};
 use super::group_row::GroupLook;
 use super::*;
-use crate::list_look::{Density, Separation, ZeroLook};
+use crate::list_look::{Density, Landing, Separation, ZeroLook};
 use crate::when::Age;
 use nimbra_core::settings::RowButton;
 use std::rc::Rc;
@@ -422,10 +422,14 @@ impl Nimbra {
     /// be done to all of them.
     pub(super) fn bulk_pane(&self, t: &Theme, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.targets().len();
-        let action = |id: &'static str, name: &'static str, label: SharedString| {
+        // `shortcut`: the action's name in `shortcuts::TABLE`. Its key shows when pointed at;
+        // with no key, the button's own words say it all.
+        let action = |id: &'static str, name: &'static str, label: SharedString, shortcut: &str| {
+            let key = crate::shortcuts::label(shortcut);
             button(t, ButtonKind::Secondary, &label, None)
                 .id(id)
                 .a11y_button(label.clone())
+                .when(!key.is_empty(), |d| d.labelled_tip(t.dark, label, key))
                 .press_soft()
                 .child(icon(name, 14., t.text2))
         };
@@ -544,6 +548,7 @@ impl Nimbra {
                                             } else {
                                                 t!("list-move-to-inbox")
                                             },
+                                            "mark-done",
                                         )
                                         .on_click(cx.listener(|this, _, _, cx| this.mark_done(cx))),
                                     )
@@ -551,14 +556,17 @@ impl Nimbra {
                             )
                             .when(!drafts, |d| {
                                 d.child(
-                                    action("bulk-read", "mail", t!("list-read-or-unread"))
-                                        .on_click(
-                                            cx.listener(|this, _, _, cx| this.toggle_unread(cx)),
-                                        ),
+                                    action(
+                                        "bulk-read",
+                                        "mail",
+                                        t!("list-read-or-unread"),
+                                        "mark-unread",
+                                    )
+                                    .on_click(cx.listener(|this, _, _, cx| this.toggle_unread(cx))),
                                 )
                             })
                             .child(
-                                action("bulk-star", "star", t!("list-star"))
+                                action("bulk-star", "star", t!("list-star"), "toggle-star")
                                     .on_click(cx.listener(|this, _, _, cx| this.toggle_star(cx))),
                             ),
                     )
@@ -566,7 +574,7 @@ impl Nimbra {
                         row_of_actions()
                             .when(!self.targets_in_folders(), |d| {
                                 d.child(
-                                    action("bulk-label", "tag", t!("list-label"))
+                                    action("bulk-label", "tag", t!("list-label"), "label")
                                         .relative()
                                         .child(menus::anchor_for(&self.menu_anchors, Menu::Labels))
                                         .on_click(cx.listener(|this, _, window, cx| {
@@ -575,7 +583,7 @@ impl Nimbra {
                                 )
                             })
                             .child(
-                                action("bulk-move", "folder-input", t!("list-move-to"))
+                                action("bulk-move", "folder-input", t!("list-move-to"), "move-to")
                                     .relative()
                                     .child(menus::anchor_for(&self.menu_anchors, Menu::MoveTo))
                                     .on_click(cx.listener(|this, _, window, cx| {
@@ -584,7 +592,7 @@ impl Nimbra {
                             )
                             .when(self.quick_button(), |d| {
                                 d.child(
-                                    action("bulk-quick", "zap", t!("settings-quick-actions"))
+                                    action("bulk-quick", "zap", t!("settings-quick-actions"), "")
                                         .relative()
                                         .child(menus::anchor_for(&self.menu_anchors, Menu::Quick))
                                         .on_click(cx.listener(|this, _, window, cx| {
@@ -593,18 +601,22 @@ impl Nimbra {
                                 )
                             })
                             .when(inbox_like && !self.is_demo(), |d| {
-                                d.child(action("bulk-snooze", "clock", t!("list-snooze")).on_click(
-                                    cx.listener(|this, event: &gpui::ClickEvent, window, cx| {
-                                        this.open_snooze(Some(event.position()), window, cx)
-                                    }),
-                                ))
+                                d.child(
+                                    action("bulk-snooze", "clock", t!("list-snooze"), "snooze")
+                                        .on_click(cx.listener(
+                                            |this, event: &gpui::ClickEvent, window, cx| {
+                                                this.open_snooze(Some(event.position()), window, cx)
+                                            },
+                                        )),
+                                )
                             })
                             .when(self.reports_spam(), |d| {
-                                d.child(action("bulk-spam", "ban", t!("list-spam")).on_click(
-                                    cx.listener(|this, _, _, cx| {
-                                        this.remove_selected(mail::Change::Spam, cx)
-                                    }),
-                                ))
+                                d.child(
+                                    action("bulk-spam", "ban", t!("list-spam"), "report-spam")
+                                        .on_click(cx.listener(|this, _, _, cx| {
+                                            this.remove_selected(mail::Change::Spam, cx)
+                                        })),
+                                )
                             })
                             .child(
                                 action(
@@ -615,6 +627,7 @@ impl Nimbra {
                                     } else {
                                         t!("list-trash")
                                     },
+                                    "trash",
                                 )
                                 .on_click(cx.listener(|this, _, _, cx| this.trash(cx))),
                             ),
@@ -1088,7 +1101,12 @@ impl Nimbra {
                 } else {
                     t!("list-select")
                 },
-                "",
+                // The key picks the open conversation: only its row shows it.
+                if i == self.selected {
+                    crate::shortcuts::label("pick-thread")
+                } else {
+                    SharedString::default()
+                },
             ))
             // On press, kept from the row: it neither opens, nor stays lit as held.
             .on_mouse_down(
@@ -2135,6 +2153,13 @@ impl Nimbra {
             Some(n) => format!("{label} · {n}"),
             None => label.to_string(),
         };
+        // The filter's key goes to the other tab: the one it would pick shows it.
+        let filter_key = |picks: bool| match picks {
+            true => crate::shortcuts::label("unread-only"),
+            false => SharedString::default(),
+        };
+        let all_key = filter_key(self.unread_only);
+        let unread_key = filter_key(!self.unread_only);
         // The highlight: where it is, and where it was before the last switch.
         let spot = |unread: bool| {
             if unread {
@@ -2262,8 +2287,8 @@ impl Nimbra {
                                         .role(gpui::Role::Tab)
                                         .aria_label(all_text.clone())
                                         .aria_selected(!self.unread_only)
-                                        .when(!labels, |d| {
-                                            d.tooltip(tip(t.dark, named(&all_text, None), ""))
+                                        .when(!labels || !all_key.is_empty(), |d| {
+                                            d.tooltip(tip(t.dark, named(&all_text, None), all_key))
                                         })
                                         .cursor_pointer()
                                         .on_click(cx.listener(|this, _, _, cx| {
@@ -2283,11 +2308,11 @@ impl Nimbra {
                                     .aria_label(unread_word.clone())
                                     .when_some(unread_text.clone(), |d, n| d.aria_value(n))
                                     .aria_selected(self.unread_only)
-                                    .when(!labels, |d| {
+                                    .when(!labels || !unread_key.is_empty(), |d| {
                                         d.tooltip(tip(
                                             t.dark,
                                             named(&unread_word, unread_text.as_deref()),
-                                            "",
+                                            unread_key,
                                         ))
                                     })
                                     .cursor_pointer()
@@ -2427,7 +2452,9 @@ impl Nimbra {
             let top = lead + slot_top(slots, k, row_h);
             let scroll = -from_screen(self.list_scroll.offset().y);
             let clear = reveal_clear(slots, k);
-            if let Some(to) = reveal_scroll(top, top + row_h, scroll, view_h, clear) {
+            if let Some(to) =
+                reveal_scroll(top, top + row_h, scroll, view_h, clear, self.look.landing)
+            {
                 self.list_scroll
                     .set_offset(gpui::point(px(0.), to_screen(-to)));
             }
@@ -2928,7 +2955,7 @@ impl Nimbra {
     }
 
     /// A thread row's height, in points.
-    fn row_height(&self) -> f32 {
+    pub(super) fn row_height(&self) -> f32 {
         self.row_text().height()
     }
 
@@ -3017,7 +3044,7 @@ impl Nimbra {
     /// A search's own line above its results: what was searched for (the search field in
     /// the sidebar cuts a long one), and how many results there are in all.
     fn search_heading(&self, t: &Theme, cx: &mut Context<Self>) -> Option<Div> {
-        if self.mailbox.base() != View::Search {
+        if self.mailbox.base() != View::Search || self.smart_shown().is_some() {
             return None;
         }
         // A filter for new mail like what was found (Settings › Filters), in the account
@@ -4492,19 +4519,28 @@ pub(super) fn cut_under(slots: &[Slot], line: f32, row_h: f32) -> f32 {
 }
 
 /// The scroll position that brings `top..bottom` into a view `height` tall, scrolled to
-/// `scroll`, with `clear` kept above it (`reveal_clear`) and `REVEAL_GAP` below: the
-/// least move, or none when it is in view already. Never above the list's top.
+/// `scroll`, with `clear` kept above it (`reveal_clear`) and `REVEAL_GAP` below: none when
+/// it is in view already. Past the top, the least move, never above the list's top. Past the
+/// bottom, to where `landing` says.
 pub(super) fn reveal_scroll(
     top: f32,
     bottom: f32,
     scroll: f32,
     height: f32,
     clear: f32,
+    landing: Landing,
 ) -> Option<f32> {
     if top - clear < scroll {
         Some((top - clear).max(0.))
     } else if bottom + REVEAL_GAP > scroll + height {
-        Some(bottom + REVEAL_GAP - height)
+        let (least, most) = (bottom + REVEAL_GAP - height, top - clear);
+        let to = match landing {
+            Landing::Top => most,
+            // In a view too short for the middle, its top stays in view.
+            Landing::Middle => ((top + bottom - height) / 2.).max(least).min(most),
+            Landing::Bottom => least,
+        };
+        Some(to)
     } else {
         None
     }
@@ -5567,12 +5603,24 @@ mod tests {
     }
 
     #[test]
-    fn revealing_moves_the_least_or_not_at_all() {
-        assert_eq!(reveal_scroll(100., 167., 0., 800., 10.), None);
-        assert_eq!(reveal_scroll(900., 967., 0., 800., 10.), Some(177.));
-        assert_eq!(reveal_scroll(50., 117., 400., 800., 10.), Some(40.));
-        // Never above the top.
-        assert_eq!(reveal_scroll(4., 71., 100., 800., 10.), Some(0.));
+    fn revealing_moves_only_what_is_out_of_view() {
+        use Landing::{Bottom, Middle, Top};
+        for landing in Landing::ALL {
+            let to = |top, scroll| reveal_scroll(top, top + 67., scroll, 800., 10., landing);
+            assert_eq!(to(100., 0.), None);
+            // Up, the least move, and never above the top.
+            assert_eq!(to(50., 400.), Some(40.));
+            assert_eq!(to(4., 100.), Some(0.));
+        }
+        // Cut by the bottom, or past it.
+        let down = |top, landing| reveal_scroll(top, top + 67., 0., 800., 10., landing);
+        assert_eq!(down(760., Bottom), Some(37.));
+        assert_eq!(down(760., Middle), Some(393.5));
+        assert_eq!(down(760., Top), Some(750.));
+        assert_eq!(down(900., Bottom), Some(177.));
+        // In a view hardly taller than the row, the middle keeps its top in view.
+        let short = reveal_scroll(900., 967., 0., 70., 10., Middle);
+        assert_eq!(short, Some(890.));
     }
 
     #[test]
@@ -5595,7 +5643,14 @@ mod tests {
         // Going up to row 1 from below: it ends under the pinned Today, not behind it, and
         // the heading cuts nothing there, so nothing fades over it.
         let top = slot_top(&slots, 2, row_h);
-        let to = reveal_scroll(top, top + row_h, top + 5., 800., reveal_clear(&slots, 2));
+        let to = reveal_scroll(
+            top,
+            top + row_h,
+            top + 5.,
+            800.,
+            reveal_clear(&slots, 2),
+            Landing::Bottom,
+        );
         assert_eq!(to, Some(top - HEADER_H - SLOT_GAP));
         assert_eq!(cut_under(&slots, to.unwrap() + HEADER_H, row_h), 0.);
     }

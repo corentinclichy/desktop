@@ -214,8 +214,15 @@ mod scam_card;
 #[path = "color_rule_sheet.rs"]
 mod color_rule_sheet;
 pub(crate) use color_rule_sheet::rule_sheet_bindings;
+#[path = "assistant_setup.rs"]
+mod assistant_setup;
 #[path = "row_tints.rs"]
 mod row_tints;
+#[path = "smart_mailbox_sheet.rs"]
+mod smart_mailbox_sheet;
+#[cfg(test)]
+#[path = "smart_mailbox_tests.rs"]
+mod smart_mailbox_tests;
 
 // Spaces: groups of accounts, and switching between them (`spaces.rs`).
 #[path = "space_menu.rs"]
@@ -646,6 +653,8 @@ enum Ask {
     /// Make or delete a filter an assistant asks for (`mcp`), shown whole: only this yes
     /// does it.
     FilterForAssistant(Arc<AssistantFilter>),
+    /// An assistant asks to set up a smart mailbox or change a setting (`assistant_setup.rs`).
+    SetupForAssistant(Arc<assistant_setup::AssistantSetup>),
     /// Delete a Space, by id: its accounts move to the first Space left (`spaces.rs`).
     DeleteSpace(String),
 }
@@ -1334,6 +1343,15 @@ pub struct Nimbra {
     space_sheet: Option<space_sheet::SpaceSheet>,
     /// A colour rule being made or edited (`color_rule_sheet.rs`).
     rule_sheet: Option<color_rule_sheet::RuleSheet>,
+    /// A smart mailbox being made or edited (`smart_mailbox_sheet.rs`).
+    smart_sheet: Option<smart_mailbox_sheet::SmartSheet>,
+    /// The smart mailbox last opened, and the search it was opened with (`smart_shown`).
+    smart_open: Option<(crate::smart_mailboxes::SmartMailbox, String)>,
+    /// What it said of each row listed, asked again each time the list is worked out.
+    smart_judged: std::cell::RefCell<smart_mailbox_sheet::Judged>,
+    /// How many unread each has, by id, and the count of them under way.
+    smart_counts: HashMap<String, usize>,
+    smart_counting: smart_mailbox_sheet::Counting,
     /// A Space's right-click menu, open over the window (`space_menu.rs`).
     space_menu: Option<space_menu::SpaceMenu>,
     /// Home's right-click menu, in the switcher before there are Spaces (`space_menu.rs`).
@@ -1867,6 +1885,9 @@ pub struct Nimbra {
     /// (`search_kept_first`): put in with the servers' answers (`with_found_here`), as it
     /// matches what they may not (any case and accent, words by their start).
     search_found_here: Option<(u64, Vec<Mail>)>,
+    /// The kept mail is still being looked through for a search, by its check
+    /// (`search_kept_first`), and why no server answered it meanwhile (`load_failed`).
+    search_here: Option<(u64, Option<SharedString>)>,
     /// The words of the search listed, lit in its rows (`finder::found_words`).
     search_words: Vec<String>,
     /// The mail on this Mac, ready to search, while the search panel is open.
@@ -2217,6 +2238,8 @@ pub struct Nimbra {
     /// The pill in `undo_window` is that message's being sent (its composer's serial):
     /// it turns into "Sent" once that one is.
     undo_sending: Option<u64>,
+    /// The pill in `undo_window` is that discarded message's (its composer's serial).
+    undo_discarded: Option<u64>,
     /// Replies shown in their conversations from Send until listed there (`OnItsWay`).
     on_its_way: Vec<outgoing::OnItsWay>,
     /// The replies whose own copy took their place in their conversation, newest last: the
@@ -2393,8 +2416,11 @@ pub struct Nimbra {
     /// The list's Unread filter.
     unread_only: bool,
     /// The open thread, unread when Unread listed it: read since, it stays listed until it
-    /// is left. No other read thread is, wherever the selection falls.
+    /// is left. No other read thread is, wherever the selection falls, but for `read_here`.
     unread_held: Option<ThreadKey>,
+    /// The threads read under Unread since it was picked, still listed there
+    /// (`ListLook::keep_read`).
+    read_here: HashMap<String, HashSet<String>>,
     /// The mailbox Unread stays on in once nothing is unread: it was picked there with
     /// nothing unread, or has listed some. In another it goes back to All (`settle_unread`).
     unread_in: Option<(String, View)>,
@@ -2891,6 +2917,7 @@ impl Nimbra {
             server_search: None,
             search_heard: None,
             search_found_here: None,
+            search_here: None,
             search_words: Vec::new(),
             finder_index: None,
             finder_sel: 0,
@@ -3151,6 +3178,11 @@ impl Nimbra {
             settings_space: None,
             space_sheet: None,
             rule_sheet: None,
+            smart_sheet: None,
+            smart_open: None,
+            smart_counts: HashMap::new(),
+            smart_judged: Default::default(),
+            smart_counting: Default::default(),
             space_menu: None,
             home_menu: None,
             space_pager: Default::default(),
@@ -3308,6 +3340,7 @@ impl Nimbra {
             },
             undo_window: None,
             undo_sending: None,
+            undo_discarded: None,
             on_its_way: Vec::new(),
             sent_copies: Vec::new(),
             stood_in: Vec::new(),
@@ -3347,6 +3380,7 @@ impl Nimbra {
             pending_focus: None,
             unread_only: false,
             unread_held: None,
+            read_here: HashMap::new(),
             unread_in: None,
             unread_idled: None,
             unread_return: None,
@@ -4017,6 +4051,18 @@ impl Nimbra {
             this.label_color = Some("#4a86e8".into());
             this.new_label = Some(input);
         }
+        // NIMBRA_SCREEN=smart, smart-open, smart-new, smart-edit: smart mailboxes in the
+        // sidebar, one of them open, and the sheet one is made or changed in.
+        if screen.starts_with("smart") {
+            crate::smart_mailboxes::show_sample(crate::smart_mailboxes::samples());
+            this.refresh_smart_counts(cx);
+            match screen.as_str() {
+                "smart-open" => this.open_smart("launch", cx),
+                "smart-new" => this.open_smart_sheet(None, cx),
+                "smart-edit" => this.open_smart_sheet(Some("launch".into()), cx),
+                _ => {}
+            }
+        }
         // NIMBRA_SCREEN=loading holds the loading skeleton on screen (screenshots).
         if screen == "loading" {
             this.status = Status::Loading;
@@ -4053,6 +4099,8 @@ impl Nimbra {
         this.watch_news(cx);
         cx.background_spawn(async { crate::notes::load() }).detach();
         cx.background_spawn(async { crate::color_rules_kept::load() })
+            .detach();
+        cx.background_spawn(async { crate::smart_mailboxes::load() })
             .detach();
         // Already signed in on a previous run: go straight to the inbox. The keychain is
         // read off the main thread because macOS may show a permission prompt for it, and
@@ -4154,6 +4202,7 @@ impl Nimbra {
             || self.new_label.is_some()
             || self.space_sheet_here()
             || self.rule_sheet_here()
+            || self.smart_sheet.is_some()
             || self.news.is_some()
             || self.raw_source_over_main()
     }
@@ -4243,7 +4292,10 @@ impl Nimbra {
             View::Important => t!("app-view-important"),
             View::Spam => t!("app-view-spam"),
             View::Trash => t!("app-view-trash"),
-            View::Search => t!("app-view-search"),
+            View::Search => match self.smart_shown() {
+                Some(mailbox) => mailbox.name.clone().into(),
+                None => t!("app-view-search"),
+            },
             View::Label(_) => self.label_title(view, self.label_holders(false)),
         }
     }
@@ -4419,6 +4471,7 @@ impl Nimbra {
                     )
                 }
             }
+            Some(Ask::SetupForAssistant(asked)) => asked.words(),
             None => (
                 SharedString::default(),
                 SharedString::default(),
@@ -4441,6 +4494,7 @@ impl Nimbra {
             Some(Ask::FilterForAssistant(asked)) => {
                 Some(assistant_filter_details(t, asked).into_any_element())
             }
+            Some(Ask::SetupForAssistant(asked)) => Some(asked.details(t).into_any_element()),
             _ => None,
         };
         let none_picked = matches!(
@@ -4451,9 +4505,12 @@ impl Nimbra {
         // message to the composer (not while one is open: it would open beneath it).
         let sending = matches!(&self.confirm, Some(Ask::SendForAssistant(send)) if !send.delete);
         let can_edit = sending && self.compose.is_none();
-        // Nor is making a filter.
-        let primary = sending
-            || matches!(&self.confirm, Some(Ask::FilterForAssistant(asked)) if !asked.delete);
+        // Nor is making a filter, or setting something up.
+        let primary = match &self.confirm {
+            Some(Ask::FilterForAssistant(asked)) => !asked.delete,
+            Some(Ask::SetupForAssistant(asked)) => asked.is_primary(),
+            _ => sending,
+        };
         div()
             .id("confirm-scrim")
             .absolute()
@@ -4579,7 +4636,12 @@ impl Nimbra {
     fn confirm_pressed(&mut self, cx: &mut Context<Self>) {
         let assistants = matches!(
             self.confirm,
-            Some(Ask::AllowAssistant(..) | Ask::SendForAssistant(_) | Ask::FilterForAssistant(_))
+            Some(
+                Ask::AllowAssistant(..)
+                    | Ask::SendForAssistant(_)
+                    | Ask::FilterForAssistant(_)
+                    | Ask::SetupForAssistant(_)
+            )
         );
         if !assistants || self.assistant_asked.elapsed() >= send_window::SETTLE {
             self.confirm_yes(cx);
@@ -4609,6 +4671,7 @@ impl Nimbra {
             Some(Ask::FilterForAssistant(asked)) if asked.answer.wanted(asked.until) => {
                 asked.answer.give(true)
             }
+            Some(Ask::SetupForAssistant(asked)) => self.set_up_for_assistant(&asked, cx),
             Some(Ask::FilterForAssistant(_)) | None => {}
         }
         cx.notify();
@@ -5260,7 +5323,7 @@ impl Nimbra {
             // What lay under it (a server that hung up, a timeout): "offline" alone hides it.
             eprintln!("nimbra: {error:#}");
             if self.mails.is_empty() && !matches!(self.status, Status::Ready) {
-                self.status = Status::Failed(error_text(&error).into());
+                self.load_failed(error_text(&error).into());
             }
             self.heard_why(&self.account_id.clone(), &error);
             self.went_offline(cx);
@@ -5363,7 +5426,7 @@ impl Nimbra {
             return;
         // An error is no reason to hide a mailbox known to be empty.
         } else if self.mails.is_empty() && self.status != Status::Ready {
-            self.status = Status::Failed(error_text(&error).into());
+            self.load_failed(error_text(&error).into());
         // A rate limit while mail is shown: what asked is tried again later, quietly.
         } else if !self.limited(&self.account_id, &error) {
             self.say_load_failure(error_text(&error));
@@ -5398,6 +5461,19 @@ impl Nimbra {
         rows
     }
 
+    /// Whether threads read under Unread are still listed there (`ListLook::keep_read`).
+    fn keeps_read(&self) -> bool {
+        self.look.keep_read && !self.read_here.is_empty()
+    }
+
+    /// Whether this row was read under Unread, and is still listed there for it. Asked of each
+    /// row each time the list is worked out: nothing is copied.
+    fn read_here(&self, mail: &Mail) -> bool {
+        self.keeps_read()
+            && (self.read_here.get(self.account_of(mail)))
+                .is_some_and(|read| read.contains(message_window::key(mail)))
+    }
+
     /// Whether `visible` has this row, without working out the others.
     fn is_visible(&self, i: usize) -> bool {
         i < self.mails.len()
@@ -5419,7 +5495,9 @@ impl Nimbra {
     /// to load, the server's count for it, as the sidebar shows (only a page or two is
     /// listed at first, and the unread can be further down). Never fewer than are listed.
     pub(super) fn unread_shown(&self) -> usize {
-        let whole = self.is_demo() || self.more().is_none();
+        // A smart mailbox still being searched has no next page yet either.
+        let searching = self.smart_shown().is_some() && self.status != Status::Ready;
+        let whole = self.is_demo() || (self.more().is_none() && !searching);
         unread_to_show(self.unread_listed(), whole, || {
             self.server_unread(self.mailbox)
         })
@@ -5427,8 +5505,12 @@ impl Nimbra {
 
     /// The server's count of unread threads in the mailbox, where it has one (the sidebar's
     /// numbers; every account's summed under All inboxes and the like): none for Search and
-    /// mailboxes without a count.
+    /// mailboxes without a count. A smart mailbox's is counted in the kept mail.
     fn server_unread(&self, view: View) -> Option<u32> {
+        if view.base() == View::Search {
+            let unread = self.smart_counts.get(&self.smart_shown()?.id)?;
+            return u32::try_from(*unread).ok();
+        }
         if view.is_every() {
             return self
                 .every_sum(view)
@@ -5485,6 +5567,9 @@ impl Nimbra {
         }
         match (self.is_demo(), self.mailbox) {
             (true, View::Done) => self.done[i] && !self.mails[i].is_sample_draft(),
+            (true, View::Search) if self.smart_shown().is_some() => {
+                !self.done[i] && self.smart_takes(&self.mails[i])
+            }
             (true, View::Search) => {
                 let asks = crate::notes::Asks::of(demo_query);
                 let found = match asks {
@@ -5498,10 +5583,12 @@ impl Nimbra {
             (true, View::Inbox | View::ALL_INBOXES) if self.mails[i].is_sample_draft() => false,
             (true, View::Inbox | View::ALL_INBOXES) | (false, _) => {
                 // The open thread stays listed under Unread even once it is read
-                // (`unread_held`).
+                // (`unread_held`), and with `keep_read` all those read there (`read_here`).
                 !self.done[i]
+                    && self.smart_takes(&self.mails[i])
                     && (!self.unread_only
                         || self.mails[i].unread
+                        || self.read_here(&self.mails[i])
                         || (i == self.selected
                             && self.unread_held.as_ref() == Some(&self.thread_key(&self.mails[i]))))
             }
@@ -7026,7 +7113,7 @@ impl Nimbra {
         // The loading lines fade out when what they waited for is there, instead of
         // vanishing.
         let zero_waiting_now = !self.any_visible() && self.zero_while_loading();
-        let checking = (self.shows_checking() || self.holding_unlisted())
+        let checking = (self.shows_checking() || self.searching_here() || self.holding_unlisted())
             && !self.pull_hold
             && self.pull == 0.;
         let reading = self.reader_loading();
@@ -7560,6 +7647,8 @@ impl Nimbra {
                     this.close_account_sheet(cx);
                 } else if this.rule_sheet_here() {
                     this.dismiss_rule_sheet(cx);
+                } else if this.smart_sheet.is_some() {
+                    this.close_smart_sheet(cx);
                 } else if this.dismiss_notice(cx) {
                     // The notice at the bottom, before the panes (`menus::notices`).
                 } else if this.escape_picked_attachments(cx) {
@@ -7726,7 +7815,12 @@ impl Nimbra {
                     d.child(self.subscriptions_view(&t, window.is_a11y_active(), cx))
                 }
                 _ if zero_shown => d.child(self.zero(&t, self.zero_line.showing(), cx)),
-                Status::Ready if empty && (self.next_page_coming() || self.holding_unlisted()) => {
+                Status::Ready
+                    if empty
+                        && (self.next_page_coming()
+                            || self.searching_here()
+                            || self.holding_unlisted()) =>
+                {
                     d.child(self.skeleton(&t, cx))
                 }
                 Status::Demo | Status::Ready if empty => d.child(self.empty_mailbox(&t, cx)),
@@ -7926,6 +8020,9 @@ impl Nimbra {
             })
             .when(self.rule_sheet_here(), |d| {
                 d.child(self.rule_sheet_view(&t, cx))
+            })
+            .when(self.smart_sheet.is_some(), |d| {
+                d.child(self.smart_sheet_view(&t, cx))
             })
             .when(self.space_menu.is_some(), |d| {
                 d.child(self.space_menu_view(&t, viewport, cx))

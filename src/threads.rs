@@ -482,6 +482,11 @@ impl Nimbra {
         let start = self.space_start();
         if let Some(start) = start {
             self.selected = start;
+        } else if !self.is_visible(self.selected)
+            && let Some(&first) = self.visible().first()
+        {
+            // The one opened last is no longer listed (read, under Unread).
+            self.selected = first;
         }
         self.list_cursor = true;
         self.reveal_row.set(true);
@@ -1062,7 +1067,9 @@ impl Nimbra {
     /// One that could not be woken (offline, the server refusing) is tried again later
     /// and later (`wake_backoff`), not at every check.
     pub(super) fn wake_due(&mut self, cx: &mut Context<Self>) {
-        if self.connection.is_none() {
+        // Not before what waits to go out is read as the account opens (`outbox_read`): the
+        // change that put one away may be in it.
+        if self.connection.is_none() || self.outbox_pending.is_some() {
             return;
         }
         let keeper = self.account_id.clone();
@@ -1075,10 +1082,7 @@ impl Nimbra {
             std::time::Instant::now(),
         );
         // Not before the change that put it away went out, which would do so again.
-        due.retain(|item| {
-            let waits = |(id, _): &(String, outbox::Action)| *id == item.thread_id;
-            !self.outbox.changes.iter().any(waits)
-        });
+        due.retain(|item| !still_to_go(&self.outbox.changes, &item.thread_id));
         for item in due {
             let whose = owner_of(&item, &keeper).to_string();
             // Woken in its own account (a snooze set from All inboxes may be another one's).
@@ -1088,6 +1092,8 @@ impl Nimbra {
             let key = (item.thread_id.clone(), whose.clone());
             self.waking.insert(key.clone());
             let (keeper, store) = (keeper.clone(), self.store.clone());
+            // Another account's changes wait in its own store.
+            let theirs = (whose != keeper).then(|| self.store_of(&whose)).flatten();
             let working = self.writes.begin();
             cx.spawn(async move |this, cx| {
                 let kept = item.clone();
@@ -1096,7 +1102,14 @@ impl Nimbra {
                     .background_executor()
                     .spawn(async move {
                         let _working = working;
-                        let woken = wake(&*client, &kept.thread_id, kept.since_ms, kept.no_reply);
+                        let waits = theirs
+                            .and_then(|store| store.load::<outbox::Outbox>("outbox"))
+                            .is_some_and(|theirs| still_to_go(&theirs.changes, &kept.thread_id));
+                        let woken = if waits {
+                            Err(mail::Offline.into())
+                        } else {
+                            wake(&*client, &kept.thread_id, kept.since_ms, kept.no_reply)
+                        };
                         // Out of its list here, whichever account is shown by now, once it
                         // is done with: only that snooze, of that account, at that time.
                         if woken.as_ref().map_or_else(mail::is_gone, |_| true)
@@ -1898,6 +1911,10 @@ impl Nimbra {
         }
         if changed {
             self.mails[index].unread = unread;
+            if self.unread_only && !unread {
+                let (read, account) = self.thread_key(&self.mails[index]);
+                self.read_here.entry(account).or_default().insert(read);
+            }
         }
     }
 
@@ -2568,8 +2585,14 @@ impl Nimbra {
 
     /// The message being sent or the discarded draft that `Z` would bring back.
     fn held_back(&self) -> Option<u64> {
+        // With another one open, only the one the pill on screen is about.
         if self.compose.is_some() {
-            return None;
+            let offered = self.undo_sending.or(self.undo_discarded)?;
+            let there = |(kind, c): &(Parked, Composer)| {
+                c.serial == offered
+                    && (*kind == Parked::Discarded || *kind == Parked::Sending && !c.going)
+            };
+            return self.parked.iter().any(there).then_some(offered);
         }
         self.parked
             .iter()
@@ -2632,16 +2655,18 @@ impl Nimbra {
         if self.undo_is_assistants() && self.undo_assistant_send(cx) {
             return;
         }
+        // Known before the pill, which may say which one, is put away.
+        let held = self.held_back();
         // A schedule just cancelled is scheduled again.
-        if self.held_back().is_none() && self.undo_cancel_schedule(cx) {
+        if held.is_none() && self.undo_cancel_schedule(cx) {
             self.close_undo(cx);
             return;
         }
-        if self.held_back().is_none() && self.undo_answer(cx) {
+        if held.is_none() && self.undo_answer(cx) {
             self.close_undo(cx);
             return;
         }
-        if self.held_back().is_none() && self.undo_category_put(cx) {
+        if held.is_none() && self.undo_category_put(cx) {
             self.close_undo(cx);
             return;
         }
@@ -2651,7 +2676,7 @@ impl Nimbra {
             return;
         }
         // A message being sent or a discarded draft comes back first.
-        if let Some(serial) = self.held_back() {
+        if let Some(serial) = held {
             if let Some(at) = self.sends.iter().position(|j| j.composer == Some(serial)) {
                 self.sends.remove(at).forget();
             }
@@ -2659,7 +2684,15 @@ impl Nimbra {
                 composer.error = None;
             }
             self.drop_on_its_way(serial, cx);
-            self.unpark(serial, cx);
+            if self.compose.is_some() {
+                // In the main window, the message open there put away for it.
+                self.on_desk(None, cx, |this, cx| {
+                    this.replace_compose(cx);
+                    this.unpark(serial, cx);
+                });
+            } else {
+                self.unpark(serial, cx);
+            }
             return;
         }
         // A label dropped in another goes back where it was.
@@ -3042,6 +3075,15 @@ impl Nimbra {
         }
     }
 
+    /// The list is left or come back to: with `keep_read`, what was read under Unread goes,
+    /// the open thread too.
+    pub(super) fn let_go_read(&mut self) {
+        self.read_here.clear();
+        if self.look.keep_read {
+            self.unread_held = None;
+        }
+    }
+
     /// Unread picked, and nothing unread listed or looked for further down: the list says so
     /// under its filters. Not where every thread was cleared (Inbox zero, an empty mailbox).
     pub(super) fn unread_empty(&self) -> bool {
@@ -3134,9 +3176,14 @@ impl Nimbra {
 
     pub(super) fn set_unread_only(&mut self, unread_only: bool, cx: &mut Context<Self>) {
         let switched = self.unread_only != unread_only;
+        // Come back to, or picked again: only what is unread now.
+        self.let_go_read();
         if switched {
             self.filter_gen += 1;
             self.filter_switched = Some(std::time::Instant::now());
+            if self.list_smart_unread(unread_only, cx) {
+                return;
+            }
         }
         let open = self.mails.get(self.selected).map(|m| self.thread_key(m));
         if switched && unread_only {
@@ -3395,6 +3442,15 @@ pub(super) fn delete_each<C>(
         }
     }
     Ok(deleted)
+}
+
+/// Whether `changes`, waiting to go out, have one to the conversation `thread` or to one of
+/// its messages.
+fn still_to_go(changes: &[(String, outbox::Action)], thread: &str) -> bool {
+    let thread = mail::thread_of_row(thread);
+    changes
+        .iter()
+        .any(|(id, _)| mail::thread_of_row(id) == thread)
 }
 
 /// The snoozes in `keeper`'s list due at `now_ms` that may be woken now: not being woken

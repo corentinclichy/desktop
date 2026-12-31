@@ -223,7 +223,7 @@ impl Menu {
             Menu::Quick => t!("settings-quick-actions"),
             Menu::Label(_) | Menu::EveryLabel(_) => t!("actions-menu-label-a11y"),
             Menu::Row(_) => t!("actions-menu-conversation-a11y"),
-            Menu::Mailbox(_) | Menu::Subscriptions | Menu::Hidden(_) => {
+            Menu::Mailbox(_) | Menu::Subscriptions | Menu::Hidden(_) | Menu::Smart(_) => {
                 t!("actions-menu-mailbox-a11y")
             }
             Menu::Signature => t!("settings-signatures"),
@@ -270,6 +270,8 @@ pub(super) enum Menu {
     Label(usize),
     /// Delete a label of every account's (under All inboxes), by index in `every_labels`.
     EveryLabel(usize),
+    /// Edit or delete a smart mailbox (right-click in the sidebar), by index.
+    Smart(usize),
     /// The right-click menu of a row in the list (by index into the loaded threads).
     Row(usize),
     /// The right-click menu of a mailbox in the sidebar: hide it, or reset its section.
@@ -3468,6 +3470,10 @@ impl Nimbra {
                 .into_iter()
                 .map(|action| self.side_item(menu, action, &t))
                 .collect(),
+            Menu::Smart(_) => vec![
+                ("pencil", t!("smart-edit"), t.text2),
+                ("trash", t!("smart-delete"), t.rose),
+            ],
             // Each hidden one to show again, then them all, then Settings.
             Menu::Hidden(section) => {
                 let mut items: Vec<_> = self
@@ -3941,6 +3947,7 @@ impl Nimbra {
             | Menu::Quick
             | Menu::Label(_)
             | Menu::EveryLabel(_)
+            | Menu::Smart(_)
             | Menu::Mailbox(_)
             | Menu::Subscriptions
             | Menu::Account
@@ -5185,6 +5192,14 @@ impl Nimbra {
                     self.run_side_action(menu, action, cx);
                 }
             }
+            (Menu::Smart(at), index) => {
+                if let Some(mailbox) = crate::smart_mailboxes::all().into_iter().nth(at) {
+                    match index {
+                        0 => self.open_smart_sheet(Some(mailbox.id), cx),
+                        _ => self.delete_smart(&mailbox.id, cx),
+                    }
+                }
+            }
             (Menu::Account, 1) => self.open_account_page(self.menu_account.clone(), cx),
             (Menu::MoveTo, index)
                 if index >= self.move_accounts.0 && !self.move_accounts.1.is_empty() =>
@@ -5856,6 +5871,7 @@ impl Nimbra {
         }
         cx.notify();
         self.undo_sending = sending.map(|(serial, _)| serial);
+        self.undo_discarded = None;
         self.undo_gen += 1;
         self.undo_clock = NoticeClock::default();
         if countdown.is_none() && job.is_none() {
@@ -6329,6 +6345,7 @@ impl Nimbra {
 
     pub(super) fn close_undo(&mut self, cx: &mut Context<Self>) {
         self.undo_sending = None;
+        self.undo_discarded = None;
         if let Some(floating) = self.undo_window.take() {
             floating.remove(cx);
             cx.notify();
@@ -6439,6 +6456,7 @@ impl Nimbra {
             | Menu::Quick
             | Menu::Label(_)
             | Menu::EveryLabel(_)
+            | Menu::Smart(_)
             | Menu::From
             | Menu::Signature
             | Menu::Templates
